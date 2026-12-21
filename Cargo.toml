@@ -1,0 +1,9 @@
+[package]
+name = "nakama-lite"
+version = "0.1.0"
+edition = "2021"
+description = "Self-hosted Nakama-compatible backend for Marauders (PvE)"
+
+[dependencies]
+# Dependencies land as the backend is built — the REST / websocket Nakama-compatible surface
+# will use axum + tokio-tungstenite (see docs/BACKEND-REFERENCE.md). Left empty for the skeleton.

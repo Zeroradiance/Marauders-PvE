@@ -1,0 +1,16 @@
+# Rust build artifacts
+/target
+
+# --- Local / private artifacts in this working dir — never upload ---
+# backup/ holds the pak decryption key + original game files. The rest are local
+# runtime state, machine settings, and local tooling left over from the mod +
+# launcher work in this checkout. None of it belongs on the backend branch.
+backup/
+capture/
+dumps/
+backend/
+bridge/
+bridge2/
+config/
+tools/
+__pycache__/
