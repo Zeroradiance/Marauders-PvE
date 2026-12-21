@@ -1344,8 +1344,9 @@ binary compression dictionaries. **The pak's server-relevant readable surface is
 ## 19. ORBIT + SAIN reference, and the nakama / headless-client clarifications (2026-12-21)
 
 > The self-contained working guide for the backend branch is **`docs/BACKEND-REFERENCE.md`** on the
-> **`rust-backend`** branch (commit `2444c74`). This section is the durable-record entry; the full ORBIT clone
-> is at `references/orbit/` (gitignored).
+> **`rust-backend`** branch (commit `b03050e` — rebuilt 2026-12-21 as a clean, backend-only orphan branch; the
+> mod lives on `linux-launcher`, RE research here on `reverse-engineering`). This section is the durable-record
+> entry; the full ORBIT clone is at `references/orbit/` (gitignored).
 
 ### 19.1 ORBIT — the MIT-licensed precedent, read in full
 
