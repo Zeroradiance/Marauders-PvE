@@ -1,10 +1,11 @@
 # Marauders-RE — Proton Drive folder README
 
-This folder holds the six RE artifacts that are **too large for GitHub** (its hard
-limit is 100 MiB per file). Everything else in the project — decompiled C, slice
-write-ups, tooling, tracker — lives in the repo on the `reverse-engineering`
-branch. The folder layout here **mirrors the repo paths**: each file goes back
-exactly where its path says.
+This folder holds the RE artifacts that are **too large for GitHub** (its hard
+limit is 100 MiB per file): the six data shards in §3, plus the analyzed Ghidra
+database (4.4 GB, only needed for the monster-5 run — §5). Everything else in
+the project — decompiled C, slice write-ups, tooling, tracker — lives in the
+repo on the `reverse-engineering` branch. The folder layout here **mirrors the
+repo paths**: each file goes back exactly where its path says.
 
 **Repo:** `github.com/Zeroradiance/Marauders-PvE` → branch **`reverse-engineering`**
 (the mod/launcher work lives on the separate `linux-launcher` branch — not needed for these files).
@@ -79,13 +80,23 @@ misplaced, or corrupted — re-check §3.
 
 Report lands at `exe-re-specs/disasm/doc-check-report.json` (generated, gitignored).
 
-## 5. What is NOT in this folder
+## 5. The analyzed Ghidra DB (monster-5 run)
+
+`ghidra-12.2-scratch/` (4.4 GB) is in this folder too — the analyzed exe database
+the decompiler reads when running the monster-5 / ae8d20 job. Pull it the same
+way as the shards above (`rclone copy protondrive:Marauders-RE/ ./marauders-re/`
+grabs everything, or target the subfolder). You only need it for that run; the
+rest of the workspace doesn't use it. The stale `.lock*` files are deliberately
+not included — Ghidra recreates them on first open. Full steps:
+`exe-re-specs/disasm/ae8d20-relocation-runbook.md` §2.1.
+
+## 6. What is NOT in this folder
 
 - **Everything else** is in the repo already — nothing to pull.
-- **The Ghidra databases and the game exe** (needed only for the monster-5 /
-  ae8d20 decompile run) are **not** on GitHub or here — they come from the owner
-  directly. See `exe-re-specs/disasm/ae8d20-relocation-runbook.md` §2.1 for the
-  provenance table and the re-import fallback.
-- Local copies of these six files stay at the paths above on the owner's machine;
+- **The game exe** (needed only to confirm you have the right binary — the DB is
+  self-contained) is a copyrighted game file, kept out of repos and Drive by team
+  rule. If you own Marauders on Steam, pull the identical binary from your own
+  install and verify it against the checksum in the runbook §2.1.
+- Local copies of these files stay at the paths above on the owner's machine;
   if any of them ever changes, the owner re-uploads it and updates this README
   plus `PROTON-DRIVE-MANIFEST.md` in the repo.

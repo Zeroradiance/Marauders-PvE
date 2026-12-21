@@ -40,7 +40,7 @@ All paths below are on the **local** machine (`~/Projects/marauders/`). Verify e
 
 | # | Artifact | Local path | Size | sha256 |
 |---|---|---|---|---|
-| 1 | **Analyzed DB (the key artifact)** | `ghidra-12.2-scratch/marauders122.gpr` + `ghidra-12.2-scratch/marauders122.rep/` | **4.4 GB** | compute **at copy time** (see §3.1 — it's mid-use by stage135, so a checksum now would be wrong) |
+| 1 | **Analyzed DB (the key artifact)** | `ghidra-12.2-scratch/marauders122.gpr` + `ghidra-12.2-scratch/marauders122.rep/` | **4.4 GB** | the DB is idle (stage135 killed 2026-12-20); verify a transferred copy against Proton Drive with `rclone check` — see §2.1 |
 | 2 | Ghidra 12.2 distro | `ghidra-12.2-dl/ghidra_12.2_PUBLIC_20261016.zip` | 569,712,708 B | `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67` |
 | 3 | Executor script | `scripts/ghidra-query/share/Fix122.java` | 9,271 B | `d94c1e76b60f39d4f18a5c64c292a5d20a3f918622db4c88b5c14089a3c6d995` |
 | 4 | Param file (template — adjust paths) | `exe-re-specs/disasm/.fix122-ae8d20-24h-params.json` | 368 B | `4124717cc03638ca77def7b475ca32522643acd8abd6ad139c7b808ff2790ce5` |
@@ -56,11 +56,11 @@ decompile; #5 is only to confirm you grabbed the right binary.
 |---|---|---|
 | This runbook, `Fix122.java`, param files, all slices + tracker | **Yes** — clone the `reverse-engineering` branch | already in hand |
 | Ghidra 12.2 distro (#2) | No (public software) | download the identical public release; verify sha256 |
-| **Analyzed DB (#1, 4.4 GB)** | **No** | **direct transfer from the repo owner** (this PC → your server, scp/rsync, while the DB is idle). Not on GitHub (too big/churny for git) and not on Proton Drive (free 5 GB tier is already ~1.4 GB used). Fallback: re-import the exe per §3.1 (costs hours) |
+| **Analyzed DB (#1, 4.4 GB)** | **No** (too big/churny for git) | **On Proton Drive** (uploaded 2026-12-21): `protondrive:Marauders-RE/ghidra-12.2-scratch/`. Ask the owner for Drive access — see `PROTON-DRIVE-README.md` in that folder — then `rclone copy` it. Stale `.lock*` files are excluded; Ghidra recreates them on first open. Direct scp/rsync from the owner also works. Fallback: re-import the exe per §3.1 (costs hours) |
 | Target exe (#5) | **No** — copyrighted game file (team rules keep game files out of repos) | the owner's copy matches sha256 `eae97d2f…`; if you own Marauders on Steam, pull the identical binary from your own install and verify the checksum |
 
-In short: **everything runnable is on the fork; the two big binaries (#1 DB, #5 exe) come from the
-owner directly.** The DB transfer is a one-time copy while the lock is free — no cloud upgrade needed.
+In short: **everything runnable is on the fork; the analyzed DB (#1) is on Proton Drive; the game
+exe (#5) comes from the owner or your own Steam install.**
 
 ---
 

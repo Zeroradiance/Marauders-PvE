@@ -29,10 +29,16 @@ get access, download, place the files at their repo paths, verify them with
 SHA-256, and prove the workspace with the `doc-check` gate. Keep the two copies
 in sync when anything changes.
 
-**Also out-of-band (not in this repo at all):** the Ghidra databases and
-scratch trees (`ghidra-db`, `ghidra-db-dlls`, `ghidra-12.2-*`, `ghidra_12.3_DEV`,
-`.ghidra-cache/`, `pak-test/` 21 GB) — regenerable tooling state, excluded via
-`.gitignore`. If a backup of those is ever wanted, Proton Drive is the place.
+**The analyzed Ghidra DB is on Proton Drive too** (added 2026-12-21):
+`protondrive:Marauders-RE/ghidra-12.2-scratch/` — 4.4 GB, the analyzed exe
+database the monster-5 (ae8d20) run needs; see
+`exe-re-specs/disasm/ae8d20-relocation-runbook.md` §2.1. Stale `.lock*` files
+are excluded (Ghidra recreates them). The owner's tier is 500 GiB with ~498 GiB
+free, so there is no space constraint.
+
+**Also out-of-band (not in this repo at all):** the remaining Ghidra scratch
+trees (`ghidra-db`, `ghidra-db-dlls`, `ghidra_12.3_DEV`, `.ghidra-cache/`,
+`pak-test/` 21 GB) — regenerable tooling state, excluded via `.gitignore`.
 
 **Related repos:**
 - Mod/launcher code: `github.com/Zeroradiance/Marauders-PvE` (branch `linux-launcher`)
