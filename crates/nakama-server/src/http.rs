@@ -240,7 +240,7 @@ mod tests {
     /// frame in, unmasked server frame out through the message router.
     #[test]
     fn websocket_upgrade_routes_channel_join() {
-        let server = Arc::new(Server::boot(Config::default()));
+        let server = Arc::new(Server::boot(Config::test()));
         let port = spawn(server, 0).unwrap();
         let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
 

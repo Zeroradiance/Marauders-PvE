@@ -13,17 +13,81 @@ use std::sync::Mutex;
 use nakama_protocol::StorageObject;
 
 /// Low-level key/value backend (mirrors Nakama's db interface).
-pub trait Backend: Send {
+pub trait Backend: Send + Sync {
     fn get(&self, key: &str) -> Option<String>;
     fn set(&self, key: &str, value: &str);
     fn delete(&self, key: &str) -> bool;
     fn keys_with_prefix(&self, prefix: &str) -> Vec<String>;
 }
 
-/// In-memory backend (working spine). SQLite (lite) / DB (full) land with editions.
+/// In-memory backend (working spine + tests).
 #[derive(Default)]
 pub struct MemoryBackend {
     map: Mutex<HashMap<String, String>>,
+}
+
+/// Embedded file backend for the lite edition: one JSON document of key→value
+/// pairs on disk, loaded at boot and rewritten atomically on each mutation
+/// (write-tmp + rename). Friend-scale servers mutate little enough that a
+/// whole-document rewrite per write is simpler than a WAL and never corrupts
+/// the file on crash.
+pub struct FileBackend {
+    map: Mutex<HashMap<String, String>>,
+    path: std::path::PathBuf,
+}
+
+impl FileBackend {
+    /// Load the document at `path` (creating parent dirs; missing file = empty).
+    pub fn open(path: impl Into<std::path::PathBuf>) -> std::io::Result<Self> {
+        let path = path.into();
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+        let map = match std::fs::read_to_string(&path) {
+            Ok(text) => serde_json::from_str::<HashMap<String, String>>(&text).unwrap_or_default(),
+            Err(_) => HashMap::new(),
+        };
+        Ok(Self { map: Mutex::new(map), path })
+    }
+
+    fn persist(&self, map: &HashMap<String, String>) {
+        let tmp = self.path.with_extension("json.tmp");
+        if let Ok(text) = serde_json::to_string(map) {
+            if std::fs::write(&tmp, text).is_ok() {
+                let _ = std::fs::rename(&tmp, &self.path);
+            }
+        }
+    }
+}
+
+impl Backend for FileBackend {
+    fn get(&self, key: &str) -> Option<String> {
+        self.map.lock().unwrap().get(key).cloned()
+    }
+    fn set(&self, key: &str, value: &str) {
+        let mut map = self.map.lock().unwrap();
+        map.insert(key.to_string(), value.to_string());
+        self.persist(&map);
+    }
+    fn delete(&self, key: &str) -> bool {
+        let mut map = self.map.lock().unwrap();
+        let removed = map.remove(key).is_some();
+        if removed {
+            self.persist(&map);
+        }
+        removed
+    }
+    fn keys_with_prefix(&self, prefix: &str) -> Vec<String> {
+        self.map
+            .lock()
+            .unwrap()
+            .keys()
+            .filter(|k| k.starts_with(prefix))
+            .cloned()
+            .collect()
+    }
 }
 
 impl Backend for MemoryBackend {
@@ -48,9 +112,14 @@ impl Backend for MemoryBackend {
 }
 
 /// Storage service: CRUD over StorageObject with version bump on write.
-#[derive(Default)]
 pub struct StorageService {
-    backend: MemoryBackend,
+    backend: Box<dyn Backend>,
+}
+
+impl Default for StorageService {
+    fn default() -> Self {
+        Self { backend: Box::new(MemoryBackend::default()) }
+    }
 }
 
 fn object_key(user: &str, collection: &str, key: &str) -> String {
@@ -64,6 +133,12 @@ fn collection_prefix(user: &str, collection: &str) -> String {
 impl StorageService {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Embedded (lite) edition: storage that persists to a file on disk and
+    /// reloads it at boot.
+    pub fn open(path: impl Into<std::path::PathBuf>) -> std::io::Result<Self> {
+        Ok(Self { backend: Box::new(FileBackend::open(path)?) })
     }
 
     /// Read one object.
@@ -155,6 +230,30 @@ mod tests {
         s.write("u1", "inv", "a", serde_json::json!(1));
         let o2 = s.write("u1", "inv", "a", serde_json::json!(2));
         assert_eq!(o2.version, "2");
+    }
+
+    #[test]
+    fn file_backend_persists_across_reopen() {
+        let dir = std::env::temp_dir().join(format!("nakama-storage-test-{}", std::process::id()));
+        let path = dir.join("storage.json");
+        let _ = std::fs::remove_dir_all(&dir);
+
+        {
+            let s = StorageService::open(&path).unwrap();
+            s.write("u1", "stash", "player", serde_json::json!({"slots": 10}));
+            s.write("u1", "inv", "a", serde_json::json!(1));
+        }
+        // reopen: everything survived
+        let s = StorageService::open(&path).unwrap();
+        let back = s.read("u1", "stash", "player").unwrap();
+        assert_eq!(back.value, serde_json::json!({"slots": 10}));
+        assert_eq!(s.list("u1", "stash").len(), 1);
+        // delete persists too
+        assert!(s.delete("u1", "stash", "player"));
+        drop(s);
+        let s = StorageService::open(&path).unwrap();
+        assert!(s.read("u1", "stash", "player").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

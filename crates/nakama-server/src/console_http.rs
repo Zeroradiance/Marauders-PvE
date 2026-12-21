@@ -335,7 +335,7 @@ mod tests {
     use std::net::TcpStream;
 
     fn boot() -> Arc<Server> {
-        let mut cfg = Config::default();
+        let mut cfg = Config::test();
         cfg.console_password = "pw".to_string();
         Arc::new(Server::boot(cfg))
     }

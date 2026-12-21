@@ -67,7 +67,23 @@ impl Server {
             );
             Arc::new(AuthService::new())
         };
-        let storage = Arc::new(StorageService::new());
+        // lite edition: embedded storage persists under the data dir; fall back
+        // to memory (with a warning) if the dir can't be created.
+        let storage_path = std::path::Path::new(&config.data_dir).join("storage.json");
+        let storage = match StorageService::open(&storage_path) {
+            Ok(svc) => {
+                log.info(&format!("embedded storage: {}", storage_path.display()));
+                Arc::new(svc)
+            }
+            Err(e) => {
+                log.warn(&format!(
+                    "cannot open embedded storage at {} ({}); running with in-memory storage",
+                    storage_path.display(),
+                    e
+                ));
+                Arc::new(StorageService::new())
+            }
+        };
         let core = Arc::new(CoreService::new());
         let router = Arc::new(MessageRouter::new());
         let matches = Arc::new(MatchRegistry::new());
@@ -179,7 +195,7 @@ mod tests {
 
     #[test]
     fn boot_wires_services_and_seeds_console() {
-        let mut cfg = Config::default();
+        let mut cfg = Config::test();
         cfg.console_password = "pw".to_string();
         let server = Server::boot(cfg);
         assert!(server.console.login("admin", "pw").is_ok());
@@ -188,7 +204,7 @@ mod tests {
 
     #[test]
     fn builtin_rpcs_dispatch() {
-        let server = Server::boot(Config::default());
+        let server = Server::boot(Config::test());
         let out = server
             .runtime
             .execute_rpc(
@@ -202,7 +218,7 @@ mod tests {
 
     #[test]
     fn shutdown_fires_metrics_once() {
-        let server = Server::boot(Config::default());
+        let server = Server::boot(Config::test());
         assert!(server.shutdown.trigger());
         assert!(!server.shutdown.trigger());
         assert_eq!(server.metrics.get("server_stopped"), 1);

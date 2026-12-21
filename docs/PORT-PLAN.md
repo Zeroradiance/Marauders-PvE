@@ -83,5 +83,10 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   players (rename/delete), crews + members, storage browse/delete, settings get/set, audit trail.
   Token-guarded (401 on auth failures), every admin call audited; live-tested over TCP and
   render-checked with headless Chromium.
-- **In progress:** editions phase — embedded storage persistence for lite next, then NAT
-  punching, then the voice decision.
+- **Embedded storage landed** (nakama-storage `FileBackend`): lite edition now persists — one
+  JSON document under `MARAUDERS_DATA_DIR` (default `data/`), loaded at boot, rewritten
+  atomically (write-tmp + rename) on every mutation; `StorageService` takes the backend as the
+  `Backend` trait so the full edition's DB driver plugs in later. Proven live: write a meta stat,
+  restart the server on the same data dir, read it back. Test boots use unique temp data dirs so
+  `cargo test` never touches the repo.
+- **In progress:** editions phase — NAT punching next, then the voice decision.

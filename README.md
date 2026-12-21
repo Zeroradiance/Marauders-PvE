@@ -64,8 +64,9 @@ workstreams land). Game integration is complete: Steam ticket verification porte
 (real `partner.steam-api.com` call, offline fallback, keys never leaked), pvenet redirect target
 (127.0.0.1:7350) matches the default socket port, and every port is selectable.
 The admin dashboard landed on the console port (players / crews / storage / settings / audit,
-token-guarded + audited). In progress: editions — embedded storage persistence for lite, then
-NAT punching, then voice. See `PORT-PLAN.md` §Status.
+token-guarded + audited), and the lite edition now persists (embedded JSON storage under
+`MARAUDERS_DATA_DIR`, survives restarts). In progress: NAT punching, then voice.
+See `PORT-PLAN.md` §Status.
 
 ## Building
 

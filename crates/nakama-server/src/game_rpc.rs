@@ -528,7 +528,7 @@ mod tests {
     use std::sync::Arc;
 
     fn booted() -> Arc<Server> {
-        let server = Arc::new(Server::boot(Config::default()));
+        let server = Arc::new(Server::boot(Config::test()));
         register_all(&server);
         server
     }

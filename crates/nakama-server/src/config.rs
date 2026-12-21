@@ -45,6 +45,9 @@ pub struct Config {
     /// social.steam config). Empty = offline steam auth (ids trusted).
     pub steam_app_id: u32,
     pub steam_publisher_key: String,
+    /// Data directory for the lite edition's embedded storage (and future
+    /// on-disk state). Selectable.
+    pub data_dir: String,
     pub edition: Edition,
     pub database: DatabaseConfig,
 }
@@ -60,6 +63,7 @@ impl Default for Config {
             console_password: String::new(),
             steam_app_id: 0,
             steam_publisher_key: String::new(),
+            data_dir: "data".to_string(),
             edition: Edition::Lite,
             database: DatabaseConfig::default(),
         }
@@ -85,6 +89,21 @@ fn env_str(key: &str, fallback: &str) -> String {
 }
 
 impl Config {
+    /// Test boot config with a unique temp data dir, so `cargo test` never
+    /// writes embedded storage into the repo.
+    #[cfg(test)]
+    pub fn test() -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+        let mut cfg = Self::default();
+        cfg.data_dir = std::env::temp_dir()
+            .join(format!("nakama-server-test-{}-{}", std::process::id(), n))
+            .to_string_lossy()
+            .to_string();
+        cfg
+    }
+
     /// Load defaults, then apply `MARAUDERS_*` env overrides.
     pub fn from_env() -> Self {
         let mut cfg = Self::default();
@@ -96,6 +115,7 @@ impl Config {
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
         cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
         cfg.steam_publisher_key = env_str("MARAUDERS_STEAM_PUBLISHER_KEY", &cfg.steam_publisher_key);
+        cfg.data_dir = env_str("MARAUDERS_DATA_DIR", &cfg.data_dir);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
             "full" => Edition::Full,
             _ => Edition::Lite,
@@ -125,16 +145,19 @@ mod tests {
         std::env::set_var("MARAUDERS_EDITION", "full");
         std::env::set_var("MARAUDERS_STEAM_APP_ID", "730");
         std::env::set_var("MARAUDERS_STEAM_PUBLISHER_KEY", "KEY");
+        std::env::set_var("MARAUDERS_DATA_DIR", "/tmp/marauders-data");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
         assert!(matches!(cfg.edition, Edition::Full));
         assert_eq!(cfg.steam_app_id, 730);
         assert_eq!(cfg.steam_publisher_key, "KEY");
+        assert_eq!(cfg.data_dir, "/tmp/marauders-data");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_EDITION");
         std::env::remove_var("MARAUDERS_STEAM_APP_ID");
         std::env::remove_var("MARAUDERS_STEAM_PUBLISHER_KEY");
+        std::env::remove_var("MARAUDERS_DATA_DIR");
     }
 }
