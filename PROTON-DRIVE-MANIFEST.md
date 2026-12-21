@@ -16,9 +16,12 @@ are, how big they are, and where their local copy sits.
 
 Total: ~1.4 GB.
 
-**Status:** Proton Drive remote not yet connected (rclone installed, no remote
-configured). Until the upload is done, the only copies are on this PC at the
-paths above. Once uploaded, re-verify sizes match this table.
+**Status: UPLOADED + VERIFIED 2026-12-21.** All six files are on Proton Drive
+under **`protondrive:Marauders-RE/`** (rclone remote `protondrive`), mirroring
+the repo paths above, and each was verified byte-for-byte against its local
+copy (total 1,520,143,518 bytes ≈ 1.42 GiB). Local copies remain at the
+original paths; if any of these files change, re-upload the changed one with
+`rclone copy <path> protondrive:Marauders-RE/<dir>/`.
 
 **Also out-of-band (not in this repo at all):** the Ghidra databases and
 scratch trees (`ghidra-db`, `ghidra-db-dlls`, `ghidra-12.2-*`, `ghidra_12.3_DEV`,
