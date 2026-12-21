@@ -6468,3 +6468,5 @@ A death's rows join the lobby summary when the raid ended in death and the end s
   in ONLINE mode — untested by rule, so "backend-side" stays the best explanation, not a fact.
 - Feeds the RE work: the join-accept gate (slice4, FUN_140b30420) is not where an offline bounce can come from; the
   bounce, if it is real online, sits in the session/anti-cheat checks the Rust backend will simply not implement.
+- How to run this two-client rig yourself (per-copy isolation, bridge commands, logs, packet capture with
+  pveudp.dll + udpstr.py): [docs/DEV-TWO-CLIENTS.md](docs/DEV-TWO-CLIENTS.md).

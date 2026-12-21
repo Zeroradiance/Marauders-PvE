@@ -32,6 +32,12 @@ yet: how to show it is the lore proposal issue.
 - [VR.md](VR.md): playing in VR with UEVR (community, experimental): quick start, settings, known limits.
 - [COOP.md](COOP.md): co-op setup and troubleshooting.
 
+## Development
+
+- [DEV-TWO-CLIENTS.md](DEV-TWO-CLIENTS.md): two copies on one PC as the testing rig — the join flow, bridge
+  commands, per-copy isolation (save, stand-in port, prefix, temp), logs, and packet inspection (pveudp.dll
+  + udpstr.py, pveeac, vtprobe).
+
 ## Older references
 
 Two older references still sit at the top of the repo, written by the maintainers: [OFFLINE_AUDIT.md](../OFFLINE_AUDIT.md)
