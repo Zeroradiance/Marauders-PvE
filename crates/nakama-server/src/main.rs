@@ -67,21 +67,39 @@ impl Server {
             );
             Arc::new(AuthService::new())
         };
-        // lite edition: embedded storage persists under the data dir; fall back
-        // to memory (with a warning) if the dir can't be created.
-        let storage_path = std::path::Path::new(&config.data_dir).join("storage.json");
-        let storage = match StorageService::open(&storage_path) {
-            Ok(svc) => {
-                log.info(&format!("embedded storage: {}", storage_path.display()));
-                Arc::new(svc)
+        // Storage backend selection: a non-empty DSN is the full edition's
+        // real database; otherwise the lite edition's embedded file (memory as
+        // last-resort fallback). A full edition that can't reach its database
+        // refuses to start — falling back to volatile storage would silently
+        // lose friends' data on restart.
+        let storage = if !config.database.dsn.is_empty() {
+            match nakama_storage::SqlBackend::connect(&config.database.dsn) {
+                Ok(backend) => {
+                    log.info("database backend: postgres (storage_kv)");
+                    Arc::new(StorageService::with_backend(Box::new(backend)))
+                }
+                Err(e) => {
+                    log.error(&format!(
+                        "database connect failed ({e}) — refusing to start: full edition storage must be persistent; fix MARAUDERS_DB_DSN"
+                    ));
+                    std::process::exit(1);
+                }
             }
-            Err(e) => {
-                log.warn(&format!(
-                    "cannot open embedded storage at {} ({}); running with in-memory storage",
-                    storage_path.display(),
-                    e
-                ));
-                Arc::new(StorageService::new())
+        } else {
+            let storage_path = std::path::Path::new(&config.data_dir).join("storage.json");
+            match StorageService::open(&storage_path) {
+                Ok(svc) => {
+                    log.info(&format!("embedded storage: {}", storage_path.display()));
+                    Arc::new(svc)
+                }
+                Err(e) => {
+                    log.warn(&format!(
+                        "cannot open embedded storage at {} ({}); running with in-memory storage",
+                        storage_path.display(),
+                        e
+                    ));
+                    Arc::new(StorageService::new())
+                }
             }
         };
         let core = Arc::new(CoreService::new());

@@ -43,7 +43,7 @@ work lands as real fixes to things players report broken or missing.
 | `docs/PORT-PLAN.md` | the plan + rolling status — start here |
 | `crates/nakama-protocol/` | shared API request/response + realtime types |
 | `crates/nakama-auth/` | authenticate providers → session → lookup/logout |
-| `crates/nakama-storage/` | keyed object storage (stash / inventories / profile) |
+| `crates/nakama-storage/` | keyed object storage (stash / inventories / profile) — memory / embedded file (lite) / postgres (full) backends |
 | `crates/nakama-core/` | friends / guilds / leaderboards / notifications / channel chat |
 | `crates/nakama-realtime/` | message router, presence, stream manager (channels) |
 | `crates/nakama-match/` | match lifecycle + matchmaker (raids, PvP sessions) |
@@ -66,9 +66,12 @@ workstreams land). Game integration is complete: Steam ticket verification porte
 (127.0.0.1:7350) matches the default socket port, and every port is selectable.
 The admin dashboard landed on the console port (players / crews / storage / settings / audit,
 token-guarded + audited), the lite edition now persists (embedded JSON storage under
-`MARAUDERS_DATA_DIR`, survives restarts), and NAT punching landed (`nakama-punch` UDP
-rendezvous, selectable port). Voice stays on the Vivox SDK client-side (decision documented
-in `PORT-PLAN.md`). In progress: the full edition's database driver.
+`MARAUDERS_DATA_DIR`, survives restarts), NAT punching landed (`nakama-punch` UDP
+rendezvous, selectable port), and the full edition's database driver landed
+(`nakama-storage` `SqlBackend`: postgres wire protocol, boot switch on `MARAUDERS_DB_DSN`,
+fatal if the DB is unreachable so volatile storage can never eat friends' data; verified
+against a real Postgres container). Voice stays on the Vivox SDK client-side (decision
+documented in `PORT-PLAN.md`). Editions phase complete.
 See `PORT-PLAN.md` §Status.
 
 ## Building

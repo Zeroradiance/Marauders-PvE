@@ -102,4 +102,26 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   voice surface; when the user obtains Vivox credentials (or we swap in a self-hosted voice
   stack later), that's a client-config matter, recoverable without touching this port.
   Documented so it's a decision, not a trim.
-- **In progress:** editions phase — full edition DB driver is the remaining pillar.
+- **Full edition DB driver landed** (nakama-storage `SqlBackend`, `sql.rs`): the postgres wire
+  protocol driver (covers PostgreSQL and CockroachDB, the oracle's DB) implementing the same
+  `Backend` trait — one connection behind a mutex, `storage_kv (key TEXT PRIMARY KEY, value
+  TEXT NOT NULL)` created at connect under a transaction advisory lock (concurrent `CREATE
+  TABLE IF NOT EXISTS` on a fresh database races otherwise — proven and fixed against a real
+  server). Boot switch: non-empty `MARAUDERS_DB_DSN` → SQL backend, else the lite edition's
+  embedded file; an unreachable database is **fatal** (exit 1, "refusing to start") so a typo'd
+  DSN can never silently downgrade to volatile storage and eat friends' data on restart.
+  `LIKE` prefixes escape `%`/`_` so user keys match literally. DB errors degrade safely (get →
+  absent, set → no-op) and are reported on stderr rather than vanishing.
+  - **TLS: v1 is `NoTls`.** The self-host target is a database on the same host or a private
+    network (docker bridge, LAN, SSH/WireGuard tunnel); a database exposed to the public
+    internet must be reached through a tunnel until the `MakeTlsConnect` seam grows a rustls
+    implementation. Documented as a decision with a recoverable path, not a trim.
+  - **Proof:** integration tests are gated behind `MARAUDERS_TEST_DB_DSN` (skipped, with a note,
+    when unset). Run them against a throwaway Postgres:
+    `docker run -d --rm --name marauders-pgtest -e POSTGRES_PASSWORD=pgtest -e POSTGRES_DB=marauders_test -p 127.0.0.1:55432:5432 docker.io/library/postgres:16-alpine`
+    then `MARAUDERS_TEST_DB_DSN="postgres://postgres:pgtest@127.0.0.1:55432/marauders_test" cargo test -p nakama-storage`.
+    Also proven live end-to-end: boot with a DSN, write a meta stat over HTTP RPC, confirm the
+    row exists in Postgres, restart the binary, read it back (`kills=5`), and confirm a bad DSN
+    refuses to start.
+- **Editions phase complete:** lite = single binary + embedded storage; full = same binary
+  pointed at a real database, plus dashboard and NAT punching already landed.

@@ -5,7 +5,13 @@
 //! inventories, and profile live.
 //!
 //! The backend is a trait so the lite edition (embedded) and full edition (DB)
-//! can both plug in; an in-memory backend is the working spine for now.
+//! can both plug in: `FileBackend` persists to a JSON document for the lite
+//! edition, `SqlBackend` to a real database for the full edition, and
+//! `MemoryBackend` is the in-memory spine (tests + last-resort fallback).
+
+mod sql;
+
+pub use sql::SqlBackend;
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -139,6 +145,12 @@ impl StorageService {
     /// reloads it at boot.
     pub fn open(path: impl Into<std::path::PathBuf>) -> std::io::Result<Self> {
         Ok(Self { backend: Box::new(FileBackend::open(path)?) })
+    }
+
+    /// Full edition (or tests): bring your own backend, e.g.
+    /// `SqlBackend::connect(dsn)`.
+    pub fn with_backend(backend: Box<dyn Backend>) -> Self {
+        Self { backend }
     }
 
     /// Read one object.
