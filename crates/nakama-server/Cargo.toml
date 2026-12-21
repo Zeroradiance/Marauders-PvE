@@ -1,0 +1,9 @@
+[package]
+name = "nakama-server"
+version = "0.1.0"
+edition = "2021"
+description = "Nakama Rust port — server binary (config/logger/metrics/shutdown wiring)"
+
+[dependencies]
+nakama-protocol = { path = "../nakama-protocol" }
+serde_json = "1"

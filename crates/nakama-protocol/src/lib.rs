@@ -1,0 +1,115 @@
+//! nakama-protocol — shared API request/response types + realtime envelope.
+//!
+//! Mirrors the payloads of Nakama's `apigrpc/` + `console/` protos and the
+//! `server/api_*.go` request/response structs. This crate is the vocabulary the
+//! rest of the port speaks; it grows phase by phase (see docs/PORT-PLAN.md).
+
+use serde::{Deserialize, Serialize};
+
+/// A live session token + the user it belongs to (mirrors Session in api_session.go).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Session {
+    pub token: String,
+    pub refresh_token: String,
+    pub created: bool,
+    pub user_id: String,
+    pub username: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+}
+
+/// Minimal account record (mirrors core_account / api_account payload).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Account {
+    pub user_id: String,
+    pub username: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    #[serde(default)]
+    pub wallet: Vec<WalletValue>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WalletValue {
+    pub id: String,
+    #[serde(default)]
+    pub currency: String,
+    #[serde(default)]
+    pub value: i64,
+}
+
+/// Storage object — stash / inventories / profile live here (core_storage).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StorageObject {
+    pub collection: String,
+    pub key: String,
+    #[serde(default)]
+    pub version: String,
+    pub value: serde_json::Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permission_read: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permission_write: Option<bool>,
+}
+
+/// Client RPC request/response (api_rpc.go) — carries the game's custom calls.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RpcRequest {
+    pub id: String,
+    pub payload: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RpcResponse {
+    pub id: String,
+    pub payload: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub http_code: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+}
+
+/// Realtime envelope — one wire message on the websocket (message_router / socket_ws).
+/// The concrete `code` variants are added per phase (channel/match/party/status/presence...).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Envelope {
+    pub cid: String,
+    pub code: u32,
+    #[serde(default)]
+    pub payload: Option<serde_json::Value>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn envelope_round_trips() {
+        let e = Envelope {
+            cid: "1".into(),
+            code: 0,
+            payload: Some(serde_json::json!({"hello": "nakama"})),
+        };
+        let s = serde_json::to_string(&e).unwrap();
+        let back: Envelope = serde_json::from_str(&s).unwrap();
+        assert_eq!(back.cid, "1");
+        assert_eq!(back.code, 0);
+    }
+
+    #[test]
+    fn storage_object_round_trips() {
+        let o = StorageObject {
+            collection: "stash".into(),
+            key: "player-1".into(),
+            version: "2".into(),
+            value: serde_json::json!({"slots": 10}),
+            permission_read: Some(false),
+            permission_write: Some(false),
+        };
+        let s = serde_json::to_string(&o).unwrap();
+        let back: StorageObject = serde_json::from_str(&s).unwrap();
+        assert_eq!(back.collection, "stash");
+    }
+}

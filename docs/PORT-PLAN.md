@@ -1,0 +1,40 @@
+# Nakama → Rust full port — plan
+
+**Directive (2026-12-21, user):** port Nakama to Rust in full — every subsystem, no shortcuts,
+no subset. Reference source: `~/Projects/marauders/references/nakama` (heroiclabs/nakama, Apache-2.0,
+shallow clone). This doc enumerates the COMPLETE subsystem menu so the port provably covers all of it.
+
+The menu below is read directly from the cloned source tree (`server/`, `internal/`, `console/`,
+`social/`, `iap/`, `apigrpc/`, `flags/`, `migrate/`). Each subsystem maps to a Rust crate in the
+workspace. Crates fill in over successive phases; the skeleton exists so the whole shape is visible.
+
+## Workspace crates (mirror of Nakama's tree)
+
+| Rust crate | Nakama source subsystems (server/*.go etc.) |
+|---|---|
+| `nakama-protocol` | shared API request/response types + realtime envelope (mirror `apigrpc/`, `console/` protos, `server/api_*.go` payloads) |
+| `nakama-auth` | `authenticate_provider_registry.go`, `core_authenticate.go`, `jwt.go`, `mfa.go`, `session_cache.go`, `session_registry.go`, `login_attempt_cache.go`, `social/`, `iap/`, `iap_provider_registry.go`, `api_session.go`, `api_account.go`, `core_account.go`, `core_user.go`, `core_link.go`, `core_unlink.go`, `api_link.go`, `api_unlink.go` |
+| `nakama-storage` | `db.go`, `storage_index.go`, `core_storage.go`, `core_file.go`, `leaderboard_cache.go`, `leaderboard_rank_cache.go`, `leaderboard_scheduler.go`, `migrate/` |
+| `nakama-core` | `core_channel.go`, `core_friend.go`, `core_group.go`, `core_leaderboard.go`, `core_notification.go`, `core_purchase.go`, `core_subscription.go`, `core_tournament.go`, `core_wallet.go`, `core_multi.go` + matching `api_*.go` (channel/friend/group/leaderboard/notification/purchase/subscription/tournament/event) |
+| `nakama-realtime` | `socket_ws.go`, `session_ws.go`, `message_router.go`, `pipeline*.go`, `stream_manager.go`, `match_registry.go`, `match_presence.go`, `match_handler.go`, `match_common.go`, `party_handler.go`, `party_presence.go`, `party_registry.go`, `status_handler.go`, `status_registry.go`, `grpc_gateway_local.go` |
+| `nakama-match` | `matchmaker.go`, `matchmaker_process.go`, match lifecycle |
+| `nakama-runtime` | `runtime.go`, `runtime_go*.go`, `runtime_javascript*.go`, `runtime_lua*.go`, `runtime_event.go`, `runtime_config.go`, `internal/gopher-lua` |
+| `nakama-console` | `console*.go`, `console/` (proto + UI), `console_audit.go`, `console_satori.go`, `internal/satori` |
+| `nakama-server` | `config.go`, `logger.go`, `metrics*.go`, `tracker.go`, `shutdown.go`, `encryption.go`, `flags/`, `main.go`, `api.go` |
+| `nakama-internal` | `internal/cronexpr`, `internal/ctxkeys`, `internal/skiplist` |
+
+## Phase order (game-first, but full coverage)
+
+1. protocol + workspace skeleton (this phase)
+2. auth + session (the game's first touch: Steam auth → session)
+3. storage (stash / inventories / profile — the core persistent state)
+4. core (channel/friend/group/leaderboard/notification/purchase/tournament/...)
+5. realtime (gateway + pipelines + match/party/status)
+6. match + matchmaker
+7. runtime (module VMs for the 78 custom RPCs + match scripting)
+8. console (admin API/UI = the dashboard)
+9. server wiring (config/logger/metrics/shutdown + binary)
+10. game integration (78 `AwsN_*` RPCs, Steam auth, pvenet redirect, configurable ports)
+11. editions: lite (embedded storage, single binary) / full (DB) + dashboard + NAT punching + voice
+
+Everything above is in scope. Nothing is trimmed; later phases only fill in the skeleton.
