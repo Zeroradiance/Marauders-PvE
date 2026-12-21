@@ -125,9 +125,17 @@ struct Deps {
     storage: Arc<StorageService>,
     auth: Arc<AuthService>,
     mm: Arc<Matchmaker>,
+    parties: Arc<nakama_match::PartyRegistry>,
     router: Arc<MessageRouter>,
     runtime: Arc<nakama_runtime::Runtime>,
     server_name: String,
+    /// Raid host returned in matchmaking session info (empty = null host).
+    raid_host: String,
+    /// Raid join port (`open <ip>:<port>`, UE default 7777).
+    raid_port: u16,
+    /// NAT-punch rendezvous port, advertised in MM results so parties know
+    /// whom to punch with.
+    punch_port: u16,
 }
 
 fn str_field(payload: &Json, key: &str) -> String {
@@ -152,9 +160,13 @@ pub fn register_all(server: &crate::Server) {
         storage: server.storage.clone(),
         auth: server.auth.clone(),
         mm: server.matchmaker.clone(),
+        parties: server.parties.clone(),
         router: server.router.clone(),
         runtime: server.runtime.clone(),
         server_name: server.config.name.clone(),
+        raid_host: server.config.raid_host.clone(),
+        raid_port: server.config.raid_port,
+        punch_port: server.config.punch_port,
     };
     let rt = server.runtime.clone();
 
@@ -305,6 +317,120 @@ pub fn register_all(server: &crate::Server) {
     });
     reg!("AwsN_SetActiveMMRegion", |d, _ctx, payload| {
         d.mm.set_region(&str_field(&payload, "region"));
+        Ok(serde_json::json!({"ok": true}))
+    });
+
+    // --- party (transient raid groups; slice3 §4 wire vocabulary) ---
+    reg!("AwsN_CreateParty", |d, ctx, payload| {
+        let mut name = str_field(&payload, "name");
+        if name.is_empty() {
+            name = if ctx.username.is_empty() {
+                "raider's party".to_string()
+            } else {
+                format!("{}'s party", ctx.username)
+            };
+        }
+        let p = d.parties.create(&name, &ctx.user_id);
+        Ok(serde_json::json!({"party_id": p.id, "party_name": p.name, "members": p.members}))
+    });
+    reg!("AwsN_LeaveParty", |d, ctx, _payload| {
+        let left = d
+            .parties
+            .user_party(&ctx.user_id)
+            .map(|p| d.parties.leave(&p.id, &ctx.user_id))
+            .unwrap_or(false);
+        Ok(serde_json::json!({"left": left}))
+    });
+    // RaiderMatchmade: open (or reuse) the caller's ticket, then resolve it —
+    // self-host semantics place the party's members as-is (slice3 §6: friends
+    // party up and raid together, no global queue wait). The result carries the
+    // session fields the client's join handshake needs (slice3 §4-5):
+    // battle_session_id / player_battle_session_id / matched_players, plus the
+    // raid host (null when unconfigured — never a fake address) and the punch
+    // rendezvous so peers know whom to hole-punch with.
+    reg!("AwsN_RaiderMatchmade", |d, ctx, payload| {
+        let mode = mode_of(&payload);
+        let party = d.parties.user_party(&ctx.user_id);
+        let members: Vec<String> = party
+            .as_ref()
+            .map(|p| p.members.clone())
+            .unwrap_or_else(|| vec![ctx.user_id.clone()]);
+        let ticket = d.mm.open_ticket(&ctx.user_id, party.as_ref().map(|p| p.id.clone()), mode);
+        let match_id = match d.mm.resolve_ticket(&ticket.id, &members) {
+            Some(id) => id,
+            None => return Err(err("matchmaking ticket not active")),
+        };
+        let host = if d.raid_host.is_empty() {
+            serde_json::Value::Null
+        } else {
+            serde_json::json!(d.raid_host)
+        };
+        let sessions: Vec<serde_json::Value> = members
+            .iter()
+            .map(|m| {
+                serde_json::json!({"player_id": m, "player_battle_session_id": format!("{match_id}.{m}")})
+            })
+            .collect();
+        Ok(serde_json::json!({
+            "matchmaking_status": "COMPLETED",
+            "match_id": match_id,
+            "battle_session_id": match_id,
+            "matched_players": members,
+            "party_id": party.as_ref().map(|p| p.id.clone()),
+            "party_name": party.as_ref().map(|p| p.name.clone()),
+            "sessions": sessions,
+            "raid": {"host": host, "port": d.raid_port},
+            "punch": {"port": d.punch_port, "peers": members},
+        }))
+    });
+
+    // --- crew chat / info (PGOS-bypassed crew surface, slice16 §3: once PGOS
+    // is dead the backend is the membership/chat source) ---
+    // Chat ops share SendCrewChat's channel naming: the channel IS the raw
+    // crew id, so history written by SendCrewChat is what join returns.
+    reg!("AwsN_JoiningCrewChat", |d, ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        d.router.streams.lock().unwrap().join(&crew, &ctx.user_id);
+        Ok(serde_json::json!({"ok": true, "channel": crew, "messages": d.core.channel_messages(&crew)}))
+    });
+    reg!("AwsN_LeaveCrewChat", |d, ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        d.router.streams.lock().unwrap().leave(&crew, &ctx.user_id);
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_PollCrewInfo", |d, _ctx, payload| {
+        let crew = str_field(&payload, "group");
+        match d.core.get_group(&crew) {
+            Some(g) => Ok(serde_json::json!({
+                "group": g,
+                "looks": d.core.crew_looks(&crew),
+                "poll_active": d.core.crew_poll_active(&crew),
+            })),
+            None => Err(err("unknown crew")),
+        }
+    });
+    reg!("AwsN_StartPollCrewInfo", |d, _ctx, payload| {
+        d.core.start_crew_poll(&str_field(&payload, "group"));
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_StopPollCrewInfo", |d, _ctx, payload| {
+        d.core.stop_crew_poll(&str_field(&payload, "group"));
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_SetCrewMyLook", |d, ctx, payload| {
+        let crew = str_field(&payload, "group");
+        d.core.set_crew_look(&crew, &ctx.user_id, &str_field(&payload, "look"));
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_AttemptedToJoinCrew", |d, ctx, payload| {
+        let crew = str_field(&payload, "group");
+        // tell the existing members somebody tried to join; the push would ride
+        // realtime on a live client, the notification is the ported surface.
+        for m in d.core.group_members(&crew) {
+            if m != ctx.user_id {
+                d.core.send_notification(&m, "crew_join_attempt", &ctx.user_id);
+            }
+        }
         Ok(serde_json::json!({"ok": true}))
     });
 
@@ -478,11 +604,11 @@ pub fn register_all(server: &crate::Server) {
 /// Ops deliberately NOT registered yet, and what blocks each. The runtime
 /// answers these with its code-5 miss until the blocking workstream lands.
 ///
-/// - `AwsN_AttemptedToJoinCrew`, `AwsN_SetCrewMyLook`, `AwsN_PollCrewInfo`,
-///   `AwsN_StartPollCrewInfo`, `AwsN_StopPollCrewInfo`, `AwsN_CreateParty`,
-///   `AwsN_LeaveParty`, `AwsN_JoingCrewChat`, `AwsN_LeaveCrewChat`
-///   → party / crew-chat realtime flow (workstream: proper party/raid).
-/// - `AwsN_RaiderMatchmade` → raid hosting (headless UE raid) workstream.
+/// (The 9 crew/party RPCs + `AwsN_RaiderMatchmade` landed with the party/raid
+/// workstream: parties, crew chat/info, and the MM ticket + session allocator.
+/// What remains blocked below is raid *hosting* (headless UE raid) and the
+/// other workstreams.)
+///
 /// - `AwsN_AddFriendToGroup` → semantics need the decomp audit to confirm
 ///   (add-friend-to-group vs add-group-user).
 /// - `AwsN_MailboxReturned` → mailbox delivery flow (server pushes, not RPC).
@@ -490,17 +616,7 @@ pub fn register_all(server: &crate::Server) {
 /// - twitch (4) + `AwsN_IsTwichCampaignActive` → Twitch integration workstream.
 /// - `AwsN_BeenKicked`, `AwsN_ReportCheater` → kick/ban registry + reporting
 ///   flow (server-side moderation) not ported yet.
-pub const UNREGISTERED_BLOCKED: [&str; 27] = [
-    "AwsN_AttemptedToJoinCrew",
-    "AwsN_SetCrewMyLook",
-    "AwsN_JoingCrewChat",
-    "AwsN_LeaveCrewChat",
-    "AwsN_PollCrewInfo",
-    "AwsN_StartPollCrewInfo",
-    "AwsN_StopPollCrewInfo",
-    "AwsN_CreateParty",
-    "AwsN_LeaveParty",
-    "AwsN_RaiderMatchmade",
+pub const UNREGISTERED_BLOCKED: [&str; 17] = [
     "AwsN_AddFriendToGroup",
     "AwsN_MailboxReturned",
     "AwsN_ListTournaments",
@@ -616,12 +732,88 @@ mod tests {
         let ctx = CallContext::anonymous();
         let err = server
             .runtime
-            .execute_rpc(&ctx, "AwsN_CreateParty", serde_json::json!({}))
+            .execute_rpc(&ctx, "AwsN_BeenKicked", serde_json::json!({}))
             .unwrap_err();
         assert_eq!(err.code, 5);
         // every blocked name is also in the 78
         for name in UNREGISTERED_BLOCKED {
             assert!(GAME_RPCS.contains(&name), "{} missing from GAME_RPCS", name);
         }
+    }
+
+    #[test]
+    fn party_to_match_session_flow() {
+        let server = booted();
+        let host = CallContext::for_user("steam-h", "Host");
+        let buddy = CallContext::for_user("steam-b", "Buddy");
+
+        // host creates a party, buddy joins
+        let created = server
+            .runtime
+            .execute_rpc(&host, "AwsN_CreateParty", serde_json::json!({"name": "raven squad"}))
+            .unwrap();
+        let party_id = created["party_id"].as_str().unwrap().to_string();
+        assert_eq!(created["party_name"], "raven squad");
+        assert!(server.parties.join(&party_id, "steam-b"));
+
+        // raider matchmaking resolves the party into a match with session fields
+        let mm = server
+            .runtime
+            .execute_rpc(&host, "AwsN_RaiderMatchmade", serde_json::json!({"mode": "pve"}))
+            .unwrap();
+        assert_eq!(mm["matchmaking_status"], "COMPLETED");
+        let matched = mm["matched_players"].as_array().unwrap();
+        assert_eq!(matched.len(), 2);
+        assert_eq!(mm["battle_session_id"], mm["match_id"]);
+        assert_eq!(mm["sessions"].as_array().unwrap().len(), 2);
+        // raid host unconfigured in tests -> null, never a fake address
+        assert!(mm["raid"]["host"].is_null());
+        assert_eq!(mm["punch"]["peers"].as_array().unwrap().len(), 2);
+
+        // crew chat join/leave + look + poll surface
+        let crew_out = server
+            .runtime
+            .execute_rpc(&host, "AwsN_CreateCrew", serde_json::json!({"name": "raven crew"}))
+            .unwrap();
+        let crew = crew_out["crew_id"].as_str().unwrap().to_string();
+        // chat history written by SendCrewChat is what join returns
+        server
+            .runtime
+            .execute_rpc(
+                &host,
+                "AwsN_SendCrewChat",
+                serde_json::json!({"crew_id": crew, "content": "assemble"}),
+            )
+            .unwrap();
+        let joined = server
+            .runtime
+            .execute_rpc(&buddy, "AwsN_JoiningCrewChat", serde_json::json!({"crew_id": crew}))
+            .unwrap();
+        assert_eq!(joined["channel"], crew);
+        assert_eq!(joined["messages"].as_array().unwrap().len(), 1);
+        server
+            .runtime
+            .execute_rpc(&buddy, "AwsN_LeaveCrewChat", serde_json::json!({"crew_id": crew}))
+            .unwrap();
+        server
+            .runtime
+            .execute_rpc(
+                &buddy,
+                "AwsN_SetCrewMyLook",
+                serde_json::json!({"group": crew, "look": "captain"}),
+            )
+            .unwrap();
+        let info = server
+            .runtime
+            .execute_rpc(&host, "AwsN_PollCrewInfo", serde_json::json!({"group": crew}))
+            .unwrap();
+        assert_eq!(info["looks"]["steam-b"], "captain");
+
+        // leaving the party reports honestly
+        let left = server
+            .runtime
+            .execute_rpc(&buddy, "AwsN_LeaveParty", serde_json::json!({}))
+            .unwrap();
+        assert_eq!(left["left"], true);
     }
 }

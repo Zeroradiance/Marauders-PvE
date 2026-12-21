@@ -40,6 +40,13 @@ pub struct Config {
     pub console_port: u16,
     /// NAT-punch rendezvous port (full edition). Selectable.
     pub punch_port: u16,
+    /// Raid host address returned in matchmaking session info (the machine
+    /// friends join for raids). Empty = not configured; the MM result then
+    /// carries a null host instead of a fake address. Selectable.
+    pub raid_host: String,
+    /// Raid join port (the game's `open <ip>:<port>` port, UE default 7777).
+    /// Selectable.
+    pub raid_port: u16,
     /// Console (admin) credentials — seeded at boot. Selectable.
     pub console_user: String,
     pub console_password: String,
@@ -62,6 +69,8 @@ impl Default for Config {
             socket_port: 7350,
             console_port: 7351,
             punch_port: 7352,
+            raid_host: String::new(),
+            raid_port: 7777,
             console_user: "admin".to_string(),
             console_password: String::new(),
             steam_app_id: 0,
@@ -115,6 +124,8 @@ impl Config {
         cfg.socket_port = env_u16("MARAUDERS_SOCKET_PORT", cfg.socket_port);
         cfg.console_port = env_u16("MARAUDERS_CONSOLE_PORT", cfg.console_port);
         cfg.punch_port = env_u16("MARAUDERS_PUNCH_PORT", cfg.punch_port);
+        cfg.raid_host = env_str("MARAUDERS_RAID_HOST", &cfg.raid_host);
+        cfg.raid_port = env_u16("MARAUDERS_RAID_PORT", cfg.raid_port);
         cfg.console_user = env_str("MARAUDERS_CONSOLE_USER", &cfg.console_user);
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
         cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
@@ -147,6 +158,8 @@ mod tests {
         std::env::set_var("MARAUDERS_SOCKET_PORT", "1234");
         std::env::set_var("MARAUDERS_CONSOLE_PORT", "4321");
         std::env::set_var("MARAUDERS_PUNCH_PORT", "5678");
+        std::env::set_var("MARAUDERS_RAID_HOST", "10.0.0.5");
+        std::env::set_var("MARAUDERS_RAID_PORT", "7780");
         std::env::set_var("MARAUDERS_EDITION", "full");
         std::env::set_var("MARAUDERS_STEAM_APP_ID", "730");
         std::env::set_var("MARAUDERS_STEAM_PUBLISHER_KEY", "KEY");
@@ -155,6 +168,8 @@ mod tests {
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
         assert_eq!(cfg.punch_port, 5678);
+        assert_eq!(cfg.raid_host, "10.0.0.5");
+        assert_eq!(cfg.raid_port, 7780);
         assert!(matches!(cfg.edition, Edition::Full));
         assert_eq!(cfg.steam_app_id, 730);
         assert_eq!(cfg.steam_publisher_key, "KEY");
@@ -162,6 +177,8 @@ mod tests {
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_PUNCH_PORT");
+        std::env::remove_var("MARAUDERS_RAID_HOST");
+        std::env::remove_var("MARAUDERS_RAID_PORT");
         std::env::remove_var("MARAUDERS_EDITION");
         std::env::remove_var("MARAUDERS_STEAM_APP_ID");
         std::env::remove_var("MARAUDERS_STEAM_PUBLISHER_KEY");

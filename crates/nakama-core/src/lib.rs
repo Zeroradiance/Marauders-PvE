@@ -48,6 +48,10 @@ struct CoreState {
     leaderboards: HashMap<String, HashMap<String, LeaderboardRecord>>,
     notifications: HashMap<String, Vec<Notification>>,
     channels: HashMap<String, Vec<ChannelMessage>>,
+    /// crew -> user -> appearance string (the crew-list "look", SetCrewMyLook).
+    looks: HashMap<String, HashMap<String, String>>,
+    /// crews with an active PollCrewInfo cycle (Start/StopPollCrewInfo).
+    crew_polls: HashSet<String>,
     notif_counter: AtomicU64,
     clock: AtomicU64,
 }
@@ -173,6 +177,47 @@ impl CoreService {
             .get(group)
             .map(|g| g.members.iter().cloned().collect())
             .unwrap_or_default()
+    }
+
+    // --- crew look / poll (game crew UI surface) ---
+
+    /// Store a member's appearance string within a crew (SetCrewMyLook).
+    pub fn set_crew_look(&self, crew: &str, user: &str, look: &str) {
+        self.state
+            .lock()
+            .unwrap()
+            .looks
+            .entry(crew.to_string())
+            .or_default()
+            .insert(user.to_string(), look.to_string());
+    }
+
+    pub fn crew_look(&self, crew: &str, user: &str) -> Option<String> {
+        self.state
+            .lock()
+            .unwrap()
+            .looks
+            .get(crew)
+            .and_then(|m| m.get(user))
+            .cloned()
+    }
+
+    /// All member looks for a crew (the crew-list view).
+    pub fn crew_looks(&self, crew: &str) -> HashMap<String, String> {
+        self.state.lock().unwrap().looks.get(crew).cloned().unwrap_or_default()
+    }
+
+    /// Mark a crew's info-polling cycle active (StartPollCrewInfo).
+    pub fn start_crew_poll(&self, crew: &str) {
+        self.state.lock().unwrap().crew_polls.insert(crew.to_string());
+    }
+
+    pub fn stop_crew_poll(&self, crew: &str) {
+        self.state.lock().unwrap().crew_polls.remove(crew);
+    }
+
+    pub fn crew_poll_active(&self, crew: &str) -> bool {
+        self.state.lock().unwrap().crew_polls.contains(crew)
     }
 
     // --- leaderboards (best score per user) ---
@@ -303,6 +348,20 @@ mod tests {
         assert_eq!(top[0].user_id, "b");
         assert_eq!(top[0].score, 20);
         assert_eq!(top[1].score, 10); // best of a kept
+    }
+
+    #[test]
+    fn crew_look_and_poll_flags() {
+        let c = CoreService::new();
+        let g = c.create_group("crew", "a");
+        c.set_crew_look(&g, "a", "captain-hat");
+        assert_eq!(c.crew_look(&g, "a").as_deref(), Some("captain-hat"));
+        assert_eq!(c.crew_looks(&g).len(), 1);
+        assert!(!c.crew_poll_active(&g));
+        c.start_crew_poll(&g);
+        assert!(c.crew_poll_active(&g));
+        c.stop_crew_poll(&g);
+        assert!(!c.crew_poll_active(&g));
     }
 
     #[test]

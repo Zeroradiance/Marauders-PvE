@@ -57,13 +57,14 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
 - **Game RPC registry landed** (nakama-server `game_rpc`): all 78 `AwsN_*` ops with exact names
   from the slice2 spec (typos preserved: `CreateCrewRpcReceaved`, `JoingCrewChat`,
   `DeleteNofications`, `IsTwichCampaignActive`, lowercase-p `Getplayer*`, lowercase-l
-  `listTournamentRecords*`). 51 handlers wired to ported services (crew/groups incl. search
-  family + crew_meta storage, matchmaking incl. solo/cancel/region, friends, notifications +
-  mailbox, leaderboards incl. around-user, meta stats, player collections, NakRPC passthrough,
-  JSON-prop plumbing). 27 ops deliberately unregistered with documented blockers (party/poll 9,
-  RaiderMatchmade, AddFriendToGroup, MailboxReturned, tournaments 6, twitch 5, entitlements 2,
-  BeenKicked/ReportCheater) — truthful code-5 misses instead of fake successes. Startup logs
-  registry coverage ("78 known ops, 51 registered, 27 blocked"). Verified live over HTTP:
+  `listTournamentRecords*`). 61 handlers wired to ported services (crew/groups incl. search
+  family + crew_meta storage, matchmaking incl. solo/cancel/region + MM ticket lifecycle, party
+  registry + crew chat/info/look, friends, notifications + mailbox, leaderboards incl.
+  around-user, meta stats, player collections, NakRPC passthrough, JSON-prop plumbing). 17 ops
+  deliberately unregistered with documented blockers (AddFriendToGroup, MailboxReturned,
+  tournaments 6, twitch 5, entitlements 2, BeenKicked/ReportCheater) — truthful code-5 misses
+  instead of fake successes. Startup logs registry coverage ("78 known ops, 61 registered,
+  17 blocked"). Verified live over HTTP:
   auth → create crew → search by name/steam-id round trip, leaderboard write/read, NakRPC
   passthrough, blocked-op miss. `nakama-auth` now prefixes provider ids idempotently so the
   `steam-<steamid>` convention used by crew lookups holds for both raw and pre-prefixed ids.
@@ -95,7 +96,26 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   learns the other's observed address, `punch` signals both sides to send UDP at the same
   moment so the NAT pinhole opens; after that the server is out of the data path. Tested
   end-to-end on localhost (register/who/punch + direct bidirectional UDP) and wired into
-  boot. Tie-in with match assignment lands with the party/raid workstream.
+  boot. Match assignment now ties in: `AwsN_RaiderMatchmade` results advertise the punch
+  port + peer roster so matched parties know whom to hole-punch with.
+- **Party/raid backend landed** (#party-raid backend side, grounded in slice3 matchmaking
+  flow + slice16 PGOS verdict + slice20 lifecycle): `nakama-match` grows a party registry
+  (create/join/leave/disband, leader transfer) and the MM ticket lifecycle the client's
+  `EMatchMakingStatus` expects (Searching → Placing → Completed, slice3 §3.3/§6.1);
+  `AwsN_RaiderMatchmade` opens/reuses the caller's ticket and resolves it — self-host
+  semantics place the party's members as-is, no global queue wait — returning the session
+  fields the join handshake needs (`battle_session_id`, per-player
+  `player_battle_session_id`, `matched_players`) plus `raid.host`/`raid.port`
+  (`MARAUDERS_RAID_HOST` / `MARAUDERS_RAID_PORT`, default 7777; host is null when unconfigured
+  — never a fake address) and the punch tie-in above. The 9 crew/party RPCs registered:
+  CreateParty/LeaveParty, JoiningCrewChat/LeaveCrewChat (channel = raw crew id, shared with
+  SendCrewChat so history carries), PollCrewInfo/StartPoll/StopPoll, SetCrewMyLook (per-member
+  look in nakama-core), AttemptedToJoinCrew (join notification to members). PGOS stays
+  replaced-not-replicated (slice16): once it is dead this backend is the membership/chat
+  source. Verified live over HTTP (party → COMPLETED match with host/ports/sessions, crew
+  chat history through join) + unit tests. Remaining for #party-raid: raid *hosting* —
+  headless UE raid / AwsWs server and the GameLift-shim 53-op registry (slice20 §3a); the
+  backend now hands clients everything needed to join once a host exists.
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
   third-party cloud service requiring credentials we don't hold, and its traffic never
   transits Nakama, so a self-hosted server has nothing to port here. The server exposes no
