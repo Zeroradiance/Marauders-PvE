@@ -41,7 +41,8 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
 
 ## Status (rolling)
 
-- **Landed:** workspace scaffold; `nakama-protocol` (core API/realtime types, tests pass);
-  `nakama-auth` (authenticate providers -> session -> lookup/logout, tests pass); `nakama-server` binary skeleton.
-- **In progress:** nakama-auth (MFA / login-attempt cache / social+IAP registries remain).
-- **Next:** nakama-storage (stash/inventories/profile), then nakama-core.
+- **Landed:** workspace scaffold; `nakama-protocol`; `nakama-auth` (session); `nakama-storage`
+  (stash/inventories/profile); `nakama-core` (friends/guilds/leaderboards/notifications/chat);
+  `nakama-server` skeleton. All compiling with tests passing.
+- **In progress:** nakama-core (purchases/subscriptions/tournaments/wallet remain).
+- **Next:** nakama-realtime (gateway + pipelines + match/party/status), then match, runtime, console.
