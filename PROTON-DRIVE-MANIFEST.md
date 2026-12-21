@@ -23,6 +23,12 @@ copy (total 1,520,143,518 bytes ≈ 1.42 GiB). Local copies remain at the
 original paths; if any of these files change, re-upload the changed one with
 `rclone copy <path> protondrive:Marauders-RE/<dir>/`.
 
+**Pull instructions for contributors:** the Drive folder carries a `README.md`
+(committed here as [PROTON-DRIVE-README.md](PROTON-DRIVE-README.md)) — how to
+get access, download, place the files at their repo paths, verify them with
+SHA-256, and prove the workspace with the `doc-check` gate. Keep the two copies
+in sync when anything changes.
+
 **Also out-of-band (not in this repo at all):** the Ghidra databases and
 scratch trees (`ghidra-db`, `ghidra-db-dlls`, `ghidra-12.2-*`, `ghidra_12.3_DEV`,
 `.ghidra-cache/`, `pak-test/` 21 GB) — regenerable tooling state, excluded via
