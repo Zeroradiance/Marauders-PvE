@@ -38,3 +38,10 @@ workspace. Crates fill in over successive phases; the skeleton exists so the who
 11. editions: lite (embedded storage, single binary) / full (DB) + dashboard + NAT punching + voice
 
 Everything above is in scope. Nothing is trimmed; later phases only fill in the skeleton.
+
+## Status (rolling)
+
+- **Landed:** workspace scaffold; `nakama-protocol` (core API/realtime types, tests pass);
+  `nakama-auth` (authenticate providers -> session -> lookup/logout, tests pass); `nakama-server` binary skeleton.
+- **In progress:** nakama-auth (MFA / login-attempt cache / social+IAP registries remain).
+- **Next:** nakama-storage (stash/inventories/profile), then nakama-core.
