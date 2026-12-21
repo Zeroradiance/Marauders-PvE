@@ -1,0 +1,10 @@
+[package]
+name = "nakama-storage"
+version = "0.1.0"
+edition = "2021"
+description = "Nakama Rust port — storage (stash / inventories / profile), storage index, leaderboard cache"
+
+[dependencies]
+nakama-protocol = { path = "../nakama-protocol" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
