@@ -113,9 +113,33 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   look in nakama-core), AttemptedToJoinCrew (join notification to members). PGOS stays
   replaced-not-replicated (slice16): once it is dead this backend is the membership/chat
   source. Verified live over HTTP (party → COMPLETED match with host/ports/sessions, crew
-  chat history through join) + unit tests. Remaining for #party-raid: raid *hosting* —
-  headless UE raid / AwsWs server and the GameLift-shim 53-op registry (slice20 §3a); the
-  backend now hands clients everything needed to join once a host exists.
+  chat history through join) + unit tests. Remaining for #party-raid: raid *hosting* itself
+  (the host process — see the dedicated-host verdict below) and the GameLift-shim 53-op
+  registry (slice20 §3a) if runtime shows the client firing WinHTTP GameLift calls in the
+  driven flow; the backend now hands clients everything needed to join once a host exists.
+- **MM unified + raid-host allocator landed** (#party-raid follow-up): the three MM entry
+  points (`AwsN_NakStartMM`, `AwsN_NakStartSoloMM`, `AwsN_RaiderMatchmade`) now share one
+  resolution path (`session_result`): ticket lifecycle + the live-style session payload
+  (slice3 §4-5 wire vocabulary) + the allocated raid host + punch tie-in + active-region
+  echo. The legacy global queue is retired — the exe's ticket vocabulary
+  (`EMatchMakingStatus` subset) is the only queue-like surface, matching slice3 §6 self-host
+  semantics. New `RaidHostRegistry` (nakama-match) is the GameLift-shim session allocator
+  (slice3 §6.3): a pool of `host:port[:capacity]` raid hosts seeded from
+  `MARAUDERS_RAID_HOSTS` (default capacity 8), allocated deterministically (first idle host
+  with enough capacity, marked in-use until released); pool miss falls back to the single
+  `MARAUDERS_RAID_HOST` default, then null — never a fake address. A dedicated-host runner
+  registers into the same pool the way a GameLift fleet registers game servers.
+- **Dedicated-host verdict (RE, read-only):** the shipping exe is compiled with server
+  support — the string table carries the GameLift **Server SDK** lifecycle surface
+  (`AWSGameLiftServerSDKServerParameters`, `EGameLiftServerError::GAMELIFT_SERVER_NOT_INITIALIZED`,
+  `GAME_SESSION_NOT_READY` / `GAME_SESSION_READY_FAILED`, `GetFleetRoleCredentials`,
+  `GetComputeCertificate`) alongside the engine's `IsDedicatedServer` / `IsUnattended` and
+  the full `Server_*` RPC set (slice4/20 join-gate, `ServerAcceptPlayer_Validate`). Dedicated
+  mode is standard UE `-server`; the official game's GameLift hosting proves a dedicated
+  build existed. The remaining verification is a runtime step (launch with `-server` under
+  Proton, watch it initialize as a host) — parked as a runtime task, not a backend blocker;
+  the allocator design is host-agnostic (a listen-server client host and a dedicated process
+  register the same way).
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
   third-party cloud service requiring credentials we don't hold, and its traffic never
   transits Nakama, so a self-hosted server has nothing to port here. The server exposes no

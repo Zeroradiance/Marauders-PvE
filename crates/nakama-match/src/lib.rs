@@ -219,23 +219,17 @@ pub struct Ticket {
     pub match_id: Option<String>,
 }
 
-/// A queued player waiting to be matched.
-#[derive(Debug, Clone)]
-pub struct QueueEntry {
-    pub user: String,
-    pub mode: MatchMode,
-}
-
 #[derive(Default)]
 struct MatchmakerState {
-    queue: Vec<QueueEntry>,
     region: Option<String>,
     tickets: HashMap<String, Ticket>,
     ticket_counter: AtomicU64,
 }
 
-/// Matchmaker: queues players and pairs them into matches when the queue is big
-/// enough for the requested mode.
+/// Matchmaker: the ticket lifecycle (slice3 §6.1) — MM entry points open a
+/// ticket per player/party and resolve it into a match. Self-host semantics:
+/// parties match as-is, no global queue wait, so the exe's ticket vocabulary
+/// (`EMatchMakingStatus` subset) is the only queue-like surface.
 #[derive(Default)]
 pub struct Matchmaker {
     state: Mutex<MatchmakerState>,
@@ -247,24 +241,18 @@ impl Matchmaker {
         Self { state: Mutex::new(MatchmakerState::default()), registry }
     }
 
-    pub fn enqueue(&self, user: &str, mode: MatchMode) {
-        self.state.lock().unwrap().queue.push(QueueEntry { user: user.to_string(), mode });
-    }
-
-    /// Drop a user from the queue and cancel their active tickets (game's
-    /// cancel-MM); returns true if they were queued or had an active ticket.
+    /// Cancel the user's active tickets (the game's cancel-MM); returns true
+    /// if they had one.
     pub fn cancel(&self, user: &str) -> bool {
         let mut s = self.state.lock().unwrap();
-        let had = s.queue.iter().any(|e| e.user == user);
-        s.queue.retain(|e| e.user != user);
-        let mut had_ticket = false;
+        let mut had = false;
         for t in s.tickets.values_mut() {
             if t.user == user && matches!(t.status, TicketStatus::Queued | TicketStatus::Searching) {
                 t.status = TicketStatus::Cancelled;
-                had_ticket = true;
+                had = true;
             }
         }
-        had || had_ticket
+        had
     }
 
     /// Open (or reuse) an active matchmaking ticket for `user`, optionally
@@ -328,13 +316,6 @@ impl Matchmaker {
         self.state.lock().unwrap().tickets.get(ticket_id)?.match_id.clone()
     }
 
-    /// Solo queue: form a one-player match immediately (game's solo-MM).
-    pub fn solo(&self, user: &str, mode: MatchMode) -> String {
-        let id = self.registry.create(mode, 1);
-        self.registry.join(&id, user);
-        id
-    }
-
     /// Active matchmaking region (game's SetActiveMMRegion); server-wide.
     pub fn set_region(&self, region: &str) {
         self.state.lock().unwrap().region = Some(region.to_string());
@@ -344,41 +325,108 @@ impl Matchmaker {
         self.state.lock().unwrap().region.clone()
     }
 
-    /// Try to form a match from the queue. `min_players` is the threshold.
-    /// Returns the new match id, or None if the queue is too small.
-    pub fn try_match(&self, min_players: usize) -> Option<String> {
-        let mut s = self.state.lock().unwrap();
-        if s.queue.len() < min_players {
-            return None;
-        }
-        // take the first `min_players` of the dominant mode
-        let mode = s.queue[0].mode;
-        let taken: Vec<QueueEntry> = {
-            let mut picked = Vec::new();
-            s.queue.retain(|e| {
-                if picked.len() < min_players && e.mode == mode {
-                    picked.push(e.clone());
-                    false
-                } else {
-                    true
-                }
-            });
-            picked
-        };
-        let id = self.registry.create(mode, taken.len());
-        for e in &taken {
-            self.registry.join(&id, &e.user);
-        }
-        Some(id)
-    }
-
-    pub fn queue_len(&self) -> usize {
-        self.state.lock().unwrap().queue.len()
-    }
-
     /// The registry this matchmaker pairs into (the server shares it).
     pub fn registry(&self) -> &MatchRegistry {
         &self.registry
+    }
+}
+
+/// A raid host in the allocator pool — the self-hosted "GameLift shim" session
+/// allocator (slice3 §6.3): the address MM places matches at. `capacity` is
+/// the max players the host takes; an allocated host stays in use until
+/// released (raid end). The pool is seeded from config (MARAUDERS_RAID_HOSTS);
+/// a dedicated-host runner registers into it the same way a GameLift fleet
+/// registers game servers.
+#[derive(Debug, Clone)]
+pub struct RaidHost {
+    pub id: String,
+    pub host: String,
+    pub port: u16,
+    pub capacity: usize,
+    pub in_use: bool,
+}
+
+#[derive(Default)]
+struct RaidHostState {
+    hosts: Vec<RaidHost>,
+    counter: AtomicU64,
+}
+
+/// Pool of raid hosts MM allocates from. Deterministic: registration order,
+/// first idle host with enough capacity wins.
+#[derive(Default)]
+pub struct RaidHostRegistry {
+    state: Mutex<RaidHostState>,
+}
+
+impl RaidHostRegistry {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn register(&self, host: &str, port: u16, capacity: usize) -> RaidHost {
+        let mut s = self.state.lock().unwrap();
+        let id = format!("raid-host-{}", s.counter.fetch_add(1, Ordering::SeqCst));
+        let h = RaidHost { id: id.clone(), host: host.to_string(), port, capacity, in_use: false };
+        s.hosts.push(h.clone());
+        h
+    }
+
+    /// Seed the pool from a `host:port[:capacity],…` spec (config's
+    /// MARAUDERS_RAID_HOSTS); default capacity 8. Malformed entries are
+    /// skipped. Returns the number registered.
+    pub fn register_spec(&self, spec: &str) -> usize {
+        let mut n = 0;
+        for entry in spec.split(',') {
+            let entry = entry.trim();
+            if entry.is_empty() {
+                continue;
+            }
+            let mut parts = entry.split(':');
+            let host = match parts.next() {
+                Some(h) => h.trim().to_string(),
+                None => continue,
+            };
+            let port = match parts.next().and_then(|p| p.parse::<u16>().ok()) {
+                Some(p) => p,
+                None => continue,
+            };
+            let capacity = parts.next().and_then(|c| c.parse::<usize>().ok()).unwrap_or(8);
+            if host.is_empty() {
+                continue;
+            }
+            self.register(&host, port, capacity);
+            n += 1;
+        }
+        n
+    }
+
+    /// Allocate the first idle host with enough capacity for `members`; marks
+    /// it in use. None when the pool can't fit — never a fake address.
+    pub fn allocate(&self, members: usize) -> Option<RaidHost> {
+        let mut s = self.state.lock().unwrap();
+        let h = s.hosts.iter_mut().find(|h| !h.in_use && h.capacity >= members)?;
+        h.in_use = true;
+        Some(h.clone())
+    }
+
+    pub fn release(&self, id: &str) -> bool {
+        let mut s = self.state.lock().unwrap();
+        match s.hosts.iter_mut().find(|h| h.id == id) {
+            Some(h) => {
+                h.in_use = false;
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn get(&self, id: &str) -> Option<RaidHost> {
+        self.state.lock().unwrap().hosts.iter().find(|h| h.id == id).cloned()
+    }
+
+    pub fn list(&self) -> Vec<RaidHost> {
+        self.state.lock().unwrap().hosts.clone()
     }
 }
 
@@ -449,15 +497,22 @@ mod tests {
     }
 
     #[test]
-    fn matchmaker_forms_match_at_threshold() {
-        let reg = Arc::new(MatchRegistry::new());
-        let mm = Matchmaker::new(reg);
-        mm.enqueue("a", MatchMode::PvP);
-        assert!(mm.try_match(2).is_none()); // too small
-        mm.enqueue("b", MatchMode::PvP);
-        let id = mm.try_match(2).unwrap();
-        let m = mm.registry.get(&id).unwrap();
-        assert_eq!(m.members.len(), 2);
-        assert_eq!(mm.queue_len(), 0);
+    fn raid_host_registry_allocate_capacity_release() {
+        let r = RaidHostRegistry::new();
+        // malformed entries skipped; bare host:port gets default capacity 8
+        assert_eq!(r.register_spec("10.0.0.1:7777:2, 10.0.0.2:7777 ,bogus,10.0.0.3:notaport"), 2);
+        let h1 = r.allocate(2).unwrap();
+        assert_eq!(h1.host, "10.0.0.1");
+        assert_eq!(h1.port, 7777);
+        // in-use hosts are skipped; 10.0.0.2 has default capacity so it fits
+        let h2 = r.allocate(1).unwrap();
+        assert_eq!(h2.host, "10.0.0.2");
+        // pool exhausted -> None, never a fake address
+        assert!(r.allocate(1).is_none());
+        // release returns it to the pool
+        assert!(r.release(&h1.id));
+        assert_eq!(r.allocate(2).unwrap().host, "10.0.0.1");
+        assert!(!r.release("raid-host-99"));
+        assert_eq!(r.list().len(), 2);
     }
 }

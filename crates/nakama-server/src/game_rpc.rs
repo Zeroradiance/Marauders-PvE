@@ -16,7 +16,7 @@
 use std::sync::Arc;
 
 use nakama_core::CoreService;
-use nakama_match::{MatchMode, Matchmaker};
+use nakama_match::{MatchMode, Matchmaker, RaidHostRegistry};
 use nakama_realtime::MessageRouter;
 use nakama_runtime::{CallContext, Json, RpcError};
 use nakama_storage::StorageService;
@@ -126,6 +126,7 @@ struct Deps {
     auth: Arc<AuthService>,
     mm: Arc<Matchmaker>,
     parties: Arc<nakama_match::PartyRegistry>,
+    raid_hosts: Arc<RaidHostRegistry>,
     router: Arc<MessageRouter>,
     runtime: Arc<nakama_runtime::Runtime>,
     server_name: String,
@@ -149,6 +150,52 @@ fn mode_of(payload: &Json) -> MatchMode {
     }
 }
 
+/// Resolve an MM request into the live-style session result the client's join
+/// handshake needs (slice3 §5-6): the ticket lifecycle (Searching→Placing→
+/// Completed) plus the battle-session fields, the allocated raid host, and
+/// the punch rendezvous. One resolution path for all three MM entry points —
+/// `NakStartMM`/`RaiderMatchmade` match the caller's party as-is (self-host
+/// semantics, no global queue wait), `NakStartSoloMM` the caller alone.
+fn session_result(d: &Deps, ctx: &CallContext, payload: &Json, solo: bool) -> Result<Json, RpcError> {
+    let mode = mode_of(payload);
+    let party = if solo { None } else { d.parties.user_party(&ctx.user_id) };
+    let members: Vec<String> = party
+        .as_ref()
+        .map(|p| p.members.clone())
+        .unwrap_or_else(|| vec![ctx.user_id.clone()]);
+    let ticket = d.mm.open_ticket(&ctx.user_id, party.as_ref().map(|p| p.id.clone()), mode);
+    let match_id = match d.mm.resolve_ticket(&ticket.id, &members) {
+        Some(id) => id,
+        None => return Err(err("matchmaking ticket not active")),
+    };
+    // Raid host: the pool allocator first (the GameLift-shim session
+    // allocator, slice3 §6.3), then the single configured default host, else
+    // null — the result never carries a fake address.
+    let raid = match d.raid_hosts.allocate(members.len()) {
+        Some(h) => serde_json::json!({"host": h.host, "port": h.port}),
+        None if d.raid_host.is_empty() => serde_json::json!({"host": null, "port": d.raid_port}),
+        None => serde_json::json!({"host": d.raid_host, "port": d.raid_port}),
+    };
+    let sessions: Vec<serde_json::Value> = members
+        .iter()
+        .map(|m| {
+            serde_json::json!({"player_id": m, "player_battle_session_id": format!("{match_id}.{m}")})
+        })
+        .collect();
+    Ok(serde_json::json!({
+        "matchmaking_status": "COMPLETED",
+        "match_id": match_id,
+        "battle_session_id": match_id,
+        "matched_players": members,
+        "party_id": party.as_ref().map(|p| p.id.clone()),
+        "party_name": party.as_ref().map(|p| p.name.clone()),
+        "region": d.mm.region(),
+        "sessions": sessions,
+        "raid": raid,
+        "punch": {"port": d.punch_port, "peers": members},
+    }))
+}
+
 fn err(msg: &str) -> RpcError {
     RpcError { message: msg.to_string(), code: 3 }
 }
@@ -161,6 +208,7 @@ pub fn register_all(server: &crate::Server) {
         auth: server.auth.clone(),
         mm: server.matchmaker.clone(),
         parties: server.parties.clone(),
+        raid_hosts: server.raid_hosts.clone(),
         router: server.router.clone(),
         runtime: server.runtime.clone(),
         server_name: server.config.name.clone(),
@@ -303,15 +351,10 @@ pub fn register_all(server: &crate::Server) {
         Ok(serde_json::json!({"ok": true}))
     });
 
-    // --- matchmaking ---
-    reg!("AwsN_NakStartMM", |d, ctx, payload| {
-        d.mm.enqueue(&ctx.user_id, mode_of(&payload));
-        Ok(serde_json::json!({"queued": true, "queue_len": d.mm.queue_len()}))
-    });
-    reg!("AwsN_NakStartSoloMM", |d, ctx, payload| {
-        let id = d.mm.solo(&ctx.user_id, mode_of(&payload));
-        Ok(serde_json::json!({"match_id": id}))
-    });
+    // --- matchmaking (slice3 §6: ticket lifecycle + session allocator on one
+    // resolution path, `session_result`) ---
+    reg!("AwsN_NakStartMM", |d, ctx, payload| session_result(d, ctx, &payload, false));
+    reg!("AwsN_NakStartSoloMM", |d, ctx, payload| session_result(d, ctx, &payload, true));
     reg!("AwsN_CancelMM", |d, ctx, _payload| {
         Ok(serde_json::json!({"cancelled": d.mm.cancel(&ctx.user_id)}))
     });
@@ -341,48 +384,8 @@ pub fn register_all(server: &crate::Server) {
             .unwrap_or(false);
         Ok(serde_json::json!({"left": left}))
     });
-    // RaiderMatchmade: open (or reuse) the caller's ticket, then resolve it —
-    // self-host semantics place the party's members as-is (slice3 §6: friends
-    // party up and raid together, no global queue wait). The result carries the
-    // session fields the client's join handshake needs (slice3 §4-5):
-    // battle_session_id / player_battle_session_id / matched_players, plus the
-    // raid host (null when unconfigured — never a fake address) and the punch
-    // rendezvous so peers know whom to hole-punch with.
-    reg!("AwsN_RaiderMatchmade", |d, ctx, payload| {
-        let mode = mode_of(&payload);
-        let party = d.parties.user_party(&ctx.user_id);
-        let members: Vec<String> = party
-            .as_ref()
-            .map(|p| p.members.clone())
-            .unwrap_or_else(|| vec![ctx.user_id.clone()]);
-        let ticket = d.mm.open_ticket(&ctx.user_id, party.as_ref().map(|p| p.id.clone()), mode);
-        let match_id = match d.mm.resolve_ticket(&ticket.id, &members) {
-            Some(id) => id,
-            None => return Err(err("matchmaking ticket not active")),
-        };
-        let host = if d.raid_host.is_empty() {
-            serde_json::Value::Null
-        } else {
-            serde_json::json!(d.raid_host)
-        };
-        let sessions: Vec<serde_json::Value> = members
-            .iter()
-            .map(|m| {
-                serde_json::json!({"player_id": m, "player_battle_session_id": format!("{match_id}.{m}")})
-            })
-            .collect();
-        Ok(serde_json::json!({
-            "matchmaking_status": "COMPLETED",
-            "match_id": match_id,
-            "battle_session_id": match_id,
-            "matched_players": members,
-            "party_id": party.as_ref().map(|p| p.id.clone()),
-            "party_name": party.as_ref().map(|p| p.name.clone()),
-            "sessions": sessions,
-            "raid": {"host": host, "port": d.raid_port},
-            "punch": {"port": d.punch_port, "peers": members},
-        }))
-    });
+    // RaiderMatchmade: raider-mode MM — same resolution path (party as-is).
+    reg!("AwsN_RaiderMatchmade", |d, ctx, payload| session_result(d, ctx, &payload, false));
 
     // --- crew chat / info (PGOS-bypassed crew surface, slice16 §3: once PGOS
     // is dead the backend is the membership/chat source) ---
@@ -815,5 +818,62 @@ mod tests {
             .execute_rpc(&buddy, "AwsN_LeaveParty", serde_json::json!({}))
             .unwrap();
         assert_eq!(left["left"], true);
+    }
+
+    #[test]
+    fn mm_entry_points_unified_and_hosts_allocated_from_pool() {
+        let mut cfg = Config::test();
+        cfg.raid_hosts = "10.0.0.1:7777:2,10.0.0.2:7777:2,10.0.0.3:7777:1".to_string();
+        let server = Arc::new(Server::boot(cfg));
+        register_all(&server);
+
+        // party of two -> NakStartMM takes the first idle host that fits
+        let host = CallContext::for_user("steam-h", "Host");
+        let created = server
+            .runtime
+            .execute_rpc(&host, "AwsN_CreateParty", serde_json::json!({"name": "squad"}))
+            .unwrap();
+        let party_id = created["party_id"].as_str().unwrap().to_string();
+        server.parties.join(&party_id, "steam-b");
+        let mm1 = server
+            .runtime
+            .execute_rpc(&host, "AwsN_NakStartMM", serde_json::json!({"mode": "pve"}))
+            .unwrap();
+        assert_eq!(mm1["matchmaking_status"], "COMPLETED");
+        assert_eq!(mm1["matched_players"].as_array().unwrap().len(), 2);
+        assert_eq!(mm1["raid"]["host"], "10.0.0.1");
+        assert_eq!(mm1["raid"]["port"], 7777);
+        assert!(mm1["region"].is_null());
+        assert_eq!(mm1["battle_session_id"], mm1["match_id"]);
+
+        // solo MM -> host 1 is in use, takes host 2
+        let solo_user = CallContext::for_user("steam-s", "Solo");
+        let mm2 = server
+            .runtime
+            .execute_rpc(&solo_user, "AwsN_NakStartSoloMM", serde_json::json!({"mode": "pve"}))
+            .unwrap();
+        assert_eq!(mm2["raid"]["host"], "10.0.0.2");
+        assert_eq!(mm2["matched_players"].as_array().unwrap().len(), 1);
+
+        // raider MM by a third user -> the capacity-1 host
+        let third = CallContext::for_user("steam-t", "Third");
+        let mm3 = server
+            .runtime
+            .execute_rpc(&third, "AwsN_RaiderMatchmade", serde_json::json!({}))
+            .unwrap();
+        assert_eq!(mm3["raid"]["host"], "10.0.0.3");
+
+        // pool exhausted -> null host, never a fake address
+        let fourth = CallContext::for_user("steam-f", "Fourth");
+        let mm4 = server
+            .runtime
+            .execute_rpc(&fourth, "AwsN_NakStartMM", serde_json::json!({}))
+            .unwrap();
+        assert!(mm4["raid"]["host"].is_null());
+        assert_eq!(mm4["matchmaking_status"], "COMPLETED");
+
+        // in-use bookkeeping is honest
+        let in_use = server.raid_hosts.list().iter().filter(|h| h.in_use).count();
+        assert_eq!(in_use, 3);
     }
 }

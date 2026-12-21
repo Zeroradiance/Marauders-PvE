@@ -60,9 +60,10 @@ Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakam
 `nakama-console`, `nakama-server` (boots every service + config/logger/metrics/shutdown, HTTP API + realtime
 websocket on the client port). The game RPC registry landed: all 78 `AwsN_*` ops with the exe's exact
 names, 61 wired to ported services and verified live over HTTP — including the party/raid
-backend (party registry, MM ticket lifecycle, `RaiderMatchmade` session info, crew
-chat/info/look) — 17 deliberately unregistered with documented blockers (truthful code-5
-misses until tournaments, twitch, and kick/ban workstreams land). Game integration is complete: Steam ticket verification ported from the oracle
+backend (party registry, MM ticket lifecycle, unified MM entry points returning live-style
+session info with a raid-host pool allocator, crew chat/info/look) — 17 deliberately
+unregistered with documented blockers (truthful code-5 misses until tournaments, twitch,
+and kick/ban workstreams land). Game integration is complete: Steam ticket verification ported from the oracle
 (real `partner.steam-api.com` call, offline fallback, keys never leaked), pvenet redirect target
 (127.0.0.1:7350) matches the default socket port, and every port is selectable.
 The admin dashboard landed on the console port (players / crews / storage / settings / audit,

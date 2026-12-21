@@ -22,7 +22,7 @@ use metrics::Metrics;
 use nakama_auth::{AuthService, SteamConfig};
 use nakama_console::ConsoleService;
 use nakama_core::CoreService;
-use nakama_match::{Matchmaker, MatchRegistry, PartyRegistry};
+use nakama_match::{Matchmaker, MatchRegistry, PartyRegistry, RaidHostRegistry};
 use nakama_realtime::MessageRouter;
 use nakama_runtime::Runtime;
 use nakama_storage::StorageService;
@@ -41,6 +41,8 @@ pub struct Server {
     pub matches: Arc<MatchRegistry>,
     pub matchmaker: Arc<Matchmaker>,
     pub parties: Arc<PartyRegistry>,
+    /// Raid-host pool MM allocates matches onto (GameLift-shim allocator).
+    pub raid_hosts: Arc<RaidHostRegistry>,
     pub runtime: Arc<Runtime>,
     pub console: Arc<ConsoleService>,
 }
@@ -108,6 +110,11 @@ impl Server {
         let matches = Arc::new(MatchRegistry::new());
         let matchmaker = Arc::new(Matchmaker::new(matches.clone()));
         let parties = Arc::new(PartyRegistry::new());
+        let raid_hosts = Arc::new(RaidHostRegistry::new());
+        let seeded = raid_hosts.register_spec(&config.raid_hosts);
+        if seeded > 0 {
+            log.info(&format!("raid host pool: {} host(s) seeded from MARAUDERS_RAID_HOSTS", seeded));
+        }
         let runtime = Arc::new(Runtime::new());
         let console = Arc::new(ConsoleService::new(auth.clone(), storage.clone(), core.clone()));
 
@@ -137,6 +144,7 @@ impl Server {
             matches,
             matchmaker,
             parties,
+            raid_hosts,
             runtime,
             console,
         };
