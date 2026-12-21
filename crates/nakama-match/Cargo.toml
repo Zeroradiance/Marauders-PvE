@@ -1,0 +1,8 @@
+[package]
+name = "nakama-match"
+version = "0.1.0"
+edition = "2021"
+description = "Nakama Rust port — match lifecycle + matchmaker (raids, PvP sessions, parties)"
+
+[dependencies]
+# deps land as the match hosting / serialization surface is built
