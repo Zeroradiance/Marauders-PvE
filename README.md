@@ -49,15 +49,18 @@ work lands as real fixes to things players report broken or missing.
 | `crates/nakama-match/` | match lifecycle + matchmaker (raids, PvP sessions) |
 | `crates/nakama-runtime/` | RPC dispatch + module lifecycle hooks (VM backends plug in) |
 | `crates/nakama-console/` | admin API: console login, user/group/storage admin, settings, audit |
-| `crates/nakama-server/` | the server binary (wiring lands per phase) |
+| `crates/nakama-server/` | the server binary: config/logger/metrics/shutdown, HTTP API + websocket gateway, the 78-RPC game registry |
 
 ## Status
 
 Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakama-auth`,
 `nakama-storage`, `nakama-core`, `nakama-realtime`, `nakama-match`, `nakama-runtime`,
 `nakama-console`, `nakama-server` (boots every service + config/logger/metrics/shutdown, HTTP API + realtime
-websocket on the client port). Next: game integration (the 78 `AwsN_*` RPCs, Steam auth,
-pvenet redirect), then the console UI + editions. See `PORT-PLAN.md` §Status.
+websocket on the client port). The game RPC registry landed: all 78 `AwsN_*` ops with the exe's exact
+names, 51 wired to ported services and verified live over HTTP, 27 deliberately unregistered with
+documented blockers (truthful code-5 misses until party/raid, tournaments, twitch, and kick/ban
+workstreams land). In progress: Steam ticket verification, pvenet redirect confirmation.
+Next: console UI + editions. See `PORT-PLAN.md` §Status.
 
 ## Building
 

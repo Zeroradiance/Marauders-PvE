@@ -1,0 +1,627 @@
+//! The game's custom RPC surface: the 78 `AwsN_*` ops the client sends verbatim
+//! (typos preserved exactly — `CreateCrewRpcReceaved`, `JoingCrewChat`,
+//! `DeleteNofications`, `IsTwichCampaignActive`, lowercase-p `Getplayer*`,
+//! lowercase-l `listTournamentRecords*`) plus the two literal RPCs.
+//!
+//! Source of truth: `exe-re-specs/slice2-nakama-backend-spec.md` §3 (reverse-
+//! engineering branch / RE work home). Names here are copied 1:1.
+//!
+//! Each handler maps to the ported service that owns that operation (crews are
+//! groups, chat is channels, leaderboards are leaderboards, meta/mailbox are
+//! storage). Ops that need a subsystem we have not ported yet are deliberately
+//! NOT registered — the runtime answers them with its code-5 "RPC function not
+//! found" miss, which is truthful, instead of a fake success. The unregistered
+//! set and what blocks each is listed at the bottom of this file.
+
+use std::sync::Arc;
+
+use nakama_core::CoreService;
+use nakama_match::{MatchMode, Matchmaker};
+use nakama_realtime::MessageRouter;
+use nakama_runtime::{CallContext, Json, RpcError};
+use nakama_storage::StorageService;
+use nakama_auth::AuthService;
+
+/// All 78 custom ops, exact names, typos included.
+pub const GAME_RPCS: [&str; 78] = [
+    // crew / party (29)
+    "AwsN_CreateCrew",
+    "AwsN_CreateCrewRpc",
+    "AwsN_CreateCrewRpcReceaved",
+    "AwsN_JoinCrew",
+    "AwsN_LeaveCrew",
+    "AwsN_DestroyCrew",
+    "AwsN_UpdateCrew",
+    "AwsN_KickCrewMember",
+    "AwsN_AttemptedToJoinCrew",
+    "AwsN_SetCrewMyLook",
+    "AwsN_CrewSearchbyName",
+    "AwsN_CrewSearchbySteamID",
+    "AwsN_CrewSearchbyUser",
+    "AwsN_CrewSearchFriend",
+    "AwsN_CrewSearchFriendHasCrew",
+    "AwsN_CrewSearchMyGroups",
+    "AwsN_GetCrewMeta",
+    "AwsN_GetCrewMetaReturn",
+    "AwsN_UpdateCrewMeta",
+    "AwsN_UpdateCrewMetaArray",
+    "AwsN_UpdateCrewMetaArrayTravelToMatch",
+    "AwsN_SendCrewChat",
+    "AwsN_JoingCrewChat",
+    "AwsN_LeaveCrewChat",
+    "AwsN_PollCrewInfo",
+    "AwsN_StartPollCrewInfo",
+    "AwsN_StopPollCrewInfo",
+    "AwsN_CreateParty",
+    "AwsN_LeaveParty",
+    // matchmaking (5)
+    "AwsN_NakStartMM",
+    "AwsN_NakStartSoloMM",
+    "AwsN_CancelMM",
+    "AwsN_SetActiveMMRegion",
+    "AwsN_RaiderMatchmade",
+    // friends / groups (4)
+    "AwsN_ListFriends",
+    "AwsN_AddFriendToGroup",
+    "AwsN_GetGroupInfo",
+    "AwsN_GetAllFriendsGroups",
+    // notifications / mailbox (5)
+    "AwsN_GetNotifications",
+    "AwsN_DeleteNofications",
+    "AwsN_GetMailBoxItems",
+    "AwsN_removeMailboxitem",
+    "AwsN_MailboxReturned",
+    // leaderboards (3)
+    "AwsN_ListLeaderBoard",
+    "AwsN_ListLeaderBoardAroundUser",
+    "AwsN_WriteLeaderBoard",
+    // tournaments (6)
+    "AwsN_ListTournaments",
+    "AwsN_JoinTournament",
+    "AwsN_WriteTournament",
+    "AwsN_GetTournamentAdminItems",
+    "AwsN_listTournamentRecords",
+    "AwsN_listTournamentRecordsAroundOwner",
+    // player meta / stats / campaign / gifts / notices (10)
+    "AwsN_GetMetaStats",
+    "AwsN_SetMetaStat",
+    "AwsN_SetMetaStatString",
+    "AwsN_IncrementMetaStat",
+    "AwsN_IncrementMetaStatArray",
+    "AwsN_GetplayerCampaign",
+    "AwsN_GetplayerGifts",
+    "AwsN_GetplayerGiftsMega",
+    "AwsN_GetplayerNotice",
+    "AwsN_IsTwichCampaignActive",
+    // shop / entitlements (3)
+    "AwsN_CheckClaimEntitlements",
+    "AwsN_TestCheckEntitlements",
+    "AwsN_GetServerTimeShop",
+    // twitch (4)
+    "AwsN_CheckTwitchToken",
+    "AwsN_HasTwitchPaired",
+    "AwsN_GetTwitchPairedDisplayName",
+    "AwsN_DisconnectTwitchFromGame",
+    // account / version / status (5)
+    "AwsN_GetAccount",
+    "AwsN_GetVersion",
+    "AwsN_SetStatus",
+    "AwsN_BeenKicked",
+    "AwsN_ReportCheater",
+    // rpc / json plumbing (4)
+    "AwsN_NakRPC",
+    "AwsN_GetJsonPropFromString",
+    "AwsN_SetJsonPropMakeString",
+    "AwsN_SetJsonPropArrayMakeString",
+];
+
+/// The two literal RPCs the client calls verbatim.
+pub const LITERAL_RPCS: [&str; 2] = ["healthcheck_rpc", "masterstartfunction"];
+
+/// Services a handler needs. Cloneable (all Arcs) so each registration owns one.
+#[derive(Clone)]
+struct Deps {
+    core: Arc<CoreService>,
+    storage: Arc<StorageService>,
+    auth: Arc<AuthService>,
+    mm: Arc<Matchmaker>,
+    router: Arc<MessageRouter>,
+    runtime: Arc<nakama_runtime::Runtime>,
+    server_name: String,
+}
+
+fn str_field(payload: &Json, key: &str) -> String {
+    payload.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string()
+}
+
+fn mode_of(payload: &Json) -> MatchMode {
+    match str_field(payload, "mode").to_lowercase().as_str() {
+        "pve" => MatchMode::PvE,
+        _ => MatchMode::PvP,
+    }
+}
+
+fn err(msg: &str) -> RpcError {
+    RpcError { message: msg.to_string(), code: 3 }
+}
+
+/// Register every `AwsN_*` op this build can serve honestly.
+pub fn register_all(server: &crate::Server) {
+    let deps = Deps {
+        core: server.core.clone(),
+        storage: server.storage.clone(),
+        auth: server.auth.clone(),
+        mm: server.matchmaker.clone(),
+        router: server.router.clone(),
+        runtime: server.runtime.clone(),
+        server_name: server.config.name.clone(),
+    };
+    let rt = server.runtime.clone();
+
+    macro_rules! reg {
+        ($id:expr, |$d:ident, $ctx:ident, $payload:ident| $body:expr) => {{
+            let d = deps.clone();
+            rt.register_rpc(
+                $id,
+                Arc::new(move |$ctx: &CallContext, $payload: Json| {
+                    let $d = &d;
+                    $body
+                }),
+            );
+        }};
+    }
+
+    // --- crew / party ---
+    reg!("AwsN_CreateCrew", |d, ctx, payload| {
+        let name = str_field(&payload, "name");
+        Ok(serde_json::json!({"crew_id": d.core.create_group(&name, &ctx.user_id)}))
+    });
+    reg!("AwsN_CreateCrewRpc", |d, ctx, payload| {
+        let name = str_field(&payload, "name");
+        Ok(serde_json::json!({"crew_id": d.core.create_group(&name, &ctx.user_id)}))
+    });
+    reg!("AwsN_CreateCrewRpcReceaved", |d, ctx, payload| {
+        let name = str_field(&payload, "name");
+        Ok(serde_json::json!({"crew_id": d.core.create_group(&name, &ctx.user_id)}))
+    });
+    reg!("AwsN_JoinCrew", |d, ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        Ok(serde_json::json!({"ok": d.core.join_group(&crew, &ctx.user_id)}))
+    });
+    reg!("AwsN_LeaveCrew", |d, ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        Ok(serde_json::json!({"ok": d.core.leave_group(&crew, &ctx.user_id)}))
+    });
+    reg!("AwsN_DestroyCrew", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        Ok(serde_json::json!({"ok": d.core.delete_group(&crew)}))
+    });
+    reg!("AwsN_UpdateCrew", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        let name = str_field(&payload, "name");
+        Ok(serde_json::json!({"ok": d.core.update_group(&crew, &name)}))
+    });
+    reg!("AwsN_KickCrewMember", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        let user = str_field(&payload, "user");
+        Ok(serde_json::json!({"ok": d.core.kick_group_member(&crew, &user)}))
+    });
+    reg!("AwsN_CrewSearchbyName", |d, _ctx, payload| {
+        let name = str_field(&payload, "name");
+        let groups = d.core.search_groups(&name);
+        let crews: Vec<String> = groups.iter().map(|g| g.name.clone()).collect();
+        Ok(serde_json::json!({"crews": crews}))
+    });
+    reg!("AwsN_CrewSearchbySteamID", |d, _ctx, payload| {
+        let steam = str_field(&payload, "steam_id");
+        let member = format!("steam-{}", steam);
+        let groups = d.core.search_groups_by_member(&member);
+        let crews: Vec<String> = groups.iter().map(|g| g.name.clone()).collect();
+        Ok(serde_json::json!({"crews": crews}))
+    });
+    reg!("AwsN_CrewSearchbyUser", |d, _ctx, payload| {
+        let user = str_field(&payload, "user");
+        let groups = d.core.search_groups_by_member(&user);
+        let crews: Vec<String> = groups.iter().map(|g| g.name.clone()).collect();
+        Ok(serde_json::json!({"crews": crews}))
+    });
+    reg!("AwsN_CrewSearchFriend", |d, ctx, _payload| {
+        let mut crews = Vec::new();
+        for friend in d.core.list_friends(&ctx.user_id) {
+            for g in d.core.user_groups(&friend) {
+                crews.push(g.name);
+            }
+        }
+        Ok(serde_json::json!({"crews": crews}))
+    });
+    reg!("AwsN_CrewSearchFriendHasCrew", |d, ctx, _payload| {
+        let mut has = false;
+        let mut crews = Vec::new();
+        for friend in d.core.list_friends(&ctx.user_id) {
+            for g in d.core.user_groups(&friend) {
+                has = true;
+                crews.push(g.name);
+            }
+        }
+        Ok(serde_json::json!({"has_crew": has, "crews": crews}))
+    });
+    reg!("AwsN_CrewSearchMyGroups", |d, ctx, _payload| {
+        let groups = d.core.user_groups(&ctx.user_id);
+        let crews: Vec<String> = groups.iter().map(|g| g.name.clone()).collect();
+        Ok(serde_json::json!({"crews": crews}))
+    });
+    reg!("AwsN_GetCrewMeta", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        Ok(serde_json::json!({"meta": d.storage.list(&crew, "crew_meta")}))
+    });
+    reg!("AwsN_GetCrewMetaReturn", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        let key = str_field(&payload, "key");
+        match d.storage.read(&crew, "crew_meta", &key) {
+            Some(obj) => Ok(serde_json::json!({"meta": obj.value})),
+            None => Err(err("crew meta not found")),
+        }
+    });
+    reg!("AwsN_UpdateCrewMeta", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        let key = str_field(&payload, "key");
+        d.storage.write(&crew, "crew_meta", &key, payload.get("value").cloned().unwrap_or(Json::Null));
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_UpdateCrewMetaArray", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        for entry in payload.get("meta").and_then(|m| m.as_array()).cloned().unwrap_or_default() {
+            let key = str_field(&entry, "key");
+            d.storage.write(&crew, "crew_meta", &key, entry.get("value").cloned().unwrap_or(Json::Null));
+        }
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_UpdateCrewMetaArrayTravelToMatch", |d, _ctx, payload| {
+        let crew = str_field(&payload, "crew_id");
+        for entry in payload.get("meta").and_then(|m| m.as_array()).cloned().unwrap_or_default() {
+            let key = str_field(&entry, "key");
+            d.storage.write(&crew, "crew_meta", &key, entry.get("value").cloned().unwrap_or(Json::Null));
+        }
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_SendCrewChat", |d, ctx, payload| {
+        let channel = str_field(&payload, "crew_id");
+        let content = str_field(&payload, "content");
+        d.core.send_channel(&channel, &ctx.user_id, &content);
+        Ok(serde_json::json!({"ok": true}))
+    });
+
+    // --- matchmaking ---
+    reg!("AwsN_NakStartMM", |d, ctx, payload| {
+        d.mm.enqueue(&ctx.user_id, mode_of(&payload));
+        Ok(serde_json::json!({"queued": true, "queue_len": d.mm.queue_len()}))
+    });
+    reg!("AwsN_NakStartSoloMM", |d, ctx, payload| {
+        let id = d.mm.solo(&ctx.user_id, mode_of(&payload));
+        Ok(serde_json::json!({"match_id": id}))
+    });
+    reg!("AwsN_CancelMM", |d, ctx, _payload| {
+        Ok(serde_json::json!({"cancelled": d.mm.cancel(&ctx.user_id)}))
+    });
+    reg!("AwsN_SetActiveMMRegion", |d, _ctx, payload| {
+        d.mm.set_region(&str_field(&payload, "region"));
+        Ok(serde_json::json!({"ok": true}))
+    });
+
+    // --- friends / groups ---
+    reg!("AwsN_ListFriends", |d, ctx, _payload| {
+        Ok(serde_json::json!({"friends": d.core.list_friends(&ctx.user_id)}))
+    });
+    reg!("AwsN_GetGroupInfo", |d, _ctx, payload| {
+        let group = str_field(&payload, "group");
+        match d.core.get_group(&group) {
+            Some(g) => Ok(serde_json::json!({"group": g})),
+            None => Err(err("group not found")),
+        }
+    });
+    reg!("AwsN_GetAllFriendsGroups", |d, ctx, _payload| {
+        let mut groups = Vec::new();
+        for friend in d.core.list_friends(&ctx.user_id) {
+            for g in d.core.user_groups(&friend) {
+                groups.push(g);
+            }
+        }
+        Ok(serde_json::json!({"groups": groups}))
+    });
+
+    // --- notifications / mailbox ---
+    reg!("AwsN_GetNotifications", |d, ctx, _payload| {
+        Ok(serde_json::json!({"notifications": d.core.list_notifications(&ctx.user_id)}))
+    });
+    reg!("AwsN_DeleteNofications", |d, ctx, _payload| {
+        Ok(serde_json::json!({"deleted": d.core.delete_notifications(&ctx.user_id)}))
+    });
+    reg!("AwsN_GetMailBoxItems", |d, ctx, _payload| {
+        Ok(serde_json::json!({"items": d.storage.list(&ctx.user_id, "mailbox")}))
+    });
+    reg!("AwsN_removeMailboxitem", |d, ctx, payload| {
+        let key = str_field(&payload, "key");
+        Ok(serde_json::json!({"ok": d.storage.delete(&ctx.user_id, "mailbox", &key)}))
+    });
+
+    // --- leaderboards ---
+    reg!("AwsN_ListLeaderBoard", |d, _ctx, payload| {
+        let board = str_field(&payload, "board");
+        let n = payload.get("n").and_then(|v| v.as_u64()).unwrap_or(10) as usize;
+        Ok(serde_json::json!({"records": d.core.leaderboard_top(&board, n)}))
+    });
+    reg!("AwsN_ListLeaderBoardAroundUser", |d, ctx, payload| {
+        let board = str_field(&payload, "board");
+        let n = payload.get("n").and_then(|v| v.as_u64()).unwrap_or(5) as usize;
+        Ok(serde_json::json!({"records": d.core.leaderboard_around(&board, &ctx.user_id, n)}))
+    });
+    reg!("AwsN_WriteLeaderBoard", |d, ctx, payload| {
+        let board = str_field(&payload, "board");
+        let score = payload.get("score").and_then(|v| v.as_i64()).unwrap_or(0);
+        d.core.submit_score(&board, &ctx.user_id, score, payload.get("metadata").cloned().unwrap_or(Json::Null));
+        Ok(serde_json::json!({"ok": true}))
+    });
+
+    // --- player meta / stats ---
+    reg!("AwsN_GetMetaStats", |d, ctx, _payload| {
+        Ok(serde_json::json!({"stats": d.storage.list(&ctx.user_id, "meta_stats")}))
+    });
+    reg!("AwsN_SetMetaStat", |d, ctx, payload| {
+        let key = str_field(&payload, "key");
+        d.storage.write(&ctx.user_id, "meta_stats", &key, payload.get("value").cloned().unwrap_or(Json::Null));
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_SetMetaStatString", |d, ctx, payload| {
+        let key = str_field(&payload, "key");
+        d.storage.write(&ctx.user_id, "meta_stats", &key, serde_json::json!(str_field(&payload, "value")));
+        Ok(serde_json::json!({"ok": true}))
+    });
+    reg!("AwsN_IncrementMetaStat", |d, ctx, payload| {
+        let key = str_field(&payload, "key");
+        let delta = payload.get("delta").and_then(|v| v.as_i64()).unwrap_or(1);
+        let current = d
+            .storage
+            .read(&ctx.user_id, "meta_stats", &key)
+            .and_then(|o| o.value.as_i64())
+            .unwrap_or(0);
+        d.storage.write(&ctx.user_id, "meta_stats", &key, serde_json::json!(current + delta));
+        Ok(serde_json::json!({"value": current + delta}))
+    });
+    reg!("AwsN_IncrementMetaStatArray", |d, ctx, payload| {
+        for entry in payload.get("stats").and_then(|m| m.as_array()).cloned().unwrap_or_default() {
+            let key = str_field(&entry, "key");
+            let delta = entry.get("delta").and_then(|v| v.as_i64()).unwrap_or(1);
+            let current = d
+                .storage
+                .read(&ctx.user_id, "meta_stats", &key)
+                .and_then(|o| o.value.as_i64())
+                .unwrap_or(0);
+            d.storage.write(&ctx.user_id, "meta_stats", &key, serde_json::json!(current + delta));
+        }
+        Ok(serde_json::json!({"ok": true}))
+    });
+
+    // --- player campaign / gifts / notices (storage-backed) ---
+    reg!("AwsN_GetplayerCampaign", |d, ctx, _payload| {
+        Ok(serde_json::json!({"campaign": d.storage.list(&ctx.user_id, "campaign")}))
+    });
+    reg!("AwsN_GetplayerGifts", |d, ctx, _payload| {
+        Ok(serde_json::json!({"gifts": d.storage.list(&ctx.user_id, "gifts")}))
+    });
+    reg!("AwsN_GetplayerGiftsMega", |d, ctx, _payload| {
+        Ok(serde_json::json!({"gifts": d.storage.list(&ctx.user_id, "gifts_mega")}))
+    });
+    reg!("AwsN_GetplayerNotice", |d, ctx, _payload| {
+        Ok(serde_json::json!({"notices": d.storage.list(&ctx.user_id, "notices")}))
+    });
+
+    // --- shop ---
+    reg!("AwsN_GetServerTimeShop", |_d, _ctx, _payload| {
+        let millis = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        Ok(serde_json::json!({"time": millis}))
+    });
+
+    // --- account / version / status ---
+    reg!("AwsN_GetAccount", |d, ctx, _payload| {
+        match d.auth.get_user(&ctx.user_id) {
+            Ok(account) => Ok(serde_json::json!({"account": account})),
+            Err(_) => Err(err("account not found")),
+        }
+    });
+    reg!("AwsN_GetVersion", |d, _ctx, _payload| {
+        Ok(serde_json::json!({
+            "version": env!("CARGO_PKG_VERSION"),
+            "server": d.server_name,
+        }))
+    });
+    reg!("AwsN_SetStatus", |d, ctx, payload| {
+        d.router.set_status(&ctx.user_id, &str_field(&payload, "status"));
+        Ok(serde_json::json!({"ok": true}))
+    });
+
+    // --- rpc / json plumbing ---
+    reg!("AwsN_NakRPC", |d, ctx, payload| {
+        let id = str_field(&payload, "id");
+        d.runtime.execute_rpc(ctx, &id, payload.get("payload").cloned().unwrap_or(Json::Null))
+    });
+    reg!("AwsN_GetJsonPropFromString", |_d, _ctx, payload| {
+        let text = str_field(&payload, "json");
+        let prop = str_field(&payload, "prop");
+        match serde_json::from_str::<Json>(&text) {
+            Ok(value) => Ok(serde_json::json!({"value": value.get(&prop).cloned().unwrap_or(Json::Null)})),
+            Err(e) => Err(err(&format!("bad json: {}", e))),
+        }
+    });
+    reg!("AwsN_SetJsonPropMakeString", |_d, _ctx, payload| {
+        let text = str_field(&payload, "json");
+        let prop = str_field(&payload, "prop");
+        let mut value: Json = serde_json::from_str(&text).unwrap_or_else(|_| Json::Object(serde_json::Map::new()));
+        if let Json::Object(map) = &mut value {
+            map.insert(prop, payload.get("value").cloned().unwrap_or(Json::Null));
+        }
+        Ok(serde_json::json!({"json": value.to_string()}))
+    });
+    reg!("AwsN_SetJsonPropArrayMakeString", |_d, _ctx, payload| {
+        let text = str_field(&payload, "json");
+        let prop = str_field(&payload, "prop");
+        let mut value: Json = serde_json::from_str(&text).unwrap_or_else(|_| Json::Object(serde_json::Map::new()));
+        if let Json::Object(map) = &mut value {
+            map.insert(prop, payload.get("values").cloned().unwrap_or(Json::Array(Vec::new())));
+        }
+        Ok(serde_json::json!({"json": value.to_string()}))
+    });
+}
+
+/// Ops deliberately NOT registered yet, and what blocks each. The runtime
+/// answers these with its code-5 miss until the blocking workstream lands.
+///
+/// - `AwsN_AttemptedToJoinCrew`, `AwsN_SetCrewMyLook`, `AwsN_PollCrewInfo`,
+///   `AwsN_StartPollCrewInfo`, `AwsN_StopPollCrewInfo`, `AwsN_CreateParty`,
+///   `AwsN_LeaveParty`, `AwsN_JoingCrewChat`, `AwsN_LeaveCrewChat`
+///   → party / crew-chat realtime flow (workstream: proper party/raid).
+/// - `AwsN_RaiderMatchmade` → raid hosting (headless UE raid) workstream.
+/// - `AwsN_AddFriendToGroup` → semantics need the decomp audit to confirm
+///   (add-friend-to-group vs add-group-user).
+/// - `AwsN_MailboxReturned` → mailbox delivery flow (server pushes, not RPC).
+/// - tournaments (6) → tournament store (scheduled leaderboards) not ported yet.
+/// - twitch (4) + `AwsN_IsTwichCampaignActive` → Twitch integration workstream.
+/// - `AwsN_BeenKicked`, `AwsN_ReportCheater` → kick/ban registry + reporting
+///   flow (server-side moderation) not ported yet.
+pub const UNREGISTERED_BLOCKED: [&str; 27] = [
+    "AwsN_AttemptedToJoinCrew",
+    "AwsN_SetCrewMyLook",
+    "AwsN_JoingCrewChat",
+    "AwsN_LeaveCrewChat",
+    "AwsN_PollCrewInfo",
+    "AwsN_StartPollCrewInfo",
+    "AwsN_StopPollCrewInfo",
+    "AwsN_CreateParty",
+    "AwsN_LeaveParty",
+    "AwsN_RaiderMatchmade",
+    "AwsN_AddFriendToGroup",
+    "AwsN_MailboxReturned",
+    "AwsN_ListTournaments",
+    "AwsN_JoinTournament",
+    "AwsN_WriteTournament",
+    "AwsN_GetTournamentAdminItems",
+    "AwsN_listTournamentRecords",
+    "AwsN_listTournamentRecordsAroundOwner",
+    "AwsN_IsTwichCampaignActive",
+    "AwsN_CheckClaimEntitlements",
+    "AwsN_TestCheckEntitlements",
+    "AwsN_CheckTwitchToken",
+    "AwsN_HasTwitchPaired",
+    "AwsN_GetTwitchPairedDisplayName",
+    "AwsN_DisconnectTwitchFromGame",
+    "AwsN_BeenKicked",
+    "AwsN_ReportCheater",
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::Config;
+    use crate::Server;
+    use std::sync::Arc;
+
+    fn booted() -> Arc<Server> {
+        let server = Arc::new(Server::boot(Config::default()));
+        register_all(&server);
+        server
+    }
+
+    #[test]
+    fn all_78_names_present_no_duplicates_typos_included() {
+        let mut sorted = GAME_RPCS.to_vec();
+        sorted.sort();
+        let unique: Vec<&str> = sorted.iter().copied().collect::<std::collections::HashSet<&str>>().into_iter().collect();
+        assert_eq!(GAME_RPCS.len(), 78);
+        assert_eq!(unique.len(), 78);
+        assert!(GAME_RPCS.contains(&"AwsN_CreateCrewRpcReceaved"));
+        assert!(GAME_RPCS.contains(&"AwsN_JoingCrewChat"));
+        assert!(GAME_RPCS.contains(&"AwsN_DeleteNofications"));
+        assert!(GAME_RPCS.contains(&"AwsN_IsTwichCampaignActive"));
+        assert!(GAME_RPCS.contains(&"AwsN_GetplayerGifts"));
+        assert!(GAME_RPCS.contains(&"AwsN_listTournamentRecords"));
+    }
+
+    #[test]
+    fn crew_and_leaderboard_round_trip() {
+        let server = booted();
+        let ctx = CallContext::for_user("steam-7656", "Zero");
+        let out = server
+            .runtime
+            .execute_rpc(&ctx, "AwsN_CreateCrew", serde_json::json!({"name": "raven squad"}))
+            .unwrap();
+        let crew = out.get("crew_id").and_then(|v| v.as_str()).unwrap().to_string();
+        let ctx2 = CallContext::for_user("steam-7657", "Buddy");
+        server.runtime.execute_rpc(&ctx2, "AwsN_JoinCrew", serde_json::json!({"crew_id": crew})).unwrap();
+        let my = server.runtime.execute_rpc(&ctx, "AwsN_CrewSearchMyGroups", serde_json::json!({})).unwrap();
+        assert_eq!(my["crews"][0], "raven squad");
+
+        server
+            .runtime
+            .execute_rpc(&ctx, "AwsN_WriteLeaderBoard", serde_json::json!({"board": "kills", "score": 10}))
+            .unwrap();
+        let top = server
+            .runtime
+            .execute_rpc(&ctx, "AwsN_ListLeaderBoard", serde_json::json!({"board": "kills", "n": 5}))
+            .unwrap();
+        assert_eq!(top["records"][0]["score"], 10);
+    }
+
+    #[test]
+    fn nakrpc_passthrough_and_json_props() {
+        let server = booted();
+        let ctx = CallContext::anonymous();
+        let out = server
+            .runtime
+            .execute_rpc(
+                &ctx,
+                "AwsN_NakRPC",
+                serde_json::json!({"id": "healthcheck_rpc", "payload": {}}),
+            )
+            .unwrap();
+        // execute_rpc returns the handler result verbatim; the HTTP layer adds
+        // Nakama's {"payload": ...} REST wrapper.
+        assert_eq!(out["status"], "ok");
+
+        let prop = server
+            .runtime
+            .execute_rpc(
+                &ctx,
+                "AwsN_GetJsonPropFromString",
+                serde_json::json!({"json": "{\"a\": 5}", "prop": "a"}),
+            )
+            .unwrap();
+        assert_eq!(prop["value"], 5);
+    }
+
+    #[test]
+    fn literal_rpcs_dispatch() {
+        let server = booted();
+        let ctx = CallContext::anonymous();
+        for name in LITERAL_RPCS {
+            let out = server.runtime.execute_rpc(&ctx, name, serde_json::json!({})).unwrap();
+            assert!(out.is_object(), "{} returned non-object", name);
+        }
+    }
+
+    #[test]
+    fn unregistered_ops_miss_with_code_5() {
+        let server = booted();
+        let ctx = CallContext::anonymous();
+        let err = server
+            .runtime
+            .execute_rpc(&ctx, "AwsN_CreateParty", serde_json::json!({}))
+            .unwrap_err();
+        assert_eq!(err.code, 5);
+        // every blocked name is also in the 78
+        for name in UNREGISTERED_BLOCKED {
+            assert!(GAME_RPCS.contains(&name), "{} missing from GAME_RPCS", name);
+        }
+    }
+}

@@ -106,6 +106,50 @@ impl CoreService {
     pub fn list_groups(&self) -> Vec<Group> {
         self.state.lock().unwrap().groups.values().cloned().collect()
     }
+    pub fn get_group(&self, group: &str) -> Option<Group> {
+        self.state.lock().unwrap().groups.get(group).cloned()
+    }
+    pub fn delete_group(&self, group: &str) -> bool {
+        self.state.lock().unwrap().groups.remove(group).is_some()
+    }
+    pub fn update_group(&self, group: &str, name: &str) -> bool {
+        match self.state.lock().unwrap().groups.get_mut(group) {
+            Some(g) => {
+                g.name = name.to_string();
+                true
+            }
+            None => false,
+        }
+    }
+    pub fn kick_group_member(&self, group: &str, user: &str) -> bool {
+        match self.state.lock().unwrap().groups.get_mut(group) {
+            Some(g) => g.members.remove(user),
+            None => false,
+        }
+    }
+    pub fn user_groups(&self, user: &str) -> Vec<Group> {
+        self.state
+            .lock()
+            .unwrap()
+            .groups
+            .values()
+            .filter(|g| g.members.contains(user))
+            .cloned()
+            .collect()
+    }
+    pub fn search_groups(&self, name_contains: &str) -> Vec<Group> {
+        self.state
+            .lock()
+            .unwrap()
+            .groups
+            .values()
+            .filter(|g| g.name.to_lowercase().contains(&name_contains.to_lowercase()))
+            .cloned()
+            .collect()
+    }
+    pub fn search_groups_by_member(&self, user: &str) -> Vec<Group> {
+        self.user_groups(user)
+    }
     pub fn join_group(&self, group: &str, user: &str) -> bool {
         match self.state.lock().unwrap().groups.get_mut(group) {
             Some(g) => {
@@ -174,6 +218,25 @@ impl CoreService {
             .push(Notification { id, subject: subject.to_string(), content: content.to_string(), read: false });
         id
     }
+    /// Drop every notification for a user; returns how many were removed.
+    pub fn delete_notifications(&self, user: &str) -> usize {
+        let mut s = self.state.lock().unwrap();
+        s.notifications.remove(user).map(|v| v.len()).unwrap_or(0)
+    }
+
+    /// The `n` records around `user`'s rank (inclusive), for the game's
+    /// "leaderboard around me" view.
+    pub fn leaderboard_around(&self, board: &str, user: &str, n: usize) -> Vec<LeaderboardRecord> {
+        let top = self.leaderboard_top(board, usize::MAX);
+        let idx = match top.iter().position(|r| r.user_id == user) {
+            Some(i) => i,
+            None => return Vec::new(),
+        };
+        let start = idx.saturating_sub(n);
+        let end = (idx + n + 1).min(top.len());
+        top[start..end].to_vec()
+    }
+
     pub fn list_notifications(&self, user: &str) -> Vec<Notification> {
         self.state
             .lock()

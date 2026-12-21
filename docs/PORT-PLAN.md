@@ -53,5 +53,19 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   realtime websocket gateway on the same port (RFC 6455 handshake verified against the RFC's
   own vector, frame codec, session loop routing envelopes through the message router, live
   integration test over real TCP).
-- **In progress:** game integration (78 `AwsN_*` RPCs, Steam auth, pvenet redirect, ports).
+- **Game RPC registry landed** (nakama-server `game_rpc`): all 78 `AwsN_*` ops with exact names
+  from the slice2 spec (typos preserved: `CreateCrewRpcReceaved`, `JoingCrewChat`,
+  `DeleteNofications`, `IsTwichCampaignActive`, lowercase-p `Getplayer*`, lowercase-l
+  `listTournamentRecords*`). 51 handlers wired to ported services (crew/groups incl. search
+  family + crew_meta storage, matchmaking incl. solo/cancel/region, friends, notifications +
+  mailbox, leaderboards incl. around-user, meta stats, player collections, NakRPC passthrough,
+  JSON-prop plumbing). 27 ops deliberately unregistered with documented blockers (party/poll 9,
+  RaiderMatchmade, AddFriendToGroup, MailboxReturned, tournaments 6, twitch 5, entitlements 2,
+  BeenKicked/ReportCheater) — truthful code-5 misses instead of fake successes. Startup logs
+  registry coverage ("78 known ops, 51 registered, 27 blocked"). Verified live over HTTP:
+  auth → create crew → search by name/steam-id round trip, leaderboard write/read, NakRPC
+  passthrough, blocked-op miss. `nakama-auth` now prefixes provider ids idempotently so the
+  `steam-<steamid>` convention used by crew lookups holds for both raw and pre-prefixed ids.
+- **In progress:** game integration remainder — real Steam ticket verification on
+  `/v2/account/steam`, pvenet redirect confirmation, configurable-port sweep.
 - **Next:** console UI + editions.

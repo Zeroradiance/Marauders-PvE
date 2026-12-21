@@ -2,10 +2,11 @@
 //!
 //! Boots every ported subsystem (auth, storage, core, realtime, match, runtime,
 //! console) into one `Server`, seeds the console admin from config, registers
-//! the builtin RPCs the client already calls, and runs until shutdown fires.
-//! The socket/HTTP listeners land on top of this wiring next. See docs/PORT-PLAN.md.
+//! the builtin + game RPCs the client calls, serves them over the HTTP/websocket
+//! client port, and runs until shutdown fires. See docs/PORT-PLAN.md.
 
 mod config;
+mod game_rpc;
 mod http;
 mod logger;
 mod metrics;
@@ -87,6 +88,13 @@ impl Server {
             console,
         };
         server.register_builtin_rpcs();
+        game_rpc::register_all(&server);
+        server.log.info(&format!(
+            "game RPC registry: {} known ops, {} registered, {} blocked pending workstreams",
+            game_rpc::GAME_RPCS.len(),
+            game_rpc::GAME_RPCS.len() - game_rpc::UNREGISTERED_BLOCKED.len(),
+            game_rpc::UNREGISTERED_BLOCKED.len(),
+        ));
         metrics.inc("server_started");
         let m = metrics.clone();
         shutdown.on_shutdown(Arc::new(move || {
@@ -95,17 +103,17 @@ impl Server {
         server
     }
 
-    /// The two literal RPCs the client calls verbatim; real handlers for the
-    /// game's 78 `AwsN_*` RPCs land with the game-integration phase.
+    /// The two literal RPCs the client calls verbatim (names from the exe's
+    /// dispatch table); see game_rpc::LITERAL_RPCS.
     fn register_builtin_rpcs(&self) {
-        self.runtime.register_rpc(
-            "healthcheck_rpc",
-            Arc::new(|_ctx, _payload| Ok(serde_json::json!({"status": "ok"}))),
-        );
-        self.runtime.register_rpc(
-            "masterstartfunction",
-            Arc::new(|_ctx, _payload| Ok(serde_json::json!({"started": true}))),
-        );
+        for name in game_rpc::LITERAL_RPCS {
+            let resp = match name {
+                "healthcheck_rpc" => serde_json::json!({"status": "ok"}),
+                _ => serde_json::json!({"started": true}),
+            };
+            self.runtime
+                .register_rpc(name, Arc::new(move |_ctx, _payload| Ok(resp.clone())));
+        }
     }
 }
 

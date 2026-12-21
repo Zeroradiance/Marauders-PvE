@@ -132,6 +132,13 @@ impl MessageRouter {
         out
     }
 
+    /// Set a user's presence status (game's SetStatus RPC rides on this).
+    pub fn set_status(&self, user: &str, status: &str) {
+        let mut p = self.presence.lock().unwrap();
+        p.set_online(user, true);
+        p.set_status(user, status);
+    }
+
     pub fn channel_log(&self, channel: &str) -> Vec<Envelope> {
         self.log.lock().unwrap().iter().filter(|e| {
             e.payload.as_ref().and_then(|p| p.get("channel")).and_then(|c| c.as_str()) == Some(channel)

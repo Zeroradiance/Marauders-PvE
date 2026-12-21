@@ -79,7 +79,15 @@ impl AuthService {
         match provider {
             Provider::Custom | Provider::Device | Provider::Steam | Provider::Email => {}
         }
-        let user_id = format!("{}-{}", provider.as_str(), id);
+        // Idempotent prefixing: ids may arrive already provider-prefixed
+        // (crew lookups expect the "steam-<steamid>" convention), and must not
+        // double up.
+        let prefix = format!("{}-", provider.as_str());
+        let user_id = if id.starts_with(&prefix) {
+            id.to_string()
+        } else {
+            format!("{}{}", prefix, id)
+        };
         // Nakama creates the account on first authenticate and keeps it after.
         let mut accounts = self.accounts.lock().unwrap();
         let account = accounts.entry(user_id.clone()).or_insert_with(|| Account {
@@ -212,6 +220,17 @@ mod tests {
         assert!(auth.get_user(&s.user_id).is_ok());
         let s2 = auth.authenticate(Provider::Steam, "7656", None).unwrap();
         assert_eq!(s2.username, "Zero");
+        assert_eq!(auth.list_users().len(), 1);
+    }
+
+    #[test]
+    fn provider_prefix_is_idempotent() {
+        let auth = AuthService::new();
+        let raw = auth.authenticate(Provider::Steam, "7656", Some("Zero")).unwrap();
+        let prefixed = auth.authenticate(Provider::Steam, "steam-7656", None).unwrap();
+        assert_eq!(raw.user_id, "steam-7656");
+        assert_eq!(prefixed.user_id, raw.user_id);
+        assert_eq!(prefixed.username, "Zero");
         assert_eq!(auth.list_users().len(), 1);
     }
 

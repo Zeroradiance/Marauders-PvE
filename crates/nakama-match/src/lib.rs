@@ -111,6 +111,7 @@ pub struct QueueEntry {
 #[derive(Default)]
 struct MatchmakerState {
     queue: Vec<QueueEntry>,
+    region: Option<String>,
 }
 
 /// Matchmaker: queues players and pairs them into matches when the queue is big
@@ -128,6 +129,30 @@ impl Matchmaker {
 
     pub fn enqueue(&self, user: &str, mode: MatchMode) {
         self.state.lock().unwrap().queue.push(QueueEntry { user: user.to_string(), mode });
+    }
+
+    /// Drop a user from the queue (game's cancel-MM); returns true if they were queued.
+    pub fn cancel(&self, user: &str) -> bool {
+        let mut s = self.state.lock().unwrap();
+        let had = s.queue.iter().any(|e| e.user == user);
+        s.queue.retain(|e| e.user != user);
+        had
+    }
+
+    /// Solo queue: form a one-player match immediately (game's solo-MM).
+    pub fn solo(&self, user: &str, mode: MatchMode) -> String {
+        let id = self.registry.create(mode, 1);
+        self.registry.join(&id, user);
+        id
+    }
+
+    /// Active matchmaking region (game's SetActiveMMRegion); server-wide.
+    pub fn set_region(&self, region: &str) {
+        self.state.lock().unwrap().region = Some(region.to_string());
+    }
+
+    pub fn region(&self) -> Option<String> {
+        self.state.lock().unwrap().region.clone()
     }
 
     /// Try to form a match from the queue. `min_players` is the threshold.
