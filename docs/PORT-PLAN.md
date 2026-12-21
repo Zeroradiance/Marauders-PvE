@@ -48,5 +48,8 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   `nakama-console` (console login, token-guarded user/group/storage admin, settings, audit);
   `nakama-server` wiring (config/logger/metrics/shutdown; binary boots every service, seeds
   console admin, registers the builtin RPCs). All compiling, tests green.
-- **In progress:** socket listeners (HTTP API + realtime websocket) on top of the server wiring.
+  HTTP listener on the client port (`/v2/account/{provider}`, `/v2/rpc/{id}`, health) —
+  smoke-tested live: auth issues a real session, RPC dispatches by token, misses get code 5.
+- **In progress:** realtime websocket upgrade on the same client port (RFC 6455 handshake +
+  frame codec onto the message router).
 - **Next:** game integration (78 `AwsN_*` RPCs, Steam auth, pvenet redirect, ports), then console UI + editions.

@@ -6,6 +6,7 @@
 //! The socket/HTTP listeners land on top of this wiring next. See docs/PORT-PLAN.md.
 
 mod config;
+mod http;
 mod logger;
 mod metrics;
 mod shutdown;
@@ -109,16 +110,25 @@ impl Server {
 
 fn main() {
     let config = Config::from_env();
-    let server = Server::boot(config);
+    let server = Arc::new(Server::boot(config));
     server.log.info(&format!(
-        "{} booted ({} edition): socket port {} / http port {} — both selectable via MARAUDERS_SOCKET_PORT / MARAUDERS_HTTP_PORT",
+        "{} booted ({} edition): client port {} / console port {} — selectable via MARAUDERS_SOCKET_PORT / MARAUDERS_CONSOLE_PORT",
         server.config.name,
         match server.config.edition {
             Edition::Lite => "lite",
             Edition::Full => "full",
         },
         server.config.socket_port,
-        server.config.http_port,
+        server.config.console_port,
+    ));
+
+    if let Err(e) = http::spawn(server.clone(), server.config.socket_port) {
+        server.log.error(&format!("cannot bind client port: {} (set MARAUDERS_SOCKET_PORT)", e));
+        return;
+    }
+    server.log.info(&format!(
+        "console port {} reserved for the admin UI (full edition)",
+        server.config.console_port
     ));
 
     // Run until shutdown fires. The socket listeners (next step) will also

@@ -33,10 +33,11 @@ impl Default for DatabaseConfig {
 pub struct Config {
     pub name: String,
     pub log_level: String,
-    /// Realtime socket port (the game's pvenet redirect target). Selectable.
+    /// Client port: HTTP API + realtime websocket on one port (mirrors Nakama's
+    /// SocketConfig.Port, default 7350 — the game's pvenet redirect target). Selectable.
     pub socket_port: u16,
-    /// HTTP API port. Selectable.
-    pub http_port: u16,
+    /// Embedded console (admin) port (mirrors Nakama's console port, default 7351). Selectable.
+    pub console_port: u16,
     /// Console (admin) credentials — seeded at boot. Selectable.
     pub console_user: String,
     pub console_password: String,
@@ -50,7 +51,7 @@ impl Default for Config {
             name: "marauders-nakama".to_string(),
             log_level: "info".to_string(),
             socket_port: 7350,
-            http_port: 7349,
+            console_port: 7351,
             console_user: "admin".to_string(),
             console_password: String::new(),
             edition: Edition::Lite,
@@ -77,7 +78,7 @@ impl Config {
         cfg.name = env_str("MARAUDERS_NAME", &cfg.name);
         cfg.log_level = env_str("MARAUDERS_LOG_LEVEL", &cfg.log_level);
         cfg.socket_port = env_u16("MARAUDERS_SOCKET_PORT", cfg.socket_port);
-        cfg.http_port = env_u16("MARAUDERS_HTTP_PORT", cfg.http_port);
+        cfg.console_port = env_u16("MARAUDERS_CONSOLE_PORT", cfg.console_port);
         cfg.console_user = env_str("MARAUDERS_CONSOLE_USER", &cfg.console_user);
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
@@ -97,7 +98,7 @@ mod tests {
     fn defaults_are_selectable_not_forced() {
         let cfg = Config::default();
         assert_eq!(cfg.socket_port, 7350);
-        assert_eq!(cfg.http_port, 7349);
+        assert_eq!(cfg.console_port, 7351);
         assert!(matches!(cfg.edition, Edition::Lite));
     }
 
@@ -105,14 +106,14 @@ mod tests {
     fn env_overrides_ports_and_edition() {
         // single test touches process env to avoid cross-test races
         std::env::set_var("MARAUDERS_SOCKET_PORT", "1234");
-        std::env::set_var("MARAUDERS_HTTP_PORT", "4321");
+        std::env::set_var("MARAUDERS_CONSOLE_PORT", "4321");
         std::env::set_var("MARAUDERS_EDITION", "full");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
-        assert_eq!(cfg.http_port, 4321);
+        assert_eq!(cfg.console_port, 4321);
         assert!(matches!(cfg.edition, Edition::Full));
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
-        std::env::remove_var("MARAUDERS_HTTP_PORT");
+        std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_EDITION");
     }
 }
