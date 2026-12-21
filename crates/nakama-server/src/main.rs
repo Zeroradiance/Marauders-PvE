@@ -6,6 +6,7 @@
 //! client port, and runs until shutdown fires. See docs/PORT-PLAN.md.
 
 mod config;
+mod console_http;
 mod game_rpc;
 mod http;
 mod logger;
@@ -153,10 +154,14 @@ fn main() {
             return;
         }
     }
-    server.log.info(&format!(
-        "console port {} reserved for the admin UI (full edition)",
-        server.config.console_port
-    ));
+    // Console bind failure is logged but not fatal — the game port is the
+    // critical listener.
+    if let Err(e) = console_http::spawn(server.clone(), server.config.console_port) {
+        server.log.error(&format!(
+            "cannot bind console port: {} (set MARAUDERS_CONSOLE_PORT)",
+            e
+        ));
+    }
 
     // Run until shutdown fires. The socket listeners (next step) will also
     // register handlers here so a listener thread unblocks on shutdown.

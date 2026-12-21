@@ -78,4 +78,10 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
 - **Game integration complete:** pvenet redirect confirmed (slice17/18 IAT rewrite sends
   `*.nakamacloud.io` → 127.0.0.1:7350, our default socket_port) and every port selectable via
   `MARAUDERS_*` env (config tests cover overrides).
-- **Next:** console UI + editions (lite embedded / full DB + dashboard + NAT punching + voice).
+- **Admin dashboard landed** (nakama-server `console_http`, console port): single self-contained
+  HTML page (inline CSS + vanilla JS, no external assets) over the nakama-console spine — login,
+  players (rename/delete), crews + members, storage browse/delete, settings get/set, audit trail.
+  Token-guarded (401 on auth failures), every admin call audited; live-tested over TCP and
+  render-checked with headless Chromium.
+- **In progress:** editions phase — embedded storage persistence for lite next, then NAT
+  punching, then the voice decision.

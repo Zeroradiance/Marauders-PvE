@@ -40,7 +40,7 @@ impl std::fmt::Display for ConsoleError {
 impl std::error::Error for ConsoleError {}
 
 /// One audited admin action.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct AuditEntry {
     pub admin: String,
     pub action: String,
