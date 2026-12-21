@@ -10,11 +10,13 @@ use std::sync::Arc;
 use nakama_auth::Provider;
 use nakama_runtime::CallContext;
 
-use crate::Server;
+use crate::{ws, Server};
 
 /// Bind the client port and serve connections on a thread until process exit.
-pub fn spawn(server: Arc<Server>, port: u16) -> std::io::Result<()> {
+/// Returns the bound port (pass 0 to let the OS pick, for tests).
+pub fn spawn(server: Arc<Server>, port: u16) -> std::io::Result<u16> {
     let listener = TcpListener::bind(("0.0.0.0", port))?;
+    let bound = listener.local_addr()?.port();
     server.log.info(&format!("client port (http api + websocket) listening on {}", listener.local_addr()?));
     std::thread::spawn(move || {
         for stream in listener.incoming() {
@@ -31,7 +33,7 @@ pub fn spawn(server: Arc<Server>, port: u16) -> std::io::Result<()> {
             }
         }
     });
-    Ok(())
+    Ok(bound)
 }
 
 struct Request {
@@ -130,6 +132,21 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     };
     server.metrics.inc("http_requests");
 
+    // websocket upgrade on the same client port (Nakama serves REST + WS from one port)
+    let upgrade = header(&req.headers, "upgrade").unwrap_or("").to_lowercase();
+    if upgrade == "websocket" {
+        let key = match header(&req.headers, "sec-websocket-key") {
+            Some(k) if !k.is_empty() => k.to_string(),
+            _ => {
+                respond(&mut stream, 400, r#"{"error":"missing sec-websocket-key"}"#);
+                return Ok(());
+            }
+        };
+        ws::write_handshake(&mut stream, &key)?;
+        let token = query_param(&req.query, "token");
+        return ws::handle_upgrade(stream, server, token);
+    }
+
     // status / health
     if req.method == "GET" && (req.path == "/" || req.path == "/health") {
         respond(&mut stream, 200, r#"{"status":"ok"}"#);
@@ -192,4 +209,66 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
 
     respond(&mut stream, 404, r#"{"error":"not found"}"#);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::Config;
+    use nakama_protocol::Envelope;
+    use std::io::{BufRead, Write};
+    use std::net::TcpStream;
+
+    /// Live test: real TCP connection, real RFC 6455 handshake, masked client
+    /// frame in, unmasked server frame out through the message router.
+    #[test]
+    fn websocket_upgrade_routes_channel_join() {
+        let server = Arc::new(Server::boot(Config::default()));
+        let port = spawn(server, 0).unwrap();
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+
+        let req = "GET /?token=none HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n";
+        stream.write_all(req.as_bytes()).unwrap();
+
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut status_line = String::new();
+        reader.read_line(&mut status_line).unwrap();
+        assert!(status_line.contains("101"), "handshake failed: {}", status_line);
+        loop {
+            let mut h = String::new();
+            reader.read_line(&mut h).unwrap();
+            if h.trim().is_empty() {
+                break;
+            }
+        }
+
+        // masked text frame: channel join on crew-1 (op 8)
+        let payload = serde_json::json!({"cid": "1", "code": 8, "payload": {"channel": "crew-1"}}).to_string();
+        let mask = [0x01, 0x02, 0x03, 0x04];
+        let mut frame = vec![0x81u8, 0x80 | (payload.len() as u8)];
+        frame.extend_from_slice(&mask);
+        for (i, b) in payload.as_bytes().iter().enumerate() {
+            frame.push(b ^ mask[i % 4]);
+        }
+        stream.write_all(&frame).unwrap();
+
+        // server answers with an unmasked text frame
+        let mut head = [0u8; 2];
+        reader.read_exact(&mut head).unwrap();
+        let mut len = (head[1] & 0x7f) as usize;
+        if len == 126 {
+            let mut e = [0u8; 2];
+            reader.read_exact(&mut e).unwrap();
+            len = u16::from_be_bytes(e) as usize;
+        }
+        let mut body = vec![0u8; len];
+        reader.read_exact(&mut body).unwrap();
+        let env: Envelope = serde_json::from_slice(&body).unwrap();
+        assert_eq!(env.cid, "1");
+        assert_eq!(env.code, 1); // join ack
+        assert_eq!(
+            env.payload.as_ref().and_then(|p| p.get("joined")).and_then(|j| j.as_str()),
+            Some("crew-1")
+        );
+    }
 }

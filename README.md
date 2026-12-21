@@ -55,9 +55,9 @@ work lands as real fixes to things players report broken or missing.
 
 Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakama-auth`,
 `nakama-storage`, `nakama-core`, `nakama-realtime`, `nakama-match`, `nakama-runtime`,
-`nakama-console`, `nakama-server` wiring (boots every service + config/logger/metrics/shutdown).
-Next: socket listeners (HTTP + websocket), then game integration, then the console UI + editions.
-See `PORT-PLAN.md` §Status.
+`nakama-console`, `nakama-server` (boots every service + config/logger/metrics/shutdown, HTTP API + realtime
+websocket on the client port). Next: game integration (the 78 `AwsN_*` RPCs, Steam auth,
+pvenet redirect), then the console UI + editions. See `PORT-PLAN.md` §Status.
 
 ## Building
 

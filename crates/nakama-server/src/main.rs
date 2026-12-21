@@ -10,6 +10,7 @@ mod http;
 mod logger;
 mod metrics;
 mod shutdown;
+mod ws;
 
 use std::sync::Arc;
 
@@ -122,9 +123,12 @@ fn main() {
         server.config.console_port,
     ));
 
-    if let Err(e) = http::spawn(server.clone(), server.config.socket_port) {
-        server.log.error(&format!("cannot bind client port: {} (set MARAUDERS_SOCKET_PORT)", e));
-        return;
+    match http::spawn(server.clone(), server.config.socket_port) {
+        Ok(_) => {}
+        Err(e) => {
+            server.log.error(&format!("cannot bind client port: {} (set MARAUDERS_SOCKET_PORT)", e));
+            return;
+        }
     }
     server.log.info(&format!(
         "console port {} reserved for the admin UI (full edition)",
