@@ -23,11 +23,19 @@ will fail).
 
 ## 2. Get access to this folder
 
-Ask **Zeroradiance** to share the `Marauders-RE` folder with your Proton account
-(Proton Drive → share), or to send you the files directly. There is no anonymous
-access. Once you have access, either route works:
+The owner shares this folder one of two ways — check which you have:
 
-**rclone (recommended, resumable + verifiable):**
+**Public share link** (HeartCoded was given one on 2026-12-21): open it in a
+browser and download the files, keeping the subfolder structure. **rclone cannot
+use anonymous share links** — it needs account access — so for a public link the
+web download is the route. The 4.4 GB DB downloads fine through the browser; if
+the connection drops, just re-download.
+
+**Shared with your Proton account** (owner shares the folder to your account):
+test whether rclone sees it with `rclone lsd protondrive:` — the backend logs
+into your account and lists your Drive, so whether a folder shared *with* you
+appears depends on Proton/rclone support at the time. If it shows, rclone is the
+recommended route (resumable + verifiable):
 
 ```bash
 rclone config          # create a "protondrive" remote with your Proton account
@@ -35,8 +43,8 @@ rclone config          # create a "protondrive" remote with your Proton account
 rclone copy protondrive:Marauders-RE/ ./marauders-re/ --progress -P
 ```
 
-**Web:** open the shared folder in Proton Drive and download the files, keeping
-the subfolder structure.
+If rclone doesn't list it, fall back to the web download. Either way, the files
+themselves are identical — §3's checksums verify them regardless of route.
 
 ## 3. Place + verify the files
 
