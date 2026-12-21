@@ -17,6 +17,7 @@
 pub mod atoms;
 pub mod catalog;
 pub mod planner;
+pub mod session;
 pub mod world;
 
 use planner::{Executor, Plan, Planner, Step};
@@ -70,6 +71,16 @@ impl AiBrain {
                 self.desired.clear(id);
             }
         }
+    }
+
+    /// Reset to a pristine brain state — the exe's `ResetWorldState` mutator
+    /// (slice23 §7.1), used when a bot respawns.
+    pub fn reset(&mut self) {
+        self.current.reset();
+        self.desired.reset();
+        self.executor = Executor::default();
+        self.plan = Plan::default();
+        self.planned_at = 0;
     }
 
     /// One brain tick: replan when the desired state went dirty since the

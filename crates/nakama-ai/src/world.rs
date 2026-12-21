@@ -81,6 +81,15 @@ impl WorldState {
         self.version
     }
 
+    /// Clear all atoms in place, bumping the version so the dirty check
+    /// replans — the exe's `ResetWorldState` mutator (slice23 §7.1).
+    pub fn reset(&mut self) {
+        for w in self.bits.iter_mut() {
+            *w = 0;
+        }
+        self.version += 1;
+    }
+
     /// Serialize set bits grouped into consecutive runs — the game's twin
     /// serializer walks words and emits one entry per run.
     pub fn runs(&self) -> Vec<RunEntry> {

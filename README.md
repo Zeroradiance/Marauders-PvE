@@ -75,8 +75,10 @@ rendezvous, selectable port), and the full edition's database driver landed
 fatal if the DB is unreachable so volatile storage can never eat friends' data; verified
 against a real Postgres container). The server-side AI brain landed (`nakama-ai`): the exe's
 data-driven GOAP raid-AI planner ported (goal regression over a bitset world state,
-priority-gated execution, the 13 `Brain_*` atoms) with a catalog loader for the game's AI
-DataTables via `MARAUDERS_AI_DATA_DIR`; brain execution rides the raid host / PvEBridge next.
+priority-gated execution, the 13 `Brain_*` atoms), a catalog loader for the game's AI
+DataTables via `MARAUDERS_AI_DATA_DIR`, and a per-raid bot session layer (roster from
+loadout rows, respawn lifecycle, perception feeds, JSON snapshots); the wire surface to a
+raid host / PvEBridge comes next.
 Voice stays on the Vivox SDK client-side (decision
 documented in `PORT-PLAN.md`). Editions phase complete.
 See `PORT-PLAN.md` §Status.

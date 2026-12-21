@@ -156,10 +156,16 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   data; stays out of this repo). Honest depth note: exported rows carry goal/action names
   but `GoalFinishingConditions` and action-struct bodies exported null — their contents
   need a deeper uasset export to be fully data-faithful; the planner/executor mechanics are
-  grounded in the disassembly (slice23 §3-5). Next: brain execution rides the raid host /
-  PvEBridge — the server brain ticks bots and drives them through the game's own
-  perception/combat surfaces (ORBIT/SAIN pattern: server-side decisions, thin client
-  execution; our brain-on-server goes beyond both).
+  grounded in the disassembly (slice23 §3-5). The roster/lifecycle backbone landed on top
+  (`session.rs`): `RaidAiManager` holds one `RaidAiSession` per raid — bots spawned from
+  `MasterAILoadouts` rows (team/captain/boss group/health/respawn), perception atom feeds,
+  opaque `ERaidGOAPEvent` recording (the event→atom mapping table is perception-side data
+  pending RE), kill → loadout-driven respawn with a `ResetWorldState` brain reset, and JSON
+  snapshots for host/admin consumers. Brains carry an empty planner until the rule data
+  lands, so they idle honestly. Next: the wire surface to a raid host / PvEBridge (realtime
+  channel) + brain execution through the game's own perception/combat surfaces (ORBIT/SAIN
+  pattern: server-side decisions, thin client execution; our brain-on-server goes beyond
+  both).
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
   third-party cloud service requiring credentials we don't hold, and its traffic never
   transits Nakama, so a self-hosted server has nothing to port here. The server exposes no
