@@ -109,6 +109,50 @@ Friends can join once you're **in** the raid.
 3. The game starts and connects by itself from the title screen a few seconds later. You spawn aboard your own ship,
    about a minute after connecting.
 
+## Two copies on one PC (testing on a single PC)
+
+To test co-op — or play two accounts — without a second PC, run two copies of the game on the same PC: one hosts,
+the other joins. Each copy has its own save and its own offline backend, so neither takes gear out of the other's
+stash.
+
+1. Start the host as usual (CO-OP > Host on, PLAY, then START RAID), and wait until you're **in** the raid.
+2. Start the second copy:
+   - **Windows:** from the mod's folder, `powershell -File scripts\launch-joiner.ps1` (add `-N 3` for a third
+     player). When its menu is up: `scripts/bsend.sh bridge2 join`.
+   - **Linux:** launcher > **LINUX** > under *Second copy (co-op test)*, press **START SECOND COPY**. The copy joins
+     the host by itself once its menu is up (`127.0.0.1` to start with; the LINUX page's box remembers the last
+     address).
+3. The joiner's own pieces: `backend/joiners/<N>` (its save), `bridge<N>` and `tmp<N>`; its log is
+   `backend/joiner<N>_launch.log`, the host's `backend/linux_launch.log` (Linux).
+
+Notes:
+
+- Joining only works once the host is **in** a raid, as with two PCs.
+- The two copies share the game folder and (on Linux) the Wine prefix; the joiner gets its own `%TEMP%` so the game's
+  single-instance lock stays apart. If the second copy won't start while the first runs, give it a prefix of its own
+  (LINUX page > Prefix): a fresh folder umu-run sets up on first use.
+- On Linux the second copy starts through umu-run under the Proton the LINUX page has chosen (below); Steam has to
+  be running.
+
+## Linux: playing without Steam's launch option
+
+The launcher's **LINUX** page (Linux only) is a second way to start the same game, the way the Faugus launcher does
+it: the game starts through `umu-run` under a Proton you pick, with no Steam launch option involved. Everything else
+— saves, settings, CO-OP, REPORT — is the same.
+
+- **Proton:** the drop-down lists the builds Steam has (its own `Proton*` folders and `compatibilitytools.d`, e.g.
+  Proton-GE); **Browse…** adds any other folder with a `proton` script in it.
+- **Prefix:** the Wine prefix the game runs in. Steam's own for the game (`compatdata/1789480`) when there is one;
+  any folder you pick, or a fresh one umu-run sets up on first use.
+- **Launch parameters / environment variables:** extra game parameters (`-windowed`, `-dx12`, …) and `KEY=VALUE`
+  environment lines (`PROTON_LOG=1` for a verbose log), as Faugus does.
+- **PLAY WITHOUT STEAM** plays the selected save that way; the game folder still goes back to stock when it closes.
+  The log is `backend/linux_launch.log`. Steam still has to be running: the game's start loads Steam's
+  steamclient64.dll through the prefix.
+
+**START SECOND COPY** above uses the same engine. On the command line: `python3 scripts/pvemode.py protons` lists
+the builds found; `direct-run` and `joiner-run` are the two starts the page presses.
+
 ## Troubleshooting
 
 - **The joiner stays on the title screen / goes back to it:** the host isn't in a raid yet, the address is wrong, or

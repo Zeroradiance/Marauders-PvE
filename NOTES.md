@@ -6407,3 +6407,64 @@ A death's rows join the lobby summary when the raid ended in death and the end s
   ended raid: none). In game (Space_Alpha, test save): raid_found.txt listed KEYCARD (handed out after the baseline)
   then StenSMG (Server_AddItem from the bridge); game killed with taskkill; at the next login the stand-in put both in
   the gift box and removed the file. Not tested: a real pickup from a container, extraction/death clearing the file.
+
+## PLAY WITHOUT STEAM works — two launch bugs fixed (#201 co-op test setup, 2026-12-21; user confirmed in game)
+- The LINUX page (launcher.pyw) + `pvemode.py direct-run` launch the game without Steam (umu-run, own prefix from
+  config/linux_prefix.txt, GAMEID=umu-1789480 so umu derives SteamAppId=1789480 — without it SteamAppId="default"
+  and SteamAPI refuses to init). User confirmed in game via the launcher button, 2026-12-21.
+- Bug 1 — `pvemode.py setting()` applied `.lower()` to every config value, including the prefix path, so
+  `/…/SteamLibrary/steamapps/compatdata/1789480` became a decoy empty lowercase `/…/steamlibrary/…` dir (created by
+  the failed run 2026-12-21) → "steamclient64.dll not found" in the prefix. Fix: `.lower()` removed from `setting()`;
+  the two on/off comparisons (skip_intro.txt, the STEAM_SETTING) made explicitly case-insensitive at the compare site.
+- Bug 2 — the prefix's `C:\Program Files (x86)\Steam\steamclient64.dll` had been replaced 2026-12-18 11:50 with a
+  broken 26,787,480-byte file (md5 034c1789f6c512df76ed754e045a96a1) that crashes with EXCEPTION_ACCESS_VIOLATION
+  (null read at +0x8CECE9) during DLL init → `SteamAPI_Init(): Sys_LoadModule failed to load` → game exit 5.
+  Proton copies this file from `~/.local/share/Steam/legacycompat/steamclient64.dll` (29,459,608 bytes,
+  md5 4d5e88d81ec66a119d19b94bb9ab0986, Dec 16; Proton-GE proton script lines 1409-1416). Restored the legacycompat
+  copy → `SteamAPI_Init(): Loaded … OK`, full boot (PvEDirector frames render), clean exit 0, then the user's
+  in-game launch. Broken file kept as backup at `backend/prefix_steam_backup_20261221/steamclient64.dll.broken`.
+- Cause of the Dec 18 corruption unknown: both prefixes (1789480 and 3658110) received the full real Steam client set
+  within a minute (11:50/11:51). Could recur — known fix is re-copying from `~/.local/share/Steam/legacycompat/`.
+  Prefix 3658110 still holds the broken file (different game; untouched).
+- The user's remembered "fix provided to the team" is the Dec 2 UE4SS import rename (#161 history above) — built into
+  `patch_ue4ss_for_wine` and still applied; the Dec 21 error had a different root cause under the same message.
+
+## Join-test attempt 1: host ate the join note + prefix lock conflict — two fixes (#201, 2026-12-21)
+- First START SECOND COPY (10:16) failed two ways. (1) The host game was sitting at the main menu, and joinPending
+  (launch.lua) has no host/joiner distinction: any instance at `/Maps/MainMenu` reads and deletes coop_join.txt.
+  UE4SS.log: `co-op: joining 127.0.0.1:7777 as Save 1` then 20 s later `didn't answer in 20 s; join cancelled` —
+  the host tried to join itself and gave up; the note was gone before the joiner's game finished booting.
+- (2) The joiner's game never started: both copies ran under ONE prefix, and the host's wineserver holds `pfx.lock`
+  while its game runs — the joiner's wineserver sat in `fcntl_setlk` on it forever (joiner proton wrapper alive 4+
+  min, no game exe, no services.exe; host's launched within 1 s). The joiner_run docstring anticipated this; the
+  fix it suggested (config/linux_prefix.txt) is the host's too, so it couldn't be used as-is.
+- Fix: `pvemode.py joiner_prefix(n)` — the joiner gets its own prefix, `compatdata/<appid>-joiner<n>` by default
+  (or config/linux_prefix_joiner.txt); `joiner_run` makedirs it. Proton copies the valid legacycompat Steam client
+  files into a new prefix on first launch (proton script's try_copy block), so the joiner's copy boots like the
+  host's did. The game folder's shared pieces (UE4SS patched for wine, Mods, offline mode) are already in place.
+- Still open: the joinPending race — a host at the menu still eats the note. For the test, the host must be IN A
+  RAID (world != MainMenu) when coop_join.txt is written; a proper fix (only the joiner instance consumes it, e.g.
+  its PVE_BACKEND under backend/joiners/) is deferred until the test settles.
+
+## Join-bounce test RESULT: the joiner joined and stayed — NO BOUNCE (#201, 2026-12-21; user confirmed both in the raid)
+- Attempt 2 worked. After the joiner got its own prefix (joiner_prefix), its first boot still died (exit 255, ~73 s,
+  no output, no UE4SS init) because the brand-new prefix had NO steamclient64.dll — Proton's legacycompat copy block
+  never fired for it (the joiner prefix's tracked_files has no Steam entries, unlike the host's). Seeding the five
+  legacycompat Steam files into the joiner prefix by hand (same set/copy Proton would do) fixed it. joiner_run now
+  seeds automatically (seed_prefix_steam_files, idempotent).
+- Joiner boot: menu at 10:25:00, backend login done (its own stand-in, 7351), `co-op: joining 127.0.0.1:7777 as
+  Marauder2` 4 s later (coop_join.txt consumed), loadout (4 items) checked out of its own stand-in stash, `aboard
+  after 8s`, then `raid length and space gate: the host's (no game mode here: joined a co-op raid)`.
+- **No bounce.** The joiner stayed in the host's raid 5+ minutes: both games alive (host 622543, joiner 643678), two
+  interleaved frame lines per 10 s (~50 / ~99 fps), cover baking advancing (Space_Solo_01, 62→105 cells), rival ships
+  moving, no disconnect/"didn't answer" lines anywhere. User confirmed both windows are in the same raid.
+- Read: the ~3 s kick is NOT in the core join/replication path — the joiner connected, replicated, boarded a ship,
+  got gear, and stayed. Best explanation (NOT proven — offline/private, and per ground rules the modded client never
+  went online): the bounce comes from the online-services layer (EOS session / EAC / GameLift AcceptPlayerSession),
+  none of which are active in an offline listen server. A self-hosted backend runs none of those checks, so friends
+  should be able to join — the "friends join your server" milestone is cleared at the game level.
+- Caveats, stated plainly: one PC, ONE joiner, offline only. Friends on OTHER PCs still need the host's UDP 7777
+  reachable (a networking/port step, not a game-code one). More than one joiner untested. The bounce may still exist
+  in ONLINE mode — untested by rule, so "backend-side" stays the best explanation, not a fact.
+- Feeds the RE work: the join-accept gate (slice4, FUN_140b30420) is not where an offline bounce can come from; the
+  bounce, if it is real online, sits in the session/anti-cheat checks the Rust backend will simply not implement.

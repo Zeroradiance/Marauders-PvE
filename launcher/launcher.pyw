@@ -428,6 +428,7 @@ class App(tk.Tk):
         self.launch_error = None
         self.seen = False
         self.started = time.time()
+        self.linux_boxes = None  # the LINUX page's widgets while it's open (Linux only)
         self.cards = {}
         self.release = None  # a newer public test build, once the background check finds one
         self.updating = False
@@ -553,6 +554,8 @@ class App(tk.Tk):
         Button(head, "REPORT", self.report_problem, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         Button(head, "IMPORT", self.import_saves, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         Button(head, "CO-OP", self.show_coop, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
+        if not IS_WIN:  # the Faugus-style page: play without Steam's command, and the co-op test's second copy
+            Button(head, "LINUX", self.show_linux, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         Button(head, "PVE SETTINGS", self.show_settings, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         tk.Frame(left, bg=ORANGE, height=2).pack(fill="x", pady=(7, 8))
         self.list_box = tk.Frame(left, bg=INK)
@@ -952,6 +955,256 @@ class App(tk.Tk):
         box.bind("<Return>", lambda e: join())
         d.show()
         box.focus_set()
+
+    # Linux: the Faugus-style page -------------------------------------------------------------------------------------
+    def show_linux(self):
+        """Linux only, and a second way to start the same game, not a second launcher: play without Steam's launch
+        option — pick the Proton, the prefix, extra launch parameters and environment variables, as the Faugus launcher
+        does — and start a second copy of the game on this PC for the co-op test (#201, docs/COOP.md). Everything else
+        (saves, settings, CO-OP, REPORT) stays as it is."""
+        d = Dialog(self, "Linux")
+        builds = pvemode.proton_dirs()
+        names = {os.path.basename(p): p for p in builds}
+        current = pvemode.chosen_proton()
+        state = {"proton": current}
+        tk.Label(d.body, text="Play without Steam's launch option: the game starts through umu-run under the Proton "
+                 "picked here, like the Faugus launcher. Same saves, same settings, same tidy-up; Steam still has to "
+                 "be running.", bg=PANEL, fg=MUTED, font=font(11), anchor="w", justify="left",
+                 wraplength=wrap(440)).pack(fill="x")
+
+        proton_row = tk.Frame(d.body, bg=PANEL)
+        proton_row.pack(fill="x", pady=(10, 0))
+        tk.Label(proton_row, text="Proton", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(side="left")
+        var = tk.StringVar(value=os.path.basename(current) if current else "none found")
+
+        def pick(name):
+            if name == "Browse…":
+                path = filedialog.askdirectory(parent=self, title="Choose the Proton folder")
+                if not path:
+                    return
+                if not os.access(os.path.join(path, "proton"), os.X_OK):
+                    self.say(f"{path} has no 'proton' script: that's not a Proton folder.")
+                    return
+                names.setdefault(os.path.basename(path), path)
+                menu["menu"].delete(0, "end")
+                for n in names:
+                    menu["menu"].add_command(label=n, command=lambda n=n: pick(n))
+                var.set(os.path.basename(path))
+                state["proton"] = path
+                return
+            state["proton"] = names[name]
+
+        menu = tk.OptionMenu(proton_row, var, *([os.path.basename(p) for p in builds] + ["Browse…"]), command=pick)
+        menu.config(bg=PANEL_HI, fg=TEXT, activebackground=ORANGE, activeforeground=INK, highlightthickness=0, bd=0,
+                    font=font(11), cursor="hand2")
+        menu["menu"].config(bg=PANEL_HI, fg=TEXT, activebackground=ORANGE, activeforeground=INK, font=font(11), bd=0)
+        menu.pack(side="right")
+        if not builds:
+            tk.Label(d.body, text="No Proton builds found (Steam's steamapps/common and compatibilitytools.d): use "
+                     "Browse… to point at one.", bg=PANEL, fg=DANGER, font=font(10), anchor="w", justify="left",
+                     wraplength=wrap(440)).pack(fill="x", pady=(4, 0))
+
+        pfx_row = tk.Frame(d.body, bg=PANEL)
+        pfx_row.pack(fill="x", pady=(10, 0))
+        tk.Label(pfx_row, text="Prefix", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(side="left")
+
+        def browse_prefix():
+            path = filedialog.askdirectory(parent=self, title="Choose the Wine prefix folder")
+            if path:
+                pfx_box.delete(0, "end")
+                pfx_box.insert(0, path)
+
+        Button(pfx_row, "Browse", browse_prefix, size=10, pad=(10, 4)).pack(side="right")
+        pfx_box = entry(pfx_row, 12, 26)
+        pfx_box.pack(side="left", fill="x", expand=True, padx=(12, 8))
+        try:
+            with open(pvemode.PREFIX_SETTING, encoding="utf-8") as f:
+                saved_pfx = f.read().strip()
+        except OSError:
+            saved_pfx = ""
+        pfx_box.insert(0, saved_pfx or pvemode.default_prefix(game_folder()) or "")
+        tk.Label(d.body, text="Steam's own prefix for the game when there is one; umu-run sets a new folder up on "
+                 "first use.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
+                 wraplength=wrap(440)).pack(fill="x", pady=(3, 0))
+
+        tk.Label(d.body, text="Launch parameters", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(fill="x",
+                                                                                                    pady=(10, 0))
+        args_box = entry(d.body, 12, 44)
+        args_box.pack(fill="x", pady=(4, 0))
+        try:
+            with open(pvemode.ARGS_SETTING, encoding="utf-8") as f:
+                args_box.insert(0, f.read().strip())
+        except OSError:
+            pass
+        tk.Label(d.body, text="Extra game parameters, as the game's own: -windowed, -dx12, -ResX=1280 -ResY=720.",
+                 bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left", wraplength=wrap(440)).pack(fill="x",
+                                                                                                            pady=(3, 0))
+
+        tk.Label(d.body, text="Environment variables   (KEY=VALUE, one per line)", bg=PANEL, fg=TEXT,
+                 font=font(12), anchor="w").pack(fill="x", pady=(10, 0))
+        env_box = tk.Text(d.body, height=3, width=48, font=font(11), bg=INK, fg=TEXT, insertbackground=ORANGE,
+                          relief="flat", padx=6, pady=4, highlightthickness=1, highlightcolor=ORANGE,
+                          highlightbackground=LINE)
+        env_box.pack(fill="x", pady=(4, 0))
+        try:
+            with open(pvemode.ENV_SETTING, encoding="utf-8") as f:
+                env_box.insert("1.0", f.read())
+        except OSError:
+            pass
+        tk.Label(d.body, text="Handed to the game's start, as Proton's own options are: PROTON_LOG=1 for a verbose "
+                 "log, or anything a mod reads.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
+                 wraplength=wrap(440)).pack(fill="x", pady=(3, 0))
+
+        r = d.row()
+        Button(r, "Close", d.destroy, size=11, pad=(14, 6)).pack(side="left", padx=(0, 8))
+        Button(r, "PLAY WITHOUT STEAM", self.launch_direct, "main", 11, (14, 6)).pack(side="left")
+
+        tk.Frame(d.body, bg=LINE, height=1).pack(fill="x", pady=(16, 10))
+        tk.Label(d.body, text="Second copy (co-op test)", bg=PANEL, fg=TEXT, font=font(12, "SemiBold"),
+                 anchor="w").pack(fill="x")
+        tk.Label(d.body, text="Starts a second copy of the game on this PC as another player — its own save, its own "
+                 "backend — which joins your raid once its menu is up. Start your raid first (PLAY, with Host on in "
+                 "CO-OP), then press this. The two-copies-on-one-PC test from docs/COOP.md.", bg=PANEL, fg=MUTED,
+                 font=font(11), anchor="w", justify="left", wraplength=wrap(440)).pack(fill="x", pady=(4, 0))
+        addr_row = tk.Frame(d.body, bg=PANEL)
+        addr_row.pack(fill="x", pady=(8, 0))
+        tk.Label(addr_row, text="Host address", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(side="left")
+        addr_box = entry(addr_row, 12, 18)
+        addr_box.pack(side="left", fill="x", expand=True, padx=(12, 8))
+        try:
+            with open(COOP_LAST, encoding="utf-8") as f:
+                last = f.read().strip()
+        except OSError:
+            last = ""
+        addr_box.insert(0, last or "127.0.0.1")
+        tk.Label(addr_row, text="Player", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(side="left", padx=(8, 4))
+        num_var = tk.StringVar(value="2")
+        num = tk.Spinbox(addr_row, from_=2, to=9, width=3, textvariable=num_var, font=font(12), bg=INK, fg=TEXT,
+                         insertbackground=ORANGE, buttonbackground=PANEL_HI, relief="flat", justify="center",
+                         highlightthickness=1, highlightcolor=ORANGE, highlightbackground=LINE)
+        num.pack(side="left")
+        r2 = d.row()
+        Button(r2, "Close", d.destroy, size=11, pad=(14, 6)).pack(side="left", padx=(0, 8))
+        Button(r2, "START SECOND COPY", self.start_second_copy, "main", 11, (14, 6)).pack(side="left")
+
+        self.linux_boxes = {"proton": lambda: state["proton"], "prefix": lambda: pfx_box.get(),
+                            "args": lambda: args_box.get(), "env": env_box, "addr": lambda: addr_box.get(),
+                            "number": lambda: num_var.get()}
+        d.show()
+        addr_box.focus_set()
+
+    def linux_settings(self):
+        """Write the LINUX page's boxes into their config files (what a direct start and the second copy read).
+        Returns the problem in words, or None. With the page closed, the config files stand as they are."""
+        w = self.linux_boxes
+        if w is None:
+            return None
+        try:
+            env_text = w["env"].get("1.0", "end-1c")
+            _, bad = pvemode.parse_env_lines(env_text)
+            if bad:
+                return f"the environment box has a line with no '=': {bad[0]}"
+            with open(pvemode.PROTON_SETTING, "w", encoding="utf-8") as f:
+                f.write((w["proton"]() or "") + "\n")
+            with open(pvemode.PREFIX_SETTING, "w", encoding="utf-8") as f:
+                f.write(w["prefix"]().strip() + "\n")
+            with open(pvemode.ARGS_SETTING, "w", encoding="utf-8") as f:
+                f.write(w["args"]().strip() + "\n")
+            with open(pvemode.ENV_SETTING, "w", encoding="utf-8") as f:
+                f.write(env_text)
+        except (tk.TclError, OSError):
+            return None  # the page closed mid-way: the config files stand
+        return None
+
+    def launch_direct(self):
+        """PLAY WITHOUT STEAM: pvemode.py direct-run does the offline start under the chosen Proton — the same saves,
+        settings and tidy-up as PLAY, with the LINUX page's proton, prefix, parameters and environment."""
+        try:  # no join left over from a second copy whose game never started (the mod deletes it when it joins)
+            os.remove(COOP_JOIN)
+        except OSError:
+            pass
+        problem = self.linux_settings()
+        if problem:
+            self.say(problem)
+            return
+        if self.running or self.updating or self.tidying:
+            return
+        if not self.current():
+            self.say("No save yet: press NEW SAVE first, then PLAY WITHOUT STEAM.")
+            return
+        if self.current().get("damaged"):
+            return
+        if game_running():
+            self.say("The game is already running. Close it first.")
+            return
+        problem = preflight()
+        if problem:
+            self.say(problem)
+            return
+        if not pvemode.umu_run():
+            self.say("umu-run isn't installed: the Faugus launcher ships one, or install umu-launcher.")
+            return
+        if not pvemode.chosen_proton():
+            self.say("Pick a Proton first: nothing was found and Browse… hasn't set one.")
+            return
+        self.launch_error = None
+        self.running = True
+        self.seen = False
+        self.started = time.time()
+        s = self.current()
+        self.show_selected()
+        self.say(f"Starting {s['name']} without Steam... (log: backend/linux_launch.log)")
+        sid = s["id"]
+
+        def work():
+            try:
+                subprocess.Popen([sys.executable, os.path.join(ROOT, "scripts", "pvemode.py"), "direct-run",
+                                  "--sid", sid], cwd=ROOT, start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError as e:
+                self.launch_error = f"couldn't start the game ({e})."
+                self.ui(lambda: setattr(self, "started", 0))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def start_second_copy(self):
+        """The co-op test's second copy (docs/COOP.md): pvemode.py joiner-run starts another player on this PC — its
+        own save, backend and bridge — which joins the host's raid once its menu is up. The host has to be running
+        already (its start puts the game folder offline)."""
+        problem = self.linux_settings()
+        if problem:
+            self.say(problem)
+            return
+        w = self.linux_boxes
+        addr = (w["addr"]().strip() if w else "") or "127.0.0.1"
+        if any(c.isspace() or c in "?/\\" for c in addr):
+            self.say("Type the host's address, like 127.0.0.1 or 192.168.1.20.")
+            return
+        try:
+            n = int(w["number"]()) if w else 2
+        except (ValueError, tk.TclError):
+            n = 2
+        if not 2 <= n <= 9:
+            self.say("The player number is 2 to 9.")
+            return
+        if not game_running():
+            self.say("Start your raid first (PLAY as host, with Host on in CO-OP), then start the second copy.")
+            return
+        cmd = [sys.executable, os.path.join(ROOT, "scripts", "pvemode.py"), "joiner-run",
+               "--n", str(n), "--addr", addr]
+        try:  # windowed, at 80% of the screen, as scripts/launch-joiner.ps1 does on Windows
+            cmd += ["--resx", str(int(self.winfo_screenwidth() * 0.8)),
+                    "--resy", str(int(self.winfo_screenheight() * 0.8))]
+        except tk.TclError:
+            pass
+        try:
+            subprocess.Popen(cmd, cwd=ROOT, start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as e:
+            self.say(f"Couldn't start the second copy: {e}")
+            return
+        self.say(f"Second copy starting (player {n}): it joins {addr} once its menu is up. "
+                 f"Log: backend/joiner{n}_launch.log")
 
     def show_settings(self):
         """Every F10 setting, before a raid (#324, inspired by SPT's SVM): tabs on the left, the tab's settings on the

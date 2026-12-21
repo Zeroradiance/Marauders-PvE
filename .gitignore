@@ -85,3 +85,12 @@ config/coop_join.txt
 config/coop_last.txt
 config/my_raid_conditions.txt
 config/xp_levels.txt
+
+# --- this PC's Linux launcher setup (machine-specific paths + a runtime loot log) ---
+config/linux_env.txt
+config/linux_proton.txt
+config/linux_prefix.txt
+config/linux_save.txt
+config/linux_launch_args.txt
+backend/prefix_steam_backup_*/
+backend/raid_found.txt

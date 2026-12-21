@@ -8,6 +8,10 @@
                                                                 (infinite), --cheat (both), --rows N
     python3 scripts/pvemode.py steam on | off                   whether the Steam launch option starts the mod
     python3 scripts/pvemode.py steam-run -- <Steam's %command%> what linux/marauders-offline.sh runs
+    python3 scripts/pvemode.py protons                          the Proton builds found for a direct start
+    python3 scripts/pvemode.py direct-run [--sid ID] [-- ARGS]  play a save without Steam's command (umu-run under
+                                                                the Proton in config/linux_proton.txt)
+    python3 scripts/pvemode.py joiner-run [--n N --addr A]      a second copy on this PC that joins the host's raid
 
 On Linux the game runs under Proton, started by Steam. Marauders' launch option is set to
     "<this folder>/linux/marauders-offline.sh" %command%
@@ -19,6 +23,7 @@ Stdlib only, Python 3.9+ (SteamOS has Python but not Tk or Pillow). Windows keep
 module works there too, but nothing on Windows calls it yet.
 """
 import os
+import shlex
 import shutil
 import signal
 import socket
@@ -44,6 +49,15 @@ DIRTY = os.path.join(BACKUP, "offline_applied")  # written once the folder is of
 STEAM_SETTING = os.path.join(ROOT, "config", "linux_offline.txt")  # "off": the launch option starts the stock game
 SAVE_SETTING = os.path.join(ROOT, "config", "linux_save.txt")  # the save steam-run plays (else the last played)
 STANDIN_PORT = 7350
+STEAM_APPID = "1789480"  # Marauders: SteamAppId for a direct start, and the compatdata folder's name
+# The LINUX page's settings (the launcher writes them; Faugus-style direct start, no Steam command):
+PROTON_SETTING = os.path.join(ROOT, "config", "linux_proton.txt")    # the Proton folder a direct start runs under
+PREFIX_SETTING = os.path.join(ROOT, "config", "linux_prefix.txt")    # the Wine prefix (else Steam's compatdata)
+JOINER_PREFIX_SETTING = os.path.join(ROOT, "config", "linux_prefix_joiner.txt")  # the joiner's own prefix (else a sibling of the host's)
+ARGS_SETTING = os.path.join(ROOT, "config", "linux_launch_args.txt")  # extra game parameters, one line
+ENV_SETTING = os.path.join(ROOT, "config", "linux_env.txt")          # KEY=VALUE lines, one per line
+COOP_JOIN = os.path.join(ROOT, "config", "coop_join.txt")  # host[:port] to join once at the menu; the mod deletes it
+COOP_LAST = os.path.join(ROOT, "config", "coop_last.txt")  # the last address joined, to fill the box next time
 # What offline adds to Binaries/Win64 (and UE4SS's own output); online removes exactly these. Same list as mode.ps1.
 ADDED = ["dwmapi.dll", "UE4SS.dll", "UE4SS-settings.ini", "Mods", "UE4SS.log", "UE4SS_ObjectDump.txt", "CXXHeaderDump",
          "Mappings.usmap", "../../Content/Paks/LogicMods",
@@ -72,18 +86,19 @@ LAUNCH_LOG_ENV = ("SteamAppId", "SteamGameId", "SteamClientLaunch", "STEAM_COMPA
 LAUNCH_LOG = os.path.join(ROOT, "backend", "linux_launch.log")
 
 
-def open_launch_log(argv):
+def open_launch_log(argv, path=None):
     global _launch_log
+    path = path or LAUNCH_LOG
     try:
-        os.makedirs(os.path.dirname(LAUNCH_LOG), exist_ok=True)
-        _launch_log = open(LAUNCH_LOG, "w", encoding="utf-8")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _launch_log = open(path, "w", encoding="utf-8")
     except OSError as e:
-        print(f"Marauders Offline: can't write {LAUNCH_LOG}: {e}", file=sys.stderr, flush=True)
+        print(f"Marauders Offline: can't write {path}: {e}", file=sys.stderr, flush=True)
         return
     # Steam's own log (steam-<appid>.log with PROTON_LOG=1) shows stderr: say where this log is, in case it's not
     # the folder the player looks in (#161)
-    print("Marauders Offline: launch log at " + LAUNCH_LOG, file=sys.stderr, flush=True)
-    say("steam-run, Python " + sys.version.split()[0] + ", Steam's command: " + " ".join(argv))
+    print("Marauders Offline: launch log at " + path, file=sys.stderr, flush=True)
+    say((argv[0] if argv else "run") + ", Python " + sys.version.split()[0] + ": " + " ".join(argv[1:]))
     for k in LAUNCH_LOG_ENV + tuple(sorted(k for k in os.environ if k.startswith("PROTON_"))):
         if k in os.environ:
             say(f"  {k}={os.environ[k]}")
@@ -241,7 +256,7 @@ class Folder:
                     f.write(f'return "{root}"\n')
         ours_intro = os.path.join(ROOT, "assets", "intro", "LoadingScreen.mp4")
         skip = os.path.join(ROOT, "assets", "loading", "skip_intro.mp4")
-        if setting(os.path.join(ROOT, "config", "skip_intro.txt")) == "on" and os.path.exists(skip):
+        if setting(os.path.join(ROOT, "config", "skip_intro.txt")).lower() == "on" and os.path.exists(skip):
             ours_intro = skip
         if os.path.exists(ours_intro) and os.path.exists(self.intro):
             shutil.copy2(ours_intro, self.intro)
@@ -293,7 +308,7 @@ class Folder:
 def setting(path, default=""):
     try:
         with open(path, encoding="utf-8") as f:
-            return f.readline().strip().lower() or default
+            return f.readline().strip() or default
     except OSError:
         return default
 
@@ -325,13 +340,20 @@ def port_open(port):
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
-def start_standin(port=STANDIN_PORT, timeout=15):
-    """Starts backend/nakama_standin.py and waits until it answers. Returns (process or None, problem or None)."""
+def start_standin(port=STANDIN_PORT, timeout=15, data_dir=None, name=None):
+    """Starts backend/nakama_standin.py and waits until it answers. data_dir/name: a co-op joiner's own save folder
+    and display name (--dir/--name, as scripts/launch-helpers.ps1's Start-Standin passes them). Returns
+    (process or None, problem or None)."""
     if port_open(port):
         return None, None
     backend = os.path.join(ROOT, "backend")
     err = os.path.join(backend, "standin_err.log")
-    proc = subprocess.Popen([sys.executable, "-I", os.path.join(backend, "nakama_standin.py"), "--port", str(port)],
+    cmd = [sys.executable, "-I", os.path.join(backend, "nakama_standin.py"), "--port", str(port)]
+    if data_dir:
+        cmd += ["--dir", data_dir]
+    if name:
+        cmd += ["--name", name]
+    proc = subprocess.Popen(cmd,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=LINUX)
     deadline = time.time() + timeout
@@ -524,7 +546,7 @@ def steam_run(argv):
         sys.exit("steam-run: nothing to run (the launch option needs %command% after the script)")
     open_launch_log(argv)
     recover()
-    if setting(STEAM_SETTING, "on") == "off":
+    if setting(STEAM_SETTING, "on").lower() == "off":
         say("Marauders Offline is switched off ('pvemode.py steam on' switches it back on): starting the stock game.")
         os.execvp(argv[0], argv)
     cmd, game = game_command(argv, read_game())
@@ -595,7 +617,350 @@ def steam_run(argv):
     return proc.returncode if proc else 1
 
 
+# Direct start without Steam's command (the launcher's LINUX page) ----------------------------------------------------
+def umu_run():
+    """The umu-run launcher (what runs Windows games through Proton outside Steam, as the Faugus launcher does): the
+    system's, or the Faugus launcher's own copy. None when neither is there."""
+    found = shutil.which("umu-run")
+    if found:
+        return found
+    faugus = os.path.expanduser("~/.local/share/faugus-launcher/umu-run")
+    return faugus if os.access(faugus, os.X_OK) else None
+
+
+def proton_dirs():
+    """Installed Proton builds for the launcher's picker: Steam's own (steamapps/common) and its compatibility tools
+    (compatibilitytools.d), each a folder with a 'proton' script. Sorted by name, de-duplicated by real path."""
+    found, seen = [], set()
+    for root in steam_roots():
+        for base in (os.path.join(root, "steamapps", "common"), os.path.join(root, "compatibilitytools.d")):
+            try:
+                names = sorted(os.listdir(base))
+            except OSError:
+                continue
+            for name in names:
+                d = os.path.join(base, name)
+                if not os.access(os.path.join(d, "proton"), os.X_OK):
+                    continue
+                real = os.path.realpath(d)
+                if real in seen:
+                    continue
+                seen.add(real)
+                found.append(d)
+    found.sort(key=lambda p: os.path.basename(p).lower())
+    return found
+
+
+def default_prefix(game=None):
+    """Steam's own prefix for the game (compatdata/<appid> in the game's library) when it's there: the prefix Steam
+    already set the game up in, steamclient64.dll and all (#161)."""
+    game = game or read_game()
+    if not is_game(game):
+        return None
+    lib = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(game))))
+    p = os.path.join(lib, "steamapps", "compatdata", STEAM_APPID)
+    return p if os.path.isdir(p) else None
+
+
+def chosen_proton():
+    """The Proton a direct start runs under: config/linux_proton.txt when it's a Proton folder, else the first found."""
+    want = setting(PROTON_SETTING)
+    dirs = proton_dirs()
+    if want:
+        for d in dirs:
+            if os.path.realpath(d) == os.path.realpath(want):
+                return d
+        if os.access(os.path.join(want, "proton"), os.X_OK):
+            return want
+    return dirs[0] if dirs else None
+
+
+def chosen_prefix(game=None):
+    """The Wine prefix a direct start uses: config/linux_prefix.txt, else Steam's prefix for the game, else a new one
+    under the project (umu-run sets it up on first use)."""
+    want = setting(PREFIX_SETTING)
+    if want:
+        return os.path.expanduser(want)
+    game = game or read_game()
+    pfx = default_prefix(game) if is_game(game) else None
+    return pfx or os.path.join(ROOT, "prefix")
+
+
+def joiner_prefix(n, game=None):
+    """The second copy's own prefix: config/linux_prefix_joiner.txt, else a sibling of the host's prefix
+    (compatdata/1789480-joiner<n>). Two copies can't share one prefix: the host's wineserver holds pfx.lock
+    while its game runs and the joiner's wineserver blocks on that lock forever (found 2026-12-21 in the join
+    test: the joiner's game never started)."""
+    want = setting(JOINER_PREFIX_SETTING)
+    if want:
+        return os.path.expanduser(want)
+    host = chosen_prefix(game)
+    return os.path.join(os.path.dirname(host), os.path.basename(host) + "-joiner" + str(n))
+
+
+LEGACYCOMPAT = os.path.expanduser("~/.local/share/Steam/legacycompat")
+
+
+def seed_prefix_steam_files(prefix):
+    """The Steam client files the game needs in its prefix (steamclient64.dll and friends, #161). Proton is meant
+    to copy them from legacycompat on launch, but that copy didn't fire for a brand-new joiner prefix
+    (2026-12-21: the joiner's game exited 255 ~73 s in until the files were put there by hand). Copy the same set
+    Proton would, only what's missing; idempotent, and a no-op if legacycompat isn't there."""
+    dst = os.path.join(prefix, "pfx", "drive_c", "Program Files (x86)", "Steam")
+    pairs = [("steamclient.dll", "steamclient.dll"), ("steamclient64.dll", "steamclient64.dll"),
+             ("Steam.dll", "Steam.dll"), ("GameOverlayRenderer64.dll", "GameOverlayRenderer64.dll"),
+             ("SteamService.exe", "steam.exe")]
+    copied = []
+    for src, tgt in pairs:
+        s = os.path.join(LEGACYCOMPAT, src)
+        t = os.path.join(dst, tgt)
+        if os.path.isfile(s) and not os.path.exists(t):
+            os.makedirs(dst, exist_ok=True)
+            shutil.copy2(s, t)
+            copied.append(tgt)
+    if copied:
+        say("  seeded the prefix's Steam files (Proton's copy didn't): " + ", ".join(copied))
+
+
+def parse_env_lines(text):
+    """KEY=VALUE lines (config/linux_env.txt, as the LINUX page's box holds them); blank and '#' lines are skipped.
+    Returns (env, bad): bad lists the lines that had no '='."""
+    env, bad = {}, []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" not in line:
+            bad.append(line)
+            continue
+        key, _, value = line.partition("=")
+        env[key.strip()] = value.strip()
+    return env, bad
+
+
+def read_env_extra():
+    try:
+        with open(ENV_SETTING, encoding="utf-8") as f:
+            return parse_env_lines(f.read())[0]
+    except OSError:
+        return {}
+
+
+def direct_env(proton, prefix, extra=None):
+    """The environment umu-run needs for a direct start (the Faugus games.json pattern): which Proton, which prefix,
+    and which Steam app the game is — its startup loads Steam's steamclient64.dll through the prefix (#161), so Steam
+    itself has to be running for a direct start too.
+
+    GAMEID is the one that matters most: umu-run derives the game's Steam app id from it (umu-<appid>) and OVERWRITES
+    SteamAppId with the result, so without it the game starts itself to Steam as app "default" (or "0") and the Steam
+    client refuses the handshake — "unable to initiate steamapi", the game exits. umu-<appid> is what makes the game
+    identify as Marauders (1789480), the same thing a normal Steam PLAY sets up."""
+    env = {"PROTONPATH": proton, "WINEPREFIX": prefix, "STEAM_COMPAT_DATA_PATH": prefix,
+           "GAMEID": f"umu-{STEAM_APPID}",  # umu turns this into SteamAppId=1789480 (the app id the game must be)
+           "SteamAppId": STEAM_APPID, "SteamGameId": STEAM_APPID}
+    env.update(extra or {})
+    return env
+
+
+def _pick_save(sid=None):
+    """The save a direct start plays: the one asked for, else the chosen one, else the first; makes one if none."""
+    ids = [s["id"] for s in saves.listing() if not s.get("damaged")]
+    if sid in ids:
+        return sid
+    want = setting(SAVE_SETTING)
+    if want in ids:
+        return want
+    if not ids:
+        return saves.create("Save 1", False)
+    return ids[0]  # listing() is newest-played first
+
+
+def direct_run(sid=None, extra_args=None):
+    """PLAY without Steam's command (the launcher's LINUX page, Faugus-style): the same offline start as steam_run,
+    with the game run through umu-run under the chosen Proton (config/linux_proton.txt) and prefix
+    (config/linux_prefix.txt). Steam still has to be running: the game's startup loads Steam's steamclient64.dll
+    through the prefix (#161). The game folder goes back to stock when the game closes, as with steam-run."""
+    umu = umu_run()
+    if not umu:
+        sys.exit("direct-run: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher).")
+    game = read_game()
+    if not is_game(game):
+        sys.exit("direct-run: no game folder set: run 'pvemode.py install' first.")
+    if extra_args is None:  # the LINUX page's launch-parameters box (config/linux_launch_args.txt)
+        extra_args = shlex.split(setting(ARGS_SETTING) or "")
+    proton = chosen_proton()
+    if not proton:
+        sys.exit("direct-run: no Proton found or chosen: pick one on the launcher's LINUX page.")
+    prefix = chosen_prefix(game)
+    open_launch_log(["direct-run", "Proton: " + proton, "prefix: " + prefix])
+    recover()
+    sid = _pick_save(sid)
+    say(f"Marauders Offline: playing save '{sid}' without Steam's command (Proton: {proton}).")
+    with open(SAVE_SETTING, "w", encoding="utf-8") as f:
+        f.write(sid + "\n")
+    folder, standin, proc = Folder(game), None, None
+
+    def interrupted(signum, _frame):
+        raise Stop(signum)
+
+    for sig in (signal.SIGTERM, signal.SIGINT, getattr(signal, "SIGHUP", None)):
+        if sig is not None:
+            signal.signal(sig, interrupted)
+    try:
+        saves.activate(sid)
+        if os.path.exists(os.path.join(ROOT, "bridge", "offline_backend")):
+            standin, problem = start_standin()
+            if problem:
+                say("Marauders Offline can't start: " + problem)
+                sys.exit(1)
+        folder.offline()
+        say("The game folder goes back to stock when the game closes.")
+        env = dict(os.environ)
+        env.update(direct_env(proton, prefix, read_env_extra()))
+        env["WINEDLLOVERRIDES"] = dll_overrides(env.get("WINEDLLOVERRIDES"))
+        os.environ["STEAM_COMPAT_DATA_PATH"] = prefix  # for use_proton_steamclient below (#161)
+        use_proton_steamclient(folder)
+        cmd = [umu, os.path.join(game, EXE_REL), "-nosplash"] + list(extra_args or [])
+        say("running: " + " ".join(cmd))
+        say("  working folder: " + game)
+        out = _launch_log
+        proc = subprocess.Popen(cmd, env=env, cwd=game, stdout=out, stderr=subprocess.STDOUT if out else None)
+        proc.wait()
+        say(f"the game exited with code {proc.returncode}")
+    except Stop:
+        say("Marauders Offline: stopped; tidying up.")
+        if proc and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    finally:
+        deadline = time.time() + 20
+        while game_running() and time.time() < deadline:
+            time.sleep(0.5)
+        stop(standin)
+        if not game_running():
+            folder.online()
+            saves.settle()
+        else:
+            say("The game is still running: the next start puts the game folder back.")
+    return proc.returncode if proc else 1
+
+
+def joiner_run(n=2, name=None, addr=None, res=None):
+    """The second copy on this PC (the Linux answer to scripts/launch-joiner.ps1), for co-op and the join test (#26):
+    another player with its own save, backend and bridge, which joins the host at addr once its menu is up. Start the
+    host first — its start puts the game folder offline and starts the main backend — and this leaves both alone, adds
+    only the joiner's pieces, and runs the game through umu-run like a direct start. Its own %TEMP% keeps the game's
+    single-instance lock apart (NOTES.md, "Co-op host+join attempt"); if the two copies still won't run side by side
+    under one prefix, give the joiner its own via config/linux_prefix.txt and a second start."""
+    umu = umu_run()
+    if not umu:
+        sys.exit("joiner-run: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher).")
+    if not 2 <= n <= 9:
+        sys.exit("joiner-run: the player number is 2 to 9.")
+    game = read_game()
+    if not is_game(game):
+        sys.exit("joiner-run: no game folder set: run 'pvemode.py install' first.")
+    name = name or f"Marauder{n}"
+    addr = (addr or "127.0.0.1").strip()
+    if Folder(game).mode() != "offline":
+        sys.exit("joiner-run: the game folder isn't in offline mode: start the host first (PLAY).")
+    proton = chosen_proton()
+    if not proton:
+        sys.exit("joiner-run: no Proton found or chosen: pick one on the launcher's LINUX page.")
+    prefix = joiner_prefix(n, game)  # its own prefix: the host's wineserver holds the shared one's lock (#201 test)
+    os.makedirs(prefix, exist_ok=True)
+    seed_prefix_steam_files(prefix)  # a brand-new prefix otherwise boots without steamclient64.dll and exits 255
+    port = 7349 + n  # the same ports scripts/launch-joiner.ps1 uses, so a report reads the same on both
+    save_dir = os.path.join(ROOT, "backend", "joiners", str(n))
+    os.makedirs(save_dir, exist_ok=True)
+    open_launch_log(["joiner-run", f"player {n} ({name}) joins {addr}", "Proton: " + proton],
+                    os.path.join(ROOT, "backend", f"joiner{n}_launch.log"))
+    # Its own backend: its raid takes gear from, and writes loot and deaths back to, its own stash, not the host's (#26).
+    standin, problem = start_standin(port, data_dir=save_dir, name=name)
+    if problem:
+        say("joiner-run: can't start the joiner's backend: " + problem)
+        sys.exit(1)
+    say(f"Backend: stand-in for {name} on 127.0.0.1:{port} ({save_dir})")
+    # Its bridge folder (tools drive each copy apart; PvEBridge loads its redirect only while the flag is there) and
+    # its %TEMP% (the game's single-instance lock file lives there).
+    bridge = os.path.join(ROOT, f"bridge{n}")
+    os.makedirs(bridge, exist_ok=True)
+    flag = os.path.join(ROOT, "bridge", "offline_backend")
+    if os.path.exists(flag):
+        shutil.copy2(flag, bridge)
+    temp = os.path.join(ROOT, f"tmp{n}")
+    os.makedirs(temp, exist_ok=True)
+    # The mod joins the host once, at the menu (launch.lua reads and deletes coop_join.txt; #201).
+    with open(COOP_JOIN, "w", encoding="utf-8") as f:
+        f.write(addr + "\n")
+    with open(COOP_LAST, "w", encoding="utf-8") as f:
+        f.write(addr + "\n")
+    env = dict(os.environ)
+    env.update(direct_env(proton, prefix, read_env_extra()))
+    env.update({"PVE_BRIDGE": wine_path(bridge).rstrip("/") + "/",   # the mods open these as Z: paths, like
+                "PVE_BACKEND": wine_path(save_dir).rstrip("/") + "/",  # pveproject.lua's, and gsub backslashes anyway
+                "PVE_STANDIN_PORT": str(port),
+                "TMP": wine_path(temp), "TEMP": wine_path(temp), "TMPDIR": temp})
+    env["WINEDLLOVERRIDES"] = dll_overrides(env.get("WINEDLLOVERRIDES"))
+    args = ["-windowed"] + ([f"-ResX={res[0]}", f"-ResY={res[1]}"] if res else []) + ["-nosplash"]
+    cmd = [umu, os.path.join(game, EXE_REL)] + args
+    say(f"Player {n} ({name}) joins {addr} once its menu is up (the mod does it 4 s in).")
+    say("running: " + " ".join(cmd))
+    proc = None
+    try:
+        proc = subprocess.Popen(cmd, env=env, cwd=game, stdout=_launch_log,
+                                stderr=subprocess.STDOUT if _launch_log else None)
+        code = proc.wait()
+        say(f"the second copy exited with code {code}")
+    finally:
+        stop(standin)  # the joiner's backend goes with the copy; the host's stays
+    return proc.returncode if proc else 1
+
+
 # Commands ------------------------------------------------------------------------------------------------------------
+def cmd_direct(rest):
+    """direct-run [--sid ID] [-- extra game parameters]: the LINUX page's 'play without Steam'. Without '--' arguments,
+    direct_run reads config/linux_launch_args.txt (the same box)."""
+    sid = None
+    if "--sid" in rest:
+        i = rest.index("--sid")
+        if i + 1 < len(rest):
+            sid = rest[i + 1]
+            del rest[i:i + 2]
+    if rest[:1] == ["--"]:
+        rest = rest[1:]
+    extra = shlex.split(" ".join(rest)) if rest else None
+    return direct_run(sid, extra)
+
+
+def cmd_joiner(rest):
+    """joiner-run [--n N] [--name NAME] [--addr HOST[:PORT]] [--resx N --resy N]: the LINUX page's second copy."""
+    def value(flag, default=None):
+        if flag in rest:
+            i = rest.index(flag)
+            if i + 1 < len(rest):
+                return rest[i + 1]
+        return default
+    res = None
+    rx, ry = value("--resx"), value("--resy")
+    if rx and ry:
+        res = (int(rx), int(ry))
+    return joiner_run(int(value("--n", "2")), value("--name"), value("--addr"), res)
+
+
+def cmd_protons(_):
+    found = proton_dirs()
+    if not found:
+        return say("No Proton builds found (Steam's steamapps/common and compatibilitytools.d).")
+    chosen = chosen_proton()
+    for d in found:
+        say(("* " if d == chosen else "  ") + d)
+    return say("* = what a direct start uses now. umu-run: " + (umu_run() or "not found"))
+
+
 def desktop_entry(apps=None):
     """Adds "Marauders Offline" to the desktop's app menu (Desktop Mode on a Deck): the launcher window, for saves and
     settings. Only when Tk and Pillow are there (SteamOS ships neither); PLAY in Steam works without it. Returns what to
@@ -673,6 +1038,12 @@ def main(args):
         if rest[:1] == ["--"]:
             rest = rest[1:]
         return steam_run(rest)
+    if cmd == "direct-run":
+        return cmd_direct(rest)
+    if cmd == "joiner-run":
+        return cmd_joiner(rest)
+    if cmd == "protons":
+        return cmd_protons(rest)
     recover()
     if cmd == "install":
         return cmd_install()

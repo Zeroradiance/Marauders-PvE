@@ -161,6 +161,12 @@ menu. It's the same launcher as on Windows: make, back up, import and pick saves
 **PLAY** picks the save and asks Steam to start Marauders, and the launch option does the rest; it tells you when your
 game is saved. Without Tk, use the `pvemode.py` commands below; PLAY in Steam works either way.
 
+**The LINUX page (launcher, Desktop Mode):** a second way to start the game without Steam's launch option, the way the
+Faugus launcher does it: pick the Proton (Steam's own builds and compatibility tools are listed), the Wine prefix,
+extra launch parameters and environment variables, then **PLAY WITHOUT STEAM**. Its **START SECOND COPY** button runs
+a second copy of the game on the same PC that joins your raid — the co-op test from [docs/COOP.md](docs/COOP.md).
+Steam still has to be running; the game folder goes back to stock when the game closes, as with Steam's PLAY.
+
 **Steam Deck controls:** the mod's keys (see Controls below) are keyboard keys, so give them buttons in Steam Input:
 Marauders → **controller icon → Edit layout**. Start from Steam's **Keyboard (WASD) and Mouse** template (or the game's
 own controller support if it works for you) and add:
