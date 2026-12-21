@@ -1,0 +1,11 @@
+{
+  "queries": [
+    "0x141ae8d20"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage135-ae8d20-24h.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/full-decomp/decomp-recovery-12.2-ae8d20-24h.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 86400,
+  "process_timeout_secs": 86400,
+  "payload_mb": 1024
+}

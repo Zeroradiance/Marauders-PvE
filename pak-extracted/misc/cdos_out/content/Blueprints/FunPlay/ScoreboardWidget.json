@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/FunPlay/ScoreboardWidget.uasset","cdos":[{"name":"Default__ScoreboardWidget_C","class":"ScoreboardWidget_C","index":3,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_CrouchStalker.uasset","cdos":[{"name":"Default__A_CrouchStalker_C","class":"A_CrouchStalker_C","index":8,"outer":0,"size":473,"complete":true,"consumed":473,"properties":[["UberGraphFrame",null],["name","CrouchStalker"],["MaxSecondsForAction",5],["OrderPriority",0],["effects",null]]}]}

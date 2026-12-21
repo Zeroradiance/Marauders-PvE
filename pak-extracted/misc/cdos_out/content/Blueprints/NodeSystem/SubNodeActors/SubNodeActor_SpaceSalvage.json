@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/SubNodeActors/SubNodeActor_SpaceSalvage.uasset","cdos":[{"name":"Default__SubNodeActor_SpaceSalvage_C","class":"SubNodeActor_SpaceSalvage_C","index":1,"outer":0,"size":116,"complete":true,"consumed":116,"properties":[["LootNode",true],["DefaultShipSalvage",null],["NetUpdateFrequency",2]]}]}

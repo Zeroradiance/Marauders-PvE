@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/Proj40mm_Explosion.uasset","cdos":[{"name":"Default__Proj40mm_Explosion_C","class":"Proj40mm_Explosion_C","index":4,"outer":0,"size":181,"complete":true,"consumed":181,"properties":[["UberGraphFrame",null],["ExplosionFX",-19],["ExplosionLight",6],["ExplosionSound",-26],["RootComponent",6]]}]}

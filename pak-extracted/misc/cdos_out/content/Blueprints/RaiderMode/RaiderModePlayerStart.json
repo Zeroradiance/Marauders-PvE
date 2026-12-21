@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/RaiderMode/RaiderModePlayerStart.uasset","cdos":[{"name":"Default__RaiderModePlayerStart_C","class":"RaiderModePlayerStart_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["CapsuleComponent",3],["GoodSprite",0],["BadSprite",0],["RootComponent",3]]}]}

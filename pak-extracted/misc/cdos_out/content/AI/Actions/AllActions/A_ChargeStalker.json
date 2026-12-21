@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_ChargeStalker.uasset","cdos":[{"name":"Default__A_ChargeStalker_C","class":"A_ChargeStalker_C","index":7,"outer":0,"size":472,"complete":true,"consumed":472,"properties":[["UberGraphFrame",null],["name","ChargeStalker"],["MaxSecondsForAction",1],["OrderPriority",0],["effects",null]]}]}

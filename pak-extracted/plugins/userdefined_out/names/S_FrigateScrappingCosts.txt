@@ -1,0 +1,31 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 773 (file=773)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 13
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 653
+  import_count        = 3
+  import_offset       = 569
+  tail_offset         = 73
+== names (13) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/ExampleBlueprints/ShipStats/S_FrigateScrappingCosts
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] Guid
+  [  6] IntProperty
+  [  7] None
+  [  8] Package
+  [  9] S_FrigateScrappingCosts
+  [ 10] ScrapMoneyReward_3_57C742884F661B9A6C36338F0A0F4254
+  [ 11] StructProperty
+  [ 12] UserDefinedStruct

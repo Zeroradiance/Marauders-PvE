@@ -1,0 +1,60 @@
+file:            level_payloads/Space_Beta.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Beta.umap
+uexp_len:        11146185
+payload_len:     11146181  size_sum=11146181
+exports:         2783
+complete:        1  partial: 2782
+property bytes:  consumed=3355522 / size=11146181 (30.1%)
+transforms:      RelativeLocation=1066, RelativeRotation=851, RelativeScale3D=851
+
+top 25 classes:
+      909  StaticMeshComponent
+      837  StaticMeshActor
+      140  BodySetup
+      135  SceneComponent
+      106  SplineMeshComponent
+       90  BoxComponent
+       80  NodePoint_C
+       50  PointLightComponent
+       48  WidgetComponent
+       41  CapsuleComponent
+       35  Model
+       34  BrushComponent
+       34  SkeletalMeshComponent
+       32  ParticleSystemComponent
+       22  ReplicationVolume_C
+       19  BlockingVolume
+       16  PostProcessComponent
+       16  RaidUseableAirLockComponent
+       16  RaidUseableInsideAirLockConsole
+       16  StationAirlockDockingAreaAbility_C
+       14  RaidFrigateIntSpawn
+       12  FrigInteriorSpawn_C
+       10  RaidTeamStart
+        7  NavMeshBoundsVolume
+        6  SplineComponent
+
+server-relevant keyword hits (class+name):
+       73  Volume
+       32  Door
+       31  Spawn
+       15  Nav
+        3  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     1897  Mesh
+     1749  StaticMesh
+       52  Light
+       34  SkeletalMesh
+       17  PostProcess
+        4  Foliage
+        2  Billboard
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': -83211.5, 'Y': 8151.7412109375, 'Z': -10039.18359375}
+  Box  [BoxComponent]  loc={'X': 6950.134765625, 'Y': -31217.21484375, 'Z': 0}
+  Box1  [BoxComponent]  loc={'X': -7832.0546875, 'Y': 39497.48828125, 'Z': 0}
+  Box2  [BoxComponent]  loc={'X': -20772.28125, 'Y': -138521.84375, 'Z': -0.0029296875}
+  InSideComp  [BoxComponent]  loc={'X': 0.064453125, 'Y': -2044.703125, 'Z': 0}

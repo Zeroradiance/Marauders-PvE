@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/CustomDmgType_BreachArea.uasset","cdos":[{"name":"Default__CustomDmgType_BreachArea_C","class":"CustomDmgType_BreachArea_C","index":1,"outer":0,"size":34,"complete":true,"consumed":34,"properties":[["bCausedByWorld",true]]}]}

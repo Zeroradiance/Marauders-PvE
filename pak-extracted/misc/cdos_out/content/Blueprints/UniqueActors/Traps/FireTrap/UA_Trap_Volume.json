@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/Traps/FireTrap/UA_Trap_Volume.uasset","cdos":[{"name":"Default__UA_Trap_Volume_C","class":"UA_Trap_Volume_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["DamagePerCheck",4],["WorldMesh",14],["RootComponent",9]]}]}

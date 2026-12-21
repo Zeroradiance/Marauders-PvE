@@ -1,0 +1,35 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 878 (file=878)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 17
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 758
+  import_count        = 3
+  import_offset       = 674
+  tail_offset         = 73
+== names (17) ==
+  [  0] /Game/UI/DataTables/S_EndMatchXP
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] AmountOfXP_7_7FC8233342FFB1F9D3094EAA41F3898C
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] FloatProperty
+  [  7] Guid
+  [  8] IntProperty
+  [  9] MultiplierValue_10_06A72D0E459AB17B825071A76398D3E7
+  [ 10] None
+  [ 11] Package
+  [ 12] S_EndMatchXP
+  [ 13] StatName_4_93A5A8424FEE76531503F5ABB7BDC1B1
+  [ 14] StrProperty
+  [ 15] StructProperty
+  [ 16] UserDefinedStruct

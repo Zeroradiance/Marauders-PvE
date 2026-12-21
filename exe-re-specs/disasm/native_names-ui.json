@@ -1,0 +1,15 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "RaidHUD", "va": "0x1445fa572", "rva": "0x45fa572", "file_offset": 73372018, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidMenu", "va": "0x1445b5877", "rva": "0x45b5877", "file_offset": 73090167, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "RaidMenu", "va": "0x1445b6e61", "rva": "0x45b6e61", "file_offset": 73095777, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "RaidMenu", "va": "0x1445b6f07", "rva": "0x45b6f07", "file_offset": 73095943, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "RaidMenu", "va": "0x1445b77d9", "rva": "0x45b77d9", "file_offset": 73098201, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "RaidMenu", "va": "0x1445b781f", "rva": "0x45b781f", "file_offset": 73098271, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "RaidPlayerController", "va": "0x1446007a2", "rva": "0x46007a2", "file_offset": 73397154, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidPlayerController", "va": "0x1446071b2", "rva": "0x46071b2", "file_offset": 73424306, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGameMode", "va": "0x1445ec362", "rva": "0x45ec362", "file_offset": 73314146, "section": ".xtext", "encoding": "utf16", "exact": true }
+  ]
+}

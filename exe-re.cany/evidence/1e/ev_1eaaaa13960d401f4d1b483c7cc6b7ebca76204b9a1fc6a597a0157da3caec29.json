@@ -1,0 +1,100 @@
+{
+  "id": "ev_1eaaaa13960d401f4d1b483c7cc6b7ebca76204b9a1fc6a597a0157da3caec29",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 30,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "marauders"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x14408f128",
+        "references": [
+          {
+            "from": "0x1408ee1d8",
+            "function": "sub_1408ee0e0"
+          },
+          {
+            "from": "0x1408ee278",
+            "function": "sub_1408ee0e0"
+          }
+        ],
+        "section": ".xtext",
+        "text": "marauders.eu-wes"
+      },
+      {
+        "address": "0x1440905d8",
+        "references": [
+          {
+            "from": "0x14094ab8a",
+            "function": "sub_14094a91c"
+          },
+          {
+            "from": "0x14094e9dc",
+            "function": "sub_14094e320"
+          },
+          {
+            "from": "0x140969ab7",
+            "function": "sub_1409692f0"
+          }
+        ],
+        "section": ".xtext",
+        "text": "Marauders"
+      },
+      {
+        "address": "0x1441020e0",
+        "references": [
+          {
+            "from": "0x144101e48",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "InDifferentMaraudersApp"
+      },
+      {
+        "address": "0x145e426a8",
+        "references": [],
+        "section": ".didata",
+        "text": "MARAUDERS"
+      },
+      {
+        "address": "0x145e42718",
+        "references": [],
+        "section": ".didata",
+        "text": "MARAUDERS"
+      }
+    ],
+    "total": 5
+  },
+  "summary": "5 strings match \"marauders\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 5,
+    "total": 5
+  },
+  "locations": [],
+  "links": []
+}

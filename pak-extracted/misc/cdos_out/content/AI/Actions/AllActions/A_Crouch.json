@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Crouch.uasset","cdos":[{"name":"Default__A_Crouch_C","class":"A_Crouch_C","index":6,"outer":0,"size":360,"complete":true,"consumed":360,"properties":[["UberGraphFrame",null],["name","Crouch"],["MaxSecondsForAction",1],["effects",null]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/NodeActors/Node_WatchTower_02.uasset","cdos":[{"name":"Default__Node_WatchTower_02_C","class":"Node_WatchTower_02_C","index":1,"outer":0,"size":391,"complete":true,"consumed":391,"properties":[["SubActorSpawns",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["bNetLoadOnClient",false],["NetUpdateFrequency",1]]}]}

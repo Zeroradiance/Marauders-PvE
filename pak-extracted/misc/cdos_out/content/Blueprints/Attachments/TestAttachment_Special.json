@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Attachments/TestAttachment_Special.uasset","cdos":[{"name":"Default__TestAttachment_Special_C","class":"TestAttachment_Special_C","index":1,"outer":0,"size":162,"complete":true,"consumed":162,"properties":[["Root",3],["AttachmentMesh",7],["AttachmentSlot","EAttachmentSlot::Special"],["bReplicateMovement",true],["RootComponent",3]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/Widgets/Admin/Admin_CraftingElement_Widget.uasset","cdos":[{"name":"Default__Admin_CraftingElement_Widget_C","class":"Admin_CraftingElement_Widget_C","index":7,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

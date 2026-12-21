@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Ships_Extras/BowGuns/InGame_BowGun_50Cal.uasset","cdos":[{"name":"Default__InGame_BowGun_50Cal_C","class":"InGame_BowGun_50Cal_C","index":1,"outer":0,"size":210,"complete":true,"consumed":210,"properties":[["WeaponConfig",{"FireRate":300}],["WeaponRoot",4],["Mesh1P",8],["MuzzleFX",-17],["RootComponent",4]]}]}

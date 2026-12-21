@@ -1,0 +1,47 @@
+{
+ "file": "pak-test/unpacked/Engine/Plugins/Runtime/GameplayAbilities/Config/BaseGameplayAbilities.ini",
+ "bytes": 1011,
+ "sections": [
+  {
+   "name": "CoreRedirects",
+   "entries": [
+    {
+     "lineno": 3,
+     "op": "+",
+     "key": "ClassRedirects",
+     "value": "(OldName=\"GameplayAbilityBlueprintGeneratedClass\",NewName=\"/Script/Engine.BlueprintGeneratedClass\")"
+    },
+    {
+     "lineno": 5,
+     "op": "+",
+     "key": "FunctionRedirects",
+     "value": "(OldName=\"AbilitySystemComponent.TryActivateAbilityByTag\",NewName=\"AbilitySystemComponent.TryActivateAbilitiesByTag\")"
+    },
+    {
+     "lineno": 6,
+     "op": "+",
+     "key": "FunctionRedirects",
+     "value": "(OldName=\"AbilitySystemComponent.GetEffectContext\",NewName=\"AbilitySystemComponent.MakeEffectContext\")"
+    },
+    {
+     "lineno": 8,
+     "op": "+",
+     "key": "PropertyRedirects",
+     "value": "(OldName=\"GameplayEffect.InheritableClearTagsContainer\",NewName=\"GameplayEffect.RemoveGameplayEffectsWithTags\")"
+    },
+    {
+     "lineno": 9,
+     "op": "+",
+     "key": "PropertyRedirects",
+     "value": "(OldName=\"GameplayEffect.IsInhibited\",NewName=\"GameplayEffect.bIsInhibited\")"
+    },
+    {
+     "lineno": 11,
+     "op": "+",
+     "key": "EnumRedirects",
+     "value": "(OldName=\"EGameplayAbilityNetExecutionPolicy\",ValueChanges=((\"EGameplayAbilityNetExecutionPolicy::Client\",\"EGameplayAbilityNetExecutionPolicy::LocalOnly\"),(\"EGameplayAbilityNetExecutionPolicy::Predictive\",\"EGameplayAbilityNetExecutionPolicy::LocalPredicted\"),(\"EGameplayAbilityNetExecutionPolicy::Server\",\"EGameplayAbilityNetExecutionPolicy::ServerInitiated\")) )"
+    }
+   ]
+  }
+ ]
+}

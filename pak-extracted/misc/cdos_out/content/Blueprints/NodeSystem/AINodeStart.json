@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/AINodeStart.uasset","cdos":[{"name":"Default__AINodeStart_C","class":"AINodeStart_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["CapsuleComponent",3],["GoodSprite",0],["BadSprite",0],["RootComponent",3]]}]}

@@ -1,0 +1,10 @@
+{
+  "total_dll_files": 53,
+  "unique_binaries": 50,
+  "selected": 50,
+  "done": 50,
+  "failed": 0,
+  "elapsed_s": 12423,
+  "done_list": ["aws-c-compression.dll", "aws-c-cal.dll", "libvorbisfile_64.dll", "aws-checksums.dll", "libogg_64.dll", "tbbmalloc.dll", "PxFoundation_x64.dll", "aws-c-event-stream.dll", "aws-c-s3.dll", "aws-c-mqtt.dll", "libEGL.dll", "GFSDK_Aftermath_Lib.x64.dll", "aws-c-common.dll", "aws-c-auth.dll", "PxPvdSDK_x64.dll", "aws-c-io.dll", "aws-crt-cpp.dll", "PhysX3Cooking_x64.dll", "NvCloth_x64.dll", "aws-c-http.dll", "steam_api64.dll", "tier0_s64.dll", "vstdlib_s64.dll", "tbb.dll", "sentry.dll", "chrome_elf.dll", "turbojpeg.dll", "xaudio2_9redist.dll", "ApexFramework_x64.dll", "aws-cpp-sdk-core.dll", "APEX_Clothing_x64.dll", "PhysX3Common_x64.dll", "libvorbis_64.dll", "dbghelp.dll", "aws-cpp-sdk-lambda.dll", "APEX_Destructible_x64.dll", "PhysX3_x64.dll", "d3dcompiler_43.dll", "aws-cpp-sdk-dynamodb.dll", "aws-cpp-sdk-gamelift.dll", "APEX_Legacy_x64.dll", "libGLESv2.dll", "d3dcompiler_47.dll", "nakama-cpp.dll", "vivoxsdk.dll", "steamclient64.dll", "EOSSDK-Win64-Shipping.dll", "embree.2.14.0.dll", "pgos_client.dll", "libcef.dll"],
+  "failures": []
+}

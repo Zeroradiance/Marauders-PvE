@@ -1,0 +1,1 @@
+{"package":"None","source":"DmgType_NoGib.uasset","cdos":[{"name":"Default__DmgType_NoGib_C","class":"DmgType_NoGib_C","index":1,"outer":0,"size":63,"complete":true,"consumed":63,"properties":[["Gib?",false],["DamageImpulse",800]]}]}

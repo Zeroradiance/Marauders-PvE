@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Stab.uasset","cdos":[{"name":"Default__A_Stab_C","class":"A_Stab_C","index":9,"outer":0,"size":387,"complete":true,"consumed":387,"properties":[["UberGraphFrame",null],["name","Stab"],["MaxSecondsForAction",1],["OrderPriority",0],["effects",null]]}]}

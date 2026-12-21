@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/Gramophone/UA_Gramophone01.uasset","cdos":[{"name":"Default__UA_Gramophone01_C","class":"UA_Gramophone01_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["DestroyedMeshToSwitchTo",-23],["WorldMesh",8],["RootComponent",4]]}]}

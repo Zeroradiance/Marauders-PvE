@@ -1,0 +1,24 @@
+file:            level_payloads/EmptyServerLoad.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/EmptyServerLoad.umap
+uexp_len:        687
+payload_len:     683  size_sum=683
+exports:         5
+complete:        0  partial: 5
+property bytes:  consumed=385 / size=683 (56.4%)
+transforms:      
+
+top 25 classes:
+        1  Level
+        1  Model
+        1  NavigationSystemModuleConfig
+        1  World
+        1  WorldSettings
+
+server-relevant keyword hits (class+name):
+        1  Nav
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+
+transform examples (RelativeLocation decode):

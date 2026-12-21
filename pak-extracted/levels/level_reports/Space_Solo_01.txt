@@ -1,0 +1,60 @@
+file:            level_payloads/Space_Solo_01.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Solo_01.umap
+uexp_len:        11667606
+payload_len:     11667602  size_sum=11667602
+exports:         4805
+complete:        1  partial: 4804
+property bytes:  consumed=3714637 / size=11667602 (31.8%)
+transforms:      RelativeLocation=2097, RelativeRotation=1867, RelativeScale3D=1629
+
+top 25 classes:
+     1929  StaticMeshComponent
+     1853  StaticMeshActor
+      135  BodySetup
+      132  SceneComponent
+      106  SplineMeshComponent
+       78  NodePoint_C
+       68  BoxComponent
+       62  PointLightComponent
+       50  CapsuleComponent
+       41  WidgetComponent
+       30  Model
+       29  BrushComponent
+       28  SkeletalMeshComponent
+       26  TimelineComponent
+       22  ParticleSystemComponent
+       22  ReplicationVolume_C
+       21  PointLight
+       16  RaidTeamStart
+       14  RaidFrigateIntSpawn
+       12  FrigInteriorSpawn_C
+       11  BlockingVolume
+       11  PostProcessComponent
+       11  RaidUseableAirLockComponent
+       11  RaidUseableInsideAirLockConsole
+       11  StationAirlockDockingAreaAbility_C
+
+server-relevant keyword hits (class+name):
+       63  Volume
+       49  Door
+       36  Spawn
+       23  Nav
+        8  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     3928  Mesh
+     3785  StaticMesh
+      123  Light
+       28  SkeletalMesh
+       12  PostProcess
+        4  Foliage
+        2  Billboard
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': -58160.58203125, 'Y': 8151.7099609375, 'Z': -10039.18359375}
+  AudioComponent0  [AudioComponent]  loc={'X': -58160.58203125, 'Y': 8151.7099609375, 'Z': -10039.18359375}
+  Box  [BoxComponent]  loc={'X': 6950.134765625, 'Y': -31217.21484375, 'Z': 0}
+  InSideComp  [BoxComponent]  loc={'X': 0.064453125, 'Y': -2044.703125, 'Z': 0}
+  InSideComp  [BoxComponent]  loc={'X': -37470.28515625, 'Y': 0, 'Z': 0}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Raid_Source/Fluorescence/blueprints/splines/spline_walltall.uasset","cdos":[{"name":"Default__spline_walltall_C","class":"spline_walltall_C","index":2,"outer":0,"size":146,"complete":true,"consumed":146,"properties":[["PrimaryActorTick",{"bStartWithTickEnabled":false,"bAllowTickOnDedicatedServer":false}],["NetUpdateFrequency",1]]}]}

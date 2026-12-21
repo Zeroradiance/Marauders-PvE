@@ -1,0 +1,28 @@
+{
+ "file": "/home/zeroradiance/.qwen/scratch-workspaces/scratch-usJBkM/pak-test/unpacked/RaidGame/Config/DefaultDeviceProfiles.ini",
+ "bytes": 129,
+ "sections": [
+  {
+   "name": "iPhone5S DeviceProfile",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    }
+   ]
+  },
+  {
+   "name": "iPadAir DeviceProfile",
+   "entries": [
+    {
+     "lineno": 5,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    }
+   ]
+  }
+ ]
+}

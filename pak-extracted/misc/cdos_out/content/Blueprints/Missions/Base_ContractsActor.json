@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Missions/Base_ContractsActor.uasset","cdos":[{"name":"Default__Base_ContractsActor_C","class":"Base_ContractsActor_C","index":2,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["WorldMesh",11],["NetUpdateFrequency",10],["RootComponent",6]]}]}

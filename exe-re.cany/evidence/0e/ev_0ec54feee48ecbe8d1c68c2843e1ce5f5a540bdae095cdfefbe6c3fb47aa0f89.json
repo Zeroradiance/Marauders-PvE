@@ -1,0 +1,107 @@
+{
+  "id": "ev_0ec54feee48ecbe8d1c68c2843e1ce5f5a540bdae095cdfefbe6c3fb47aa0f89",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_functions_list",
+  "params": {
+    "limit": 5,
+    "offset": 0
+  },
+  "result": {
+    "functions": [
+      {
+        "address": "0x140019f40",
+        "blocks": 12,
+        "found_by": "function_starts",
+        "instructions": 61,
+        "name": "sub_140019f40",
+        "name_source": "generated",
+        "size": 221,
+        "thunk_of": null
+      },
+      {
+        "address": "0x14001a020",
+        "blocks": 3,
+        "found_by": "function_starts",
+        "instructions": 9,
+        "name": "sub_14001a020",
+        "name_source": "generated",
+        "size": 34,
+        "thunk_of": null
+      },
+      {
+        "address": "0x14001a050",
+        "blocks": 13,
+        "found_by": "function_starts",
+        "instructions": 140,
+        "name": "sub_14001a050",
+        "name_source": "generated",
+        "size": 630,
+        "thunk_of": null
+      },
+      {
+        "address": "0x1400266a0",
+        "blocks": 12,
+        "found_by": "function_starts",
+        "instructions": 61,
+        "name": "sub_1400266a0",
+        "name_source": "generated",
+        "size": 221,
+        "thunk_of": null
+      },
+      {
+        "address": "0x140026780",
+        "blocks": 3,
+        "found_by": "function_starts",
+        "instructions": 9,
+        "name": "sub_140026780",
+        "name_source": "generated",
+        "size": 34,
+        "thunk_of": null
+      }
+    ],
+    "total": 50000
+  },
+  "summary": "50000 functions (showing 5).",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "strings_capped",
+      "message": "kept the first 200000 strings"
+    },
+    {
+      "code": "function_limit",
+      "message": "function discovery stopped after 50000 functions; the function list is incomplete and some code is not analysed"
+    },
+    {
+      "code": "indirect_jumps_unresolved",
+      "message": "455 indirect jumps could not be resolved; code they reach may be missing"
+    },
+    {
+      "code": "stripped_binary",
+      "message": "no local symbols: most function names are generated (sub_…)"
+    },
+    {
+      "code": "static_analysis_only",
+      "message": "functions reached only through computed pointers or at run time may be missing; absence is not proof"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 5,
+    "total": 50000,
+    "next_offset": 5
+  },
+  "locations": [],
+  "links": []
+}

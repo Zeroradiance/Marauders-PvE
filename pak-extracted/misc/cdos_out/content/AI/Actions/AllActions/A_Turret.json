@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Turret.uasset","cdos":[{"name":"Default__A_Turret_C","class":"A_Turret_C","index":7,"outer":0,"size":465,"complete":true,"consumed":465,"properties":[["UberGraphFrame",null],["name","Turret"],["MaxSecondsForAction",7],["OrderPriority",0],["effects",null]]}]}

@@ -1,0 +1,34 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 866 (file=866)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 16
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 742
+  import_count        = 5
+  import_offset       = 602
+  tail_offset         = 73
+== names (16) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Structs/FShortcutKeyList
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] /Script/InputCore
+  [  4] ArrayProperty
+  [  5] Class
+  [  6] Default__UserDefinedStruct
+  [  7] FShortcutKeyList
+  [  8] Guid
+  [  9] Key
+  [ 10] keys_6_8AC0987F420A75699CE53D92195029D2
+  [ 11] None
+  [ 12] Package
+  [ 13] ScriptStruct
+  [ 14] StructProperty
+  [ 15] UserDefinedStruct

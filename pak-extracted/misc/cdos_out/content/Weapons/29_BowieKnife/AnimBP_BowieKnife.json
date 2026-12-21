@@ -1,0 +1,1 @@
+{"package":"None","source":"Weapons/29_BowieKnife/AnimBP_BowieKnife.uasset","cdos":[{"name":"Default__AnimBP_BowieKnife_C","class":"AnimBP_BowieKnife_C","index":3,"outer":0,"size":274,"complete":true,"consumed":274,"properties":[["UberGraphFrame",null],["AnimGraphNode_Root",{"Result":{"LinkID":-1},"Name":"AnimGraph","Group":"None"}]]}]}

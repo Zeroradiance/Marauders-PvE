@@ -1,0 +1,252 @@
+{
+ "format": "count_prefixed",
+ "source_file": "pak-test/unpacked/Engine/Plugins/Online/OnlineSubsystemUtils/Content/Localization/OnlineSubsystemUtils/ja/OnlineSubsystemUtils.locres",
+ "file_size": 1469,
+ "header": {
+  "hex": "0e147475674a03fc4a15909dc3377f1b01070300000000000003000000180000004550617274795265736572766174696f6e",
+  "u32": [
+   "0x7574140e",
+   "0xfc034a67",
+   "0x9d90154a",
+   "0x1b7f37c3",
+   "0x30701",
+   "0x0",
+   "0x300",
+   "0x1800",
+   "0x61504500",
+   "0x52797472",
+   "0x72657365",
+   "0x69746176"
+  ]
+ },
+ "key_table": {
+  "start": 29,
+  "end": 775,
+  "record_count": 20,
+  "translatable": 20,
+  "namespace_headers": 3,
+  "guid_keys": 0,
+  "bare_keys": 20
+ },
+ "value_table": {
+  "start": 779,
+  "end": 1469,
+  "value_count": 20,
+  "encoding_counts": {
+   "ansi": 0,
+   "utf16": 20
+  },
+  "flag_counts": {}
+ },
+ "validation": {
+  "eof_reached": true,
+  "all_translatable_vidx_in_range": true,
+  "translatable_covers_all_values": true,
+  "distinct_value_idx": 20
+ },
+ "entries": [
+  {
+   "key": "Accepted",
+   "section": "EPartyReservationResult",
+   "value_idx": 0,
+   "value": "承諾済み",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "InvalidReservation",
+   "section": "EPartyReservationResult",
+   "value_idx": 1,
+   "value": "予約リクエスト失敗",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "DuplicateReservation",
+   "section": "EPartyReservationResult",
+   "value_idx": 2,
+   "value": "重複予約が検出されました",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "FullGame",
+   "section": "EPartyReservationResult",
+   "value_idx": 3,
+   "value": "ゲームが満員です",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "ReservationNotFound",
+   "section": "EPartyReservationResult",
+   "value_idx": 4,
+   "value": "予約なし",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "NoResponse",
+   "section": "EPartyReservationResult",
+   "value_idx": 5,
+   "value": "応答なし",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "DeniedResponse",
+   "section": "EPartyReservationResult",
+   "value_idx": 6,
+   "value": "接続を承諾しない",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "ContainsExistingPlayers",
+   "section": "EPartyReservationResult",
+   "value_idx": 7,
+   "value": "パーティーメンバーはすでにセッションに参加しています",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BannedResponse",
+   "section": "EPartyReservationResult",
+   "value_idx": 8,
+   "value": "アクセス禁止処分",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "GeneralError",
+   "section": "EPartyReservationResult",
+   "value_idx": 9,
+   "value": "不明なエラー",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "FlushLeaderboards",
+   "section": "K2Node",
+   "value_idx": 10,
+   "value": "ランキングを再登録する",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "K2Node_LeaderboardFlush_Tooltip",
+   "section": "K2Node",
+   "value_idx": 11,
+   "value": "セッションのランキングを再登録する",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "LeaderboardFlushCategory",
+   "section": "K2Node",
+   "value_idx": 12,
+   "value": "オンライン|ランキング",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "GenericBeaconConnectionFailed",
+   "section": "NetworkErrors",
+   "value_idx": 13,
+   "value": "ビーコン接続に失敗しました",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnFailureError",
+   "section": "NetworkErrors",
+   "value_idx": 14,
+   "value": "参加失敗。ビーコンを生成できませんでした",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnClientWorldPackageNameError",
+   "section": "NetworkErrors",
+   "value_idx": 15,
+   "value": "参加失敗。既存のClientWorldPackageName",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnExistingActorError",
+   "section": "NetworkErrors",
+   "value_idx": 16,
+   "value": "参加失敗。既存のビーコンアクター",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnNetGUIDAckError2",
+   "section": "NetworkErrors",
+   "value_idx": 17,
+   "value": "参加失敗。NetGUIDAckにアクターがありません",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnNetGUIDAckError1",
+   "section": "NetworkErrors",
+   "value_idx": 18,
+   "value": "参加失敗。NetGUIDAckにホストオブジェクトがありません",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnUnexpectedError",
+   "section": "NetworkErrors",
+   "value_idx": 19,
+   "value": "参加失敗。予期しないコントロールメッセージ",
+   "enc": "utf16",
+   "flag": null
+  }
+ ],
+ "sections": [
+  {
+   "name": "EPartyReservationResult",
+   "count": 10,
+   "keys": [
+    "Accepted",
+    "InvalidReservation",
+    "DuplicateReservation",
+    "FullGame",
+    "ReservationNotFound",
+    "NoResponse",
+    "DeniedResponse",
+    "ContainsExistingPlayers",
+    "BannedResponse",
+    "GeneralError"
+   ]
+  },
+  {
+   "name": "K2Node",
+   "count": 3,
+   "keys": [
+    "FlushLeaderboards",
+    "K2Node_LeaderboardFlush_Tooltip",
+    "LeaderboardFlushCategory"
+   ]
+  },
+  {
+   "name": "NetworkErrors",
+   "count": 7,
+   "keys": [
+    "GenericBeaconConnectionFailed",
+    "BeaconSpawnFailureError",
+    "BeaconSpawnClientWorldPackageNameError",
+    "BeaconSpawnExistingActorError",
+    "BeaconSpawnNetGUIDAckError2",
+    "BeaconSpawnNetGUIDAckError1",
+    "BeaconSpawnUnexpectedError"
+   ]
+  }
+ ],
+ "namespace_headers": [],
+ "domain": "OnlineSubsystemUtils",
+ "culture": "ja"
+}

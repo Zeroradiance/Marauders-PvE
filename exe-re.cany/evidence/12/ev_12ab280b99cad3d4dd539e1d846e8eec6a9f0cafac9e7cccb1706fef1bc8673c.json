@@ -1,0 +1,58 @@
+{
+  "id": "ev_12ab280b99cad3d4dd539e1d846e8eec6a9f0cafac9e7cccb1706fef1bc8673c",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 20,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "execute-api"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x14408e160",
+        "references": [
+          {
+            "from": "0x1408c11f9",
+            "function": "sub_1408c08e0"
+          },
+          {
+            "from": "0x1409e0a79",
+            "function": "sub_1409e09a0"
+          }
+        ],
+        "section": ".xtext",
+        "text": "https://1lv5atybp2.execute-api.eu-central-1.amazonaws.com/prod/"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"execute-api\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

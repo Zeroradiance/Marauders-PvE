@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Charge.uasset","cdos":[{"name":"Default__A_Charge_C","class":"A_Charge_C","index":7,"outer":0,"size":294,"complete":true,"consumed":294,"properties":[["UberGraphFrame",null],["name","Charge"],["MaxSecondsForAction",2],["effects",null]]}]}

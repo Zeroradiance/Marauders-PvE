@@ -1,0 +1,38 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 959 (file=959)
+  package_name        = "None"
+  package_flags       = 0x80040000 (filter_editor_only=true)
+  name_count          = 20
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 839
+  import_count        = 3
+  import_offset       = 755
+  tail_offset         = 73
+== names (20) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Enums/EShortcutKeyType
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] EShortcutKeyType
+  [  7] EShortcutKeyType::EShortcutKeyType_MAX
+  [  8] EShortcutKeyType::NewEnumerator0
+  [  9] EShortcutKeyType::NewEnumerator1
+  [ 10] EShortcutKeyType::NewEnumerator2
+  [ 11] MapProperty
+  [ 12] NameProperty
+  [ 13] NewEnumerator0
+  [ 14] NewEnumerator1
+  [ 15] NewEnumerator2
+  [ 16] None
+  [ 17] Package
+  [ 18] TextProperty
+  [ 19] UserDefinedEnum

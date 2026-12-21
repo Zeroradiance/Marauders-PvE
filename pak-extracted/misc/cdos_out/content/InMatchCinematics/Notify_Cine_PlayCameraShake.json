@@ -1,0 +1,1 @@
+{"package":"None","source":"InMatchCinematics/Notify_Cine_PlayCameraShake.uasset","cdos":[{"name":"Default__Notify_Cine_PlayCameraShake_C","class":"Notify_Cine_PlayCameraShake_C","index":2,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["CameraShakeToUse",-2],["Shake_Scale",1]]}]}

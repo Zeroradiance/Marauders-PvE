@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/FootstepDecal/BP_FootprintDecalActor.uasset","cdos":[{"name":"Default__BP_FootprintDecalActor_C","class":"BP_FootprintDecalActor_C","index":4,"outer":0,"size":94,"complete":true,"consumed":94,"properties":[["UberGraphFrame",null],["Duration",60]]}]}

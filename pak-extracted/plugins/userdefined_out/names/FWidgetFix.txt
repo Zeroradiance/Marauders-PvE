@@ -1,0 +1,33 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 833 (file=833)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 15
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 709
+  import_count        = 5
+  import_offset       = 569
+  tail_offset         = 73
+== names (15) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Structs/FWidgetFix
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] /Script/UMG
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] FWidgetFix
+  [  7] Guid
+  [  8] None
+  [  9] ObjectProperty
+  [ 10] Package
+  [ 11] StructProperty
+  [ 12] UserDefinedStruct
+  [ 13] Widget
+  [ 14] Widget_2_425509A44D85A122B67D7783D4133412

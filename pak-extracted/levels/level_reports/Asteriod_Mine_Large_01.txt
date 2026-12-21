@@ -1,0 +1,68 @@
+file:            level_payloads/Asteriod_Mine_Large_01.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Raids/Asteriod_Mine_Large_01.umap
+uexp_len:        61432198
+payload_len:     61432194  size_sum=61432194
+exports:         65784
+complete:        1  partial: 65783
+property bytes:  consumed=42521021 / size=61432194 (69.2%)
+transforms:      RelativeLocation=31832, RelativeRotation=28131, RelativeScale3D=23091
+
+top 25 classes:
+    30093  StaticMeshComponent
+    29259  StaticMeshActor
+     1494  DecalComponent
+     1479  DecalActor
+      523  SplineMeshComponent
+      377  SceneComponent
+      239  BodySetup
+      202  DrawSphereComponent
+      192  SpotLightComponent
+      191  SpotLight
+      180  PointLightComponent
+      174  PointLight
+      101  SphereReflectionCapture
+      101  SphereReflectionCaptureComponent
+       87  ParticleSystemComponent
+       84  CapsuleComponent
+       65  TimelineComponent
+       64  AudioComponent
+       61  SplineComponent
+       59  TextRenderComponent
+       49  AmbientSound
+       43  ArrowComponent
+       38  Raid_TextRender_Actor_C
+       30  Emitter
+       25  Common_SingleSpawner_C
+
+server-relevant keyword hits (class+name):
+      347  Door
+      248  Container
+      220  Loot
+      185  Nav
+       87  Spawn
+       87  Spawner
+       18  Volume
+        5  Item
+        2  Trigger
+        1  Extract
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+    59884  Mesh
+    59360  StaticMesh
+     2973  Decal
+     1046  Light
+       21  Billboard
+        9  Foliage
+        2  Fog
+        1  Material
+        1  PostProcess
+        1  SkeletalMesh
+
+transform examples (RelativeLocation decode):
+  Arrow  [ArrowComponent]  loc={'X': 322.09490966796875, 'Y': 44.20733642578125, 'Z': -30.244007110595703}
+  AudioComponent0  [AudioComponent]  loc={'X': 61830.1875, 'Y': -12098.697265625, 'Z': 599.5637817382812}
+  AudioComponent0  [AudioComponent]  loc={'X': 63065.34765625, 'Y': 262.8985595703125, 'Z': 444.2269592285156}
+  AudioComponent0  [AudioComponent]  loc={'X': 62845.9765625, 'Y': -1258.2010498046875, 'Z': 359.16943359375}
+  AudioComponent0  [AudioComponent]  loc={'X': 56096.640625, 'Y': -6423.6962890625, 'Z': 533.1707763671875}

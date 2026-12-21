@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_RetreatSupression.uasset","cdos":[{"name":"Default__A_RetreatSupression_C","class":"A_RetreatSupression_C","index":10,"outer":0,"size":475,"complete":true,"consumed":475,"properties":[["UberGraphFrame",null],["name","Retreat Supression"],["MaxSecondsForAction",10],["OrderPriority",0],["effects",null]]}]}

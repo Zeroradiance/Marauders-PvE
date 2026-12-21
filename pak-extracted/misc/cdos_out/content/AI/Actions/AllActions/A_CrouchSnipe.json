@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_CrouchSnipe.uasset","cdos":[{"name":"Default__A_CrouchSnipe_C","class":"A_CrouchSnipe_C","index":8,"outer":0,"size":470,"complete":true,"consumed":470,"properties":[["UberGraphFrame",null],["name","Crouch Snipe"],["MaxSecondsForAction",2],["OrderPriority",0],["effects",null]]}]}

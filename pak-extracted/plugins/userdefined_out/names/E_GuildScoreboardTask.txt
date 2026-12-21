@@ -1,0 +1,44 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1202 (file=1202)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 26
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1082
+  import_count        = 3
+  import_offset       = 998
+  tail_offset         = 73
+== names (26) ==
+  [  0] /Game/Blueprints/UniqueActors/GUILDs/Guild_KillScoreboard/E_GuildScoreboardTask
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] E_GuildScoreboardTask
+  [  7] E_GuildScoreboardTask::E_MAX
+  [  8] E_GuildScoreboardTask::NewEnumerator0
+  [  9] E_GuildScoreboardTask::NewEnumerator1
+  [ 10] E_GuildScoreboardTask::NewEnumerator2
+  [ 11] E_GuildScoreboardTask::NewEnumerator3
+  [ 12] E_GuildScoreboardTask::NewEnumerator4
+  [ 13] E_GuildScoreboardTask::NewEnumerator5
+  [ 14] MapProperty
+  [ 15] NameProperty
+  [ 16] NewEnumerator0
+  [ 17] NewEnumerator1
+  [ 18] NewEnumerator2
+  [ 19] NewEnumerator3
+  [ 20] NewEnumerator4
+  [ 21] NewEnumerator5
+  [ 22] None
+  [ 23] Package
+  [ 24] TextProperty
+  [ 25] UserDefinedEnum

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Player/CamShake_KnifeAttack.uasset","cdos":[{"name":"Default__CamShake_KnifeAttack_C","class":"CamShake_KnifeAttack_C","index":1,"outer":0,"size":324,"complete":true,"consumed":324,"properties":[["OscillationDuration",1],["RotOscillation",{"Pitch":{"Amplitude":0.5,"Frequency":10},"Yaw":{"Amplitude":0.5,"Frequency":10}}]]}]}

@@ -1,0 +1,19 @@
+{
+  "queries": [
+    "0x18005d870",
+    "0x18005f870",
+    "0x18006638a",
+    "0x1806f1230",
+    "0x1807198c0",
+    "0x180cbabd0",
+    "0x180cbaefc",
+    "0x180cc9010",
+    "0x180cc9508"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/stage136-12.2-recovery.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/decomp-recovery-12.2.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 7200,
+  "process_timeout_secs": 7200,
+  "payload_mb": 1024
+}

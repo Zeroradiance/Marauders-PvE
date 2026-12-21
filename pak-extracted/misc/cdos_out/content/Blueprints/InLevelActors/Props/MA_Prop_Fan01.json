@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Props/MA_Prop_Fan01.uasset","cdos":[{"name":"Default__MA_Prop_Fan01_C","class":"MA_Prop_Fan01_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["RelativeRotation",{"Pitch":0,"Yaw":0,"Roll":-5}],["ShouldPlaySound",false]]}]}

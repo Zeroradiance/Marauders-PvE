@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/Proj25mm_Explosion.uasset","cdos":[{"name":"Default__Proj25mm_Explosion_C","class":"Proj25mm_Explosion_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["ExplosionFX",-14],["ExplosionLight",3],["ExplosionSound",-20],["RootComponent",3]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/BlastTest/LevelBlueprints/Base_Destructible_BP.uasset","cdos":[{"name":"Default__Base_Destructible_BP_C","class":"Base_Destructible_BP_C","index":1,"outer":0,"size":136,"complete":true,"consumed":136,"properties":[["DamageToImpluseMultiplier",10],["StaticMeshComponent",6],["NetDormancy",26],["RootComponent",6]]}]}

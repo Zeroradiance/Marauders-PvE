@@ -1,0 +1,17 @@
+{
+  "queries": [
+    "0x180110ca0",
+    "0x1801118f0",
+    "0x180114b90",
+    "0x1801156a0",
+    "0x180119920",
+    "0x18011a170",
+    "0x1809d6950"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/pgos_client.dll/stage128-12.2-recovery.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/pgos_client.dll/decomp-recovery-12.2.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 7200,
+  "process_timeout_secs": 7200,
+  "payload_mb": 1024
+}

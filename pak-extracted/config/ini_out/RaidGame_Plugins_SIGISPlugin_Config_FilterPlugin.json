@@ -1,0 +1,10 @@
+{
+ "file": "pak-test/unpacked/RaidGame/Plugins/SIGISPlugin/Config/FilterPlugin.ini",
+ "bytes": 16,
+ "sections": [
+  {
+   "name": "FilterPlugin",
+   "entries": []
+  }
+ ]
+}

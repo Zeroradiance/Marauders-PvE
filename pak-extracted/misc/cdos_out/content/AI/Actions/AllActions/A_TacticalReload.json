@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_TacticalReload.uasset","cdos":[{"name":"Default__A_TacticalReload_C","class":"A_TacticalReload_C","index":8,"outer":0,"size":699,"complete":true,"consumed":699,"properties":[["UberGraphFrame",null],["name","TacticalReload"],["MaxSecondsForAction",5],["OrderPriority",0],["preconditions",null],["effects",null]]}]}

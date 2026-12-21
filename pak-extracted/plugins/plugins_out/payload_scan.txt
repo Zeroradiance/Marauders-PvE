@@ -1,0 +1,88 @@
+packages=1487  file_errors=0  no_uexp=0  size_mismatch=0
+payload_bytes=54356053
+decoded_bytes=6398237 (11.8% of payload)
+exports=26256
+  complete property bags: 324 (1.2%)  [1565 properties, 153676 bytes]
+  partial bags:           25908 (98.7%)  [6244561 bytes consumed, 78384 prefix properties]
+    - terminator+trailing: 25908  [property prefix + bulk/records after "None"]
+    - pure binary:         0  [no property prefix at all]
+    - desynced mid-bag:    0  [stopped before terminator]
+  DataTable row bags:     24 (0.1%)  [extracted by --batch]
+  empty (size 0):       0 (0.0%)
+  export decode errors:   0 (0.0%)
+  trailing bulk by export class: 46254197 bytes across 297 classes
+    Texture2D                                 729 exports       0.04 GB
+    Function                                 2742 exports       0.00 GB
+    Material                                   13 exports       0.00 GB
+    WidgetBlueprintGeneratedClass             306 exports       0.00 GB
+    MaterialInstanceConstant                    3 exports       0.00 GB
+    StringTable                                 1 exports       0.00 GB
+    BodySetup                                 314 exports       0.00 GB
+    UserDefinedStruct                          10 exports       0.00 GB
+    VerticalBoxSlot                          2022 exports       0.00 GB
+    HorizontalBoxSlot                        1832 exports       0.00 GB
+    TextBlock                                1620 exports       0.00 GB
+    OverlaySlot                              1614 exports       0.00 GB
+    BlueprintGeneratedClass                    18 exports       0.00 GB
+    SizeBox                                  1129 exports       0.00 GB
+    Border                                   1126 exports       0.00 GB
+    SizeBoxSlot                              1116 exports       0.00 GB
+    MovieSceneBuiltInEasingFunction           994 exports       0.00 GB
+    UserDefinedEnum                            37 exports       0.00 GB
+    BorderSlot                                786 exports       0.00 GB
+    VerticalBox                               771 exports       0.00 GB
+    HorizontalBox                             765 exports       0.00 GB
+    Overlay                                   724 exports       0.00 GB
+    CanvasPanelSlot                           435 exports       0.00 GB
+    Image                                     413 exports       0.00 GB
+    Button                                    321 exports       0.00 GB
+    PaperSprite                               314 exports       0.00 GB
+    WidgetTree                                306 exports       0.00 GB
+    WidgetAnimation                           289 exports       0.00 GB
+    MovieSceneCompiledData                    289 exports       0.00 GB
+    MovieScene                                289 exports       0.00 GB
+    ButtonSlot                                288 exports       0.00 GB
+    MovieSceneFloatTrack                      281 exports       0.00 GB
+    MovieSceneFloatSection                    281 exports       0.00 GB
+    WrapBoxSlot                               195 exports       0.00 GB
+    HUD_PlayerAmmoCounter_SubWidget_C         180 exports       0.00 GB
+    CanvasPanel                               179 exports       0.00 GB
+    Spacer                                    170 exports       0.00 GB
+    MM_Core_BG_Widget_C                       162 exports       0.00 GB
+    ScaleBox                                  159 exports       0.00 GB
+    ScaleBoxSlot                              159 exports       0.00 GB
+  property types referenced (name-table scan): 26 distinct
+    StructProperty                             1398 packages
+    ByteProperty                               1334 packages
+    BoolProperty                                954 packages
+    ObjectProperty                              677 packages
+    ArrayProperty                               648 packages
+    NameProperty                                645 packages
+    FloatProperty                               634 packages
+    EnumProperty                                327 packages
+    IntProperty                                 318 packages
+    TextProperty                                292 packages
+    StrProperty                                 201 packages
+    MapProperty                                 124 packages
+    InterfaceProperty                           105 packages
+    Int16Property                               104 packages
+    UInt32Property                               94 packages
+    MulticastInlineDelegateProperty              85 packages
+    DelegateProperty                             71 packages
+    UInt16Property                               65 packages
+    SoftObjectProperty                           38 packages
+    UInt64Property                               24 packages
+    Int64Property                                 7 packages
+    ClassProperty                                 4 packages
+    EBindingKind::Property                        4 packages
+    GameLiftProperty                              1 packages
+    FieldPathProperty                             1 packages
+    BoundObjectProperty                           1 packages
+  example MapProperty packages:
+    pak-test/unpacked/RaidGame/Plugins/PgosOverlay/Content/BlueprintUI/Announcement/PgosAnnouncementListEntry_WBP.uasset
+    pak-test/unpacked/RaidGame/Plugins/PgosOverlay/Content/BlueprintUI/Announcement/PgosOverlay_AnnouncementMainView_WBP.uasset
+    pak-test/unpacked/RaidGame/Plugins/PgosOverlay/Content/BlueprintUI/Chat2/Mail/PgosMailMainView_BP.uasset
+  SetProperty packages by content dir:
+  MapProperty packages by content dir (with example):
+    SIGISPlugin              109  ex: pak-test/unpacked/RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/Guide/E_GuideCategory.uasset
+    PgosOverlay               15  ex: pak-test/unpacked/RaidGame/Plugins/PgosOverlay/Content/BlueprintUI/Announcement/PgosAnnouncementListEntry_WBP.uasset

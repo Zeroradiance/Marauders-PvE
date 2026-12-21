@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/CustomDmgType_LifeSupportDamage.uasset","cdos":[{"name":"Default__CustomDmgType_LifeSupportDamage_C","class":"CustomDmgType_LifeSupportDamage_C","index":1,"outer":0,"size":34,"complete":true,"consumed":34,"properties":[["bCausedByWorld",true]]}]}

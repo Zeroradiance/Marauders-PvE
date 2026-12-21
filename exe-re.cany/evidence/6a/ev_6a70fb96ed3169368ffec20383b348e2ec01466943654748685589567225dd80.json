@@ -1,0 +1,74 @@
+{
+  "id": "ev_6a70fb96ed3169368ffec20383b348e2ec01466943654748685589567225dd80",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 20,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "AwsWs_StartMatchMaking"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1440c7e20",
+        "references": [
+          {
+            "from": "0x1440cae98",
+            "function": null
+          },
+          {
+            "from": "0x1440d5350",
+            "function": null
+          },
+          {
+            "from": "0x1440e52a0",
+            "function": null
+          },
+          {
+            "from": "0x1440e9b88",
+            "function": null
+          },
+          {
+            "from": "0x1454cfc30",
+            "function": null
+          },
+          {
+            "from": "0x1454d8190",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsWs_StartMatchMaking"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"AwsWs_StartMatchMaking\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

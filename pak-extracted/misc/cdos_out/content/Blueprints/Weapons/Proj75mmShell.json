@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/Proj75mmShell.uasset","cdos":[{"name":"Default__Proj75mmShell_C","class":"Proj75mmShell_C","index":4,"outer":0,"size":280,"complete":true,"consumed":280,"properties":[["UberGraphFrame",null],["HitDamage",50],["MovementComp",8],["ParticleComp",7],["ExplosionTemplate",-3],["CollisionComp",13],["RemoteRole",125],["RootComponent",13]]}]}

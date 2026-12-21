@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/FuseBox/UA_FuseBox.uasset","cdos":[{"name":"Default__UA_FuseBox_C","class":"UA_FuseBox_C","index":1,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["WorldMesh",8],["RootComponent",4]]}]}

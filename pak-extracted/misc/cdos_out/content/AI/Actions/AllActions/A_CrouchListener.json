@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_CrouchListener.uasset","cdos":[{"name":"Default__A_CrouchListener_C","class":"A_CrouchListener_C","index":8,"outer":0,"size":474,"complete":true,"consumed":474,"properties":[["UberGraphFrame",null],["name","CrouchListener"],["MaxSecondsForAction",1],["OrderPriority",0],["effects",null]]}]}

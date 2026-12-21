@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/GUILDs/Guild_KillScoreboard/GUILD_SScore_Widget.uasset","cdos":[{"name":"Default__GUILD_SScore_Widget_C","class":"GUILD_SScore_Widget_C","index":4,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

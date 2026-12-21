@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Armour/Chest/Chest_M2FlakVest.uasset","cdos":[{"name":"Default__Chest_M2FlakVest_C","class":"Chest_M2FlakVest_C","index":1,"outer":0,"size":178,"complete":true,"consumed":178,"properties":[["ArmourMesh",6],["ArmourDamageMitagation",7],["ArmourConcusDamageMitagation",2],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

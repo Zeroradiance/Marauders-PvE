@@ -1,0 +1,35 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 925 (file=925)
+  package_name        = "None"
+  package_flags       = 0x80040000 (filter_editor_only=true)
+  name_count          = 17
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 805
+  import_count        = 3
+  import_offset       = 721
+  tail_offset         = 73
+== names (17) ==
+  [  0] /Game/UI/DataTables/S_LevelAreaUIInfo
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] Difficulty_8_BE70676C40138ACE41E074A6002EE226
+  [  6] Guid
+  [  7] MainName_4_251D31AB454686003E1B4E95E6D085A6
+  [  8] None
+  [  9] Package
+  [ 10] S_LevelAreaUIInfo
+  [ 11] StaticNameForAnalytics_11_FC1D63404F710F00C5AF20B663A0E33B
+  [ 12] StrProperty
+  [ 13] StructProperty
+  [ 14] SubInfo_5_2A6B2D86445090DF1D4A02BF3BC5F4B4
+  [ 15] TextProperty
+  [ 16] UserDefinedStruct

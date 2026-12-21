@@ -1,0 +1,21 @@
+{
+  "queries": [
+    "0x146485d5d",
+    "0x1468f72e1",
+    "0x1471a2493",
+    "0x1474c2730",
+    "0x14802965a",
+    "0x1486e67df",
+    "0x1494b43f0",
+    "0x14981edda",
+    "0x14a714180",
+    "0x14c4e0c52",
+    "0x14e727651",
+    "0x140563900",
+    "0x140565900",
+    "0x14056853a"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage122-xcode-varnode-disasm.json",
+  "max_disasm_lines": 40000,
+  "decompile_timeout_min": 5
+}

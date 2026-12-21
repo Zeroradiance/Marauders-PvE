@@ -1,0 +1,33 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 801 (file=801)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 15
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 677
+  import_count        = 4
+  import_offset       = 565
+  tail_offset         = 73
+== names (15) ==
+  [  0] /Game/Sounds/Voices/S_VoiceSets
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] ArrayProperty
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] Guid
+  [  7] None
+  [  8] Package
+  [  9] S_VoiceSets
+  [ 10] SoftObjectProperty
+  [ 11] SoundCue
+  [ 12] StructProperty
+  [ 13] UserDefinedStruct
+  [ 14] VoiceLines_74_D4D76C274C68702340B3A98E528968D3

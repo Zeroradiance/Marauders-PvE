@@ -1,0 +1,138 @@
+{
+  "generated": "subsystem_map.rs",
+  "sources": {
+    "exe_s16": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/exe_s16.txt",
+    "asset_registry": "/home/zeroradiance/Projects/marauders/pak-extracted/media/asset_registry_out",
+    "blueprint_functions": "/home/zeroradiance/Projects/marauders/pak-extracted/functions/functions_out/functions.jsonl",
+    "name_census": "/home/zeroradiance/Projects/marauders/pak-extracted/names/names_out/names_census.jsonl"
+  },
+  "totals": {
+    "exe_ue_classes": 3886,
+    "exe_member_names": 776,
+    "pak_script_classes": 259,
+    "pak_game_objects": 53383,
+    "blueprint_functions": 10174,
+    "exe_pak_crossref_classes": 258
+  },
+  "buckets": {
+    "ENGINE:AI": {
+      exe_classes: 0,
+      pak_modules: ["AIModule"],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: []
+    },
+    "ENGINE:AI/Navigation": {
+      exe_classes: 172,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["AAIController", "ADetourCrowdAIController", "AGridPathAIController", "AIController", "AISenseAffiliationFilter", "ANavigationData", "ANavigationGraph", "ANavigationGraphNode", "ANavigationObjectBase", "ANavigationTestingActor", "UAISense", "UAISenseBlueprintListener"]
+    },
+    "ENGINE:Audio": {
+      exe_classes: 94,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["AAmbientSound", "AAudioVolume", "AResonanceAudioDirectivityVisualizer", "UAnimNotify_PlaySound", "UAudioAnalyzerAsset", "UAudioAnalyzerNRT", "UAudioAnalyzerNRTSettings", "UAudioBus", "UAudioCapture", "UAudioCaptureComponent", "UAudioCaptureFunctionLibrary", "UAudioComponent"]
+    },
+    "ENGINE:Core": {
+      exe_classes: 0,
+      pak_modules: ["CoreUObject", "Engine"],
+      blueprint_functions: 5,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: []
+    },
+    "ENGINE:GAS/AbilitySystem": {
+      exe_classes: 75,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["AAbilitySystemDebugHUD", "AAbilitySystemTestPawn", "AGameplayAbilityTargetActor", "AGameplayAbilityTargetActor_ActorPlacement", "AGameplayAbilityTargetActor_GroundTrace", "AGameplayAbilityTargetActor_Radius", "AGameplayAbilityTargetActor_SingleLineTrace", "AGameplayAbilityTargetActor_Trace", "AGameplayAbilityWorldReticle", "AGameplayAbilityWorldReticle_ActorVisualization", "ANetworkPredictionExtrasFlyingPawn_MockAbility", "UAbilitySystemBlueprintLibrary"]
+    },
+    "ENGINE:OTHER (U* objects)": {
+      exe_classes: 1741,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["UACIcon", "UACIconVisibility", "UAIAsyncTaskBlueprintProxy", "UAIBlueprintHelperLibrary", "UAIDataProvider", "UAIDataProvider_QueryParams", "UAIDataProvider_Random", "UAIHotSpotManager", "UAIPerceptionComponent", "UAIPerceptionListenerInterface", "UAIPerceptionStimuliSourceComponent", "UAIPerceptionSystem"]
+    },
+    "ENGINE:Other plugins": {
+      exe_classes: 0,
+      pak_modules: ["MagicLeapARPin", "Paper2D"],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: []
+    },
+    "ENGINE:Physics/Destruction": {
+      exe_classes: 0,
+      pak_modules: ["ApexDestruction", "ControlRig", "CoverGenerator"],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: []
+    },
+    "ENGINE:Rendering/Materials/FX": {
+      exe_classes: 464,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["AMaterialInstanceActor", "ANiagaraActor", "ANiagaraPreviewBase", "ANiagaraPreviewGrid", "AOMaterialMaskSampler", "AParticleEventManager", "UAnimNotifyState_TimedNiagaraEffect", "UAnimNotifyState_TimedParticleEffect", "UAnimNotify_PlayNiagaraEffect", "UAnimNotify_PlayParticleEffect", "UChaosPhysicalMaterial", "UDEPRECATED_PhysicalMaterialPropertyBase"]
+    },
+    "ENGINE:Replication": {
+      exe_classes: 18,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["ARSharedWorldReplicationState", "AReplicationGraphDebugActor", "UBasicReplicationGraph", "UNetReplicationGraphConnection", "UReplicationConnectionDriver", "UReplicationDriver", "UReplicationGraph", "UReplicationGraphNode", "UReplicationGraphNode_ActorList", "UReplicationGraphNode_ActorListFrequencyBuckets", "UReplicationGraphNode_AlwaysRelevant", "UReplicationGraphNode_AlwaysRelevant_ForConnection"]
+    },
+    "ENGINE:UMG (UI)": {
+      exe_classes: 156,
+      pak_modules: ["UMG"],
+      blueprint_functions: 0,
+      status: "CATALOGED (engine-side; family-characterized slice26 §7b, decompile on demand)",
+      exe_class_sample: ["ADebugCameraHUD", "AOInputTexture", "AOMaterialMaskTexture", "AOVolumeTextureSRV", "AOVolumeTextureSRVParameter", "AOVolumeTextureUAV", "ARuntimeVirtualTextureVolume", "ATextRenderActor", "UAREnvironmentCaptureProbeTexture", "UARTexture", "UARTextureCameraDepth", "UARTextureCameraImage"]
+    },
+    "GAME:Loot/Inventory": {
+      exe_classes: 1,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "TRIAGED (slice15: 1 editor class; loot logic is pak BP + Raid* natives, slice20-23)",
+      exe_class_sample: ["UListViewDesignerPreviewItem"]
+    },
+    "GAME:OTHER (A* actors)": {
+      exe_classes: 401,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "COVERED (callgraph sweep slice24; game-logic downward closure 0 gaps, slice26 §7a)",
+      exe_class_sample: ["AAAAAAA", "AAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "AAAAaAAAAA", "AABBScale", "AARActor", "AAROriginActor", "AARSharedWorldGameMode", "AARSharedWorldGameState", "AARSharedWorldPlayerController", "AARSkyLight"]
+    },
+    "GAME:PgosWeaver (PGOS/launcher)": {
+      exe_classes: 567,
+      pak_modules: ["PgosWeaver"],
+      blueprint_functions: 0,
+      status: "PARTIAL (t17os auth traced slice16; pgos_client.dll C recovered T1; Pgos* names mapped slice28)",
+      exe_class_sample: ["UPgosAbstractMenuItem", "UPgosAccountServiceDialog", "UPgosActionManager", "UPgosActionRegistry", "UPgosActiveStateHintWidget", "UPgosAlternativeListView", "UPgosAlternativeUserObjectListEntry", "UPgosAnnouncementContentView", "UPgosAnnouncementDetailView", "UPgosAnnouncementHandler", "UPgosAnnouncementInfo", "UPgosAnnouncementListEntry"]
+    },
+    "GAME:RaidGame (gameplay)": {
+      exe_classes: 147,
+      pak_modules: ["RaidGame"],
+      blueprint_functions: 10169,
+      status: "DEEP-RE COMPLETE (slice20-24: lifecycle, replication, combat, AI, callgraph sweep)",
+      exe_class_sample: ["ARaidAIController", "ARaidAINodeStart", "ARaidAIShipController", "ARaidArmourActor", "ARaidBot", "ARaidCharacter", "ARaidCharacterTurrent", "ARaidCoverMarker", "ARaidDebugAIGymSpawner", "ARaidDemoSpectator", "ARaidDomantNodeActor", "ARaidDoor"]
+    },
+    "GAME:SIGISPlugin (backend plugin)": {
+      exe_classes: 40,
+      pak_modules: ["SIGISPlugin"],
+      blueprint_functions: 0,
+      status: "DONE (disasm-verified, DISASM-EVIDENCE §1-§8)",
+      exe_class_sample: ["ASIGISBaseActor", "ASIGISCharacter", "ASIGISContractActor", "ASIGISDeathActor", "ASIGISFrigateRenderActor", "ASIGISGameMode", "ASIGISGameState", "ASIGISGenericActor", "ASIGISHUD", "ASIGISInventoryItem", "ASIGISLootSingleSpawner", "ASIGISPlayerController"]
+    },
+    "GAME:Turrets/Sentries": {
+      exe_classes: 10,
+      pak_modules: [],
+      blueprint_functions: 0,
+      status: "TRIAGED (slice15: Sentry.io telemetry classes, not gameplay turrets)",
+      exe_class_sample: ["USentryAttachment", "USentryBreadcrumb", "USentryEvent", "USentryId", "USentryLibrary", "USentryScope", "USentrySettings", "USentrySubsystem", "USentryUser", "USentryUserFeedback"]
+    }
+  }
+}

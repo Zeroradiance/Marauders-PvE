@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Widgets/Buttons/Content/WB_FrameFX.uasset","cdos":[{"name":"Default__WB_FrameFX_C","class":"WB_FrameFX_C","index":1,"outer":0,"size":101,"complete":true,"consumed":101,"properties":[["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false],["Visibility","ESlateVisibility::HitTestInvisible"]]}]}

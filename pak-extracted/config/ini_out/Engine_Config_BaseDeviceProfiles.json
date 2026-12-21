@@ -1,0 +1,4544 @@
+{
+ "file": "pak-test/unpacked/Engine/Config/BaseDeviceProfiles.ini",
+ "bytes": 32063,
+ "sections": [
+  {
+   "name": "DeviceProfile",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "",
+     "key": "*TextureLODGroups",
+     "value": "Group"
+    }
+   ]
+  },
+  {
+   "name": "DeviceProfiles",
+   "entries": [
+    {
+     "lineno": 5,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Windows,Windows"
+    },
+    {
+     "lineno": 6,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "WindowsNoEditor,Windows"
+    },
+    {
+     "lineno": 7,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "WindowsServer,Windows"
+    },
+    {
+     "lineno": 8,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "WindowsClient,Windows"
+    },
+    {
+     "lineno": 9,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "IOS,IOS"
+    },
+    {
+     "lineno": 10,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadAir,IOS"
+    },
+    {
+     "lineno": 11,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadAir2,IOS"
+    },
+    {
+     "lineno": 12,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadAir3,IOS"
+    },
+    {
+     "lineno": 13,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadAir4,IOS"
+    },
+    {
+     "lineno": 14,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadMini2,IOS"
+    },
+    {
+     "lineno": 15,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadMini3,IOS"
+    },
+    {
+     "lineno": 16,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadMini4,IOS"
+    },
+    {
+     "lineno": 17,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadMini5,IOS"
+    },
+    {
+     "lineno": 18,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPodTouch6,IOS"
+    },
+    {
+     "lineno": 19,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPodTouch7,IOS"
+    },
+    {
+     "lineno": 20,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone5S,IOS"
+    },
+    {
+     "lineno": 21,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone6,IOS"
+    },
+    {
+     "lineno": 22,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone6Plus,IOS"
+    },
+    {
+     "lineno": 23,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone6S,IOS"
+    },
+    {
+     "lineno": 24,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone6SPlus,IOS"
+    },
+    {
+     "lineno": 25,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone7,IOS"
+    },
+    {
+     "lineno": 26,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone7Plus,IOS"
+    },
+    {
+     "lineno": 27,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhoneSE,IOS"
+    },
+    {
+     "lineno": 28,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone8,IOS"
+    },
+    {
+     "lineno": 29,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone8Plus,IOS"
+    },
+    {
+     "lineno": 30,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhoneX,IOS"
+    },
+    {
+     "lineno": 31,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhoneXS,IOS"
+    },
+    {
+     "lineno": 32,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhoneXSMax,IOS"
+    },
+    {
+     "lineno": 33,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhoneXR,IOS"
+    },
+    {
+     "lineno": 34,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone11,IOS"
+    },
+    {
+     "lineno": 35,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone11Pro,IOS"
+    },
+    {
+     "lineno": 36,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone11ProMax,IOS"
+    },
+    {
+     "lineno": 37,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhoneSE2,IOS"
+    },
+    {
+     "lineno": 38,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone12Mini,IOS"
+    },
+    {
+     "lineno": 39,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone12,IOS"
+    },
+    {
+     "lineno": 40,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone12Pro,IOS"
+    },
+    {
+     "lineno": 41,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPhone12ProMax,IOS"
+    },
+    {
+     "lineno": 42,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro,IOS"
+    },
+    {
+     "lineno": 43,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro105,IOS"
+    },
+    {
+     "lineno": 44,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro129,IOS"
+    },
+    {
+     "lineno": 45,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro97,IOS"
+    },
+    {
+     "lineno": 46,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro2_129,IOS"
+    },
+    {
+     "lineno": 47,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPad5,IOS"
+    },
+    {
+     "lineno": 48,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPad6,IOS"
+    },
+    {
+     "lineno": 49,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPad7,IOS"
+    },
+    {
+     "lineno": 50,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPad8,IOS"
+    },
+    {
+     "lineno": 51,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro11,IOS"
+    },
+    {
+     "lineno": 52,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro2_11,IOS"
+    },
+    {
+     "lineno": 53,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro3_129,IOS"
+    },
+    {
+     "lineno": 54,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "iPadPro4_129,IOS"
+    },
+    {
+     "lineno": 55,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "AppleTV,IOS"
+    },
+    {
+     "lineno": 56,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "AppleTV4K,IOS"
+    },
+    {
+     "lineno": 57,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "TVOS,AppleTV"
+    },
+    {
+     "lineno": 58,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Mac,Mac"
+    },
+    {
+     "lineno": 59,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "MacClient,Mac"
+    },
+    {
+     "lineno": 60,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "MacNoEditor,Mac"
+    },
+    {
+     "lineno": 61,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "MacServer,Mac"
+    },
+    {
+     "lineno": 62,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Linux,Linux"
+    },
+    {
+     "lineno": 63,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxAArch64,Linux"
+    },
+    {
+     "lineno": 64,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxNoEditor,Linux"
+    },
+    {
+     "lineno": 65,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxAArch64NoEditor,LinuxAArch64"
+    },
+    {
+     "lineno": 66,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxClient,Linux"
+    },
+    {
+     "lineno": 67,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxAArch64Client,LinuxAArch64"
+    },
+    {
+     "lineno": 68,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxServer,Linux"
+    },
+    {
+     "lineno": 69,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "LinuxAArch64Server,LinuxAArch64"
+    },
+    {
+     "lineno": 70,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android,Android"
+    },
+    {
+     "lineno": 71,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Low,Android"
+    },
+    {
+     "lineno": 72,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mid,Android"
+    },
+    {
+     "lineno": 73,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_High,Android"
+    },
+    {
+     "lineno": 74,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Default,Android"
+    },
+    {
+     "lineno": 75,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Adreno4xx,Android"
+    },
+    {
+     "lineno": 76,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Adreno5xx_Low,Android"
+    },
+    {
+     "lineno": 77,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Adreno5xx,Android"
+    },
+    {
+     "lineno": 78,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Adreno6xx,Android"
+    },
+    {
+     "lineno": 79,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Adreno6xx_Vulkan,Android"
+    },
+    {
+     "lineno": 80,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_T6xx,Android"
+    },
+    {
+     "lineno": 81,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_T7xx,Android"
+    },
+    {
+     "lineno": 82,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_T8xx,Android"
+    },
+    {
+     "lineno": 83,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G71,Android"
+    },
+    {
+     "lineno": 84,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G72,Android"
+    },
+    {
+     "lineno": 85,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G72_Vulkan,Android"
+    },
+    {
+     "lineno": 86,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G76,Android"
+    },
+    {
+     "lineno": 87,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G76_Vulkan,Android"
+    },
+    {
+     "lineno": 88,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G77,Android"
+    },
+    {
+     "lineno": 89,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Mali_G77_Vulkan,Android"
+    },
+    {
+     "lineno": 90,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Vulkan_SM5,Android"
+    },
+    {
+     "lineno": 91,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_PowerVR_G6xxx,Android"
+    },
+    {
+     "lineno": 92,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_PowerVR_GT7xxx,Android"
+    },
+    {
+     "lineno": 93,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_PowerVR_GE8xxx,Android"
+    },
+    {
+     "lineno": 94,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_PowerVR_GM9xxx,Android"
+    },
+    {
+     "lineno": 95,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_PowerVR_GM9xxx_Vulkan,Android"
+    },
+    {
+     "lineno": 96,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_TegraK1,Android"
+    },
+    {
+     "lineno": 97,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Android_Unknown_Vulkan,Android"
+    },
+    {
+     "lineno": 98,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Lumin,Lumin"
+    },
+    {
+     "lineno": 99,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "Lumin_Desktop,Lumin"
+    },
+    {
+     "lineno": 100,
+     "op": "+",
+     "key": "DeviceProfileNameAndTypes",
+     "value": "HoloLens,HoloLens"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.TextureLODSettings",
+   "entries": [
+    {
+     "lineno": 103,
+     "op": "",
+     "key": "@TextureLODGroups",
+     "value": "Group"
+    },
+    {
+     "lineno": 104,
+     "op": "",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_World,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 105,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_WorldNormalMap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 106,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_WorldSpecular,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 107,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Character,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 108,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_CharacterNormalMap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 109,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_CharacterSpecular,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 110,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Weapon,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 111,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_WeaponNormalMap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 112,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_WeaponSpecular,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 113,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Vehicle,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 114,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_VehicleNormalMap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 115,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_VehicleSpecular,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 116,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Cinematic,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 117,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Effects,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=linear,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 118,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_EffectsNotFiltered,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 119,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Skybox,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 120,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_UI,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_NoMipmaps)"
+    },
+    {
+     "lineno": 121,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Lightmap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 122,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Shadowmap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,NumStreamedMips=3,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 123,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_RenderTarget,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 124,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_MobileFlattened,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 125,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Terrain_Heightmap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 126,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Terrain_Weightmap,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=aniso,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 127,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Bokeh,MinLODSize=1,MaxLODSize=256,LODBias=0,MinMagFilter=linear,MipFilter=linear,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 128,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_Pixels2D,MinLODSize=1,MaxLODSize=16384,LODBias=0,MinMagFilter=point,MipFilter=point,MipGenSettings=TMGS_SimpleAverage)"
+    },
+    {
+     "lineno": 129,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_8BitData,LODBias=0,MinMagFilter=point,MipFilter=point,MipGenSettings=TMGS_NoMipmaps)"
+    },
+    {
+     "lineno": 130,
+     "op": "+",
+     "key": "TextureLODGroups",
+     "value": "(Group=TEXTUREGROUP_16BitData,LODBias=0,MinMagFilter=point,MipFilter=point,MipGenSettings=TMGS_NoMipmaps)"
+    }
+   ]
+  },
+  {
+   "name": "Windows DeviceProfile",
+   "entries": [
+    {
+     "lineno": 133,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Windows"
+    },
+    {
+     "lineno": 134,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "name": "WindowsNoEditor DeviceProfile",
+   "entries": [
+    {
+     "lineno": 137,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Windows"
+    },
+    {
+     "lineno": 138,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Windows"
+    }
+   ]
+  },
+  {
+   "name": "WindowsClient DeviceProfile",
+   "entries": [
+    {
+     "lineno": 141,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Windows"
+    },
+    {
+     "lineno": 142,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Windows"
+    }
+   ]
+  },
+  {
+   "name": "WindowsServer DeviceProfile",
+   "entries": [
+    {
+     "lineno": 145,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Windows"
+    },
+    {
+     "lineno": 146,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Windows"
+    }
+   ]
+  },
+  {
+   "name": "WindowsClient DeviceProfile",
+   "entries": [
+    {
+     "lineno": 149,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Windows"
+    },
+    {
+     "lineno": 150,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Windows"
+    }
+   ]
+  },
+  {
+   "name": "IOSDeviceMappings",
+   "entries": [
+    {
+     "lineno": 154,
+     "op": "",
+     "key": "iPhone6,[1,2]",
+     "value": "iPhone5S"
+    },
+    {
+     "lineno": 155,
+     "op": "",
+     "key": "iPhone7,1",
+     "value": "iPhone6Plus"
+    },
+    {
+     "lineno": 156,
+     "op": "",
+     "key": "iPhone7,2",
+     "value": "iPhone6"
+    },
+    {
+     "lineno": 157,
+     "op": "",
+     "key": "iPhone8,1",
+     "value": "iPhone6S"
+    },
+    {
+     "lineno": 158,
+     "op": "",
+     "key": "iPhone8,2",
+     "value": "iPhone6SPlus"
+    },
+    {
+     "lineno": 159,
+     "op": "",
+     "key": "iPhone8,4",
+     "value": "iPhoneSE"
+    },
+    {
+     "lineno": 160,
+     "op": "",
+     "key": "iPhone9,[13]",
+     "value": "iPhone7"
+    },
+    {
+     "lineno": 161,
+     "op": "",
+     "key": "iPhone9,[24]",
+     "value": "iPhone7Plus"
+    },
+    {
+     "lineno": 162,
+     "op": "",
+     "key": "iPhone10,[1,4]",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 163,
+     "op": "",
+     "key": "iPhone10,[2,5]",
+     "value": "iPhone8Plus"
+    },
+    {
+     "lineno": 164,
+     "op": "",
+     "key": "iPhone10,[3,6]",
+     "value": "iPhoneX"
+    },
+    {
+     "lineno": 165,
+     "op": "",
+     "key": "iPhone11,2",
+     "value": "iPhoneXS"
+    },
+    {
+     "lineno": 166,
+     "op": "",
+     "key": "iPhone11,[4,6]",
+     "value": "iPhoneXSMax"
+    },
+    {
+     "lineno": 167,
+     "op": "",
+     "key": "iPhone11,8",
+     "value": "iPhoneXR"
+    },
+    {
+     "lineno": 168,
+     "op": "",
+     "key": "iPhone12,1",
+     "value": "iPhone11"
+    },
+    {
+     "lineno": 169,
+     "op": "",
+     "key": "iPhone12,3",
+     "value": "iPhone11Pro"
+    },
+    {
+     "lineno": 170,
+     "op": "",
+     "key": "iPhone12,5",
+     "value": "iPhone11ProMax"
+    },
+    {
+     "lineno": 171,
+     "op": "",
+     "key": "iPhone12,8",
+     "value": "iPhoneSE2"
+    },
+    {
+     "lineno": 172,
+     "op": "",
+     "key": "iPhone13,1",
+     "value": "iPhone12Mini"
+    },
+    {
+     "lineno": 173,
+     "op": "",
+     "key": "iPhone13,2",
+     "value": "iPhone12"
+    },
+    {
+     "lineno": 174,
+     "op": "",
+     "key": "iPhone13,3",
+     "value": "iPhone12Pro"
+    },
+    {
+     "lineno": 175,
+     "op": "",
+     "key": "iPhone13,4",
+     "value": "iPhone12ProMax"
+    },
+    {
+     "lineno": 176,
+     "op": "",
+     "key": "iPod7,1",
+     "value": "iPodTouch6"
+    },
+    {
+     "lineno": 177,
+     "op": "",
+     "key": "iPod9,1",
+     "value": "iPodTouch7"
+    },
+    {
+     "lineno": 178,
+     "op": "",
+     "key": "iPad4,[1-3]",
+     "value": "iPadAir"
+    },
+    {
+     "lineno": 179,
+     "op": "",
+     "key": "iPad4,[4-6]",
+     "value": "iPadMini2"
+    },
+    {
+     "lineno": 180,
+     "op": "",
+     "key": "iPad4,[7-9]",
+     "value": "iPadMini3"
+    },
+    {
+     "lineno": 181,
+     "op": "",
+     "key": "iPad5,[1,2]",
+     "value": "iPadMini4"
+    },
+    {
+     "lineno": 182,
+     "op": "",
+     "key": "iPad5,[3,4]",
+     "value": "iPadAir2"
+    },
+    {
+     "lineno": 183,
+     "op": "",
+     "key": "iPad6,[3,4]",
+     "value": "iPadPro97"
+    },
+    {
+     "lineno": 184,
+     "op": "",
+     "key": "iPad6,[7,8]",
+     "value": "iPadPro129"
+    },
+    {
+     "lineno": 185,
+     "op": "",
+     "key": "iPad6,11",
+     "value": "iPad5"
+    },
+    {
+     "lineno": 186,
+     "op": "",
+     "key": "iPad6,12",
+     "value": "iPad5"
+    },
+    {
+     "lineno": 187,
+     "op": "",
+     "key": "iPad7,[1,2]",
+     "value": "iPadPro2_129"
+    },
+    {
+     "lineno": 188,
+     "op": "",
+     "key": "iPad7,[3,4]",
+     "value": "iPadPro105"
+    },
+    {
+     "lineno": 189,
+     "op": "",
+     "key": "iPad7,[5,6]",
+     "value": "iPad6"
+    },
+    {
+     "lineno": 190,
+     "op": "",
+     "key": "iPad7,11",
+     "value": "iPad7"
+    },
+    {
+     "lineno": 191,
+     "op": "",
+     "key": "iPad7,12",
+     "value": "iPad7"
+    },
+    {
+     "lineno": 192,
+     "op": "",
+     "key": "iPad8,[1-4]",
+     "value": "iPadPro11"
+    },
+    {
+     "lineno": 193,
+     "op": "",
+     "key": "iPad8,[5-8]",
+     "value": "iPadPro3_129"
+    },
+    {
+     "lineno": 194,
+     "op": "",
+     "key": "iPad8,9",
+     "value": "iPadPro2_11"
+    },
+    {
+     "lineno": 195,
+     "op": "",
+     "key": "iPad8,10",
+     "value": "iPadPro2_11"
+    },
+    {
+     "lineno": 196,
+     "op": "",
+     "key": "iPad8,11",
+     "value": "iPadPro4_129"
+    },
+    {
+     "lineno": 197,
+     "op": "",
+     "key": "iPad8,12",
+     "value": "iPadPro4_129"
+    },
+    {
+     "lineno": 198,
+     "op": "",
+     "key": "iPad11,[1,2]",
+     "value": "iPadMini5"
+    },
+    {
+     "lineno": 199,
+     "op": "",
+     "key": "iPad11,[3,4]",
+     "value": "iPadAir3"
+    },
+    {
+     "lineno": 200,
+     "op": "",
+     "key": "iPad11,[6,7]",
+     "value": "iPad8"
+    },
+    {
+     "lineno": 201,
+     "op": "",
+     "key": "iPad13,[1,2]",
+     "value": "iPadAir4"
+    },
+    {
+     "lineno": 202,
+     "op": "",
+     "key": "AppleTV5,",
+     "value": "AppleTV"
+    },
+    {
+     "lineno": 203,
+     "op": "",
+     "key": null,
+     "value": "AppleTV6,AppleTV4K"
+    },
+    {
+     "lineno": 204,
+     "op": "",
+     "key": "iPhone",
+     "value": "iPhone12"
+    },
+    {
+     "lineno": 205,
+     "op": "",
+     "key": "iPod",
+     "value": "iPodTouch7"
+    },
+    {
+     "lineno": 206,
+     "op": "",
+     "key": "iPad",
+     "value": "iPad8"
+    },
+    {
+     "lineno": 207,
+     "op": "",
+     "key": "AppleTV",
+     "value": "AppleTV4K"
+    }
+   ]
+  },
+  {
+   "name": "IOS DeviceProfile",
+   "entries": [
+    {
+     "lineno": 210,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 211,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": ""
+    },
+    {
+     "lineno": 212,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.HZBOcclusion=0"
+    },
+    {
+     "lineno": 213,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.EarlyZPass=0"
+    },
+    {
+     "lineno": 214,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.TranslucentLightingVolume=0"
+    },
+    {
+     "lineno": 215,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.AllowPointLightCubemapShadows=0"
+    },
+    {
+     "lineno": 216,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Decal.StencilSizeThreshold=-1"
+    },
+    {
+     "lineno": 217,
+     "op": "+",
+     "key": "CVars",
+     "value": "slate.AbsoluteIndices=1"
+    },
+    {
+     "lineno": 218,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MorphTarget.Mode=0"
+    },
+    {
+     "lineno": 219,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.DefaultBackBufferPixelFormat=0"
+    },
+    {
+     "lineno": 220,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.AntiAliasingQuality=0"
+    },
+    {
+     "lineno": 221,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=1"
+    },
+    {
+     "lineno": 222,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ViewDistanceQuality=3"
+    },
+    {
+     "lineno": 223,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 224,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.TextureQuality=3"
+    },
+    {
+     "lineno": 225,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.EffectsQuality=3"
+    },
+    {
+     "lineno": 226,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.FoliageQuality=3"
+    }
+   ]
+  },
+  {
+   "name": "iPad2 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 229,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 230,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 231,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    },
+    {
+     "lineno": 232,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RenderTargetSwitchWorkaround=1"
+    },
+    {
+     "lineno": 233,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 234,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPad3 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 237,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 238,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 239,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    },
+    {
+     "lineno": 240,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RenderTargetSwitchWorkaround=1"
+    },
+    {
+     "lineno": 241,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 242,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPad4 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 245,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 246,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 247,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    },
+    {
+     "lineno": 248,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RenderTargetSwitchWorkaround=1"
+    },
+    {
+     "lineno": 249,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 250,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadAir DeviceProfile",
+   "entries": [
+    {
+     "lineno": 253,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 254,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 255,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    },
+    {
+     "lineno": 256,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=1"
+    },
+    {
+     "lineno": 257,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 258,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadAir2 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 261,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 262,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 263,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    },
+    {
+     "lineno": 264,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 265,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=2"
+    },
+    {
+     "lineno": 266,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 267,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadMini DeviceProfile",
+   "entries": [
+    {
+     "lineno": 270,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 271,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 272,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 273,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RenderTargetSwitchWorkaround=1"
+    },
+    {
+     "lineno": 274,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 275,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadMini2 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 278,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 279,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPadAir"
+    },
+    {
+     "lineno": 280,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 281,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 282,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadMini3 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 285,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 286,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPadMini2"
+    },
+    {
+     "lineno": 287,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 288,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 289,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadMini4 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 292,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 293,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPadMini2"
+    },
+    {
+     "lineno": 294,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 295,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=2"
+    },
+    {
+     "lineno": 296,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 297,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone5S DeviceProfile",
+   "entries": [
+    {
+     "lineno": 300,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 301,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 302,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 303,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 304,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 305,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 306,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPodTouch6 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 309,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 310,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone6"
+    },
+    {
+     "lineno": 311,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 312,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 313,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 314,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPodTouch7 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 317,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 318,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone7"
+    },
+    {
+     "lineno": 319,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 320,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 321,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 322,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone6 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 325,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 326,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 327,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 328,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 329,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 330,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 331,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone6Plus DeviceProfile",
+   "entries": [
+    {
+     "lineno": 334,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 335,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 336,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 337,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 338,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 339,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 340,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone6S DeviceProfile",
+   "entries": [
+    {
+     "lineno": 343,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 344,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone6"
+    },
+    {
+     "lineno": 345,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 346,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 347,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=2"
+    },
+    {
+     "lineno": 348,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 349,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone6SPlus DeviceProfile",
+   "entries": [
+    {
+     "lineno": 352,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 353,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone6Plus"
+    },
+    {
+     "lineno": 354,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 355,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 356,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=2"
+    },
+    {
+     "lineno": 357,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 358,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhoneSE DeviceProfile",
+   "entries": [
+    {
+     "lineno": 361,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 362,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 363,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 364,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 365,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 366,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 367,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone7 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 370,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 371,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone6"
+    },
+    {
+     "lineno": 372,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 373,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 374,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 375,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone7Plus DeviceProfile",
+   "entries": [
+    {
+     "lineno": 378,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 379,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone6Plus"
+    },
+    {
+     "lineno": 380,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 381,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=2"
+    },
+    {
+     "lineno": 382,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 383,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "iPhone8 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 386,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 387,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone7"
+    },
+    {
+     "lineno": 388,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 389,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=3"
+    }
+   ]
+  },
+  {
+   "name": "iPhone8Plus DeviceProfile",
+   "entries": [
+    {
+     "lineno": 392,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 393,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone7Plus"
+    },
+    {
+     "lineno": 394,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 395,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=3"
+    }
+   ]
+  },
+  {
+   "name": "iPhoneX DeviceProfile",
+   "entries": [
+    {
+     "lineno": 398,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 399,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 400,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 401,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][812,15]);(P:fixed[83,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhoneXS DeviceProfile",
+   "entries": [
+    {
+     "lineno": 404,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 405,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 406,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 407,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][812,15]);(P:fixed[83,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhoneXSMax DeviceProfile",
+   "entries": [
+    {
+     "lineno": 410,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 411,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 412,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 413,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][896,15]);(P:fixed[104,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhoneXR DeviceProfile",
+   "entries": [
+    {
+     "lineno": 416,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 417,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 418,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 419,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][896,15]);(P:fixed[104,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhone11 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 422,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 423,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 424,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    },
+    {
+     "lineno": 425,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][812,15]);(P:fixed[83,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhone11Pro DeviceProfile",
+   "entries": [
+    {
+     "lineno": 428,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 429,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 430,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 431,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][812,15]);(P:fixed[83,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhone11ProMax DeviceProfile",
+   "entries": [
+    {
+     "lineno": 434,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 435,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone8"
+    },
+    {
+     "lineno": 436,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    },
+    {
+     "lineno": 437,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.CustomUnsafeZones=\"(L:free[0,-15][812,15]);(P:fixed[83,0][206,30])\""
+    }
+   ]
+  },
+  {
+   "name": "iPhoneSE2 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 440,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 441,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone11"
+    },
+    {
+     "lineno": 442,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=326"
+    }
+   ]
+  },
+  {
+   "name": "iPhone12Mini DeviceProfile",
+   "entries": [
+    {
+     "lineno": 445,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 446,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone11"
+    },
+    {
+     "lineno": 447,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=476"
+    }
+   ]
+  },
+  {
+   "name": "iPhone12 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 450,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 451,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone11"
+    },
+    {
+     "lineno": 452,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=460"
+    }
+   ]
+  },
+  {
+   "name": "iPhone12Pro DeviceProfile",
+   "entries": [
+    {
+     "lineno": 455,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 456,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone11Pro"
+    },
+    {
+     "lineno": 457,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=460"
+    }
+   ]
+  },
+  {
+   "name": "iPhone12ProMax DeviceProfile",
+   "entries": [
+    {
+     "lineno": 460,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 461,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "iPhone11ProMax"
+    },
+    {
+     "lineno": 462,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=458"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro DeviceProfile",
+   "entries": [
+    {
+     "lineno": 465,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 466,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 467,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    },
+    {
+     "lineno": 468,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=1.5"
+    },
+    {
+     "lineno": 469,
+     "op": "+",
+     "key": "CVars",
+     "value": "g.TimeoutForBlockOnRenderFence=3000000"
+    },
+    {
+     "lineno": 470,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Decal.StencilSizeThreshold=0.1"
+    },
+    {
+     "lineno": 471,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MetalComputeParameterSize=1024"
+    },
+    {
+     "lineno": 472,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.EarlyZPass=3"
+    },
+    {
+     "lineno": 473,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=3"
+    },
+    {
+     "lineno": 474,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 475,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.AntiAliasingQuality=3"
+    }
+   ]
+  },
+  {
+   "name": "AppleTV DeviceProfile",
+   "entries": [
+    {
+     "lineno": 478,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 479,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IOS"
+    },
+    {
+     "lineno": 480,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=0"
+    },
+    {
+     "lineno": 481,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=3"
+    },
+    {
+     "lineno": 482,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=3"
+    },
+    {
+     "lineno": 483,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.AmbientOcclusionQuality=0"
+    },
+    {
+     "lineno": 484,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.PixelProjectedReflectionQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "AppleTV4K DeviceProfile",
+   "entries": [
+    {
+     "lineno": 487,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 488,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "AppleTV"
+    },
+    {
+     "lineno": 489,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=0"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro97 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 492,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 493,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 494,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro129 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 497,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 498,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 499,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro105 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 502,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 503,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 504,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro11 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 507,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 508,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 509,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro2_11 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 512,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 513,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 514,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPad5 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 517,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 518,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro97"
+    },
+    {
+     "lineno": 519,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPad6 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 522,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 523,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro97"
+    },
+    {
+     "lineno": 524,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPad7 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 527,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 528,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro97"
+    },
+    {
+     "lineno": 529,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPad8 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 532,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 533,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro97"
+    },
+    {
+     "lineno": 534,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro2_129 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 537,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 538,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 539,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro3_129 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 542,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 543,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 544,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadPro4_129 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 547,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 548,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 549,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadAir3 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 552,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 553,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 554,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadAir4 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 557,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 558,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 559,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=264"
+    }
+   ]
+  },
+  {
+   "name": "iPadMini5 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 562,
+     "op": "",
+     "key": "DeviceType",
+     "value": "IOS"
+    },
+    {
+     "lineno": 563,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "IPadPro"
+    },
+    {
+     "lineno": 564,
+     "op": "+",
+     "key": "CVars",
+     "value": "ios.PhysicalScreenDensity=401"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AndroidDeviceProfileSelector.AndroidDeviceProfileMatchingRules",
+   "entries": [
+    {
+     "lineno": 568,
+     "op": "",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Adreno4xx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"Adreno \\\\(TM\\\\) 4[0-9][0-9]\")))"
+    },
+    {
+     "lineno": 569,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Adreno5xx_Low\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"Adreno \\\\(TM\\\\) 5[0-1][0-9]\")))"
+    },
+    {
+     "lineno": 570,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Adreno5xx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"Adreno \\\\(TM\\\\) 5[0-9][0-9]\")))"
+    },
+    {
+     "lineno": 571,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Adreno6xx_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"Adreno \\\\(TM\\\\) 6[0-9][0-9]\"),(SourceType=SRC_AndroidVersion, CompareType=CMP_Regex,MatchString=\"([0-9]+).*\"),(SourceType=SRC_PreviousRegexMatch,CompareType=CMP_GreaterEqual,MatchString=\"9\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 572,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Adreno6xx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"Adreno \\\\(TM\\\\) 6[0-9][0-9]\")))"
+    },
+    {
+     "lineno": 573,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Unknown_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"Adreno\"),(SourceType=SRC_AndroidVersion, CompareType=CMP_Regex,MatchString=\"([0-9]+).*\"),(SourceType=SRC_PreviousRegexMatch,CompareType=CMP_GreaterEqual,MatchString=\"10\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 574,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_T6xx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-T6\")))"
+    },
+    {
+     "lineno": 575,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_T7xx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-T7\")))"
+    },
+    {
+     "lineno": 576,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_T8xx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-T8\")))"
+    },
+    {
+     "lineno": 577,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G71\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G71\")))"
+    },
+    {
+     "lineno": 578,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G72_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G72\"),(SourceType=SRC_AndroidVersion, CompareType=CMP_Regex,MatchString=\"([0-9]+).*\"),(SourceType=SRC_PreviousRegexMatch,CompareType=CMP_GreaterEqual,MatchString=\"9\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 579,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G72\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G72\")))"
+    },
+    {
+     "lineno": 580,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G76_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G76\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 581,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G76\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G76\")))"
+    },
+    {
+     "lineno": 582,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G77_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G77\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 583,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Mali_G77\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\\\\-G77\")))"
+    },
+    {
+     "lineno": 584,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_Unknown_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"^Mali\"),(SourceType=SRC_AndroidVersion, CompareType=CMP_Regex,MatchString=\"([0-9]+).*\"),(SourceType=SRC_PreviousRegexMatch,CompareType=CMP_GreaterEqual,MatchString=\"10\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 585,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_PowerVR_G6xxx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"PowerVR Rogue G6[0-9]+\")))"
+    },
+    {
+     "lineno": 586,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_PowerVR_GT7xxx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"PowerVR Rogue GT7[0-9]+\")))"
+    },
+    {
+     "lineno": 587,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_PowerVR_GE8xxx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"PowerVR Rogue GE8[0-9]+\")))"
+    },
+    {
+     "lineno": 588,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_PowerVR_GM9xxx_Vulkan\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"PowerVR Rogue GM9[0-9]+\"),(SourceType=SRC_VulkanAvailable,CompareType=CMP_Equal,MatchString=\"true\")))"
+    },
+    {
+     "lineno": 589,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_PowerVR_GM9xxx\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Regex,MatchString=\"PowerVR Rogue GM9[0-9]+\")))"
+    },
+    {
+     "lineno": 590,
+     "op": "+",
+     "key": "MatchProfile",
+     "value": "(Profile=\"Android_TegraK1\",Match=((SourceType=SRC_GpuFamily,CompareType=CMP_Equal,MatchString=\"NVIDIA Tegra\"),(SourceType=SRC_GlVersion,CompareType=CMP_Regex,MatchString=\"^OpenGL ES 3\\\\.\")))"
+    }
+   ]
+  },
+  {
+   "name": "Android DeviceProfile",
+   "entries": [
+    {
+     "lineno": 593,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 594,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": ""
+    },
+    {
+     "lineno": 595,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=1.0"
+    },
+    {
+     "lineno": 596,
+     "op": "+",
+     "key": "CVars",
+     "value": "slate.AbsoluteIndices=1"
+    },
+    {
+     "lineno": 597,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Vulkan.DelayAcquireBackBuffer=2"
+    },
+    {
+     "lineno": 598,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Vulkan.RobustBufferAccess=1"
+    },
+    {
+     "lineno": 599,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Vulkan.DescriptorSetLayoutMode=2"
+    },
+    {
+     "lineno": 600,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=1"
+    },
+    {
+     "lineno": 601,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSM5Support=1"
+    },
+    {
+     "lineno": 602,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.DefaultBackBufferPixelFormat=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Low DeviceProfile",
+   "entries": [
+    {
+     "lineno": 605,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 606,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android"
+    },
+    {
+     "lineno": 607,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=0.8"
+    },
+    {
+     "lineno": 608,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ViewDistanceQuality=0"
+    },
+    {
+     "lineno": 609,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.AntiAliasingQuality=0"
+    },
+    {
+     "lineno": 610,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=0"
+    },
+    {
+     "lineno": 611,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=0"
+    },
+    {
+     "lineno": 612,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.TextureQuality=0"
+    },
+    {
+     "lineno": 613,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.EffectsQuality=0"
+    },
+    {
+     "lineno": 614,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.FoliageQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mid DeviceProfile",
+   "entries": [
+    {
+     "lineno": 617,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 618,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android"
+    },
+    {
+     "lineno": 619,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=1.0"
+    },
+    {
+     "lineno": 620,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ViewDistanceQuality=1"
+    },
+    {
+     "lineno": 621,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.AntiAliasingQuality=1"
+    },
+    {
+     "lineno": 622,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=1"
+    },
+    {
+     "lineno": 623,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=1"
+    },
+    {
+     "lineno": 624,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.TextureQuality=1"
+    },
+    {
+     "lineno": 625,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.EffectsQuality=1"
+    },
+    {
+     "lineno": 626,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.FoliageQuality=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_High DeviceProfile",
+   "entries": [
+    {
+     "lineno": 629,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 630,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android"
+    },
+    {
+     "lineno": 631,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ViewDistanceQuality=2"
+    },
+    {
+     "lineno": 632,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.AntiAliasingQuality=2"
+    },
+    {
+     "lineno": 633,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=2"
+    },
+    {
+     "lineno": 634,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=2"
+    },
+    {
+     "lineno": 635,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.TextureQuality=2"
+    },
+    {
+     "lineno": 636,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.EffectsQuality=2"
+    },
+    {
+     "lineno": 637,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.FoliageQuality=2"
+    },
+    {
+     "lineno": 638,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=1.0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Vulkan_SM5 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 641,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 642,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android"
+    },
+    {
+     "lineno": 643,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ViewDistanceQuality=2"
+    },
+    {
+     "lineno": 644,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.AntiAliasingQuality=1"
+    },
+    {
+     "lineno": 645,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadowQuality=2"
+    },
+    {
+     "lineno": 646,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.PostProcessQuality=2"
+    },
+    {
+     "lineno": 647,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.TextureQuality=2"
+    },
+    {
+     "lineno": 648,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.EffectsQuality=2"
+    },
+    {
+     "lineno": 649,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.FoliageQuality=2"
+    },
+    {
+     "lineno": 650,
+     "op": "+",
+     "key": "CVars",
+     "value": "sg.ShadingQuality=2"
+    },
+    {
+     "lineno": 651,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.BloomQuality=2"
+    },
+    {
+     "lineno": 652,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.LightShaftQuality=1"
+    },
+    {
+     "lineno": 653,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.MaxResolution=2048"
+    },
+    {
+     "lineno": 654,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.MaxCSMResolution=2048"
+    },
+    {
+     "lineno": 655,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.WholeSceneShadowCacheMb=40"
+    },
+    {
+     "lineno": 656,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.CachedShadowsCastFromMovablePrimitives=0"
+    },
+    {
+     "lineno": 657,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.MaxNumPointShadowCacheUpdatesPerFrame=1"
+    },
+    {
+     "lineno": 658,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.MaxNumSpotShadowCacheUpdatesPerFrame=1"
+    },
+    {
+     "lineno": 659,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.DistanceScale=1.0"
+    },
+    {
+     "lineno": 660,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.CSM.MaxCascades=2"
+    },
+    {
+     "lineno": 661,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.ShadowQuality=2"
+    },
+    {
+     "lineno": 662,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shadow.CSMShadowDistanceFadeoutMultiplier=2.5"
+    },
+    {
+     "lineno": 663,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.SSS.Quality=0"
+    },
+    {
+     "lineno": 664,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.SSS.Scale=0"
+    },
+    {
+     "lineno": 665,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.SSR.Quality=0"
+    },
+    {
+     "lineno": 666,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.VirtualTextures=1"
+    },
+    {
+     "lineno": 667,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSM5Support=0"
+    },
+    {
+     "lineno": 668,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Vulkan_SM5_Mali DeviceProfile",
+   "entries": [
+    {
+     "lineno": 671,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 672,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Vulkan_SM5"
+    },
+    {
+     "lineno": 673,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Vulkan.DepthStencilForceStorageBit=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_Default DeviceProfile",
+   "entries": [
+    {
+     "lineno": 676,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 677,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mid"
+    }
+   ]
+  },
+  {
+   "name": "Android_Adreno4xx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 681,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 682,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Low"
+    }
+   ]
+  },
+  {
+   "name": "Android_Adreno5xx_Low DeviceProfile",
+   "entries": [
+    {
+     "lineno": 685,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 686,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Low"
+    },
+    {
+     "lineno": 687,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableFBFNonCoherent=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_Adreno5xx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 690,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 691,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mid"
+    },
+    {
+     "lineno": 692,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableFBFNonCoherent=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_Adreno6xx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 695,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 696,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    }
+   ]
+  },
+  {
+   "name": "Android_Adreno6xx_Vulkan DeviceProfile",
+   "entries": [
+    {
+     "lineno": 699,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 700,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Adreno6xx"
+    },
+    {
+     "lineno": 701,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_PowerVR_G6xxx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 705,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 706,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Low"
+    }
+   ]
+  },
+  {
+   "name": "Android_PowerVR_GT7xxx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 709,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 710,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mid"
+    }
+   ]
+  },
+  {
+   "name": "Android_PowerVR_GE8xxx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 713,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 714,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mid"
+    }
+   ]
+  },
+  {
+   "name": "Android_PowerVR_GM9xxx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 717,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 718,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    }
+   ]
+  },
+  {
+   "name": "Android_PowerVR_GM9xxx_Vulkan DeviceProfile",
+   "entries": [
+    {
+     "lineno": 721,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 722,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_PowerVR_GM9xxx"
+    },
+    {
+     "lineno": 723,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_T6xx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 727,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 728,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Low"
+    },
+    {
+     "lineno": 729,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.MaliMidgardIndexingBug=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_T7xx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 732,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 733,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Low"
+    },
+    {
+     "lineno": 734,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.MaliMidgardIndexingBug=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_T8xx DeviceProfile",
+   "entries": [
+    {
+     "lineno": 737,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 738,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mid"
+    },
+    {
+     "lineno": 739,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.MaliMidgardIndexingBug=1"
+    },
+    {
+     "lineno": 740,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableEarlyFragmentTests=1"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G71 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 743,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 744,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mid"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G72 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 747,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 748,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G72_Vulkan DeviceProfile",
+   "entries": [
+    {
+     "lineno": 751,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 752,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mali_G72"
+    },
+    {
+     "lineno": 753,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G76 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 756,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 757,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G76_Vulkan DeviceProfile",
+   "entries": [
+    {
+     "lineno": 760,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 761,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mali_G76"
+    },
+    {
+     "lineno": 762,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G77 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 765,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 766,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    }
+   ]
+  },
+  {
+   "name": "Android_Mali_G77_Vulkan DeviceProfile",
+   "entries": [
+    {
+     "lineno": 769,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 770,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_Mali_G77"
+    },
+    {
+     "lineno": 771,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Android_TegraK1 DeviceProfile",
+   "entries": [
+    {
+     "lineno": 774,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 775,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    }
+   ]
+  },
+  {
+   "name": "Android_Unknown_Vulkan DeviceProfile",
+   "entries": [
+    {
+     "lineno": 778,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Android"
+    },
+    {
+     "lineno": 779,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Android_High"
+    },
+    {
+     "lineno": 780,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Android.DisableVulkanSupport=0"
+    }
+   ]
+  },
+  {
+   "name": "Lumin DeviceProfile",
+   "entries": [
+    {
+     "lineno": 783,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Lumin"
+    },
+    {
+     "lineno": 784,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": ""
+    },
+    {
+     "lineno": 785,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.defaultfeature.postprocessing=0"
+    },
+    {
+     "lineno": 786,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Lumin.OverrideExternalTextureSupport=4"
+    },
+    {
+     "lineno": 787,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Vulkan.DelayAcquireBackBuffer=1"
+    },
+    {
+     "lineno": 788,
+     "op": "+",
+     "key": "CVars",
+     "value": "vr.DebugCanvasInLayer=1"
+    },
+    {
+     "lineno": 789,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Vulkan.RHIThread=1"
+    },
+    {
+     "lineno": 790,
+     "op": "+",
+     "key": "CVars",
+     "value": "Slate.EnableFastWidgetPath=0"
+    },
+    {
+     "lineno": 791,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.DisjointTimerQueries=0"
+    },
+    {
+     "lineno": 792,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=1"
+    },
+    {
+     "lineno": 793,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.BloomQuality=0"
+    },
+    {
+     "lineno": 794,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.DepthOfFieldQuality=0"
+    },
+    {
+     "lineno": 795,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.LightShaftQuality=0"
+    },
+    {
+     "lineno": 796,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RefractionQuality=0"
+    },
+    {
+     "lineno": 797,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.ShadowQuality=2"
+    },
+    {
+     "lineno": 798,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.PostProcessAAQuality=0"
+    },
+    {
+     "lineno": 799,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Mobile.ForceDepthResolve=1"
+    }
+   ]
+  },
+  {
+   "name": "LuminClient DeviceProfile",
+   "entries": [
+    {
+     "lineno": 802,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Lumin"
+    },
+    {
+     "lineno": 803,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Lumin"
+    }
+   ]
+  },
+  {
+   "name": "Lumin_Desktop DeviceProfile",
+   "entries": [
+    {
+     "lineno": 806,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Lumin"
+    },
+    {
+     "lineno": 807,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Lumin"
+    },
+    {
+     "lineno": 808,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.BloomQuality=1"
+    },
+    {
+     "lineno": 809,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.LightShaftQuality=1"
+    },
+    {
+     "lineno": 810,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RefractionQuality=1"
+    },
+    {
+     "lineno": 811,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MobileContentScaleFactor=1.0"
+    },
+    {
+     "lineno": 812,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.SSR.Quality=0"
+    },
+    {
+     "lineno": 813,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.AmbientOcclusionLevels=0"
+    },
+    {
+     "lineno": 814,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.ReflectionEnvironment=0"
+    },
+    {
+     "lineno": 815,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.MotionBlurQuality=0"
+    },
+    {
+     "lineno": 816,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.LPV.Intensity=0"
+    },
+    {
+     "lineno": 817,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.HZBOcclusion=0"
+    },
+    {
+     "lineno": 818,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.AllowOcclusionQueries=0"
+    }
+   ]
+  },
+  {
+   "name": "Mac DeviceProfile",
+   "entries": [
+    {
+     "lineno": 821,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Mac"
+    },
+    {
+     "lineno": 822,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": ""
+    },
+    {
+     "lineno": 823,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shaders.ZeroInitialise=1"
+    },
+    {
+     "lineno": 824,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.Shaders.BoundsChecking=1"
+    }
+   ]
+  },
+  {
+   "name": "MacClient DeviceProfile",
+   "entries": [
+    {
+     "lineno": 827,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Mac"
+    },
+    {
+     "lineno": 828,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Mac"
+    }
+   ]
+  },
+  {
+   "name": "MacNoEditor DeviceProfile",
+   "entries": [
+    {
+     "lineno": 831,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Mac"
+    },
+    {
+     "lineno": 832,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Mac"
+    }
+   ]
+  },
+  {
+   "name": "MacServer DeviceProfile",
+   "entries": [
+    {
+     "lineno": 835,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Mac"
+    },
+    {
+     "lineno": 836,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Mac"
+    }
+   ]
+  },
+  {
+   "name": "Linux DeviceProfile",
+   "entries": [
+    {
+     "lineno": 839,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 840,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": ""
+    },
+    {
+     "lineno": 841,
+     "op": "",
+     "key": "MeshLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 842,
+     "op": "",
+     "key": "TextureLODSettings",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "name": "LinuxNoEditor DeviceProfile",
+   "entries": [
+    {
+     "lineno": 845,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 846,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Linux"
+    },
+    {
+     "lineno": 847,
+     "op": "",
+     "key": "MeshLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 848,
+     "op": "",
+     "key": "TextureLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 849,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RHICmdBypass=0"
+    }
+   ]
+  },
+  {
+   "name": "LinuxAArch64NoEditor DeviceProfile",
+   "entries": [
+    {
+     "lineno": 852,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 853,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Linux"
+    },
+    {
+     "lineno": 854,
+     "op": "",
+     "key": "MeshLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 855,
+     "op": "",
+     "key": "TextureLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 856,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RHICmdBypass=0"
+    }
+   ]
+  },
+  {
+   "name": "LinuxClient DeviceProfile",
+   "entries": [
+    {
+     "lineno": 859,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 860,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Linux"
+    },
+    {
+     "lineno": 861,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RHICmdBypass=0"
+    }
+   ]
+  },
+  {
+   "name": "LinuxAArch64Client DeviceProfile",
+   "entries": [
+    {
+     "lineno": 864,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 865,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Linux"
+    },
+    {
+     "lineno": 866,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.RHICmdBypass=0"
+    }
+   ]
+  },
+  {
+   "name": "LinuxServer DeviceProfile",
+   "entries": [
+    {
+     "lineno": 869,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 870,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Linux"
+    },
+    {
+     "lineno": 871,
+     "op": "",
+     "key": "MeshLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 872,
+     "op": "",
+     "key": "TextureLODSettings",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "name": "LinuxAArch64Server DeviceProfile",
+   "entries": [
+    {
+     "lineno": 875,
+     "op": "",
+     "key": "DeviceType",
+     "value": "Linux"
+    },
+    {
+     "lineno": 876,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "Linux"
+    },
+    {
+     "lineno": 877,
+     "op": "",
+     "key": "MeshLODSettings",
+     "value": ""
+    },
+    {
+     "lineno": 878,
+     "op": "",
+     "key": "TextureLODSettings",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "name": "HoloLens DeviceProfile",
+   "entries": [
+    {
+     "lineno": 881,
+     "op": "",
+     "key": "DeviceType",
+     "value": "HoloLens"
+    },
+    {
+     "lineno": 882,
+     "op": "",
+     "key": "BaseProfileName",
+     "value": "WindowsNoEditor"
+    },
+    {
+     "lineno": 883,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.D3D11.Depth24Bit=1"
+    },
+    {
+     "lineno": 884,
+     "op": "+",
+     "key": "CVars",
+     "value": "r.D3D12.Depth24Bit=1"
+    }
+   ]
+  }
+ ]
+}

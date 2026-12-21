@@ -1,0 +1,43 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1661 (file=1661)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 25
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1537
+  import_count        = 4
+  import_offset       = 1425
+  tail_offset         = 73
+== names (25) ==
+  [  0] /Game/Sounds/Weapons/00_WeaponFoley/S_WpnFoley_SoundSets
+  [  1] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneirc_Foley_Vault
+  [  2] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneirc_Foley_Vault.SC_WpnGeneirc_Foley_Vault
+  [  3] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneric_Foley_LandHeavy
+  [  4] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneric_Foley_LandHeavy.SC_WpnGeneric_Foley_LandHeavy
+  [  5] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneric_Foley_LandLight
+  [  6] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneric_Foley_LandLight.SC_WpnGeneric_Foley_LandLight
+  [  7] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneric_Foley_Sprint
+  [  8] /Game/Sounds/Weapons/00_WeaponFoley/SC_WpnGeneric_Foley_Sprint.SC_WpnGeneric_Foley_Sprint
+  [  9] /Script/CoreUObject
+  [ 10] /Script/Engine
+  [ 11] Class
+  [ 12] Default__UserDefinedStruct
+  [ 13] Guid
+  [ 14] LandHeavy_4_31FC82D5473AD65796D3F8A335635CAA
+  [ 15] LandLight_2_E970FFE54A77CBDC844FA888F7DD6C01
+  [ 16] None
+  [ 17] Package
+  [ 18] S_WpnFoley_SoundSets
+  [ 19] SoftObjectProperty
+  [ 20] SoundCue
+  [ 21] Sprinting_10_6A2085284C91772EFC943197EB1755F3
+  [ 22] StructProperty
+  [ 23] UserDefinedStruct
+  [ 24] Vaulting_9_469DB7644EE3386D782BBC88EF73C272

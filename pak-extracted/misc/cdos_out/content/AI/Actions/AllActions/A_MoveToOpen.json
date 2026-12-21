@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_MoveToOpen.uasset","cdos":[{"name":"Default__A_MoveToOpen_C","class":"A_MoveToOpen_C","index":8,"outer":0,"size":464,"complete":true,"consumed":464,"properties":[["UberGraphFrame",null],["name","MoveToOpen"],["MaxSecondsForAction",15],["OrderPriority",0],["effects",null]]}]}

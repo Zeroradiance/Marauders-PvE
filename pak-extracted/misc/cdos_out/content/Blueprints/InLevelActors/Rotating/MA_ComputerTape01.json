@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Rotating/MA_ComputerTape01.uasset","cdos":[{"name":"Default__MA_ComputerTape01_C","class":"MA_ComputerTape01_C","index":1,"outer":0,"size":69,"complete":true,"consumed":69,"properties":[["RelativeRotation",{"Pitch":0,"Yaw":0,"Roll":1.5}]]}]}

@@ -1,0 +1,60 @@
+{
+  "id": "ev_68395bb162d838c50554a95b08a0e51544f9d521397e28f617b8e233b2ed46a3",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 8,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "MYTurret"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1445a7598",
+        "references": [],
+        "section": ".xtext",
+        "text": "MYTurret"
+      },
+      {
+        "address": "0x1445e0478",
+        "references": [
+          {
+            "from": "0x1445de680",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "MYTurret"
+      }
+    ],
+    "total": 2
+  },
+  "summary": "2 strings match \"MYTurret\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 2,
+    "total": 2
+  },
+  "locations": [],
+  "links": []
+}

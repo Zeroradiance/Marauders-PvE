@@ -1,0 +1,257 @@
+{
+ "file": "pak-test/unpacked/Engine/Plugins/Online/OnlineSubsystem/Config/Localization/OnlineSubsystem.ini",
+ "bytes": 1311,
+ "sections": [
+  {
+   "name": "CommonSettings",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "",
+     "key": "SourcePath",
+     "value": "Plugins/Online/OnlineSubsystem/Content/Localization/OnlineSubsystem"
+    },
+    {
+     "lineno": 3,
+     "op": "",
+     "key": "DestinationPath",
+     "value": "Plugins/Online/OnlineSubsystem/Content/Localization/OnlineSubsystem"
+    },
+    {
+     "lineno": 4,
+     "op": "",
+     "key": "ManifestName",
+     "value": "OnlineSubsystem.manifest"
+    },
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "ArchiveName",
+     "value": "OnlineSubsystem.archive"
+    },
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "PortableObjectName",
+     "value": "OnlineSubsystem.po"
+    },
+    {
+     "lineno": 7,
+     "op": "",
+     "key": "ResourceName",
+     "value": "OnlineSubsystem.locres"
+    },
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "NativeCulture",
+     "value": "en"
+    },
+    {
+     "lineno": 9,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "en"
+    },
+    {
+     "lineno": 10,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "fr"
+    },
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "de"
+    },
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "es"
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "es-419"
+    },
+    {
+     "lineno": 14,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "it"
+    },
+    {
+     "lineno": 15,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "ja"
+    },
+    {
+     "lineno": 16,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "ko"
+    },
+    {
+     "lineno": 17,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "ru"
+    },
+    {
+     "lineno": 18,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "zh-Hans"
+    },
+    {
+     "lineno": 19,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "ar"
+    },
+    {
+     "lineno": 20,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "pl"
+    },
+    {
+     "lineno": 21,
+     "op": "",
+     "key": "CulturesToGenerate",
+     "value": "pt-BR"
+    }
+   ]
+  },
+  {
+   "name": "GatherTextStep0",
+   "entries": [
+    {
+     "lineno": 24,
+     "op": "",
+     "key": "CommandletClass",
+     "value": "GatherTextFromSource"
+    },
+    {
+     "lineno": 25,
+     "op": "",
+     "key": "SearchDirectoryPaths",
+     "value": "Plugins/Online/OnlineSubsystem/Source/"
+    },
+    {
+     "lineno": 26,
+     "op": "",
+     "key": "FileNameFilters",
+     "value": "*.cpp"
+    },
+    {
+     "lineno": 27,
+     "op": "",
+     "key": "FileNameFilters",
+     "value": "*.h"
+    },
+    {
+     "lineno": 28,
+     "op": "",
+     "key": "FileNameFilters",
+     "value": "*.c"
+    },
+    {
+     "lineno": 29,
+     "op": "",
+     "key": "FileNameFilters",
+     "value": "*.inl"
+    },
+    {
+     "lineno": 30,
+     "op": "",
+     "key": "FileNameFilters",
+     "value": "*.mm"
+    },
+    {
+     "lineno": 31,
+     "op": "",
+     "key": "FileNameFilters",
+     "value": "*.ini"
+    },
+    {
+     "lineno": 32,
+     "op": "",
+     "key": "ShouldGatherFromEditorOnlyData",
+     "value": "false"
+    }
+   ]
+  },
+  {
+   "name": "GatherTextStep1",
+   "entries": [
+    {
+     "lineno": 35,
+     "op": "",
+     "key": "CommandletClass",
+     "value": "GenerateGatherManifest"
+    }
+   ]
+  },
+  {
+   "name": "GatherTextStep2",
+   "entries": [
+    {
+     "lineno": 38,
+     "op": "",
+     "key": "CommandletClass",
+     "value": "GenerateGatherArchive"
+    }
+   ]
+  },
+  {
+   "name": "GatherTextStep3",
+   "entries": [
+    {
+     "lineno": 41,
+     "op": "",
+     "key": "CommandletClass",
+     "value": "InternationalizationExport"
+    },
+    {
+     "lineno": 42,
+     "op": "",
+     "key": "bImportLoc",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "GatherTextStep4",
+   "entries": [
+    {
+     "lineno": 45,
+     "op": "",
+     "key": "CommandletClass",
+     "value": "GenerateTextLocalizationResource"
+    }
+   ]
+  },
+  {
+   "name": "GatherTextStep5",
+   "entries": [
+    {
+     "lineno": 48,
+     "op": "",
+     "key": "CommandletClass",
+     "value": "InternationalizationExport"
+    },
+    {
+     "lineno": 49,
+     "op": "",
+     "key": "bExportLoc",
+     "value": "true"
+    }
+   ]
+  }
+ ]
+}

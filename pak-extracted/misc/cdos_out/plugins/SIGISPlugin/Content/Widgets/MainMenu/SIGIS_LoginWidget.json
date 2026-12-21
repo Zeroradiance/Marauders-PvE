@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/SIGIS_LoginWidget.uasset","cdos":[{"name":"Default__SIGIS_LoginWidget_C","class":"SIGIS_LoginWidget_C","index":40,"outer":0,"size":120,"complete":true,"consumed":120,"properties":[["UberGraphFrame",null],["MediaPlayer",-172],["bHasScriptImplementedPaint",false]]}]}

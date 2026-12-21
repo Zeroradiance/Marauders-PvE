@@ -1,0 +1,398 @@
+{
+  "id": "ev_1c2aa2555fc043ea6cc0204ab7750410c170d908d4e986a70f530ceb9a1b4365",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_function_show",
+  "params": {
+    "function": "0x1408ee0e0"
+  },
+  "result": {
+    "basic_blocks": 86,
+    "body_ranges": [
+      [
+        "0x1408ee0e0",
+        "0x1408ee1bc"
+      ],
+      [
+        "0x1408ee1bc",
+        "0x1408ee1ed"
+      ],
+      [
+        "0x1408ee1ed",
+        "0x1408ee1fe"
+      ],
+      [
+        "0x1408ee1fe",
+        "0x1408ee211"
+      ],
+      [
+        "0x1408ee211",
+        "0x1408ee22e"
+      ],
+      [
+        "0x1408ee22e",
+        "0x1408ee23b"
+      ],
+      [
+        "0x1408ee23b",
+        "0x1408ee24c"
+      ],
+      [
+        "0x1408ee24c",
+        "0x1408ee25a"
+      ],
+      [
+        "0x1408ee25a",
+        "0x1408ee25f"
+      ],
+      [
+        "0x1408ee25f",
+        "0x1408ee269"
+      ],
+      [
+        "0x1408ee269",
+        "0x1408ee26c"
+      ],
+      [
+        "0x1408ee26c",
+        "0x1408ee2ac"
+      ],
+      [
+        "0x1408ee2ac",
+        "0x1408ee2c0"
+      ],
+      [
+        "0x1408ee2c0",
+        "0x1408ee2d9"
+      ],
+      [
+        "0x1408ee2d9",
+        "0x1408ee2de"
+      ],
+      [
+        "0x1408ee2de",
+        "0x1408ee2e2"
+      ],
+      [
+        "0x1408ee2e2",
+        "0x1408ee2f2"
+      ],
+      [
+        "0x1408ee2f2",
+        "0x1408ee2fc"
+      ],
+      [
+        "0x1408ee2fc",
+        "0x1408ee32f"
+      ],
+      [
+        "0x1408ee32f",
+        "0x1408ee340"
+      ],
+      [
+        "0x1408ee340",
+        "0x1408ee350"
+      ],
+      [
+        "0x1408ee350",
+        "0x1408ee36d"
+      ],
+      [
+        "0x1408ee36d",
+        "0x1408ee37a"
+      ],
+      [
+        "0x1408ee37a",
+        "0x1408ee38b"
+      ],
+      [
+        "0x1408ee38b",
+        "0x1408ee399"
+      ],
+      [
+        "0x1408ee399",
+        "0x1408ee39e"
+      ],
+      [
+        "0x1408ee39e",
+        "0x1408ee3a8"
+      ],
+      [
+        "0x1408ee3a8",
+        "0x1408ee3ab"
+      ],
+      [
+        "0x1408ee3ab",
+        "0x1408ee3ea"
+      ],
+      [
+        "0x1408ee3ea",
+        "0x1408ee3fa"
+      ],
+      [
+        "0x1408ee3fa",
+        "0x1408ee404"
+      ],
+      [
+        "0x1408ee404",
+        "0x1408ee437"
+      ],
+      [
+        "0x1408ee437",
+        "0x1408ee448"
+      ],
+      [
+        "0x1408ee448",
+        "0x1408ee456"
+      ],
+      [
+        "0x1408ee456",
+        "0x1408ee467"
+      ],
+      [
+        "0x1408ee467",
+        "0x1408ee475"
+      ],
+      [
+        "0x1408ee475",
+        "0x1408ee492"
+      ],
+      [
+        "0x1408ee492",
+        "0x1408ee49f"
+      ],
+      [
+        "0x1408ee49f",
+        "0x1408ee4a1"
+      ],
+      [
+        "0x1408ee4a1",
+        "0x1408ee4a6"
+      ],
+      [
+        "0x1408ee4a6",
+        "0x1408ee4b0"
+      ],
+      [
+        "0x1408ee4b0",
+        "0x1408ee4b3"
+      ],
+      [
+        "0x1408ee4b3",
+        "0x1408ee4e1"
+      ],
+      [
+        "0x1408ee4e1",
+        "0x1408ee4e7"
+      ],
+      [
+        "0x1408ee4e7",
+        "0x1408ee4fb"
+      ],
+      [
+        "0x1408ee4fb",
+        "0x1408ee514"
+      ],
+      [
+        "0x1408ee514",
+        "0x1408ee519"
+      ],
+      [
+        "0x1408ee519",
+        "0x1408ee51d"
+      ],
+      [
+        "0x1408ee51d",
+        "0x1408ee55f"
+      ],
+      [
+        "0x1408ee55f",
+        "0x1408ee56c"
+      ],
+      [
+        "0x1408ee56c",
+        "0x1408ee581"
+      ],
+      [
+        "0x1408ee581",
+        "0x1408ee58a"
+      ],
+      [
+        "0x1408ee58a",
+        "0x1408ee594"
+      ],
+      [
+        "0x1408ee594",
+        "0x1408ee5a1"
+      ],
+      [
+        "0x1408ee5a1",
+        "0x1408ee5b5"
+      ],
+      [
+        "0x1408ee5b5",
+        "0x1408ee5be"
+      ],
+      [
+        "0x1408ee5be",
+        "0x1408ee5d9"
+      ],
+      [
+        "0x1408ee5d9",
+        "0x1408ee5e8"
+      ],
+      [
+        "0x1408ee5e8",
+        "0x1408ee625"
+      ],
+      [
+        "0x1408ee625",
+        "0x1408ee66e"
+      ],
+      [
+        "0x1408ee66e",
+        "0x1408ee676"
+      ],
+      [
+        "0x1408ee676",
+        "0x1408ee6c1"
+      ],
+      [
+        "0x1408ee6c1",
+        "0x1408ee6d6"
+      ],
+      [
+        "0x1408ee6d6",
+        "0x1408ee6e1"
+      ],
+      [
+        "0x1408ee6e1",
+        "0x1408ee6e6"
+      ],
+      [
+        "0x1408ee6e6",
+        "0x1408ee6ea"
+      ],
+      [
+        "0x1408ee6ea",
+        "0x1408ee6ef"
+      ],
+      [
+        "0x1408ee6ef",
+        "0x1408ee6ff"
+      ],
+      [
+        "0x1408ee6ff",
+        "0x1408ee710"
+      ],
+      [
+        "0x1408ee710",
+        "0x1408ee714"
+      ],
+      [
+        "0x1408ee714",
+        "0x1408ee719"
+      ],
+      [
+        "0x1408ee719",
+        "0x1408ee71e"
+      ],
+      [
+        "0x1408ee71e",
+        "0x1408ee723"
+      ],
+      [
+        "0x1408ee723",
+        "0x1408ee73f"
+      ],
+      [
+        "0x1408ee73f",
+        "0x1408ee747"
+      ],
+      [
+        "0x1408ee747",
+        "0x1408ee751"
+      ],
+      [
+        "0x1408ee751",
+        "0x1408ee764"
+      ],
+      [
+        "0x1408ee764",
+        "0x1408ee779"
+      ],
+      [
+        "0x1408ee779",
+        "0x1408ee77e"
+      ],
+      [
+        "0x1408ee77e",
+        "0x1408ee798"
+      ],
+      [
+        "0x1408ee798",
+        "0x1408ee7ac"
+      ],
+      [
+        "0x1408ee7ac",
+        "0x1408ee7c1"
+      ],
+      [
+        "0x1408ee7c1",
+        "0x1408ee7c7"
+      ],
+      [
+        "0x1408ee7c8",
+        "0x1408ee7cd"
+      ],
+      [
+        "0x1408ee7cd",
+        "0x1408ee7fa"
+      ],
+      [
+        "0x1408ee7fa",
+        "0x1408ee800"
+      ]
+    ],
+    "callers": 1,
+    "calls_out": 39,
+    "default_name": "sub_1408ee0e0",
+    "discovered_by": "function_starts",
+    "end": "0x1408ee800",
+    "entry": "0x1408ee0e0",
+    "instructions": 451,
+    "jump_tables": [],
+    "name": "sub_1408ee0e0",
+    "name_source": "generated",
+    "returns": true,
+    "signature": "int64_t sub_1408ee0e0(int64_t rcx)",
+    "size": 1823,
+    "tail_calls": 0,
+    "thunk_of": null,
+    "truncated": false,
+    "unresolved_indirect_jumps": 0
+  },
+  "summary": "sub_1408ee0e0 at 0x1408ee0e0: 1823 bytes in 86 blocks.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [],
+  "coverage": {
+    "status": "unknown"
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x1408ee0e0"
+    }
+  ],
+  "links": []
+}

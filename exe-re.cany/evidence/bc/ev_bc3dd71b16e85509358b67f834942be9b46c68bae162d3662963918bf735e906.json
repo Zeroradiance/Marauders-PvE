@@ -1,0 +1,79 @@
+{
+  "id": "ev_bc3dd71b16e85509358b67f834942be9b46c68bae162d3662963918bf735e906",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_xrefs_list",
+  "params": {
+    "address": "0x1440c7e20",
+    "limit": 200,
+    "offset": 0
+  },
+  "result": {
+    "address": "0x1440c7e20",
+    "name": null,
+    "references_from": [],
+    "references_to": [
+      {
+        "from": "0x1440cae98",
+        "function": null,
+        "kind": "string"
+      },
+      {
+        "from": "0x1440d5350",
+        "function": null,
+        "kind": "string"
+      },
+      {
+        "from": "0x1440e52a0",
+        "function": null,
+        "kind": "string"
+      },
+      {
+        "from": "0x1440e9b88",
+        "function": null,
+        "kind": "string"
+      },
+      {
+        "from": "0x1454cfc30",
+        "function": null,
+        "kind": "string"
+      },
+      {
+        "from": "0x1454d8190",
+        "function": null,
+        "kind": "string"
+      }
+    ],
+    "total_to": 6
+  },
+  "summary": "0x1440c7e20 is referenced from 6 places and refers to 0.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "static_references",
+      "message": "references made through computed pointers at run time are not seen"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 6,
+    "total": 6
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x1440c7e20"
+    }
+  ],
+  "links": []
+}

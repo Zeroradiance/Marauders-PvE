@@ -1,0 +1,28 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "ClientAdjustPosition", "va": "0x144bf42f0", "rva": "0x4bf42f0", "file_offset": 79638256, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "ClientAdjustPosition", "va": "0x144bf33e8", "rva": "0x4bf33e8", "file_offset": 79634408, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "OnRep_ReplicatedMovement", "va": "0x144baf2a8", "rva": "0x4baf2a8", "file_offset": 79355560, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "GetLifetimeReplicatedProps", "va": "0x144661d9c", "rva": "0x4661d9c", "file_offset": 73795996, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "SafeMoveUpdatedComponent", "va": "0x144abb6f0", "rva": "0x4abb6f0", "file_offset": 78357232, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "ASIGISPlayerState", "va": "0x1441053f0", "rva": "0x41053f0", "file_offset": 68173808, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x144bf94d8", "rva": "0x4bf94d8", "file_offset": 79659224, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x1446655f8", "rva": "0x46655f8", "file_offset": 73810424, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x14466a5f0", "rva": "0x466a5f0", "file_offset": 73830896, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x14466a650", "rva": "0x466a650", "file_offset": 73830992, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x14466a6a0", "rva": "0x466a6a0", "file_offset": 73831072, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x14466a6f0", "rva": "0x466a6f0", "file_offset": 73831152, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x14466a740", "rva": "0x466a740", "file_offset": 73831232, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "CharacterMovementComponent", "va": "0x14466a7b0", "rva": "0x466a7b0", "file_offset": 73831344, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RepLayout", "va": "0x144b6cbae", "rva": "0x4b6cbae", "file_offset": 79083438, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RepLayout", "va": "0x144b6f35a", "rva": "0x4b6f35a", "file_offset": 79093594, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "NetUpdateFrequency", "va": "0x1442e0666", "rva": "0x42e0666", "file_offset": 70120038, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "NetUpdateFrequency", "va": "0x144bae730", "rva": "0x4bae730", "file_offset": 79352624, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "NetUpdateFrequency", "va": "0x144bae74b", "rva": "0x4bae74b", "file_offset": 79352651, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "NetUpdateFrequency", "va": "0x144adf9ec", "rva": "0x4adf9ec", "file_offset": 78505452, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "NetUpdateFrequency", "va": "0x144b356ec", "rva": "0x4b356ec", "file_offset": 78856940, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "NetUpdateFrequency", "va": "0x144b357de", "rva": "0x4b357de", "file_offset": 78857182, "section": ".xtext", "encoding": "utf16", "exact": true }
+  ]
+}

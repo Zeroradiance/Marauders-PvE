@@ -1,0 +1,109 @@
+{
+ "format": "count_prefixed",
+ "source_file": "pak-test/unpacked/Engine/Plugins/Online/OnlineFramework/Content/Localization/OnlineFramework/ja/OnlineFramework.locres",
+ "file_size": 303,
+ "header": {
+  "hex": "0e147475674a03fc4a15909dc3377f1b01fd000000000000000700000011000000416c6c436861744368616e6e656c4e5300",
+  "u32": [
+   "0x7574140e",
+   "0xfc034a67",
+   "0x9d90154a",
+   "0x1b7f37c3",
+   "0xfd01",
+   "0x0",
+   "0x700",
+   "0x1100",
+   "0x6c6c4100",
+   "0x74616843",
+   "0x6e616843",
+   "0x4e6c656e"
+  ]
+ },
+ "key_table": {
+  "start": 29,
+  "end": 253,
+  "record_count": 2,
+  "translatable": 2,
+  "namespace_headers": 7,
+  "guid_keys": 0,
+  "bare_keys": 2
+ },
+ "value_table": {
+  "start": 257,
+  "end": 303,
+  "value_count": 2,
+  "encoding_counts": {
+   "ansi": 0,
+   "utf16": 2
+  },
+  "flag_counts": {}
+ },
+ "validation": {
+  "eof_reached": true,
+  "all_translatable_vidx_in_range": true,
+  "translatable_covers_all_values": true,
+  "distinct_value_idx": 2
+ },
+ "entries": [
+  {
+   "key": "DevRegion",
+   "section": "MMRegion",
+   "value_idx": 0,
+   "value": "開発",
+   "enc": "utf16",
+   "flag": null
+  },
+  {
+   "key": "KickedPlayerFromParty",
+   "section": "NetworkErrors",
+   "value_idx": 1,
+   "value": "パーティーからキックされました",
+   "enc": "utf16",
+   "flag": null
+  }
+ ],
+ "sections": [
+  {
+   "name": "AllChatChannelNS",
+   "count": 0,
+   "keys": []
+  },
+  {
+   "name": "MMRegion",
+   "count": 1,
+   "keys": [
+    "DevRegion"
+   ]
+  },
+  {
+   "name": "NetworkErrors",
+   "count": 1,
+   "keys": [
+    "KickedPlayerFromParty"
+   ]
+  },
+  {
+   "name": "PartyInteractions",
+   "count": 0,
+   "keys": []
+  },
+  {
+   "name": "SocialChatRoom",
+   "count": 0,
+   "keys": []
+  },
+  {
+   "name": "SocialChatRoomChannel",
+   "count": 0,
+   "keys": []
+  },
+  {
+   "name": "UserInteractions",
+   "count": 0,
+   "keys": []
+  }
+ ],
+ "namespace_headers": [],
+ "domain": "OnlineFramework",
+ "culture": "ja"
+}

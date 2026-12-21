@@ -1,0 +1,4 @@
+[watchdog 1797693427] armed; waiting for stage131 (ae8d20 12h solo) wrapper pid 3460248
+[watchdog 1797693439] armed; waiting for stage131 (ae8d20 12h solo) wrapper pid 3460248
+[watchdog 1797729392] stage131 NOT banked — waiting for stage135 (24h auto-relaunch, sole firer bg_98471a8b)
+[watchdog 1797729452] auto-fire announced stage135 after 60s; waiting for stage135 to exit

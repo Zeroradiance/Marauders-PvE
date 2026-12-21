@@ -1,0 +1,63 @@
+file:            level_payloads/Strike_Frigate_01_Ai_Interior.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Ships/Strike_Frigate_01_Ai_Interior.umap
+uexp_len:        8086707
+payload_len:     8086703  size_sum=8086703
+exports:         8566
+complete:        0  partial: 8566
+property bytes:  consumed=2086029 / size=8086703 (25.8%)
+transforms:      RelativeLocation=4241, RelativeRotation=3918, RelativeScale3D=3314
+
+top 25 classes:
+     4084  StaticMeshComponent
+     4062  StaticMeshActor
+       72  PointLightComponent
+       69  PointLight
+       45  SpotLight
+       45  SpotLightComponent
+       21  TextRenderComponent
+       20  BodySetup
+       20  Raid_TextRender_Actor_C
+       18  DecalActor
+       18  DecalComponent
+       16  SplineMeshComponent
+       12  SceneComponent
+        6  CapsuleComponent
+        5  Model
+        5  ParticleSystemComponent
+        4  BrushComponent
+        4  SIGIS_ExamplePickUP_C
+        3  AINodeStart_C
+        3  BoxComponent
+        3  Emitter
+        3  spline_pipebig_plastic_black_C
+        3  SplineComponent
+        3  TimelineComponent
+        2  AudioComponent
+
+server-relevant keyword hits (class+name):
+      249  Door
+      203  Nav
+       18  Container
+        4  Volume
+        4  Pickup
+        3  Spawn
+        3  Spawner
+        2  Loot
+        1  Item
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     8162  Mesh
+     8146  StaticMesh
+      351  Light
+       36  Decal
+        2  Fog
+        2  PostProcess
+
+transform examples (RelativeLocation decode):
+  BrushComponent0  [BrushComponent]  loc={'X': 18311.802734375, 'Y': 92626.8828125, 'Z': 1245.2958984375}
+  BrushComponent0  [BrushComponent]  loc={'X': 25393.59375, 'Y': 92317.75, 'Z': 2436.265380859375}
+  BrushComponent0  [BrushComponent]  loc={'X': -3470.958984375, 'Y': 319.9382629394531, 'Z': 180.63330078125}
+  BrushComponent0  [BrushComponent]  loc={'X': -2369.69189453125, 'Y': -767.1387939453125, 'Z': -1065.5345458984375}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 22617.26171875, 'Y': 94896.203125, 'Z': 1908.7452392578125}

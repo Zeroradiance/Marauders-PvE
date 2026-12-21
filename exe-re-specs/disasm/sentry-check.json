@@ -1,0 +1,7 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "SentrySubsystem", "va": "0x14452e13a", "rva": "0x452e13a", "file_offset": 72535354, "section": ".xtext", "encoding": "utf16", "exact": true }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+ "source": "pak-test/unpacked/RaidGame/AssetRegistry.bin",
+ "header": {
+  "version": 7,
+  "section2_offset": 7840302,
+  "package_count": 27102,
+  "size": 13456999
+ },
+ "section2": {
+  "entries": 82120,
+  "bad": 0,
+  "end_offset": 13456995,
+  "consumed": 13456995
+ },
+ "maps": {
+  "count": 37,
+  "deps": 66,
+  "tags": 123,
+  "non_map_start": 154373
+ },
+ "deps_all": {
+  "count": 21854,
+  "unique": 2387
+ },
+ "nonmap": {
+  "count": 26617,
+  "deps": 21788,
+  "named": 25066,
+  "with_deps": 18084,
+  "start": 154373
+ }
+}

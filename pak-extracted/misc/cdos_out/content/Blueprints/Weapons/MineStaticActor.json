@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/MineStaticActor.uasset","cdos":[{"name":"Default__MineStaticActor_C","class":"MineStaticActor_C","index":11,"outer":0,"size":201,"complete":true,"consumed":201,"properties":[["UberGraphFrame",null],["Active",true],["MaxLightIntensityAmount",12],["bNetLoadOnClient",false],["bReplicates",true],["NetUpdateFrequency",50]]}]}

@@ -1,0 +1,46 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1398 (file=1398)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 28
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1270
+  import_count        = 6
+  import_offset       = 1102
+  tail_offset         = 73
+== names (28) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/ExampleBlueprints/Guide/E_GuideCategory
+  [  3] /SIGISPlugin/ExampleBlueprints/Guide/S_GuideInfo
+  [  4] BoolProperty
+  [  5] ByteProperty
+  [  6] Category_2_77E8B02845EDBADCB5AC04A9DD9C8DFA
+  [  7] Class
+  [  8] Default__UserDefinedStruct
+  [  9] DescText_7_FB9CC4D84110B80D585817A590D7D638
+  [ 10] E_GuideCategory
+  [ 11] E_GuideCategory::NewEnumerator0
+  [ 12] Guid
+  [ 13] Image_10_92DAEB2F46F969BF1C9E31A1D1D61B0B
+  [ 14] IsAVideo_13_34564F0142052ED23A26BE8B8E356F5E
+  [ 15] isLiveURL_19_147F73964D0166359917BB9CFC4A29BB
+  [ 16] None
+  [ 17] Package
+  [ 18] S_GuideInfo
+  [ 19] SoftObjectProperty
+  [ 20] StrProperty
+  [ 21] StructProperty
+  [ 22] TextProperty
+  [ 23] Texture2D
+  [ 24] Title_5_17D910A645005136621E2387ACEECDE4
+  [ 25] UserDefinedEnum
+  [ 26] UserDefinedStruct
+  [ 27] VideoLink_15_DA3F6DBB4A729D39A03C66BC920944C3

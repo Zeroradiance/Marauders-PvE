@@ -1,0 +1,1 @@
+{"package":"None","source":"DmgType_Melee.uasset","cdos":[{"name":"Default__DmgType_Melee_C","class":"DmgType_Melee_C","index":1,"outer":0,"size":89,"complete":true,"consumed":89,"properties":[["Gib?",true],["bIsMeleeDamage",true],["DamageImpulse",0]]}]}

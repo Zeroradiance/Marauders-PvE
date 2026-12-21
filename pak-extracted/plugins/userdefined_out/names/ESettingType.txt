@@ -1,0 +1,42 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1051 (file=1051)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 24
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 931
+  import_count        = 3
+  import_offset       = 847
+  tail_offset         = 73
+== names (24) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Enums/ESettingType
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] ESettingType
+  [  7] ESettingType::ESettingType_MAX
+  [  8] ESettingType::NewEnumerator0
+  [  9] ESettingType::NewEnumerator1
+  [ 10] ESettingType::NewEnumerator2
+  [ 11] ESettingType::NewEnumerator3
+  [ 12] ESettingType::NewEnumerator4
+  [ 13] MapProperty
+  [ 14] NameProperty
+  [ 15] NewEnumerator0
+  [ 16] NewEnumerator1
+  [ 17] NewEnumerator2
+  [ 18] NewEnumerator3
+  [ 19] NewEnumerator4
+  [ 20] None
+  [ 21] Package
+  [ 22] TextProperty
+  [ 23] UserDefinedEnum

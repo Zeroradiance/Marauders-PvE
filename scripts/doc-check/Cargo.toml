@@ -1,0 +1,7 @@
+[package]
+name = "doc-check"
+version = "0.1.0"
+edition = "2021"
+description = "Consistency gate for the Marauders RE workspace: shard integrity, coverage consistency, index completeness, gitignore hygiene, push-readiness"
+
+[dependencies]

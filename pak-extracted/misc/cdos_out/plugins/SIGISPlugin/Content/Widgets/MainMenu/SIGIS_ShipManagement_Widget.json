@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/SIGIS_ShipManagement_Widget.uasset","cdos":[{"name":"Default__SIGIS_ShipManagement_Widget_C","class":"SIGIS_ShipManagement_Widget_C","index":11,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_ChargeShort.uasset","cdos":[{"name":"Default__A_ChargeShort_C","class":"A_ChargeShort_C","index":7,"outer":0,"size":300,"complete":true,"consumed":300,"properties":[["UberGraphFrame",null],["name","Charge Short"],["MaxSecondsForAction",1],["effects",null]]}]}

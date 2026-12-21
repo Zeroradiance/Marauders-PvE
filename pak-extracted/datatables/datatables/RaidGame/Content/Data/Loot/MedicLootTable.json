@@ -1,0 +1,1 @@
+{"table":"MedicLootTable","row_struct":"LootList","row_count":10,"rows":{"null":{"WEIGHTING":15},"BandageAid":{"WEIGHTING":20},"SmallFirstAid":{"WEIGHTING":8},"Disinfectant":{"WEIGHTING":10},"LargeFirstAid":{"WEIGHTING":5},"Aspirin":{"WEIGHTING":10},"Methamphetamine":{"WEIGHTING":8},"Morphine":{"WEIGHTING":10},"MedicalCrate":{"WEIGHTING":3},"Cocaine":{"WEIGHTING":8}}}

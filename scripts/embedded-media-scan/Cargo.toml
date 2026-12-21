@@ -1,0 +1,7 @@
+[package]
+name = "embedded-media-scan"
+version = "0.1.0"
+edition = "2021"
+description = "Scan a binary for embedded media signatures (png/jpeg/gif/bmp/webp/wav/mp4/ogg/flac/webm) — closes the Ghidra 'Embedded Media' pass gap without Ghidra"
+
+[dependencies]

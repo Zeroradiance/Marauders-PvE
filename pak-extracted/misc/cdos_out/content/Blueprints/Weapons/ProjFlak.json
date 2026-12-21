@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/ProjFlak.uasset","cdos":[{"name":"Default__ProjFlak_C","class":"ProjFlak_C","index":5,"outer":0,"size":251,"complete":true,"consumed":251,"properties":[["UberGraphFrame",null],["MovementComp",9],["ParticleComp",8],["ExplosionTemplate",-3],["CollisionComp",14],["RemoteRole",134],["RootComponent",14]]}]}

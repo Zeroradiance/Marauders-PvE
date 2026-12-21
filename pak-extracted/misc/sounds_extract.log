@@ -1,0 +1,18 @@
+SoundWave exports: 9842
+  1000/9842
+  2000/9842
+  3000/9842
+  4000/9842
+  5000/9842
+  6000/9842
+  7000/9842
+  8000/9842
+  9000/9842
+{
+ "soundwave_exports": 9842,
+ "extracted": 9842,
+ "failed": 0,
+ "fail_reasons": {},
+ "total_ogg_bytes": 168872224,
+ "total_ogg_mib": 161.0
+}

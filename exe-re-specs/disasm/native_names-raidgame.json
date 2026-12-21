@@ -1,0 +1,28 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "RaidGameMode", "va": "0x1445ec362", "rva": "0x45ec362", "file_offset": 73314146, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGameState", "va": "0x1445f3392", "rva": "0x45f3392", "file_offset": 73342866, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGameSession", "va": "0x1445f2eba", "rva": "0x45f2eba", "file_offset": 73341626, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGame_FreeForAll", "va": "0x1445ed022", "rva": "0x45ed022", "file_offset": 73317410, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGame_Menu", "va": "0x1445ed1c2", "rva": "0x45ed1c2", "file_offset": 73317826, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGame_Space", "va": "0x1445ee04a", "rva": "0x45ee04a", "file_offset": 73321546, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGame_TeamDeathMatch", "va": "0x1445eef5a", "rva": "0x45eef5a", "file_offset": 73325402, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidDropPodControl", "va": "0x1445e9a22", "rva": "0x45e9a22", "file_offset": 73303586, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidNodeActor", "va": "0x1445f7f82", "rva": "0x45f7f82", "file_offset": 73362306, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGOAPController", "va": "0x1445f6a9a", "rva": "0x45f6a9a", "file_offset": 73356954, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "EvacRaid", "va": "0x144601867", "rva": "0x4601867", "file_offset": 73401447, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "EvacRaid", "va": "0x144601c75", "rva": "0x4601c75", "file_offset": 73402485, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "EvacRaid", "va": "0x144601c8d", "rva": "0x4601c8d", "file_offset": 73402509, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "EvacRaid", "va": "0x144601e35", "rva": "0x4601e35", "file_offset": 73402933, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "EvacRaid", "va": "0x144601f44", "rva": "0x4601f44", "file_offset": 73403204, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "EvacRaid", "va": "0x144601f64", "rva": "0x4601f64", "file_offset": 73403236, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "EvacRaid", "va": "0x144603590", "rva": "0x4603590", "file_offset": 73408912, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "EvacRaid", "va": "0x1446035a0", "rva": "0x46035a0", "file_offset": 73408928, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "EvacRaid", "va": "0x144600d68", "rva": "0x4600d68", "file_offset": 73398632, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "EvacRaid", "va": "0x144600d80", "rva": "0x4600d80", "file_offset": 73398656, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "EvacRaid", "va": "0x144601210", "rva": "0x4601210", "file_offset": 73399824, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "EvacRaid", "va": "0x144601250", "rva": "0x4601250", "file_offset": 73399888, "section": ".xtext", "encoding": "utf16", "exact": true }
+  ]
+}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InMatchCinematics/GunnerSeat01/GunnerSeat01.uasset","cdos":[{"name":"Default__GunnerSeat01_C","class":"GunnerSeat01_C","index":19,"outer":0,"size":148,"complete":true,"consumed":148,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bCanEverTick":true}]]}]}

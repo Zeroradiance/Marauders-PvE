@@ -1,0 +1,1 @@
+{"package":"None","source":"Content/EngineDamageTypes/DmgTypeBP_Environmental.uasset","cdos":[{"name":"Default__DmgTypeBP_Environmental_C","class":"DmgTypeBP_Environmental_C","index":1,"outer":0,"size":34,"complete":true,"consumed":34,"properties":[["bCausedByWorld",true]]}]}

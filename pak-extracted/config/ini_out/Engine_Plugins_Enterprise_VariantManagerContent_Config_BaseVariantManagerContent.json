@@ -1,0 +1,17 @@
+{
+ "file": "pak-test/unpacked/Engine/Plugins/Enterprise/VariantManagerContent/Config/BaseVariantManagerContent.ini",
+ "bytes": 160,
+ "sections": [
+  {
+   "name": "CoreRedirects",
+   "entries": [
+    {
+     "lineno": 3,
+     "op": "+",
+     "key": "EnumRedirects",
+     "value": "(OldName=\"EPropertyValueCategory\",ValueChanges=((\"EPropertyValueCategory::bVisible\",\"EPropertyValueCategory::Visibility\")) )"
+    }
+   ]
+  }
+ ]
+}

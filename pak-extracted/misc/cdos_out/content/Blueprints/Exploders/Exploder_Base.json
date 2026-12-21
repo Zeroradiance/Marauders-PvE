@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Exploders/Exploder_Base.uasset","cdos":[{"name":"Default__Exploder_Base_C","class":"Exploder_Base_C","index":3,"outer":0,"size":206,"complete":true,"consumed":206,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["InitialLifeSpan",25],["NetUpdateFrequency",2]]}]}

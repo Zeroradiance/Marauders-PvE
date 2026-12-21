@@ -1,0 +1,1 @@
+{"package":"None","source":"Characters/MainPlayer/Notifies/SIGCameraShakeNotify.uasset","cdos":[{"name":"Default__SIGCameraShakeNotify_C","class":"SIGCameraShakeNotify_C","index":2,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["CamShakeToUse",-2],["CamShakeScale",1]]}]}

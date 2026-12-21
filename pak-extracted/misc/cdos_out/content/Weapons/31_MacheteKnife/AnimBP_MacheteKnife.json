@@ -1,0 +1,1 @@
+{"package":"None","source":"Weapons/31_MacheteKnife/AnimBP_MacheteKnife.uasset","cdos":[{"name":"Default__AnimBP_MacheteKnife_C","class":"AnimBP_MacheteKnife_C","index":3,"outer":0,"size":274,"complete":true,"consumed":274,"properties":[["UberGraphFrame",null],["AnimGraphNode_Root",{"Result":{"LinkID":-1},"Name":"AnimGraph","Group":"None"}]]}]}

@@ -1,0 +1,42 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1428 (file=1428)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 24
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1308
+  import_count        = 5
+  import_offset       = 1168
+  tail_offset         = 73
+== names (24) ==
+  [  0] /Game/Blueprints/Weapons/Grenade_Flashbang/Effects/SFlashbangSettings
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] CameraShakeRadius_17_F7CA7C1148D31686253159AA7FB2EFD3
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] ExplosionRadius_22_B90748C3405DD43449782BB6E00E70EF
+  [  7] FloatProperty
+  [  8] FuseDuration_14_EC2D44F745249B67EFC93B8B22BC35F6
+  [  9] Guid
+  [ 10] InitialSpeed_13_6909645A4B5B549F6946F2BCD73FC85B
+  [ 11] LightDuration_15_CD0403874149FBB84A4B97AD615B3CC8
+  [ 12] MaterialHorizontalOffset_18_6BA5372644EE622D9CF236A845AAE76B
+  [ 13] MaterialVerticalOffset_19_CF7DE826449A3FC167D41C88087A962C
+  [ 14] MinimumSfxVelocity_16_033753D84F984A235A5402B72084D499
+  [ 15] None
+  [ 16] Package
+  [ 17] ScorchMarkFadeDuration_21_255286EA4760ADC36C8E659F44AD9630
+  [ 18] ScorchMarkSize_20_632D44FF4CA85D97BA2559BC65595FD9
+  [ 19] ScriptStruct
+  [ 20] SFlashbangSettings
+  [ 21] StructProperty
+  [ 22] UserDefinedStruct
+  [ 23] Vector2D

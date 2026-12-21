@@ -1,0 +1,1 @@
+{"package":"None","source":"PgosOverlay/Content/BlueprintUI/Menu/PgosOverlay_MenuTemplate_BP.uasset","cdos":[{"name":"Default__PgosOverlay_MenuTemplate_BP_C","class":"PgosOverlay_MenuTemplate_BP_C","index":1,"outer":0,"size":89,"complete":true,"consumed":89,"properties":[["TextMenuItemClass",-60],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

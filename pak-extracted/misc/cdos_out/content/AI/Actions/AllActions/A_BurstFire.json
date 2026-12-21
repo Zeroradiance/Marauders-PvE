@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_BurstFire.uasset","cdos":[{"name":"Default__A_BurstFire_C","class":"A_BurstFire_C","index":10,"outer":0,"size":495,"complete":true,"consumed":495,"properties":[["UberGraphFrame",null],["HowManyTimesToShoot",3],["name","BurstFire"],["MaxSecondsForAction",2.5],["OrderPriority",0],["effects",null]]}]}

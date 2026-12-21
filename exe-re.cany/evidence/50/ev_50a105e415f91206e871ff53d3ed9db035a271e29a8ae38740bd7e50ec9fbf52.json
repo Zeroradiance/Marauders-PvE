@@ -1,0 +1,255 @@
+{
+  "id": "ev_50a105e415f91206e871ff53d3ed9db035a271e29a8ae38740bd7e50ec9fbf52",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": true,
+    "limit": 5000,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "MYTurret|OnRep_TurretDestroyed|ServerReloadTurret|ClientFiredTurret|TurretLocalRot|MinYaw|MaxYaw|PitchSpeed|DrivingTurret"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1445a7598",
+        "references": [],
+        "section": ".xtext",
+        "text": "MYTurret"
+      },
+      {
+        "address": "0x1445d98e8",
+        "references": [
+          {
+            "from": "0x1445dd498",
+            "function": null
+          },
+          {
+            "from": "0x1455a6330",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "DrivingTurret"
+      },
+      {
+        "address": "0x1445e0478",
+        "references": [
+          {
+            "from": "0x1445de680",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "MYTurret"
+      },
+      {
+        "address": "0x1445e0f08",
+        "references": [],
+        "section": ".xtext",
+        "text": "DrivingTurret"
+      },
+      {
+        "address": "0x1445e24a0",
+        "references": [],
+        "section": ".xtext",
+        "text": "ServerReloadTurret"
+      },
+      {
+        "address": "0x1445e3360",
+        "references": [
+          {
+            "from": "0x1445dda98",
+            "function": null
+          },
+          {
+            "from": "0x1445e5570",
+            "function": null
+          },
+          {
+            "from": "0x1455a8130",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "ServerReloadTurret"
+      },
+      {
+        "address": "0x1445e4de8",
+        "references": [],
+        "section": ".xtext",
+        "text": "ServerReloadTurret_Validate"
+      },
+      {
+        "address": "0x1445e91a8",
+        "references": [
+          {
+            "from": "0x1445e89e8",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "TurretLocalRot"
+      },
+      {
+        "address": "0x1445e9280",
+        "references": [
+          {
+            "from": "0x1445e8c28",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "TurretMaxYaw"
+      },
+      {
+        "address": "0x1445e9290",
+        "references": [
+          {
+            "from": "0x1445e8c50",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "TurretMinYaw"
+      },
+      {
+        "address": "0x1445e92a0",
+        "references": [
+          {
+            "from": "0x1445e8c78",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "TurretPitchSpeed"
+      },
+      {
+        "address": "0x1445ff720",
+        "references": [],
+        "section": ".xtext",
+        "text": "ClientFiredTurret"
+      },
+      {
+        "address": "0x144600fa8",
+        "references": [],
+        "section": ".xtext",
+        "text": "OnClientFiredTurret"
+      },
+      {
+        "address": "0x144601970",
+        "references": [
+          {
+            "from": "0x1445fe1c8",
+            "function": null
+          },
+          {
+            "from": "0x144605cb0",
+            "function": null
+          },
+          {
+            "from": "0x1455af890",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "ClientFiredTurret"
+      },
+      {
+        "address": "0x144604960",
+        "references": [
+          {
+            "from": "0x1445fe688",
+            "function": null
+          },
+          {
+            "from": "0x1455b1050",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "OnClientFiredTurret"
+      },
+      {
+        "address": "0x14460da98",
+        "references": [
+          {
+            "from": "0x14460e598",
+            "function": null
+          },
+          {
+            "from": "0x14460ed80",
+            "function": null
+          },
+          {
+            "from": "0x144610480",
+            "function": null
+          },
+          {
+            "from": "0x1455b49b0",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "OnRep_TurretDestroyed"
+      },
+      {
+        "address": "0x144c5a830",
+        "references": [
+          {
+            "from": "0x144c5a730",
+            "function": null
+          },
+          {
+            "from": "0x144c5aac8",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "MaxYawInDegrees"
+      },
+      {
+        "address": "0x144c5afb0",
+        "references": [
+          {
+            "from": "0x144c5ae98",
+            "function": null
+          },
+          {
+            "from": "0x144c5b188",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "MaxYawInRadians"
+      }
+    ],
+    "total": 18
+  },
+  "summary": "18 strings match \"MYTurret|OnRep_TurretDestroyed|ServerReloadTurret|ClientFiredTurret|TurretLocalRot|MinYaw|MaxYaw|PitchSpeed|DrivingTurret\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 18,
+    "total": 18
+  },
+  "locations": [],
+  "links": []
+}

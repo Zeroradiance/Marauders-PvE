@@ -1,0 +1,21 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "libwebsockets", "va": "0x145081884", "rva": "0x5081884", "file_offset": 84411524, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "libwebsockets", "va": "0x145082e40", "rva": "0x5082e40", "file_offset": 84417088, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "libwebsockets", "va": "0x145082f01", "rva": "0x5082f01", "file_offset": 84417281, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "127.0.0.1:7777", "va": "0x14409abc8", "rva": "0x409abc8", "file_offset": 67737544, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "websocket", "va": "0x1450816de", "rva": "0x50816de", "file_offset": 84411102, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "websocket", "va": "0x145081887", "rva": "0x5081887", "file_offset": 84411527, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "websocket", "va": "0x145082930", "rva": "0x5082930", "file_offset": 84415792, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "websocket", "va": "0x145082e43", "rva": "0x5082e43", "file_offset": 84417091, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "WebSocket", "va": "0x1440908e8", "rva": "0x40908e8", "file_offset": 67695848, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "WebSocket", "va": "0x1450842b5", "rva": "0x50842b5", "file_offset": 84422325, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "WebSocket", "va": "0x1450842cc", "rva": "0x50842cc", "file_offset": 84422348, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "WebSocket", "va": "0x1450842ec", "rva": "0x50842ec", "file_offset": 84422380, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "StartMatchMaking", "va": "0x1440c7e26", "rva": "0x40c7e26", "file_offset": 67922470, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "StartMatchMaking", "va": "0x144157290", "rva": "0x4157290", "file_offset": 68509328, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartSoloMatchMaking", "va": "0x1440c7e3e", "rva": "0x40c7e3e", "file_offset": 67922494, "section": ".xtext", "encoding": "ascii", "exact": false }
+  ]
+}

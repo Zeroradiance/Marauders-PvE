@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/Options/SG_VideoSettingsNew.uasset","cdos":[{"name":"Default__SG_VideoSettingsNew_C","class":"SG_VideoSettingsNew_C","index":1,"outer":0,"size":94,"complete":true,"consumed":94,"properties":[["ScreenResolution",{"X":0,"Y":0}],["NewVideoSettingsInt",2]]}]}

@@ -1,0 +1,36 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 947 (file=947)
+  package_name        = "None"
+  package_flags       = 0x80040000 (filter_editor_only=true)
+  name_count          = 18
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 827
+  import_count        = 3
+  import_offset       = 743
+  tail_offset         = 73
+== names (18) ==
+  [  0] /Game/ProMainMenu/Blueprints/Enums/EOptionsTextJustification
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] EOptionsTextJustification
+  [  7] EOptionsTextJustification::EOptionsTextJustification_MAX
+  [  8] EOptionsTextJustification::NewEnumerator0
+  [  9] EOptionsTextJustification::NewEnumerator1
+  [ 10] MapProperty
+  [ 11] NameProperty
+  [ 12] NewEnumerator0
+  [ 13] NewEnumerator1
+  [ 14] None
+  [ 15] Package
+  [ 16] TextProperty
+  [ 17] UserDefinedEnum

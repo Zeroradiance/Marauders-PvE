@@ -1,0 +1,35 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 924 (file=924)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 17
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 800
+  import_count        = 4
+  import_offset       = 688
+  tail_offset         = 73
+== names (17) ==
+  [  0] /Game/UI/DataTables/S_MarketTraderInfo
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] Guid
+  [  6] None
+  [  7] Package
+  [  8] S_MarketTraderInfo
+  [  9] SoftObjectProperty
+  [ 10] StructProperty
+  [ 11] TextProperty
+  [ 12] Texture2D
+  [ 13] TraderDesc_10_811D4C9F4728FEF0FF097CA161CB4549
+  [ 14] TraderImage_8_A0BB92C3452F33F130BF819B4F2F8B50
+  [ 15] TraderName_9_8E0D5991428C0B099E56679C90B3D180
+  [ 16] UserDefinedStruct

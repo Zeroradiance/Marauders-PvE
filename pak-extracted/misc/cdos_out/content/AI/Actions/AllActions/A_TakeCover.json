@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_TakeCover.uasset","cdos":[{"name":"Default__A_TakeCover_C","class":"A_TakeCover_C","index":7,"outer":0,"size":293,"complete":true,"consumed":293,"properties":[["UberGraphFrame",null],["name","Take Cover"],["MaxSecondsForAction",1.5],["effects",null]]}]}

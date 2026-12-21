@@ -1,0 +1,1 @@
+{"package":"None","source":"PgosOverlay/Content/BlueprintUI/Internal/PgosOverlay_RTSwitch_WBP.uasset","cdos":[{"name":"Default__PgosOverlay_RTSwitch_WBP_C","class":"PgosOverlay_RTSwitch_WBP_C","index":1,"outer":0,"size":151,"complete":true,"consumed":151,"properties":[["Text_On",null],["Text_Off",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

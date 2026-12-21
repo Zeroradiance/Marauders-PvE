@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Missions/ContractHolds/Contract_Hold_C2_VaultIntel.uasset","cdos":[{"name":"Default__Contract_Hold_C2_VaultIntel_C","class":"Contract_Hold_C2_VaultIntel_C","index":1,"outer":0,"size":111,"complete":true,"consumed":111,"properties":[["WorldMesh",8],["RootComponent",5],["Tags",["C2_WeaponIntel"]]]}]}

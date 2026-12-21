@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Salvage_InShipActor/SalvageInShip_Pod.uasset","cdos":[{"name":"Default__SalvageInShip_Pod_C","class":"SalvageInShip_Pod_C","index":4,"outer":0,"size":123,"complete":true,"consumed":123,"properties":[["UberGraphFrame",null],["WorldMesh",10],["RootComponent",6]]}]}

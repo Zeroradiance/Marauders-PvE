@@ -1,0 +1,2959 @@
+{
+ "file": "pak-test/unpacked/Engine/Config/BaseScalability.ini",
+ "bytes": 17667,
+ "sections": [
+  {
+   "name": "ScalabilitySettings",
+   "entries": [
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "PerfIndexThresholds_ResolutionQuality",
+     "value": "\"GPU 18 42 115\""
+    },
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "PerfIndexThresholds_ViewDistanceQuality",
+     "value": "\"Min 18 42 105\""
+    },
+    {
+     "lineno": 7,
+     "op": "",
+     "key": "PerfIndexThresholds_AntiAliasingQuality",
+     "value": "\"GPU 18 42 115\""
+    },
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "PerfIndexThresholds_ShadowQuality",
+     "value": "\"Min 18 42 105\""
+    },
+    {
+     "lineno": 9,
+     "op": "",
+     "key": "PerfIndexThresholds_PostProcessQuality",
+     "value": "\"GPU 18 42 115\""
+    },
+    {
+     "lineno": 10,
+     "op": "",
+     "key": "PerfIndexThresholds_TextureQuality",
+     "value": "\"GPU 18 42 115\""
+    },
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "PerfIndexThresholds_EffectsQuality",
+     "value": "\"Min 18 42 105\""
+    },
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "PerfIndexThresholds_FoliageQuality",
+     "value": "\"GPU 18 42 115\""
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "PerfIndexThresholds_ShadingQuality",
+     "value": "\"GPU 18 42 115\""
+    },
+    {
+     "lineno": 15,
+     "op": "",
+     "key": "PerfIndexValues_ResolutionQuality",
+     "value": "\"50 71 87 100 100\""
+    }
+   ]
+  },
+  {
+   "name": "AntiAliasingQuality@0",
+   "entries": [
+    {
+     "lineno": 18,
+     "op": "",
+     "key": "r.PostProcessAAQuality",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "AntiAliasingQuality@1",
+   "entries": [
+    {
+     "lineno": 21,
+     "op": "",
+     "key": "r.PostProcessAAQuality",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "name": "AntiAliasingQuality@2",
+   "entries": [
+    {
+     "lineno": 24,
+     "op": "",
+     "key": "r.PostProcessAAQuality",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "name": "AntiAliasingQuality@3",
+   "entries": [
+    {
+     "lineno": 27,
+     "op": "",
+     "key": "r.PostProcessAAQuality",
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "name": "AntiAliasingQuality@Cine",
+   "entries": [
+    {
+     "lineno": 30,
+     "op": "",
+     "key": "r.PostProcessAAQuality",
+     "value": "6"
+    }
+   ]
+  },
+  {
+   "name": "ViewDistanceQuality@0",
+   "entries": [
+    {
+     "lineno": 34,
+     "op": "",
+     "key": "r.SkeletalMeshLODBias",
+     "value": "2"
+    },
+    {
+     "lineno": 35,
+     "op": "",
+     "key": "r.ViewDistanceScale",
+     "value": "0.4"
+    }
+   ]
+  },
+  {
+   "name": "ViewDistanceQuality@1",
+   "entries": [
+    {
+     "lineno": 38,
+     "op": "",
+     "key": "r.SkeletalMeshLODBias",
+     "value": "1"
+    },
+    {
+     "lineno": 39,
+     "op": "",
+     "key": "r.ViewDistanceScale",
+     "value": "0.6"
+    }
+   ]
+  },
+  {
+   "name": "ViewDistanceQuality@2",
+   "entries": [
+    {
+     "lineno": 42,
+     "op": "",
+     "key": "r.SkeletalMeshLODBias",
+     "value": "0"
+    },
+    {
+     "lineno": 43,
+     "op": "",
+     "key": "r.ViewDistanceScale",
+     "value": "0.8"
+    }
+   ]
+  },
+  {
+   "name": "ViewDistanceQuality@3",
+   "entries": [
+    {
+     "lineno": 46,
+     "op": "",
+     "key": "r.SkeletalMeshLODBias",
+     "value": "0"
+    },
+    {
+     "lineno": 47,
+     "op": "",
+     "key": "r.ViewDistanceScale",
+     "value": "1.0"
+    }
+   ]
+  },
+  {
+   "name": "ViewDistanceQuality@Cine",
+   "entries": [
+    {
+     "lineno": 50,
+     "op": "",
+     "key": "r.SkeletalMeshLODBias",
+     "value": "0"
+    },
+    {
+     "lineno": 51,
+     "op": "",
+     "key": "r.ViewDistanceScale",
+     "value": "10.0"
+    }
+   ]
+  },
+  {
+   "name": "ShadowQuality@0",
+   "entries": [
+    {
+     "lineno": 55,
+     "op": "",
+     "key": "r.LightFunctionQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 56,
+     "op": "",
+     "key": "r.ShadowQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 57,
+     "op": "",
+     "key": "r.Shadow.CSM.MaxCascades",
+     "value": "1"
+    },
+    {
+     "lineno": 58,
+     "op": "",
+     "key": "r.Shadow.MaxResolution",
+     "value": "512"
+    },
+    {
+     "lineno": 59,
+     "op": "",
+     "key": "r.Shadow.MaxCSMResolution",
+     "value": "512"
+    },
+    {
+     "lineno": 60,
+     "op": "",
+     "key": "r.Shadow.RadiusThreshold",
+     "value": "0.06"
+    },
+    {
+     "lineno": 61,
+     "op": "",
+     "key": "r.Shadow.DistanceScale",
+     "value": "0.6"
+    },
+    {
+     "lineno": 62,
+     "op": "",
+     "key": "r.Shadow.CSM.TransitionScale",
+     "value": "0"
+    },
+    {
+     "lineno": 63,
+     "op": "",
+     "key": "r.Shadow.PreShadowResolutionFactor",
+     "value": "0.5"
+    },
+    {
+     "lineno": 64,
+     "op": "",
+     "key": "r.DistanceFieldShadowing",
+     "value": "0"
+    },
+    {
+     "lineno": 65,
+     "op": "",
+     "key": "r.DistanceFieldAO",
+     "value": "0"
+    },
+    {
+     "lineno": 66,
+     "op": "",
+     "key": "r.VolumetricFog",
+     "value": "0"
+    },
+    {
+     "lineno": 67,
+     "op": "",
+     "key": "r.LightMaxDrawDistanceScale",
+     "value": "0"
+    },
+    {
+     "lineno": 68,
+     "op": "",
+     "key": "r.CapsuleShadows",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "ShadowQuality@1",
+   "entries": [
+    {
+     "lineno": 71,
+     "op": "",
+     "key": "r.LightFunctionQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 72,
+     "op": "",
+     "key": "r.ShadowQuality",
+     "value": "3"
+    },
+    {
+     "lineno": 73,
+     "op": "",
+     "key": "r.Shadow.CSM.MaxCascades",
+     "value": "1"
+    },
+    {
+     "lineno": 74,
+     "op": "",
+     "key": "r.Shadow.MaxResolution",
+     "value": "1024"
+    },
+    {
+     "lineno": 75,
+     "op": "",
+     "key": "r.Shadow.MaxCSMResolution",
+     "value": "1024"
+    },
+    {
+     "lineno": 76,
+     "op": "",
+     "key": "r.Shadow.RadiusThreshold",
+     "value": "0.05"
+    },
+    {
+     "lineno": 77,
+     "op": "",
+     "key": "r.Shadow.DistanceScale",
+     "value": "0.7"
+    },
+    {
+     "lineno": 78,
+     "op": "",
+     "key": "r.Shadow.CSM.TransitionScale",
+     "value": "0.25"
+    },
+    {
+     "lineno": 79,
+     "op": "",
+     "key": "r.Shadow.PreShadowResolutionFactor",
+     "value": "0.5"
+    },
+    {
+     "lineno": 80,
+     "op": "",
+     "key": "r.DistanceFieldShadowing",
+     "value": "0"
+    },
+    {
+     "lineno": 81,
+     "op": "",
+     "key": "r.DistanceFieldAO",
+     "value": "0"
+    },
+    {
+     "lineno": 82,
+     "op": "",
+     "key": "r.VolumetricFog",
+     "value": "0"
+    },
+    {
+     "lineno": 83,
+     "op": "",
+     "key": "r.LightMaxDrawDistanceScale",
+     "value": ".5"
+    },
+    {
+     "lineno": 84,
+     "op": "",
+     "key": "r.CapsuleShadows",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "ShadowQuality@2",
+   "entries": [
+    {
+     "lineno": 87,
+     "op": "",
+     "key": "r.LightFunctionQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 88,
+     "op": "",
+     "key": "r.ShadowQuality",
+     "value": "5"
+    },
+    {
+     "lineno": 89,
+     "op": "",
+     "key": "r.Shadow.CSM.MaxCascades",
+     "value": "4"
+    },
+    {
+     "lineno": 90,
+     "op": "",
+     "key": "r.Shadow.MaxResolution",
+     "value": "1024"
+    },
+    {
+     "lineno": 91,
+     "op": "",
+     "key": "r.Shadow.MaxCSMResolution",
+     "value": "2048"
+    },
+    {
+     "lineno": 92,
+     "op": "",
+     "key": "r.Shadow.RadiusThreshold",
+     "value": "0.04"
+    },
+    {
+     "lineno": 93,
+     "op": "",
+     "key": "r.Shadow.DistanceScale",
+     "value": "0.85"
+    },
+    {
+     "lineno": 94,
+     "op": "",
+     "key": "r.Shadow.CSM.TransitionScale",
+     "value": "0.8"
+    },
+    {
+     "lineno": 95,
+     "op": "",
+     "key": "r.Shadow.PreShadowResolutionFactor",
+     "value": "0.5"
+    },
+    {
+     "lineno": 96,
+     "op": "",
+     "key": "r.DistanceFieldShadowing",
+     "value": "1"
+    },
+    {
+     "lineno": 97,
+     "op": "",
+     "key": "r.DistanceFieldAO",
+     "value": "1"
+    },
+    {
+     "lineno": 98,
+     "op": "",
+     "key": "r.AOQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 99,
+     "op": "",
+     "key": "r.VolumetricFog",
+     "value": "1"
+    },
+    {
+     "lineno": 100,
+     "op": "",
+     "key": "r.VolumetricFog.GridPixelSize",
+     "value": "16"
+    },
+    {
+     "lineno": 101,
+     "op": "",
+     "key": "r.VolumetricFog.GridSizeZ",
+     "value": "64"
+    },
+    {
+     "lineno": 102,
+     "op": "",
+     "key": "r.VolumetricFog.HistoryMissSupersampleCount",
+     "value": "4"
+    },
+    {
+     "lineno": 103,
+     "op": "",
+     "key": "r.LightMaxDrawDistanceScale",
+     "value": "1"
+    },
+    {
+     "lineno": 104,
+     "op": "",
+     "key": "r.CapsuleShadows",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "ShadowQuality@3",
+   "entries": [
+    {
+     "lineno": 107,
+     "op": "",
+     "key": "r.LightFunctionQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 108,
+     "op": "",
+     "key": "r.ShadowQuality",
+     "value": "5"
+    },
+    {
+     "lineno": 109,
+     "op": "",
+     "key": "r.Shadow.CSM.MaxCascades",
+     "value": "10"
+    },
+    {
+     "lineno": 110,
+     "op": "",
+     "key": "r.Shadow.MaxResolution",
+     "value": "2048"
+    },
+    {
+     "lineno": 111,
+     "op": "",
+     "key": "r.Shadow.MaxCSMResolution",
+     "value": "2048"
+    },
+    {
+     "lineno": 112,
+     "op": "",
+     "key": "r.Shadow.RadiusThreshold",
+     "value": "0.01"
+    },
+    {
+     "lineno": 113,
+     "op": "",
+     "key": "r.Shadow.DistanceScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 114,
+     "op": "",
+     "key": "r.Shadow.CSM.TransitionScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 115,
+     "op": "",
+     "key": "r.Shadow.PreShadowResolutionFactor",
+     "value": "1.0"
+    },
+    {
+     "lineno": 116,
+     "op": "",
+     "key": "r.DistanceFieldShadowing",
+     "value": "1"
+    },
+    {
+     "lineno": 117,
+     "op": "",
+     "key": "r.DistanceFieldAO",
+     "value": "1"
+    },
+    {
+     "lineno": 118,
+     "op": "",
+     "key": "r.AOQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 119,
+     "op": "",
+     "key": "r.VolumetricFog",
+     "value": "1"
+    },
+    {
+     "lineno": 120,
+     "op": "",
+     "key": "r.VolumetricFog.GridPixelSize",
+     "value": "8"
+    },
+    {
+     "lineno": 121,
+     "op": "",
+     "key": "r.VolumetricFog.GridSizeZ",
+     "value": "128"
+    },
+    {
+     "lineno": 122,
+     "op": "",
+     "key": "r.VolumetricFog.HistoryMissSupersampleCount",
+     "value": "4"
+    },
+    {
+     "lineno": 123,
+     "op": "",
+     "key": "r.LightMaxDrawDistanceScale",
+     "value": "1"
+    },
+    {
+     "lineno": 124,
+     "op": "",
+     "key": "r.CapsuleShadows",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "ShadowQuality@Cine",
+   "entries": [
+    {
+     "lineno": 127,
+     "op": "",
+     "key": "r.LightFunctionQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 128,
+     "op": "",
+     "key": "r.ShadowQuality",
+     "value": "5"
+    },
+    {
+     "lineno": 129,
+     "op": "",
+     "key": "r.Shadow.CSM.MaxCascades",
+     "value": "10"
+    },
+    {
+     "lineno": 130,
+     "op": "",
+     "key": "r.Shadow.MaxResolution",
+     "value": "4096"
+    },
+    {
+     "lineno": 131,
+     "op": "",
+     "key": "r.Shadow.MaxCSMResolution",
+     "value": "4096"
+    },
+    {
+     "lineno": 132,
+     "op": "",
+     "key": "r.Shadow.RadiusThreshold",
+     "value": "0"
+    },
+    {
+     "lineno": 133,
+     "op": "",
+     "key": "r.Shadow.DistanceScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 134,
+     "op": "",
+     "key": "r.Shadow.CSM.TransitionScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 135,
+     "op": "",
+     "key": "r.Shadow.PreShadowResolutionFactor",
+     "value": "1.0"
+    },
+    {
+     "lineno": 136,
+     "op": "",
+     "key": "r.DistanceFieldShadowing",
+     "value": "1"
+    },
+    {
+     "lineno": 137,
+     "op": "",
+     "key": "r.DistanceFieldAO",
+     "value": "1"
+    },
+    {
+     "lineno": 138,
+     "op": "",
+     "key": "r.AOQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 139,
+     "op": "",
+     "key": "r.VolumetricFog",
+     "value": "1"
+    },
+    {
+     "lineno": 140,
+     "op": "",
+     "key": "r.VolumetricFog.GridPixelSize",
+     "value": "4"
+    },
+    {
+     "lineno": 141,
+     "op": "",
+     "key": "r.VolumetricFog.GridSizeZ",
+     "value": "128"
+    },
+    {
+     "lineno": 142,
+     "op": "",
+     "key": "r.VolumetricFog.HistoryMissSupersampleCount",
+     "value": "16"
+    },
+    {
+     "lineno": 143,
+     "op": "",
+     "key": "r.LightMaxDrawDistanceScale",
+     "value": "1"
+    },
+    {
+     "lineno": 144,
+     "op": "",
+     "key": "r.CapsuleShadows",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "PostProcessQuality@0",
+   "entries": [
+    {
+     "lineno": 148,
+     "op": "",
+     "key": "r.MotionBlurQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 149,
+     "op": "",
+     "key": "r.AmbientOcclusionMipLevelFactor",
+     "value": "1.0"
+    },
+    {
+     "lineno": 150,
+     "op": "",
+     "key": "r.AmbientOcclusionMaxQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 151,
+     "op": "",
+     "key": "r.AmbientOcclusionLevels",
+     "value": "0"
+    },
+    {
+     "lineno": 152,
+     "op": "",
+     "key": "r.AmbientOcclusionRadiusScale",
+     "value": "1.2"
+    },
+    {
+     "lineno": 153,
+     "op": "",
+     "key": "r.DepthOfFieldQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 154,
+     "op": "",
+     "key": "r.RenderTargetPoolMin",
+     "value": "300"
+    },
+    {
+     "lineno": 155,
+     "op": "",
+     "key": "r.LensFlareQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 156,
+     "op": "",
+     "key": "r.SceneColorFringeQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 157,
+     "op": "",
+     "key": "r.EyeAdaptationQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 158,
+     "op": "",
+     "key": "r.BloomQuality",
+     "value": "4"
+    },
+    {
+     "lineno": 159,
+     "op": "",
+     "key": "r.FastBlurThreshold",
+     "value": "0"
+    },
+    {
+     "lineno": 160,
+     "op": "",
+     "key": "r.Upscale.Quality",
+     "value": "1"
+    },
+    {
+     "lineno": 161,
+     "op": "",
+     "key": "r.Tonemapper.GrainQuantization",
+     "value": "0"
+    },
+    {
+     "lineno": 162,
+     "op": "",
+     "key": "r.LightShaftQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 163,
+     "op": "",
+     "key": "r.Filter.SizeScale",
+     "value": "0.6"
+    },
+    {
+     "lineno": 164,
+     "op": "",
+     "key": "r.Tonemapper.Quality",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "PostProcessQuality@1",
+   "entries": [
+    {
+     "lineno": 167,
+     "op": "",
+     "key": "r.MotionBlurQuality",
+     "value": "3"
+    },
+    {
+     "lineno": 168,
+     "op": "",
+     "key": "r.AmbientOcclusionMipLevelFactor",
+     "value": "1.0"
+    },
+    {
+     "lineno": 169,
+     "op": "",
+     "key": "r.AmbientOcclusionMaxQuality",
+     "value": "60"
+    },
+    {
+     "lineno": 170,
+     "op": "",
+     "key": "r.AmbientOcclusionLevels",
+     "value": "-1"
+    },
+    {
+     "lineno": 171,
+     "op": "",
+     "key": "r.AmbientOcclusionRadiusScale",
+     "value": "1.5"
+    },
+    {
+     "lineno": 172,
+     "op": "",
+     "key": "r.DepthOfFieldQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 173,
+     "op": "",
+     "key": "r.RenderTargetPoolMin",
+     "value": "350"
+    },
+    {
+     "lineno": 174,
+     "op": "",
+     "key": "r.LensFlareQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 175,
+     "op": "",
+     "key": "r.SceneColorFringeQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 176,
+     "op": "",
+     "key": "r.EyeAdaptationQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 177,
+     "op": "",
+     "key": "r.BloomQuality",
+     "value": "4"
+    },
+    {
+     "lineno": 178,
+     "op": "",
+     "key": "r.FastBlurThreshold",
+     "value": "2"
+    },
+    {
+     "lineno": 179,
+     "op": "",
+     "key": "r.Upscale.Quality",
+     "value": "2"
+    },
+    {
+     "lineno": 180,
+     "op": "",
+     "key": "r.Tonemapper.GrainQuantization",
+     "value": "0"
+    },
+    {
+     "lineno": 181,
+     "op": "",
+     "key": "r.LightShaftQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 182,
+     "op": "",
+     "key": "r.Filter.SizeScale",
+     "value": "0.7"
+    },
+    {
+     "lineno": 183,
+     "op": "",
+     "key": "r.Tonemapper.Quality",
+     "value": "2"
+    },
+    {
+     "lineno": 185,
+     "op": "",
+     "key": "r.DOF.Gather.AccumulatorQuality",
+     "value": "0        ; lower gathering accumulator quality"
+    },
+    {
+     "lineno": 186,
+     "op": "",
+     "key": "r.DOF.Gather.PostfilterMethod",
+     "value": "2          ; Max3x3 postfilering method"
+    },
+    {
+     "lineno": 187,
+     "op": "",
+     "key": "r.DOF.Gather.EnableBokehSettings",
+     "value": "0       ; no bokeh simulation when gathering"
+    },
+    {
+     "lineno": 188,
+     "op": "",
+     "key": "r.DOF.Gather.RingCount",
+     "value": "3                 ; low number of samples when gathering"
+    },
+    {
+     "lineno": 189,
+     "op": "",
+     "key": "r.DOF.Scatter.ForegroundCompositing",
+     "value": "0    ; no foreground scattering"
+    },
+    {
+     "lineno": 190,
+     "op": "",
+     "key": "r.DOF.Scatter.BackgroundCompositing",
+     "value": "0    ; no foreground scattering"
+    },
+    {
+     "lineno": 191,
+     "op": "",
+     "key": "r.DOF.Recombine.Quality",
+     "value": "0                ; no slight out of focus"
+    },
+    {
+     "lineno": 192,
+     "op": "",
+     "key": "r.DOF.TemporalAAQuality",
+     "value": "0                ; faster temporal accumulation"
+    },
+    {
+     "lineno": 193,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxForegroundRadius",
+     "value": "0.006   ; required because low gathering and no scattering and not looking great at 1080p"
+    },
+    {
+     "lineno": 194,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxBackgroundRadius",
+     "value": "0.006   ; required because low gathering and no scattering and not looking great at 1080p"
+    }
+   ]
+  },
+  {
+   "name": "PostProcessQuality@2",
+   "entries": [
+    {
+     "lineno": 197,
+     "op": "",
+     "key": "r.MotionBlurQuality",
+     "value": "3"
+    },
+    {
+     "lineno": 198,
+     "op": "",
+     "key": "r.AmbientOcclusionMipLevelFactor",
+     "value": "0.6"
+    },
+    {
+     "lineno": 199,
+     "op": "",
+     "key": "r.AmbientOcclusionMaxQuality",
+     "value": "100"
+    },
+    {
+     "lineno": 200,
+     "op": "",
+     "key": "r.AmbientOcclusionLevels",
+     "value": "-1"
+    },
+    {
+     "lineno": 201,
+     "op": "",
+     "key": "r.AmbientOcclusionRadiusScale",
+     "value": "1.5"
+    },
+    {
+     "lineno": 202,
+     "op": "",
+     "key": "r.DepthOfFieldQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 203,
+     "op": "",
+     "key": "r.RenderTargetPoolMin",
+     "value": "400"
+    },
+    {
+     "lineno": 204,
+     "op": "",
+     "key": "r.LensFlareQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 205,
+     "op": "",
+     "key": "r.SceneColorFringeQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 206,
+     "op": "",
+     "key": "r.EyeAdaptationQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 207,
+     "op": "",
+     "key": "r.BloomQuality",
+     "value": "5"
+    },
+    {
+     "lineno": 208,
+     "op": "",
+     "key": "r.FastBlurThreshold",
+     "value": "3"
+    },
+    {
+     "lineno": 209,
+     "op": "",
+     "key": "r.Upscale.Quality",
+     "value": "2"
+    },
+    {
+     "lineno": 210,
+     "op": "",
+     "key": "r.Tonemapper.GrainQuantization",
+     "value": "1"
+    },
+    {
+     "lineno": 211,
+     "op": "",
+     "key": "r.LightShaftQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 212,
+     "op": "",
+     "key": "r.Filter.SizeScale",
+     "value": "0.8"
+    },
+    {
+     "lineno": 213,
+     "op": "",
+     "key": "r.Tonemapper.Quality",
+     "value": "5"
+    },
+    {
+     "lineno": 215,
+     "op": "",
+     "key": "r.DOF.Gather.AccumulatorQuality",
+     "value": "0        ; lower gathering accumulator quality"
+    },
+    {
+     "lineno": 216,
+     "op": "",
+     "key": "r.DOF.Gather.PostfilterMethod",
+     "value": "2          ; Max3x3 postfilering method"
+    },
+    {
+     "lineno": 217,
+     "op": "",
+     "key": "r.DOF.Gather.EnableBokehSettings",
+     "value": "0       ; no bokeh simulation when gathering"
+    },
+    {
+     "lineno": 218,
+     "op": "",
+     "key": "r.DOF.Gather.RingCount",
+     "value": "4                 ; medium number of samples when gathering"
+    },
+    {
+     "lineno": 219,
+     "op": "",
+     "key": "r.DOF.Scatter.ForegroundCompositing",
+     "value": "1    ; additive foreground scattering"
+    },
+    {
+     "lineno": 220,
+     "op": "",
+     "key": "r.DOF.Scatter.BackgroundCompositing",
+     "value": "1    ; no background occlusion"
+    },
+    {
+     "lineno": 221,
+     "op": "",
+     "key": "r.DOF.Scatter.EnableBokehSettings",
+     "value": "0      ; no bokeh simulation when scattering"
+    },
+    {
+     "lineno": 222,
+     "op": "",
+     "key": "r.DOF.Scatter.MaxSpriteRatio",
+     "value": "0.04        ; only a maximum of 4% of scattered bokeh"
+    },
+    {
+     "lineno": 223,
+     "op": "",
+     "key": "r.DOF.Recombine.Quality",
+     "value": "0                ; no slight out of focus"
+    },
+    {
+     "lineno": 224,
+     "op": "",
+     "key": "r.DOF.TemporalAAQuality",
+     "value": "0                ; faster temporal accumulation"
+    },
+    {
+     "lineno": 225,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxForegroundRadius",
+     "value": "0.012   ; required because of AccumulatorQuality=0"
+    },
+    {
+     "lineno": 226,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxBackgroundRadius",
+     "value": "0.012   ; required because of AccumulatorQuality=0"
+    }
+   ]
+  },
+  {
+   "name": "PostProcessQuality@3",
+   "entries": [
+    {
+     "lineno": 229,
+     "op": "",
+     "key": "r.MotionBlurQuality",
+     "value": "4"
+    },
+    {
+     "lineno": 230,
+     "op": "",
+     "key": "r.AmbientOcclusionMipLevelFactor",
+     "value": "0.4"
+    },
+    {
+     "lineno": 231,
+     "op": "",
+     "key": "r.AmbientOcclusionMaxQuality",
+     "value": "100"
+    },
+    {
+     "lineno": 232,
+     "op": "",
+     "key": "r.AmbientOcclusionLevels",
+     "value": "-1"
+    },
+    {
+     "lineno": 233,
+     "op": "",
+     "key": "r.AmbientOcclusionRadiusScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 234,
+     "op": "",
+     "key": "r.DepthOfFieldQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 235,
+     "op": "",
+     "key": "r.RenderTargetPoolMin",
+     "value": "400"
+    },
+    {
+     "lineno": 236,
+     "op": "",
+     "key": "r.LensFlareQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 237,
+     "op": "",
+     "key": "r.SceneColorFringeQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 238,
+     "op": "",
+     "key": "r.EyeAdaptationQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 239,
+     "op": "",
+     "key": "r.BloomQuality",
+     "value": "5"
+    },
+    {
+     "lineno": 240,
+     "op": "",
+     "key": "r.FastBlurThreshold",
+     "value": "100"
+    },
+    {
+     "lineno": 241,
+     "op": "",
+     "key": "r.Upscale.Quality",
+     "value": "3"
+    },
+    {
+     "lineno": 242,
+     "op": "",
+     "key": "r.Tonemapper.GrainQuantization",
+     "value": "1"
+    },
+    {
+     "lineno": 243,
+     "op": "",
+     "key": "r.LightShaftQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 244,
+     "op": "",
+     "key": "r.Filter.SizeScale",
+     "value": "1"
+    },
+    {
+     "lineno": 245,
+     "op": "",
+     "key": "r.Tonemapper.Quality",
+     "value": "5"
+    },
+    {
+     "lineno": 247,
+     "op": "",
+     "key": "r.DOF.Gather.AccumulatorQuality",
+     "value": "1        ; higher gathering accumulator quality"
+    },
+    {
+     "lineno": 248,
+     "op": "",
+     "key": "r.DOF.Gather.PostfilterMethod",
+     "value": "1          ; Median3x3 postfilering method"
+    },
+    {
+     "lineno": 249,
+     "op": "",
+     "key": "r.DOF.Gather.EnableBokehSettings",
+     "value": "0       ; no bokeh simulation when gathering"
+    },
+    {
+     "lineno": 250,
+     "op": "",
+     "key": "r.DOF.Gather.RingCount",
+     "value": "4                 ; medium number of samples when gathering"
+    },
+    {
+     "lineno": 251,
+     "op": "",
+     "key": "r.DOF.Scatter.ForegroundCompositing",
+     "value": "1    ; additive foreground scattering"
+    },
+    {
+     "lineno": 252,
+     "op": "",
+     "key": "r.DOF.Scatter.BackgroundCompositing",
+     "value": "2    ; additive background scattering"
+    },
+    {
+     "lineno": 253,
+     "op": "",
+     "key": "r.DOF.Scatter.EnableBokehSettings",
+     "value": "1      ; bokeh simulation when scattering"
+    },
+    {
+     "lineno": 254,
+     "op": "",
+     "key": "r.DOF.Scatter.MaxSpriteRatio",
+     "value": "0.1         ; only a maximum of 10% of scattered bokeh"
+    },
+    {
+     "lineno": 255,
+     "op": "",
+     "key": "r.DOF.Recombine.Quality",
+     "value": "1                ; cheap slight out of focus"
+    },
+    {
+     "lineno": 256,
+     "op": "",
+     "key": "r.DOF.Recombine.EnableBokehSettings",
+     "value": "0    ; no bokeh simulation on slight out of focus"
+    },
+    {
+     "lineno": 257,
+     "op": "",
+     "key": "r.DOF.TemporalAAQuality",
+     "value": "1                ; more stable temporal accumulation"
+    },
+    {
+     "lineno": 258,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxForegroundRadius",
+     "value": "0.025"
+    },
+    {
+     "lineno": 259,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxBackgroundRadius",
+     "value": "0.025"
+    }
+   ]
+  },
+  {
+   "name": "PostProcessQuality@Cine",
+   "entries": [
+    {
+     "lineno": 263,
+     "op": "",
+     "key": "r.MotionBlurQuality",
+     "value": "4"
+    },
+    {
+     "lineno": 264,
+     "op": "",
+     "key": "r.AmbientOcclusionMipLevelFactor",
+     "value": "0.4"
+    },
+    {
+     "lineno": 265,
+     "op": "",
+     "key": "r.AmbientOcclusionMaxQuality",
+     "value": "100"
+    },
+    {
+     "lineno": 266,
+     "op": "",
+     "key": "r.AmbientOcclusionLevels",
+     "value": "-1"
+    },
+    {
+     "lineno": 267,
+     "op": "",
+     "key": "r.AmbientOcclusionRadiusScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 268,
+     "op": "",
+     "key": "r.GTAO.Numangles",
+     "value": "4"
+    },
+    {
+     "lineno": 269,
+     "op": "",
+     "key": "r.DepthOfFieldQuality",
+     "value": "4"
+    },
+    {
+     "lineno": 270,
+     "op": "",
+     "key": "r.RenderTargetPoolMin",
+     "value": "1000"
+    },
+    {
+     "lineno": 271,
+     "op": "",
+     "key": "r.LensFlareQuality",
+     "value": "3"
+    },
+    {
+     "lineno": 272,
+     "op": "",
+     "key": "r.SceneColorFringeQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 273,
+     "op": "",
+     "key": "r.EyeAdaptationQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 274,
+     "op": "",
+     "key": "r.BloomQuality",
+     "value": "5"
+    },
+    {
+     "lineno": 275,
+     "op": "",
+     "key": "r.FastBlurThreshold",
+     "value": "100"
+    },
+    {
+     "lineno": 276,
+     "op": "",
+     "key": "r.Upscale.Quality",
+     "value": "3"
+    },
+    {
+     "lineno": 277,
+     "op": "",
+     "key": "r.Tonemapper.GrainQuantization",
+     "value": "1"
+    },
+    {
+     "lineno": 278,
+     "op": "",
+     "key": "r.LightShaftQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 279,
+     "op": "",
+     "key": "r.Filter.SizeScale",
+     "value": "1"
+    },
+    {
+     "lineno": 280,
+     "op": "",
+     "key": "r.Tonemapper.Quality",
+     "value": "5"
+    },
+    {
+     "lineno": 282,
+     "op": "",
+     "key": "r.DOF.Gather.AccumulatorQuality",
+     "value": "1        ; higher gathering accumulator quality"
+    },
+    {
+     "lineno": 283,
+     "op": "",
+     "key": "r.DOF.Gather.PostfilterMethod",
+     "value": "1          ; Median3x3 postfilering method"
+    },
+    {
+     "lineno": 284,
+     "op": "",
+     "key": "r.DOF.Gather.EnableBokehSettings",
+     "value": "1       ; bokeh simulation when gathering"
+    },
+    {
+     "lineno": 285,
+     "op": "",
+     "key": "r.DOF.Gather.RingCount",
+     "value": "5                 ; high number of samples when gathering"
+    },
+    {
+     "lineno": 286,
+     "op": "",
+     "key": "r.DOF.Scatter.ForegroundCompositing",
+     "value": "1    ; additive foreground scattering"
+    },
+    {
+     "lineno": 287,
+     "op": "",
+     "key": "r.DOF.Scatter.BackgroundCompositing",
+     "value": "2    ; background scattering occlusion"
+    },
+    {
+     "lineno": 288,
+     "op": "",
+     "key": "r.DOF.Scatter.EnableBokehSettings",
+     "value": "1      ; no bokeh simulation when scattering"
+    },
+    {
+     "lineno": 289,
+     "op": "",
+     "key": "r.DOF.Scatter.MaxSpriteRatio",
+     "value": "0.25        ; only a maximum of 10% of scattered bokeh"
+    },
+    {
+     "lineno": 290,
+     "op": "",
+     "key": "r.DOF.Recombine.Quality",
+     "value": "2                ; highest slight out of focus"
+    },
+    {
+     "lineno": 291,
+     "op": "",
+     "key": "r.DOF.Recombine.EnableBokehSettings",
+     "value": "1    ; bokeh simulation on slight out of focus"
+    },
+    {
+     "lineno": 292,
+     "op": "",
+     "key": "r.DOF.TemporalAAQuality",
+     "value": "1                ; more stable temporal accumulation"
+    },
+    {
+     "lineno": 293,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxForegroundRadius",
+     "value": "0.025"
+    },
+    {
+     "lineno": 294,
+     "op": "",
+     "key": "r.DOF.Kernel.MaxBackgroundRadius",
+     "value": "0.025"
+    }
+   ]
+  },
+  {
+   "name": "TextureQuality@0",
+   "entries": [
+    {
+     "lineno": 300,
+     "op": "",
+     "key": "r.Streaming.MipBias",
+     "value": "16"
+    },
+    {
+     "lineno": 301,
+     "op": "",
+     "key": "r.Streaming.AmortizeCPUToGPUCopy",
+     "value": "1"
+    },
+    {
+     "lineno": 302,
+     "op": "",
+     "key": "r.Streaming.MaxNumTexturesToStreamPerFrame",
+     "value": "1"
+    },
+    {
+     "lineno": 303,
+     "op": "",
+     "key": "r.Streaming.Boost",
+     "value": "0.3"
+    },
+    {
+     "lineno": 304,
+     "op": "",
+     "key": "r.MaxAnisotropy",
+     "value": "0"
+    },
+    {
+     "lineno": 305,
+     "op": "",
+     "key": "r.VT.MaxAnisotropy",
+     "value": "4"
+    },
+    {
+     "lineno": 306,
+     "op": "",
+     "key": "r.Streaming.LimitPoolSizeToVRAM",
+     "value": "1"
+    },
+    {
+     "lineno": 307,
+     "op": "",
+     "key": "r.Streaming.PoolSize",
+     "value": "400"
+    },
+    {
+     "lineno": 308,
+     "op": "",
+     "key": "r.Streaming.MaxEffectiveScreenSize",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "TextureQuality@1",
+   "entries": [
+    {
+     "lineno": 311,
+     "op": "",
+     "key": "r.Streaming.MipBias",
+     "value": "1"
+    },
+    {
+     "lineno": 312,
+     "op": "",
+     "key": "r.Streaming.AmortizeCPUToGPUCopy",
+     "value": "0"
+    },
+    {
+     "lineno": 313,
+     "op": "",
+     "key": "r.Streaming.MaxNumTexturesToStreamPerFrame",
+     "value": "0"
+    },
+    {
+     "lineno": 314,
+     "op": "",
+     "key": "r.Streaming.Boost",
+     "value": "1"
+    },
+    {
+     "lineno": 315,
+     "op": "",
+     "key": "r.MaxAnisotropy",
+     "value": "2"
+    },
+    {
+     "lineno": 316,
+     "op": "",
+     "key": "r.VT.MaxAnisotropy",
+     "value": "4"
+    },
+    {
+     "lineno": 317,
+     "op": "",
+     "key": "r.Streaming.LimitPoolSizeToVRAM",
+     "value": "1"
+    },
+    {
+     "lineno": 318,
+     "op": "",
+     "key": "r.Streaming.PoolSize",
+     "value": "600"
+    },
+    {
+     "lineno": 319,
+     "op": "",
+     "key": "r.Streaming.MaxEffectiveScreenSize",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "TextureQuality@2",
+   "entries": [
+    {
+     "lineno": 322,
+     "op": "",
+     "key": "r.Streaming.MipBias",
+     "value": "0"
+    },
+    {
+     "lineno": 323,
+     "op": "",
+     "key": "r.Streaming.AmortizeCPUToGPUCopy",
+     "value": "0"
+    },
+    {
+     "lineno": 324,
+     "op": "",
+     "key": "r.Streaming.MaxNumTexturesToStreamPerFrame",
+     "value": "0"
+    },
+    {
+     "lineno": 325,
+     "op": "",
+     "key": "r.Streaming.Boost",
+     "value": "1"
+    },
+    {
+     "lineno": 326,
+     "op": "",
+     "key": "r.MaxAnisotropy",
+     "value": "4"
+    },
+    {
+     "lineno": 327,
+     "op": "",
+     "key": "r.VT.MaxAnisotropy",
+     "value": "8"
+    },
+    {
+     "lineno": 328,
+     "op": "",
+     "key": "r.Streaming.LimitPoolSizeToVRAM",
+     "value": "1"
+    },
+    {
+     "lineno": 329,
+     "op": "",
+     "key": "r.Streaming.PoolSize",
+     "value": "800"
+    },
+    {
+     "lineno": 330,
+     "op": "",
+     "key": "r.Streaming.MaxEffectiveScreenSize",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "TextureQuality@3",
+   "entries": [
+    {
+     "lineno": 333,
+     "op": "",
+     "key": "r.Streaming.MipBias",
+     "value": "0"
+    },
+    {
+     "lineno": 334,
+     "op": "",
+     "key": "r.Streaming.AmortizeCPUToGPUCopy",
+     "value": "0"
+    },
+    {
+     "lineno": 335,
+     "op": "",
+     "key": "r.Streaming.MaxNumTexturesToStreamPerFrame",
+     "value": "0"
+    },
+    {
+     "lineno": 336,
+     "op": "",
+     "key": "r.Streaming.Boost",
+     "value": "1"
+    },
+    {
+     "lineno": 337,
+     "op": "",
+     "key": "r.MaxAnisotropy",
+     "value": "8"
+    },
+    {
+     "lineno": 338,
+     "op": "",
+     "key": "r.VT.MaxAnisotropy",
+     "value": "8"
+    },
+    {
+     "lineno": 339,
+     "op": "",
+     "key": "r.Streaming.LimitPoolSizeToVRAM",
+     "value": "0"
+    },
+    {
+     "lineno": 340,
+     "op": "",
+     "key": "r.Streaming.PoolSize",
+     "value": "1000"
+    },
+    {
+     "lineno": 341,
+     "op": "",
+     "key": "r.Streaming.MaxEffectiveScreenSize",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "TextureQuality@Cine",
+   "entries": [
+    {
+     "lineno": 344,
+     "op": "",
+     "key": "r.Streaming.MipBias",
+     "value": "0"
+    },
+    {
+     "lineno": 345,
+     "op": "",
+     "key": "r.Streaming.AmortizeCPUToGPUCopy",
+     "value": "0"
+    },
+    {
+     "lineno": 346,
+     "op": "",
+     "key": "r.Streaming.MaxNumTexturesToStreamPerFrame",
+     "value": "0"
+    },
+    {
+     "lineno": 347,
+     "op": "",
+     "key": "r.Streaming.Boost",
+     "value": "1"
+    },
+    {
+     "lineno": 348,
+     "op": "",
+     "key": "r.MaxAnisotropy",
+     "value": "8"
+    },
+    {
+     "lineno": 349,
+     "op": "",
+     "key": "r.VT.MaxAnisotropy",
+     "value": "8"
+    },
+    {
+     "lineno": 350,
+     "op": "",
+     "key": "r.Streaming.LimitPoolSizeToVRAM",
+     "value": "0"
+    },
+    {
+     "lineno": 351,
+     "op": "",
+     "key": "r.Streaming.PoolSize",
+     "value": "3000"
+    },
+    {
+     "lineno": 352,
+     "op": "",
+     "key": "r.Streaming.MaxEffectiveScreenSize",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "EffectsQuality@0",
+   "entries": [
+    {
+     "lineno": 356,
+     "op": "",
+     "key": "r.TranslucencyLightingVolumeDim",
+     "value": "24"
+    },
+    {
+     "lineno": 357,
+     "op": "",
+     "key": "r.RefractionQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 358,
+     "op": "",
+     "key": "r.SSR.Quality",
+     "value": "0"
+    },
+    {
+     "lineno": 359,
+     "op": "",
+     "key": "r.SSR.HalfResSceneColor",
+     "value": "1"
+    },
+    {
+     "lineno": 360,
+     "op": "",
+     "key": "r.SceneColorFormat",
+     "value": "3"
+    },
+    {
+     "lineno": 361,
+     "op": "",
+     "key": "r.DetailMode",
+     "value": "0"
+    },
+    {
+     "lineno": 362,
+     "op": "",
+     "key": "r.TranslucencyVolumeBlur",
+     "value": "0"
+    },
+    {
+     "lineno": 363,
+     "op": "",
+     "key": "r.MaterialQualityLevel",
+     "value": "0 ; Low quality"
+    },
+    {
+     "lineno": 364,
+     "op": "",
+     "key": "r.AnisotropicMaterials",
+     "value": "0"
+    },
+    {
+     "lineno": 365,
+     "op": "",
+     "key": "r.SSS.Scale",
+     "value": "0"
+    },
+    {
+     "lineno": 366,
+     "op": "",
+     "key": "r.SSS.SampleSet",
+     "value": "0"
+    },
+    {
+     "lineno": 367,
+     "op": "",
+     "key": "r.SSS.Quality",
+     "value": "0"
+    },
+    {
+     "lineno": 368,
+     "op": "",
+     "key": "r.SSS.HalfRes",
+     "value": "1"
+    },
+    {
+     "lineno": 369,
+     "op": "",
+     "key": "r.SSGI.Quality",
+     "value": "0"
+    },
+    {
+     "lineno": 370,
+     "op": "",
+     "key": "r.EmitterSpawnRateScale",
+     "value": "0.125"
+    },
+    {
+     "lineno": 371,
+     "op": "",
+     "key": "r.ParticleLightQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 372,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque",
+     "value": "1 ; Always have FastSkyLUT 1 in this case to avoid wrong sky"
+    },
+    {
+     "lineno": 373,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice",
+     "value": "1"
+    },
+    {
+     "lineno": 374,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution",
+     "value": "8.0"
+    },
+    {
+     "lineno": 375,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT",
+     "value": "1"
+    },
+    {
+     "lineno": 376,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMin",
+     "value": "2.0"
+    },
+    {
+     "lineno": 377,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMax",
+     "value": "16.0"
+    },
+    {
+     "lineno": 378,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMin",
+     "value": "2.0"
+    },
+    {
+     "lineno": 379,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMax",
+     "value": "16.0"
+    },
+    {
+     "lineno": 380,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat",
+     "value": "1"
+    },
+    {
+     "lineno": 381,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.SampleCount",
+     "value": "10.0"
+    },
+    {
+     "lineno": 382,
+     "op": "",
+     "key": "r.SkyAtmosphere.MultiScatteringLUT.SampleCount",
+     "value": "15.0"
+    },
+    {
+     "lineno": 383,
+     "op": "",
+     "key": "r.SkyLight.RealTimeReflectionCapture",
+     "value": "0"
+    },
+    {
+     "lineno": 384,
+     "op": "",
+     "key": "fx.Niagara.QualityLevel",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "EffectsQuality@1",
+   "entries": [
+    {
+     "lineno": 387,
+     "op": "",
+     "key": "r.TranslucencyLightingVolumeDim",
+     "value": "32"
+    },
+    {
+     "lineno": 388,
+     "op": "",
+     "key": "r.RefractionQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 389,
+     "op": "",
+     "key": "r.SSR.Quality",
+     "value": "0"
+    },
+    {
+     "lineno": 390,
+     "op": "",
+     "key": "r.SSR.HalfResSceneColor",
+     "value": "1"
+    },
+    {
+     "lineno": 391,
+     "op": "",
+     "key": "r.SceneColorFormat",
+     "value": "3"
+    },
+    {
+     "lineno": 392,
+     "op": "",
+     "key": "r.DetailMode",
+     "value": "1"
+    },
+    {
+     "lineno": 393,
+     "op": "",
+     "key": "r.TranslucencyVolumeBlur",
+     "value": "0"
+    },
+    {
+     "lineno": 394,
+     "op": "",
+     "key": "r.MaterialQualityLevel",
+     "value": "2 ; Medium quality"
+    },
+    {
+     "lineno": 395,
+     "op": "",
+     "key": "r.AnisotropicMaterials",
+     "value": "0"
+    },
+    {
+     "lineno": 396,
+     "op": "",
+     "key": "r.SSS.Scale",
+     "value": "0.75"
+    },
+    {
+     "lineno": 397,
+     "op": "",
+     "key": "r.SSS.SampleSet",
+     "value": "0"
+    },
+    {
+     "lineno": 398,
+     "op": "",
+     "key": "r.SSS.Quality",
+     "value": "0"
+    },
+    {
+     "lineno": 399,
+     "op": "",
+     "key": "r.SSS.HalfRes",
+     "value": "1"
+    },
+    {
+     "lineno": 400,
+     "op": "",
+     "key": "r.SSGI.Quality",
+     "value": "1"
+    },
+    {
+     "lineno": 401,
+     "op": "",
+     "key": "r.EmitterSpawnRateScale",
+     "value": "0.25"
+    },
+    {
+     "lineno": 402,
+     "op": "",
+     "key": "r.ParticleLightQuality",
+     "value": "0"
+    },
+    {
+     "lineno": 403,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque",
+     "value": "1 ; Always have FastSkyLUT 1 in this case to avoid wrong sky"
+    },
+    {
+     "lineno": 404,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice",
+     "value": "1"
+    },
+    {
+     "lineno": 405,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution",
+     "value": "16.0"
+    },
+    {
+     "lineno": 406,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT",
+     "value": "1"
+    },
+    {
+     "lineno": 407,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 408,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMax",
+     "value": "32.0"
+    },
+    {
+     "lineno": 409,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 410,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMax",
+     "value": "32.0"
+    },
+    {
+     "lineno": 411,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat",
+     "value": "0"
+    },
+    {
+     "lineno": 412,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.SampleCount",
+     "value": "10.0"
+    },
+    {
+     "lineno": 413,
+     "op": "",
+     "key": "r.SkyAtmosphere.MultiScatteringLUT.SampleCount",
+     "value": "15.0"
+    },
+    {
+     "lineno": 414,
+     "op": "",
+     "key": "r.SkyLight.RealTimeReflectionCapture",
+     "value": "0"
+    },
+    {
+     "lineno": 415,
+     "op": "",
+     "key": "fx.Niagara.QualityLevel",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "EffectsQuality@2",
+   "entries": [
+    {
+     "lineno": 418,
+     "op": "",
+     "key": "r.TranslucencyLightingVolumeDim",
+     "value": "48"
+    },
+    {
+     "lineno": 419,
+     "op": "",
+     "key": "r.RefractionQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 420,
+     "op": "",
+     "key": "r.SSR.Quality",
+     "value": "2"
+    },
+    {
+     "lineno": 421,
+     "op": "",
+     "key": "r.SSR.HalfResSceneColor",
+     "value": "1"
+    },
+    {
+     "lineno": 422,
+     "op": "",
+     "key": "r.SceneColorFormat",
+     "value": "3"
+    },
+    {
+     "lineno": 423,
+     "op": "",
+     "key": "r.DetailMode",
+     "value": "1"
+    },
+    {
+     "lineno": 424,
+     "op": "",
+     "key": "r.TranslucencyVolumeBlur",
+     "value": "1"
+    },
+    {
+     "lineno": 425,
+     "op": "",
+     "key": "r.MaterialQualityLevel",
+     "value": "1 ; High quality"
+    },
+    {
+     "lineno": 426,
+     "op": "",
+     "key": "r.AnisotropicMaterials",
+     "value": "1"
+    },
+    {
+     "lineno": 427,
+     "op": "",
+     "key": "r.SSS.Scale",
+     "value": "1"
+    },
+    {
+     "lineno": 428,
+     "op": "",
+     "key": "r.SSS.SampleSet",
+     "value": "1"
+    },
+    {
+     "lineno": 429,
+     "op": "",
+     "key": "r.SSS.Quality",
+     "value": "-1"
+    },
+    {
+     "lineno": 430,
+     "op": "",
+     "key": "r.SSS.HalfRes",
+     "value": "1"
+    },
+    {
+     "lineno": 431,
+     "op": "",
+     "key": "r.SSGI.Quality",
+     "value": "2"
+    },
+    {
+     "lineno": 432,
+     "op": "",
+     "key": "r.EmitterSpawnRateScale",
+     "value": "0.5"
+    },
+    {
+     "lineno": 433,
+     "op": "",
+     "key": "r.ParticleLightQuality",
+     "value": "1"
+    },
+    {
+     "lineno": 434,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque",
+     "value": "1 ; Always have FastSkyLUT 1 in this case to avoid wrong sky"
+    },
+    {
+     "lineno": 435,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice",
+     "value": "2"
+    },
+    {
+     "lineno": 436,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution",
+     "value": "16.0"
+    },
+    {
+     "lineno": 437,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT",
+     "value": "1"
+    },
+    {
+     "lineno": 438,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 439,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMax",
+     "value": "64.0"
+    },
+    {
+     "lineno": 440,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 441,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMax",
+     "value": "64.0"
+    },
+    {
+     "lineno": 442,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat",
+     "value": "0"
+    },
+    {
+     "lineno": 443,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.SampleCount",
+     "value": "10.0"
+    },
+    {
+     "lineno": 444,
+     "op": "",
+     "key": "r.SkyAtmosphere.MultiScatteringLUT.SampleCount",
+     "value": "15.0"
+    },
+    {
+     "lineno": 445,
+     "op": "",
+     "key": "fx.Niagara.QualityLevel",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "name": "EffectsQuality@3",
+   "entries": [
+    {
+     "lineno": 448,
+     "op": "",
+     "key": "r.TranslucencyLightingVolumeDim",
+     "value": "64"
+    },
+    {
+     "lineno": 449,
+     "op": "",
+     "key": "r.RefractionQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 450,
+     "op": "",
+     "key": "r.SSR.Quality",
+     "value": "3"
+    },
+    {
+     "lineno": 451,
+     "op": "",
+     "key": "r.SSR.HalfResSceneColor",
+     "value": "0"
+    },
+    {
+     "lineno": 452,
+     "op": "",
+     "key": "r.SceneColorFormat",
+     "value": "4"
+    },
+    {
+     "lineno": 453,
+     "op": "",
+     "key": "r.DetailMode",
+     "value": "2"
+    },
+    {
+     "lineno": 454,
+     "op": "",
+     "key": "r.TranslucencyVolumeBlur",
+     "value": "1"
+    },
+    {
+     "lineno": 455,
+     "op": "",
+     "key": "r.MaterialQualityLevel",
+     "value": "1 ; High quality"
+    },
+    {
+     "lineno": 456,
+     "op": "",
+     "key": "r.AnisotropicMaterials",
+     "value": "1"
+    },
+    {
+     "lineno": 457,
+     "op": "",
+     "key": "r.SSS.Scale",
+     "value": "1"
+    },
+    {
+     "lineno": 458,
+     "op": "",
+     "key": "r.SSS.SampleSet",
+     "value": "2"
+    },
+    {
+     "lineno": 459,
+     "op": "",
+     "key": "r.SSS.Quality",
+     "value": "1"
+    },
+    {
+     "lineno": 460,
+     "op": "",
+     "key": "r.SSS.HalfRes",
+     "value": "0"
+    },
+    {
+     "lineno": 461,
+     "op": "",
+     "key": "r.SSGI.Quality",
+     "value": "3"
+    },
+    {
+     "lineno": 462,
+     "op": "",
+     "key": "r.EmitterSpawnRateScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 463,
+     "op": "",
+     "key": "r.ParticleLightQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 464,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque",
+     "value": "1 ; Always have FastSkyLUT 1 in this case to avoid wrong sky"
+    },
+    {
+     "lineno": 465,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice",
+     "value": "4"
+    },
+    {
+     "lineno": 466,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution",
+     "value": "16.0"
+    },
+    {
+     "lineno": 467,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT",
+     "value": "1"
+    },
+    {
+     "lineno": 468,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 469,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMax",
+     "value": "128.0"
+    },
+    {
+     "lineno": 470,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 471,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMax",
+     "value": "128.0"
+    },
+    {
+     "lineno": 472,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat",
+     "value": "0"
+    },
+    {
+     "lineno": 473,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.SampleCount",
+     "value": "10.0"
+    },
+    {
+     "lineno": 474,
+     "op": "",
+     "key": "r.SkyAtmosphere.MultiScatteringLUT.SampleCount",
+     "value": "15.0"
+    },
+    {
+     "lineno": 475,
+     "op": "",
+     "key": "fx.Niagara.QualityLevel",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "name": "EffectsQuality@Cine",
+   "entries": [
+    {
+     "lineno": 478,
+     "op": "",
+     "key": "r.TranslucencyLightingVolumeDim",
+     "value": "64"
+    },
+    {
+     "lineno": 479,
+     "op": "",
+     "key": "r.RefractionQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 480,
+     "op": "",
+     "key": "r.SSR.Quality",
+     "value": "4"
+    },
+    {
+     "lineno": 481,
+     "op": "",
+     "key": "r.SSR.HalfResSceneColor",
+     "value": "0"
+    },
+    {
+     "lineno": 482,
+     "op": "",
+     "key": "r.SceneColorFormat",
+     "value": "4"
+    },
+    {
+     "lineno": 483,
+     "op": "",
+     "key": "r.DetailMode",
+     "value": "2"
+    },
+    {
+     "lineno": 484,
+     "op": "",
+     "key": "r.TranslucencyVolumeBlur",
+     "value": "1"
+    },
+    {
+     "lineno": 485,
+     "op": "",
+     "key": "r.MaterialQualityLevel",
+     "value": "1 ; High quality"
+    },
+    {
+     "lineno": 486,
+     "op": "",
+     "key": "r.AnisotropicMaterials",
+     "value": "1"
+    },
+    {
+     "lineno": 487,
+     "op": "",
+     "key": "r.SSS.Scale",
+     "value": "1"
+    },
+    {
+     "lineno": 488,
+     "op": "",
+     "key": "r.SSS.SampleSet",
+     "value": "2"
+    },
+    {
+     "lineno": 489,
+     "op": "",
+     "key": "r.SSS.Quality",
+     "value": "1"
+    },
+    {
+     "lineno": 490,
+     "op": "",
+     "key": "r.SSS.HalfRes",
+     "value": "0"
+    },
+    {
+     "lineno": 491,
+     "op": "",
+     "key": "r.SSGI.Quality",
+     "value": "4"
+    },
+    {
+     "lineno": 492,
+     "op": "",
+     "key": "r.EmitterSpawnRateScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 493,
+     "op": "",
+     "key": "r.ParticleLightQuality",
+     "value": "2"
+    },
+    {
+     "lineno": 494,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque",
+     "value": "0"
+    },
+    {
+     "lineno": 495,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice",
+     "value": "8"
+    },
+    {
+     "lineno": 496,
+     "op": "",
+     "key": "r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution",
+     "value": "32.0"
+    },
+    {
+     "lineno": 497,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT",
+     "value": "0"
+    },
+    {
+     "lineno": 498,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMin",
+     "value": "4.0"
+    },
+    {
+     "lineno": 499,
+     "op": "",
+     "key": "r.SkyAtmosphere.FastSkyLUT.SampleCountMax",
+     "value": "256.0"
+    },
+    {
+     "lineno": 500,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMin",
+     "value": "8.0"
+    },
+    {
+     "lineno": 501,
+     "op": "",
+     "key": "r.SkyAtmosphere.SampleCountMax",
+     "value": "256.0"
+    },
+    {
+     "lineno": 502,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat",
+     "value": "0"
+    },
+    {
+     "lineno": 503,
+     "op": "",
+     "key": "r.SkyAtmosphere.TransmittanceLUT.SampleCount",
+     "value": "30.0"
+    },
+    {
+     "lineno": 504,
+     "op": "",
+     "key": "r.SkyAtmosphere.MultiScatteringLUT.SampleCount",
+     "value": "20.0"
+    },
+    {
+     "lineno": 505,
+     "op": "",
+     "key": "fx.Niagara.QualityLevel",
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "name": "FoliageQuality@0",
+   "entries": [
+    {
+     "lineno": 509,
+     "op": "",
+     "key": "foliage.DensityScale",
+     "value": "0"
+    },
+    {
+     "lineno": 510,
+     "op": "",
+     "key": "grass.DensityScale",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "FoliageQuality@1",
+   "entries": [
+    {
+     "lineno": 513,
+     "op": "",
+     "key": "foliage.DensityScale",
+     "value": "0.4"
+    },
+    {
+     "lineno": 514,
+     "op": "",
+     "key": "grass.DensityScale",
+     "value": "0.4"
+    }
+   ]
+  },
+  {
+   "name": "FoliageQuality@2",
+   "entries": [
+    {
+     "lineno": 517,
+     "op": "",
+     "key": "foliage.DensityScale",
+     "value": "0.8"
+    },
+    {
+     "lineno": 518,
+     "op": "",
+     "key": "grass.DensityScale",
+     "value": "0.8"
+    }
+   ]
+  },
+  {
+   "name": "FoliageQuality@3",
+   "entries": [
+    {
+     "lineno": 521,
+     "op": "",
+     "key": "foliage.DensityScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 522,
+     "op": "",
+     "key": "grass.DensityScale",
+     "value": "1.0"
+    }
+   ]
+  },
+  {
+   "name": "FoliageQuality@Cine",
+   "entries": [
+    {
+     "lineno": 525,
+     "op": "",
+     "key": "foliage.DensityScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 526,
+     "op": "",
+     "key": "grass.DensityScale",
+     "value": "1.0"
+    }
+   ]
+  },
+  {
+   "name": "ShadingQuality@0",
+   "entries": [
+    {
+     "lineno": 530,
+     "op": "",
+     "key": "r.HairStrands.SkyLighting.IntegrationType",
+     "value": "2"
+    },
+    {
+     "lineno": 531,
+     "op": "",
+     "key": "r.HairStrands.SkyAO.SampleCount",
+     "value": "4"
+    },
+    {
+     "lineno": 532,
+     "op": "",
+     "key": "r.HairStrands.Visibility.MSAA.SamplePerPixel",
+     "value": "1"
+    },
+    {
+     "lineno": 533,
+     "op": "",
+     "key": "r.HairStrands.Interpolation.UseSingleGuide",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "ShadingQuality@1",
+   "entries": [
+    {
+     "lineno": 536,
+     "op": "",
+     "key": "r.HairStrands.SkyLighting.IntegrationType",
+     "value": "2"
+    },
+    {
+     "lineno": 537,
+     "op": "",
+     "key": "r.HairStrands.SkyAO.SampleCount",
+     "value": "4"
+    },
+    {
+     "lineno": 538,
+     "op": "",
+     "key": "r.HairStrands.Visibility.MSAA.SamplePerPixel",
+     "value": "1"
+    },
+    {
+     "lineno": 539,
+     "op": "",
+     "key": "r.HairStrands.Interpolation.UseSingleGuide",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "ShadingQuality@2",
+   "entries": [
+    {
+     "lineno": 542,
+     "op": "",
+     "key": "r.HairStrands.SkyLighting.IntegrationType",
+     "value": "2"
+    },
+    {
+     "lineno": 543,
+     "op": "",
+     "key": "r.HairStrands.SkyAO.SampleCount",
+     "value": "4"
+    },
+    {
+     "lineno": 544,
+     "op": "",
+     "key": "r.HairStrands.Visibility.MSAA.SamplePerPixel",
+     "value": "4"
+    },
+    {
+     "lineno": 545,
+     "op": "",
+     "key": "r.HairStrands.Interpolation.UseSingleGuide",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "ShadingQuality@3",
+   "entries": [
+    {
+     "lineno": 548,
+     "op": "",
+     "key": "r.HairStrands.SkyLighting.IntegrationType",
+     "value": "2"
+    },
+    {
+     "lineno": 549,
+     "op": "",
+     "key": "r.HairStrands.SkyAO.SampleCount",
+     "value": "4"
+    },
+    {
+     "lineno": 550,
+     "op": "",
+     "key": "r.HairStrands.Visibility.MSAA.SamplePerPixel",
+     "value": "4"
+    },
+    {
+     "lineno": 551,
+     "op": "",
+     "key": "r.HairStrands.Interpolation.UseSingleGuide",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "ShadingQuality@Cine",
+   "entries": [
+    {
+     "lineno": 554,
+     "op": "",
+     "key": "r.HairStrands.SkyLighting.IntegrationType",
+     "value": "0"
+    },
+    {
+     "lineno": 555,
+     "op": "",
+     "key": "r.HairStrands.SkyAO.SampleCount",
+     "value": "8"
+    },
+    {
+     "lineno": 556,
+     "op": "",
+     "key": "r.HairStrands.Visibility.MSAA.SamplePerPixel",
+     "value": "8"
+    },
+    {
+     "lineno": 557,
+     "op": "",
+     "key": "r.HairStrands.Interpolation.UseSingleGuide",
+     "value": "0"
+    }
+   ]
+  }
+ ]
+}

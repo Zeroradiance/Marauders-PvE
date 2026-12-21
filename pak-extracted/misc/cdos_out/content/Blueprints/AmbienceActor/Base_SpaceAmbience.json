@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/AmbienceActor/Base_SpaceAmbience.uasset","cdos":[{"name":"Default__Base_SpaceAmbience_C","class":"Base_SpaceAmbience_C","index":4,"outer":0,"size":177,"complete":true,"consumed":177,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["NetUpdateFrequency",2]]}]}

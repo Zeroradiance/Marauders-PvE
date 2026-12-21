@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Ships_Extras/ShipInsideActor/Base_ShipInsideActor.uasset","cdos":[{"name":"Default__Base_ShipInsideActor_C","class":"Base_ShipInsideActor_C","index":7,"outer":0,"size":110,"complete":true,"consumed":110,"properties":[["UberGraphFrame",null],["Tags",["CrititcalDamage"]]]}]}

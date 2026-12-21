@@ -1,0 +1,60 @@
+openjdk version "27.0.1.1" 2026-11-17
+OpenJDK Runtime Environment (build 27.0.1.1)
+OpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode)
+INFO  Using log config file: jar:file:/home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/zeroradiance/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/zeroradiance/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Loading previous preferences: /home/zeroradiance/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1064 ms) (ClassSearcher)  
+WARNING: Final field name in class ghidra.util.charset.CharsetInfo has been mutated reflectively by class com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2 in unnamed module @35aea049 (file:/home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/gson-2.13.2.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 113 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 113 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 113 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1882 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/zeroradiance/Projects/marauders/ghidra-12.2-scratch/marauders122 (HeadlessAnalyzer)  
+INFO  Opening project: /home/zeroradiance/Projects/marauders/ghidra-12.2-scratch/marauders122 (HeadlessProject)  
+INFO  REPORT: Processing project file: /target-eae97d2fc03d (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: Fix122.java  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share/Fix122.java (HeadlessAnalyzer)  
+INFO  Fix122.java> Fix122: program=target-eae97d2fc03d language=x86/little/64/default queries=5 timeout_min=60 process_timeout_secs=3600 payload_mb=1024 (GhidraScript)  
+INFO  Fix122.java> Fix122: recovery shard -> /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/full-decomp/decomp-recovery-12.2.jsonl (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x140563900 (FUN_140563900, 135094 chars, 712 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x140565900 (FUN_140565900, 117301 chars, 433 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x14056853a (FUN_14056853a, 112815 chars, 425 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1439d73c0 (FUN_1439d73c0, 617 chars, 49 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1410a78a0 (FUN_1410a78a0, 118446 chars, 22921 ms) (GhidraScript)  
+INFO  Fix122.java> Fix122: recovery shard closed (5 records) (GhidraScript)  
+INFO  Fix122.java> Fix122: WROTE /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage125-ghidra122-final.json  ok=5 fail=0 (GhidraScript)  
+INFO  REPORT: Save succeeded for processed file: /target-eae97d2fc03d (HeadlessAnalyzer)  

@@ -1,0 +1,14 @@
+{
+  "queries": [
+    "0x140563900",
+    "0x140565900",
+    "0x14056853a",
+    "0x1439d73c0",
+    "0x1410a78a0"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage125-ghidra122-final.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/full-decomp/decomp-recovery-12.2.jsonl",
+  "timeout_min": 60,
+  "process_timeout_secs": 3600,
+  "payload_mb": 1024
+}

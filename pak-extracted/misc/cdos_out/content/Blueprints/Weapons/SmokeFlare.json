@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/SmokeFlare.uasset","cdos":[{"name":"Default__SmokeFlare_C","class":"SmokeFlare_C","index":7,"outer":0,"size":232,"complete":true,"consumed":232,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["bCanBeDamaged",false],["InitialLifeSpan",35],["NetUpdateFrequency",22]]}]}

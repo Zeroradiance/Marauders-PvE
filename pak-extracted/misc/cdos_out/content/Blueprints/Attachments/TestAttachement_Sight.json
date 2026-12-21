@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Attachments/TestAttachement_Sight.uasset","cdos":[{"name":"Default__TestAttachement_Sight_C","class":"TestAttachement_Sight_C","index":1,"outer":0,"size":165,"complete":true,"consumed":165,"properties":[["SightAimPoint",3],["Root",4],["AttachmentMesh",8],["AttachmentSlot","EAttachmentSlot::Sight"],["RootComponent",4]]}]}

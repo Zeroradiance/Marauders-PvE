@@ -1,0 +1,61 @@
+file:            level_payloads/Merchant_Frigate_01_Interior.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Ships/Merchant_Frigate_01_Interior.umap
+uexp_len:        5168356
+payload_len:     5168352  size_sum=5168352
+exports:         9817
+complete:        1  partial: 9816
+property bytes:  consumed=4922328 / size=5168352 (95.2%)
+transforms:      RelativeLocation=4797, RelativeRotation=4239, RelativeScale3D=3980
+
+top 25 classes:
+     4684  StaticMeshComponent
+     4597  StaticMeshActor
+       93  PointLightComponent
+       85  PointLight
+       42  DrawSphereComponent
+       41  SceneComponent
+       32  TimelineComponent
+       21  SphereReflectionCapture
+       21  SphereReflectionCaptureComponent
+       20  NavLinkCustomComponent
+       20  NavLinkProxy
+       19  Emitter
+       19  ParticleSystemComponent
+       17  DecalActor
+       17  DecalComponent
+       15  CapsuleComponent
+        8  WidgetComponent
+        7  Common_SingleSpawner_C
+        6  Door_UPDown03_C
+        6  Model
+        6  SIGIS_Container_Basic_C
+        5  BodySetup
+        5  BrushComponent
+        4  DropPodHatch_C
+        4  SkeletalMeshComponent
+
+server-relevant keyword hits (class+name):
+       41  Nav
+       30  Door
+       24  Container
+       10  Loot
+        8  Spawn
+        8  Spawner
+        5  Volume
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     9285  Mesh
+     9281  StaticMesh
+      261  Light
+       34  Decal
+        4  SkeletalMesh
+        1  PostProcess
+
+transform examples (RelativeLocation decode):
+  BrushComponent0  [BrushComponent]  loc={'X': 20974.125, 'Y': -23234.1875, 'Z': 133}
+  BrushComponent0  [BrushComponent]  loc={'X': 18795, 'Y': -25300, 'Z': -870}
+  BrushComponent0  [BrushComponent]  loc={'X': 19935, 'Y': -25300, 'Z': -870}
+  BrushComponent0  [BrushComponent]  loc={'X': 19706.34375, 'Y': -22237.12890625, 'Z': -1727.3875732421875}
+  BrushComponent0  [BrushComponent]  loc={'X': 20215.72265625, 'Y': -22717.974609375, 'Z': -794.63330078125}

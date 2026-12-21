@@ -1,0 +1,9 @@
+{
+  "queries": ["0x1806f1230", "0x1807198c0"],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/eossdk-12.3-dev-retry.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/decomp-recovery-12.3.jsonl",
+  "timeout_min": 60,
+  "process_timeout_secs": 3600,
+  "fn_timeout_secs": 3600,
+  "payload_mb": 1024
+}

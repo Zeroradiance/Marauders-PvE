@@ -1,0 +1,1 @@
+{"program":"target-eae97d2fc03d","language":"x86/little/64/default","total_functions":232886,"sampled":500,"full":false,"sample_seed":1296126532,"timeout_s":10,"decompile_ok":500,"decompile_empty":0,"decompile_failed":0,"coverage_pct":100.0,"elapsed_s":20.1,"avg_decompile_ms":40,"failures_kept":0,"failures":[]}

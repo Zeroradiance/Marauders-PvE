@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_RunToOpen.uasset","cdos":[{"name":"Default__A_RunToOpen_C","class":"A_RunToOpen_C","index":7,"outer":0,"size":392,"complete":true,"consumed":392,"properties":[["UberGraphFrame",null],["name","RunToOpen"],["MaxSecondsForAction",15],["OrderPriority",0],["effects",null]]}]}

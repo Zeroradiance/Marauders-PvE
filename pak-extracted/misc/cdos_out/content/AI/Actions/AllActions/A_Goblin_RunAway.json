@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Goblin_RunAway.uasset","cdos":[{"name":"Default__A_Goblin_RunAway_C","class":"A_Goblin_RunAway_C","index":7,"outer":0,"size":400,"complete":true,"consumed":400,"properties":[["UberGraphFrame",null],["name","Goblin RunAway"],["MaxSecondsForAction",5],["OrderPriority",0],["effects",null]]}]}

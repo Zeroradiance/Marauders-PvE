@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/GYM_AI_RaiderMode_Spawner.uasset","cdos":[{"name":"Default__GYM_AI_RaiderMode_Spawner_C","class":"GYM_AI_RaiderMode_Spawner_C","index":1,"outer":0,"size":99,"complete":true,"consumed":99,"properties":[["AILoadoutTable",-8],["NodeSpawnTable",-9],["SpawnRowUsing","RaiderModeGYM"]]}]}

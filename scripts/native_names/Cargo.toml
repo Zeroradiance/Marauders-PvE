@@ -1,0 +1,10 @@
+[package]
+name = "native_names"
+version = "0.1.0"
+edition = "2021"
+description = "PE name->VA locator: find class/function name strings in a Windows PE and report their virtual addresses, so Ghidra DB queries can follow xrefs. Read-only; std-only."
+
+[dependencies]
+
+[profile.release]
+opt-level = 2

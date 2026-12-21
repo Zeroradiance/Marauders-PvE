@@ -1,0 +1,1 @@
+{"package":"None","source":"Characters/Notifies/Notify_PlayCameraShake.uasset","cdos":[{"name":"Default__Notify_PlayCameraShake_C","class":"Notify_PlayCameraShake_C","index":2,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["ShaketoUse",-2],["Scale",1]]}]}

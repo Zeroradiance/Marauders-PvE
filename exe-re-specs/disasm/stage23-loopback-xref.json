@@ -1,0 +1,1 @@
+{"program":"target-eae97d2fc03d","results":[{"query":"0x14409abc8","address":"14409abc8","kind":"data","data_type":"string","string_value":"127.0.0.1:7777","data_value":"127.0.0.1:7777","xrefs_to":[{"from":"1409d9a02","type":"DATA","from_function":"FUN_1409d99c0"},{"from":"1409ccd96","type":"DATA","from_function":"FUN_1409ccd40"}],"xref_count":2}]}

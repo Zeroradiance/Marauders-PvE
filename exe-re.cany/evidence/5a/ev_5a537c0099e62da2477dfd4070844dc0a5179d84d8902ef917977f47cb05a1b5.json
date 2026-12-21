@@ -1,0 +1,76 @@
+{
+  "id": "ev_5a537c0099e62da2477dfd4070844dc0a5179d84d8902ef917977f47cb05a1b5",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "GameLiftSession"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1440c61b8",
+        "references": [
+          {
+            "from": "0x1440c6158",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "MyGameLiftSessionID"
+      },
+      {
+        "address": "0x1440fb908",
+        "references": [
+          {
+            "from": "0x1405ce3e0",
+            "function": "sub_1405ce3d0"
+          }
+        ],
+        "section": ".xtext",
+        "text": "GameliftSessionPlayerID"
+      },
+      {
+        "address": "0x1440fc3e0",
+        "references": [
+          {
+            "from": "0x1454e4c28",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "GameliftSessionPlayerID"
+      }
+    ],
+    "total": 3
+  },
+  "summary": "3 strings match \"GameLiftSession\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [],
+  "links": []
+}

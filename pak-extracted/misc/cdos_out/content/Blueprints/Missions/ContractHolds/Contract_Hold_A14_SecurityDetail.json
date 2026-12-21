@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Missions/ContractHolds/Contract_Hold_A14_SecurityDetail.uasset","cdos":[{"name":"Default__Contract_Hold_A14_SecurityDetail_C","class":"Contract_Hold_A14_SecurityDetail_C","index":1,"outer":0,"size":111,"complete":true,"consumed":111,"properties":[["WorldMesh",9],["RootComponent",6],["Tags",["A14_SecurityDetail"]]]}]}

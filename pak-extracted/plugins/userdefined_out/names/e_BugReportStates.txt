@@ -1,0 +1,40 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1008 (file=1008)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 22
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 888
+  import_count        = 3
+  import_offset       = 804
+  tail_offset         = 73
+== names (22) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/e_BugReportStates
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] e_BugReportStates
+  [  7] e_BugReportStates::e_MAX
+  [  8] e_BugReportStates::NewEnumerator0
+  [  9] e_BugReportStates::NewEnumerator1
+  [ 10] e_BugReportStates::NewEnumerator2
+  [ 11] e_BugReportStates::NewEnumerator3
+  [ 12] MapProperty
+  [ 13] NameProperty
+  [ 14] NewEnumerator0
+  [ 15] NewEnumerator1
+  [ 16] NewEnumerator2
+  [ 17] NewEnumerator3
+  [ 18] None
+  [ 19] Package
+  [ 20] TextProperty
+  [ 21] UserDefinedEnum

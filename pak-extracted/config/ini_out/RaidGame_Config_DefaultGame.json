@@ -1,0 +1,1797 @@
+{
+ "file": "pak-test/unpacked/RaidGame/Config/DefaultGame.ini",
+ "bytes": 36940,
+ "sections": [
+  {
+   "name": "/Script/RaidGame.RaidGameMode",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "",
+     "key": "WarmupTime",
+     "value": "15"
+    },
+    {
+     "lineno": 3,
+     "op": "",
+     "key": "RoundTime",
+     "value": "1500"
+    },
+    {
+     "lineno": 4,
+     "op": "",
+     "key": "TimeBetweenMatches",
+     "value": "15"
+    },
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "KillScore",
+     "value": "2"
+    },
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "DeathScore",
+     "value": "-1"
+    },
+    {
+     "lineno": 7,
+     "op": "",
+     "key": "DamageSelfScale",
+     "value": "0.3"
+    },
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "MaxBots",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "/Script/EngineSettings.GeneralProjectSettings",
+   "entries": [
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "Description",
+     "value": "A first person Raid game"
+    },
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "ProjectID",
+     "value": "3BF2080B4AE836B4EC4CBB889BB045C2"
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "ProjectName",
+     "value": "Raid Game"
+    },
+    {
+     "lineno": 14,
+     "op": "",
+     "key": "ProjectVersion",
+     "value": "1.0.16.0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/GameplayAbilities.AbilitySystemGlobals",
+   "entries": []
+  },
+  {
+   "name": "/Script/Engine.GameNetworkManager",
+   "entries": [
+    {
+     "lineno": 19,
+     "op": "",
+     "key": "bMovementTimeDiscrepancyDetection",
+     "value": "false"
+    },
+    {
+     "lineno": 20,
+     "op": "",
+     "key": "bMovementTimeDiscrepancyResolution",
+     "value": "false"
+    },
+    {
+     "lineno": 21,
+     "op": "",
+     "key": "ClientNetSendMoveDeltaTime",
+     "value": "0.05"
+    },
+    {
+     "lineno": 22,
+     "op": "",
+     "key": "ClientNetSendMoveDeltaTimeThrottled",
+     "value": "0.066"
+    },
+    {
+     "lineno": 23,
+     "op": "",
+     "key": "ClientNetSendMoveDeltaTimeStationary",
+     "value": "0.0833"
+    },
+    {
+     "lineno": 24,
+     "op": "",
+     "key": "ClientNetSendMoveThrottleAtNetSpeed",
+     "value": "10000"
+    },
+    {
+     "lineno": 25,
+     "op": "",
+     "key": "ClientNetSendMoveThrottleOverPlayerCount",
+     "value": "24"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISense_Sight",
+   "entries": [
+    {
+     "lineno": 28,
+     "op": "",
+     "key": "bAutoRegisterAllPawnsAsSources",
+     "value": "false"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISense",
+   "entries": [
+    {
+     "lineno": 31,
+     "op": "",
+     "key": "bAutoRegisterAllPawnsAsSources",
+     "value": "false"
+    }
+   ]
+  },
+  {
+   "name": "/Script/RaidGame.RaidGameInstance",
+   "entries": [
+    {
+     "lineno": 35,
+     "op": "",
+     "key": "WelcomeScreenMap",
+     "value": "/Game/Maps/MainMenu"
+    },
+    {
+     "lineno": 36,
+     "op": "",
+     "key": "MainMenuMap",
+     "value": "/Game/Maps/MainMenu"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.GameSession",
+   "entries": [
+    {
+     "lineno": 39,
+     "op": "",
+     "key": "bRequiresPushToTalk",
+     "value": "true"
+    },
+    {
+     "lineno": 40,
+     "op": "",
+     "key": "MaxPlayers",
+     "value": "51"
+    },
+    {
+     "lineno": 41,
+     "op": "",
+     "key": "MaxSpectators",
+     "value": "40"
+    }
+   ]
+  },
+  {
+   "name": "/Script/UnrealEd.ProjectPackagingSettings",
+   "entries": [
+    {
+     "lineno": 44,
+     "op": "",
+     "key": "Build",
+     "value": "IfProjectHasCode"
+    },
+    {
+     "lineno": 45,
+     "op": "",
+     "key": "BuildConfiguration",
+     "value": "PPBC_Development"
+    },
+    {
+     "lineno": 46,
+     "op": "",
+     "key": "BuildTarget",
+     "value": ""
+    },
+    {
+     "lineno": 47,
+     "op": "",
+     "key": "StagingDirectory",
+     "value": "(Path=\"\")"
+    },
+    {
+     "lineno": 48,
+     "op": "",
+     "key": "FullRebuild",
+     "value": "False"
+    },
+    {
+     "lineno": 49,
+     "op": "",
+     "key": "ForDistribution",
+     "value": "False"
+    },
+    {
+     "lineno": 50,
+     "op": "",
+     "key": "IncludeDebugFiles",
+     "value": "False"
+    },
+    {
+     "lineno": 51,
+     "op": "",
+     "key": "BlueprintNativizationMethod",
+     "value": "Disabled"
+    },
+    {
+     "lineno": 52,
+     "op": "",
+     "key": "bIncludeNativizedAssetsInProjectGeneration",
+     "value": "False"
+    },
+    {
+     "lineno": 53,
+     "op": "",
+     "key": "bExcludeMonolithicEngineHeadersInNativizedCode",
+     "value": "False"
+    },
+    {
+     "lineno": 54,
+     "op": "",
+     "key": "UsePakFile",
+     "value": "True"
+    },
+    {
+     "lineno": 55,
+     "op": "",
+     "key": "bUseIoStore",
+     "value": "False"
+    },
+    {
+     "lineno": 56,
+     "op": "",
+     "key": "bGenerateChunks",
+     "value": "False"
+    },
+    {
+     "lineno": 57,
+     "op": "",
+     "key": "bGenerateNoChunks",
+     "value": "False"
+    },
+    {
+     "lineno": 58,
+     "op": "",
+     "key": "bChunkHardReferencesOnly",
+     "value": "False"
+    },
+    {
+     "lineno": 59,
+     "op": "",
+     "key": "bForceOneChunkPerFile",
+     "value": "False"
+    },
+    {
+     "lineno": 60,
+     "op": "",
+     "key": "MaxChunkSize",
+     "value": "0"
+    },
+    {
+     "lineno": 61,
+     "op": "",
+     "key": "bBuildHttpChunkInstallData",
+     "value": "False"
+    },
+    {
+     "lineno": 62,
+     "op": "",
+     "key": "HttpChunkInstallDataDirectory",
+     "value": "(Path=\"\")"
+    },
+    {
+     "lineno": 63,
+     "op": "",
+     "key": "PakFileCompressionFormats",
+     "value": ""
+    },
+    {
+     "lineno": 64,
+     "op": "",
+     "key": "PakFileAdditionalCompressionOptions",
+     "value": ""
+    },
+    {
+     "lineno": 65,
+     "op": "",
+     "key": "HttpChunkInstallDataVersion",
+     "value": ""
+    },
+    {
+     "lineno": 66,
+     "op": "",
+     "key": "IncludePrerequisites",
+     "value": "True"
+    },
+    {
+     "lineno": 67,
+     "op": "",
+     "key": "IncludeAppLocalPrerequisites",
+     "value": "False"
+    },
+    {
+     "lineno": 68,
+     "op": "",
+     "key": "bShareMaterialShaderCode",
+     "value": "False"
+    },
+    {
+     "lineno": 69,
+     "op": "",
+     "key": "bDeterministicShaderCodeOrder",
+     "value": "False"
+    },
+    {
+     "lineno": 70,
+     "op": "",
+     "key": "bSharedMaterialNativeLibraries",
+     "value": "True"
+    },
+    {
+     "lineno": 71,
+     "op": "",
+     "key": "ApplocalPrerequisitesDirectory",
+     "value": "(Path=\"\")"
+    },
+    {
+     "lineno": 72,
+     "op": "",
+     "key": "IncludeCrashReporter",
+     "value": "False"
+    },
+    {
+     "lineno": 73,
+     "op": "",
+     "key": "InternationalizationPreset",
+     "value": "All"
+    },
+    {
+     "lineno": 74,
+     "op": "-",
+     "key": "CulturesToStage",
+     "value": "en"
+    },
+    {
+     "lineno": 75,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en"
+    },
+    {
+     "lineno": 76,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-US-POSIX"
+    },
+    {
+     "lineno": 77,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hant-TW"
+    },
+    {
+     "lineno": 78,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hant-MO"
+    },
+    {
+     "lineno": 79,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hant-HK"
+    },
+    {
+     "lineno": 80,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hant"
+    },
+    {
+     "lineno": 81,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hans-SG"
+    },
+    {
+     "lineno": 82,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hans-MO"
+    },
+    {
+     "lineno": 83,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hans-HK"
+    },
+    {
+     "lineno": 84,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hans-CN"
+    },
+    {
+     "lineno": 85,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "zh-Hans"
+    },
+    {
+     "lineno": 86,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "ru-RU"
+    },
+    {
+     "lineno": 87,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "pt-BR"
+    },
+    {
+     "lineno": 88,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "ko-KR"
+    },
+    {
+     "lineno": 89,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "ko-KP"
+    },
+    {
+     "lineno": 90,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "ko"
+    },
+    {
+     "lineno": 91,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "it-IT"
+    },
+    {
+     "lineno": 92,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "fr-FR"
+    },
+    {
+     "lineno": 93,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "es-ES"
+    },
+    {
+     "lineno": 94,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-ZW"
+    },
+    {
+     "lineno": 95,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-ZM"
+    },
+    {
+     "lineno": 96,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-ZA"
+    },
+    {
+     "lineno": 97,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-WS"
+    },
+    {
+     "lineno": 98,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-VU"
+    },
+    {
+     "lineno": 99,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-VI"
+    },
+    {
+     "lineno": 100,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-VG"
+    },
+    {
+     "lineno": 101,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-VC"
+    },
+    {
+     "lineno": 102,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-US"
+    },
+    {
+     "lineno": 103,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-UM"
+    },
+    {
+     "lineno": 104,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-UG"
+    },
+    {
+     "lineno": 105,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-TZ"
+    },
+    {
+     "lineno": 106,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-TV"
+    },
+    {
+     "lineno": 107,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-TT"
+    },
+    {
+     "lineno": 108,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-TO"
+    },
+    {
+     "lineno": 109,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-TK"
+    },
+    {
+     "lineno": 110,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-TC"
+    },
+    {
+     "lineno": 111,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SZ"
+    },
+    {
+     "lineno": 112,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SX"
+    },
+    {
+     "lineno": 113,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SS"
+    },
+    {
+     "lineno": 114,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SL"
+    },
+    {
+     "lineno": 115,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SI"
+    },
+    {
+     "lineno": 116,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SH"
+    },
+    {
+     "lineno": 117,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SG"
+    },
+    {
+     "lineno": 118,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SE"
+    },
+    {
+     "lineno": 119,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SD"
+    },
+    {
+     "lineno": 120,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SC"
+    },
+    {
+     "lineno": 121,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-SB"
+    },
+    {
+     "lineno": 122,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-RW"
+    },
+    {
+     "lineno": 123,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-PW"
+    },
+    {
+     "lineno": 124,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-PR"
+    },
+    {
+     "lineno": 125,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-PN"
+    },
+    {
+     "lineno": 126,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-PK"
+    },
+    {
+     "lineno": 127,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-PH"
+    },
+    {
+     "lineno": 128,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-PG"
+    },
+    {
+     "lineno": 129,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NZ"
+    },
+    {
+     "lineno": 130,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NR"
+    },
+    {
+     "lineno": 131,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NU"
+    },
+    {
+     "lineno": 132,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NL"
+    },
+    {
+     "lineno": 133,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NG"
+    },
+    {
+     "lineno": 134,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NF"
+    },
+    {
+     "lineno": 135,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-NA"
+    },
+    {
+     "lineno": 136,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MY"
+    },
+    {
+     "lineno": 137,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MW"
+    },
+    {
+     "lineno": 138,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MU"
+    },
+    {
+     "lineno": 139,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MT"
+    },
+    {
+     "lineno": 140,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MS"
+    },
+    {
+     "lineno": 141,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MP"
+    },
+    {
+     "lineno": 142,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MO"
+    },
+    {
+     "lineno": 143,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MH"
+    },
+    {
+     "lineno": 144,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-MG"
+    },
+    {
+     "lineno": 145,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-LS"
+    },
+    {
+     "lineno": 146,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-LR"
+    },
+    {
+     "lineno": 147,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-LC"
+    },
+    {
+     "lineno": 148,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-KY"
+    },
+    {
+     "lineno": 149,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-KN"
+    },
+    {
+     "lineno": 150,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-KI"
+    },
+    {
+     "lineno": 151,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-KE"
+    },
+    {
+     "lineno": 152,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-JM"
+    },
+    {
+     "lineno": 153,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-JE"
+    },
+    {
+     "lineno": 154,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-IO"
+    },
+    {
+     "lineno": 155,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-IN"
+    },
+    {
+     "lineno": 156,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-IM"
+    },
+    {
+     "lineno": 157,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-IL"
+    },
+    {
+     "lineno": 158,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-IE"
+    },
+    {
+     "lineno": 159,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-HK"
+    },
+    {
+     "lineno": 160,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GY"
+    },
+    {
+     "lineno": 161,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GU"
+    },
+    {
+     "lineno": 162,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GM"
+    },
+    {
+     "lineno": 163,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GI"
+    },
+    {
+     "lineno": 164,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GH"
+    },
+    {
+     "lineno": 165,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GG"
+    },
+    {
+     "lineno": 166,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GD"
+    },
+    {
+     "lineno": 167,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-GB"
+    },
+    {
+     "lineno": 168,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-FM"
+    },
+    {
+     "lineno": 169,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-FK"
+    },
+    {
+     "lineno": 170,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-FJ"
+    },
+    {
+     "lineno": 171,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-FI"
+    },
+    {
+     "lineno": 172,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-ER"
+    },
+    {
+     "lineno": 173,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-DM"
+    },
+    {
+     "lineno": 174,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-DK"
+    },
+    {
+     "lineno": 175,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-DG"
+    },
+    {
+     "lineno": 176,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-DE"
+    },
+    {
+     "lineno": 177,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CY"
+    },
+    {
+     "lineno": 178,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CX"
+    },
+    {
+     "lineno": 179,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CM"
+    },
+    {
+     "lineno": 180,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CK"
+    },
+    {
+     "lineno": 181,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CH"
+    },
+    {
+     "lineno": 182,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CC"
+    },
+    {
+     "lineno": 183,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-CA"
+    },
+    {
+     "lineno": 184,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BZ"
+    },
+    {
+     "lineno": 185,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BW"
+    },
+    {
+     "lineno": 186,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BS"
+    },
+    {
+     "lineno": 187,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BM"
+    },
+    {
+     "lineno": 188,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BI"
+    },
+    {
+     "lineno": 189,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BE"
+    },
+    {
+     "lineno": 190,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-BB"
+    },
+    {
+     "lineno": 191,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-AU"
+    },
+    {
+     "lineno": 192,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-AT"
+    },
+    {
+     "lineno": 193,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-AS"
+    },
+    {
+     "lineno": 194,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-AI"
+    },
+    {
+     "lineno": 195,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-AG"
+    },
+    {
+     "lineno": 196,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-AE"
+    },
+    {
+     "lineno": 197,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-150"
+    },
+    {
+     "lineno": 198,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en-001"
+    },
+    {
+     "lineno": 199,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "de-DE"
+    },
+    {
+     "lineno": 200,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "ja-JP"
+    },
+    {
+     "lineno": 201,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "ja"
+    },
+    {
+     "lineno": 202,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "pl"
+    },
+    {
+     "lineno": 203,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "pl-PL"
+    },
+    {
+     "lineno": 204,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "tr"
+    },
+    {
+     "lineno": 205,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "tr-CY"
+    },
+    {
+     "lineno": 206,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "tr-TR"
+    },
+    {
+     "lineno": 207,
+     "op": "",
+     "key": "LocalizationTargetCatchAllChunkId",
+     "value": "0"
+    },
+    {
+     "lineno": 208,
+     "op": "",
+     "key": "bCookAll",
+     "value": "False"
+    },
+    {
+     "lineno": 209,
+     "op": "",
+     "key": "bCookMapsOnly",
+     "value": "False"
+    },
+    {
+     "lineno": 210,
+     "op": "",
+     "key": "bCompressed",
+     "value": "False"
+    },
+    {
+     "lineno": 211,
+     "op": "",
+     "key": "bSkipEditorContent",
+     "value": "False"
+    },
+    {
+     "lineno": 212,
+     "op": "",
+     "key": "bSkipMovies",
+     "value": "False"
+    },
+    {
+     "lineno": 213,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/MainMenu\")"
+    },
+    {
+     "lineno": 214,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Alpha\")"
+    },
+    {
+     "lineno": 215,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Beta\")"
+    },
+    {
+     "lineno": 216,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Charlie\")"
+    },
+    {
+     "lineno": 217,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Delta\")"
+    },
+    {
+     "lineno": 218,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Asteriod_Mine_01\")"
+    },
+    {
+     "lineno": 219,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Colony_Cruiser_01\")"
+    },
+    {
+     "lineno": 220,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/MerchantShip_01\")"
+    },
+    {
+     "lineno": 221,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/MoonBase_01\")"
+    },
+    {
+     "lineno": 222,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Navy_Outpost_01\")"
+    },
+    {
+     "lineno": 223,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Penal_Colony_01\")"
+    },
+    {
+     "lineno": 224,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Spaceport_01\")"
+    },
+    {
+     "lineno": 225,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Capital_Frigate_01_Ai_Interior\")"
+    },
+    {
+     "lineno": 226,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Capital_Frigate_01_Interior\")"
+    },
+    {
+     "lineno": 227,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Fast_Frigate_01_Ai_Interior\")"
+    },
+    {
+     "lineno": 228,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Light_Ship_Dock_A\")"
+    },
+    {
+     "lineno": 229,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Merchant_Frigate_01_Interior\")"
+    },
+    {
+     "lineno": 230,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Scout_Frigate_01_Ai_Interior\")"
+    },
+    {
+     "lineno": 231,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Scout_Frigate_01_Interior\")"
+    },
+    {
+     "lineno": 232,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Starter_Frigate_01_Interior\")"
+    },
+    {
+     "lineno": 233,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Strike_Frigate_01_Ai_Interior\")"
+    },
+    {
+     "lineno": 234,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Ships/Strike_Frigate_01_Interior\")"
+    },
+    {
+     "lineno": 235,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Main/ShipBlockOut\")"
+    },
+    {
+     "lineno": 236,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/TestMaps/Arena_Deathmatch\")"
+    },
+    {
+     "lineno": 237,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Mini_Mine_01\")"
+    },
+    {
+     "lineno": 238,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Solo_01\")"
+    },
+    {
+     "lineno": 239,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Solo_02\")"
+    },
+    {
+     "lineno": 240,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Raider_01\")"
+    },
+    {
+     "lineno": 241,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Space_Raider_02\")"
+    },
+    {
+     "lineno": 242,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/ServerInital\")"
+    },
+    {
+     "lineno": 243,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/TestMaps/Arena_Deathmatch_PlanetKiller\")"
+    },
+    {
+     "lineno": 244,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/EmptyServerLoad\")"
+    },
+    {
+     "lineno": 245,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Guilds/Guild_Base_Alpha_01\")"
+    },
+    {
+     "lineno": 246,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Asteriod_Mine_Large_01\")"
+    },
+    {
+     "lineno": 247,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Fortress_01\")"
+    },
+    {
+     "lineno": 248,
+     "op": "+",
+     "key": "MapsToCook",
+     "value": "(FilePath=\"/Game/Maps/Raids/Rebel_Base_01\")"
+    },
+    {
+     "lineno": 249,
+     "op": "+",
+     "key": "DirectoriesToAlwaysCook",
+     "value": "(Path=\"/PgosOverlay/BlueprintUI\")"
+    }
+   ]
+  },
+  {
+   "name": "Internationalization",
+   "entries": [
+    {
+     "lineno": 252,
+     "op": "+",
+     "key": "LocalizationPaths",
+     "value": "%GAMEDIR%Content/Localization/Game"
+    }
+   ]
+  },
+  {
+   "name": "/Plugins/PerformanceMonitor/NoExit",
+   "entries": [
+    {
+     "lineno": 255,
+     "op": "",
+     "key": "PerformanceMonitorInterval",
+     "value": "2.5"
+    },
+    {
+     "lineno": 256,
+     "op": "+",
+     "key": "PerformanceMonitorTimers",
+     "value": "STAT_GPUParticleTickTime"
+    },
+    {
+     "lineno": 257,
+     "op": "+",
+     "key": "PerformanceMonitorTimers",
+     "value": "STAT_ParticleRenderingTime"
+    },
+    {
+     "lineno": 258,
+     "op": "",
+     "key": "PerformanceMonitorMap",
+     "value": ""
+    },
+    {
+     "lineno": 259,
+     "op": "",
+     "key": "PerformanceMonitorTimeout",
+     "value": "60"
+    }
+   ]
+  },
+  {
+   "name": "/Plugins/PerformanceMonitor/Exit",
+   "entries": [
+    {
+     "lineno": 262,
+     "op": "",
+     "key": "PerformanceMonitorInterval",
+     "value": "1.0"
+    },
+    {
+     "lineno": 263,
+     "op": "+",
+     "key": "PerformanceMonitorTimers",
+     "value": "STAT_GPUParticleTickTime"
+    },
+    {
+     "lineno": 264,
+     "op": "+",
+     "key": "PerformanceMonitorTimers",
+     "value": "STAT_ParticleRenderingTime"
+    },
+    {
+     "lineno": 265,
+     "op": "+",
+     "key": "PerformanceMonitorStatGroups",
+     "value": "Unit"
+    },
+    {
+     "lineno": 266,
+     "op": "+",
+     "key": "PerformanceMonitorStatGroups",
+     "value": "Particles"
+    },
+    {
+     "lineno": 267,
+     "op": "+",
+     "key": "PerformanceMonitorStatGroups",
+     "value": "Anim"
+    },
+    {
+     "lineno": 268,
+     "op": "+",
+     "key": "PerformanceMonitorStatGroups",
+     "value": "GpuParticles"
+    },
+    {
+     "lineno": 269,
+     "op": "",
+     "key": "PerformanceMonitorMap",
+     "value": ""
+    },
+    {
+     "lineno": 270,
+     "op": "",
+     "key": "PerformanceMonitorTimeout",
+     "value": "60"
+    },
+    {
+     "lineno": 271,
+     "op": "",
+     "key": "PerformanceMonitorExitOnFinish",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/SIGISPlugin.SIGISGameSettings",
+   "entries": [
+    {
+     "lineno": 274,
+     "op": "",
+     "key": "ItemDataTable",
+     "value": "/SIGISPlugin/ExampleBlueprints/SIGIS_ExampleItemData.SIGIS_ExampleItemData"
+    },
+    {
+     "lineno": 275,
+     "op": "",
+     "key": "InventoryGridSlotSize",
+     "value": "60.000000"
+    },
+    {
+     "lineno": 276,
+     "op": "",
+     "key": "ThumbNailSettings",
+     "value": "(bCaptureAlpha=True,ProjectionType=Perspective,CameraFOV=15.000000,OrthoWidthOffset=20.000000,CameraPivot=0.000000,CameraRotation=22.000000,CameraPositionOffset=(X=0.000000,Y=0.000000,Z=0.000000),CustomActorBoundsExtent=(X=0.000000,Y=0.000000,Z=0.000000),CustomActorBoundsOrigin=(X=0.000000,Y=0.000000,Z=0.000000),DirectionalLightRotation=(Pitch=90.000000,Yaw=90.000000,Roll=65.000000),DirectionalLightIntensity=0.000000,DirectionalLightColor=(R=1.000000,G=1.000000,B=1.000000,A=0.000000),SkyLightIntensity=0.750000,EnvironmentColor=(R=1.000000,G=1.000000,B=1.000000,A=0.000000),EnvironmentCubeMap=/Game/Raid_Source/PostProcess/GrayDarkTextureCube.GrayDarkTextureCube,EnvironmentRotation=0.000000,PostProcessingSettings=(bOverride_WhiteTemp=False,bOverride_WhiteTint=False,bOverride_ColorSaturation=False,bOverride_ColorContrast=False,bOverride_ColorGamma=False,bOverride_ColorGain=False,bOverride_ColorOffset=False,bOverride_ColorSaturationShadows=False,bOverride_ColorContrastShadows=False,bOverride_ColorGammaShadows=False,bOverride_ColorGainShadows=False,bOverride_ColorOffsetShadows=False,bOverride_ColorSaturationMidtones=False,bOverride_ColorContrastMidtones=False,bOverride_ColorGammaMidtones=False,bOverride_ColorGainMidtones=False,bOverride_ColorOffsetMidtones=False,bOverride_ColorSaturationHighlights=False,bOverride_ColorContrastHighlights=False,bOverride_ColorGammaHighlights=False,bOverride_ColorGainHighlights=False,bOverride_ColorOffsetHighlights=False,bOverride_ColorCorrectionShadowsMax=False,bOverride_ColorCorrectionHighlightsMin=False,bOverride_BlueCorrection=False,bOverride_ExpandGamut=False,bOverride_ToneCurveAmount=False,bOverride_FilmWhitePoint=False,bOverride_FilmSaturation=False,bOverride_FilmChannelMixerRed=False,bOverride_FilmChannelMixerGreen=False,bOverride_FilmChannelMixerBlue=False,bOverride_FilmContrast=False,bOverride_FilmDynamicRange=False,bOverride_FilmHealAmount=False,bOverride_FilmToeAmount=False,bOverride_FilmShadowTint=False,bOverride_FilmShadowTintBlend=False,bOverride_FilmShadowTintAmount=False,bOverride_FilmSlope=False,bOverride_FilmToe=False,bOverride_FilmShoulder=False,bOverride_FilmBlackClip=False,bOverride_FilmWhiteClip=False,bOverride_SceneColorTint=False,bOverride_SceneFringeIntensity=False,bOverride_ChromaticAberrationStartOffset=False,bOverride_AmbientCubemapTint=False,bOverride_AmbientCubemapIntensity=False,bOverride_BloomMethod=False,bOverride_BloomIntensity=False,bOverride_BloomThreshold=False,bOverride_Bloom1Tint=False,bOverride_Bloom1Size=False,bOverride_Bloom2Size=False,bOverride_Bloom2Tint=False,bOverride_Bloom3Tint=False,bOverride_Bloom3Size=False,bOverride_Bloom4Tint=False,bOverride_Bloom4Size=False,bOverride_Bloom5Tint=False,bOverride_Bloom5Size=False,bOverride_Bloom6Tint=False,bOverride_Bloom6Size=False,bOverride_BloomSizeScale=False,bOverride_BloomConvolutionTexture=False,bOverride_BloomConvolutionSize=False,bOverride_BloomConvolutionCenterUV=False,bOverride_BloomConvolutionPreFilterMin=False,bOverride_BloomConvolutionPreFilterMax=False,bOverride_BloomConvolutionPreFilterMult=False,bOverride_BloomConvolutionBufferScale=False,bOverride_BloomDirtMaskIntensity=False,bOverride_BloomDirtMaskTint=False,bOverride_BloomDirtMask=False,bOverride_CameraShutterSpeed=False,bOverride_CameraISO=False,bOverride_AutoExposureMethod=False,bOverride_AutoExposureLowPercent=False,bOverride_AutoExposureHighPercent=False,bOverride_AutoExposureMinBrightness=False,bOverride_AutoExposureMaxBrightness=False,bOverride_AutoExposureSpeedUp=False,bOverride_AutoExposureSpeedDown=False,bOverride_AutoExposureBias=False,bOverride_AutoExposureBiasCurve=False,bOverride_AutoExposureMeterMask=False,bOverride_AutoExposureApplyPhysicalCameraExposure=False,bOverride_HistogramLogMin=False,bOverride_HistogramLogMax=False,bOverride_LensFlareIntensity=False,bOverride_LensFlareTint=False,bOverride_LensFlareTints=False,bOverride_LensFlareBokehSize=False,bOverride_LensFlareBokehShape=False,bOverride_LensFlareThreshold=False,bOverride_VignetteIntensity=False,bOverride_GrainIntensity=False,bOverride_GrainJitter=False,bOverride_AmbientOcclusionIntensity=True,bOverride_AmbientOcclusionStaticFraction=False,bOverride_AmbientOcclusionRadius=False,bOverride_AmbientOcclusionFadeDistance=False,bOverride_AmbientOcclusionFadeRadius=False,bOverride_AmbientOcclusionRadiusInWS=False,bOverride_AmbientOcclusionPower=False,bOverride_AmbientOcclusionBias=False,bOverride_AmbientOcclusionQuality=False,bOverride_AmbientOcclusionMipBlend=False,bOverride_AmbientOcclusionMipScale=False,bOverride_AmbientOcclusionMipThreshold=False,bOverride_AmbientOcclusionTemporalBlendWeight=False,bOverride_RayTracingAO=False,bOverride_RayTracingAOSamplesPerPixel=False,bOverride_RayTracingAOIntensity=False,bOverride_RayTracingAORadius=False,bOverride_LPVIntensity=False,bOverride_LPVDirectionalOcclusionIntensity=False,bOverride_LPVDirectionalOcclusionRadius=False,bOverride_LPVDiffuseOcclusionExponent=False,bOverride_LPVSpecularOcclusionExponent=False,bOverride_LPVDiffuseOcclusionIntensity=False,bOverride_LPVSpecularOcclusionIntensity=False,bOverride_LPVSize=False,bOverride_LPVSecondaryOcclusionIntensity=False,bOverride_LPVSecondaryBounceIntensity=False,bOverride_LPVGeometryVolumeBias=False,bOverride_LPVVplInjectionBias=False,bOverride_LPVEmissiveInjectionIntensity=False,bOverride_LPVFadeRange=False,bOverride_LPVDirectionalOcclusionFadeRange=False,bOverride_IndirectLightingColor=False,bOverride_IndirectLightingIntensity=False,bOverride_ColorGradingIntensity=False,bOverride_ColorGradingLUT=False,bOverride_DepthOfFieldFocalDistance=False,bOverride_DepthOfFieldFstop=False,bOverride_DepthOfFieldMinFstop=False,bOverride_DepthOfFieldBladeCount=False,bOverride_DepthOfFieldSensorWidth=False,bOverride_DepthOfFieldDepthBlurRadius=False,bOverride_DepthOfFieldDepthBlurAmount=False,bOverride_DepthOfFieldFocalRegion=False,bOverride_DepthOfFieldNearTransitionRegion=False,bOverride_DepthOfFieldFarTransitionRegion=False,bOverride_DepthOfFieldScale=False,bOverride_DepthOfFieldNearBlurSize=False,bOverride_DepthOfFieldFarBlurSize=False,bOverride_MobileHQGaussian=False,bOverride_DepthOfFieldOcclusion=False,bOverride_DepthOfFieldSkyFocusDistance=False,bOverride_DepthOfFieldVignetteSize=False,bOverride_MotionBlurAmount=False,bOverride_MotionBlurMax=False,bOverride_MotionBlurTargetFPS=False,bOverride_MotionBlurPerObjectSize=False,bOverride_ScreenPercentage=False,bOverride_ScreenSpaceReflectionIntensity=False,bOverride_ScreenSpaceReflectionQuality=False,bOverride_ScreenSpaceReflectionMaxRoughness=False,bOverride_ScreenSpaceReflectionRoughnessScale=False,bOverride_ReflectionsType=False,bOverride_RayTracingReflectionsMaxRoughness=False,bOverride_RayTracingReflectionsMaxBounces=False,bOverride_RayTracingReflectionsSamplesPerPixel=False,bOverride_RayTracingReflectionsShadows=False,bOverride_RayTracingReflectionsTranslucency=False,bOverride_TranslucencyType=False,bOverride_RayTracingTranslucencyMaxRoughness=False,bOverride_RayTracingTranslucencyRefractionRays=False,bOverride_RayTracingTranslucencySamplesPerPixel=False,bOverride_RayTracingTranslucencyShadows=False,bOverride_RayTracingTranslucencyRefraction=False,bOverride_RayTracingGI=False,bOverride_RayTracingGIMaxBounces=False,bOverride_RayTracingGISamplesPerPixel=False,bOverride_PathTracingMaxBounces=False,bOverride_PathTracingSamplesPerPixel=False,bMobileHQGaussian=False,BloomMethod=BM_SOG,AutoExposureMethod=AEM_Histogram,WhiteTemp=6500.000000,WhiteTint=0.000000,ColorSaturation=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorContrast=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGamma=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGain=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorOffset=(X=0.000000,Y=0.000000,Z=0.000000,W=0.000000),ColorSaturationShadows=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorContrastShadows=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGammaShadows=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGainShadows=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorOffsetShadows=(X=0.000000,Y=0.000000,Z=0.000000,W=0.000000),ColorSaturationMidtones=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorContrastMidtones=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGammaMidtones=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGainMidtones=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorOffsetMidtones=(X=0.000000,Y=0.000000,Z=0.000000,W=0.000000),ColorSaturationHighlights=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorContrastHighlights=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGammaHighlights=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorGainHighlights=(X=1.000000,Y=1.000000,Z=1.000000,W=1.000000),ColorOffsetHighlights=(X=0.000000,Y=0.000000,Z=0.000000,W=0.000000),ColorCorrectionHighlightsMin=0.500000,ColorCorrectionShadowsMax=0.090000,BlueCorrection=0.600000,ExpandGamut=1.000000,ToneCurveAmount=1.000000,FilmSlope=0.880000,FilmToe=0.550000,FilmShoulder=0.260000,FilmBlackClip=0.000000,FilmWhiteClip=0.040000,FilmWhitePoint=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),FilmShadowTint=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),FilmShadowTintBlend=0.500000,FilmShadowTintAmount=0.000000,FilmSaturation=1.000000,FilmChannelMixerRed=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),FilmChannelMixerGreen=(R=0.000000,G=1.000000,B=0.000000,A=1.000000),FilmChannelMixerBlue=(R=0.000000,G=0.000000,B=1.000000,A=1.000000),FilmContrast=0.030000,FilmToeAmount=1.000000,FilmHealAmount=1.000000,FilmDynamicRange=4.000000,SceneColorTint=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),SceneFringeIntensity=0.000000,ChromaticAberrationStartOffset=0.000000,BloomIntensity=0.675000,BloomThreshold=-1.000000,BloomSizeScale=4.000000,Bloom1Size=0.300000,Bloom2Size=1.000000,Bloom3Size=2.000000,Bloom4Size=10.000000,Bloom5Size=30.000000,Bloom6Size=64.000000,Bloom1Tint=(R=0.346500,G=0.346500,B=0.346500,A=1.000000),Bloom2Tint=(R=0.138000,G=0.138000,B=0.138000,A=1.000000),Bloom3Tint=(R=0.117600,G=0.117600,B=0.117600,A=1.000000),Bloom4Tint=(R=0.066000,G=0.066000,B=0.066000,A=1.000000),Bloom5Tint=(R=0.066000,G=0.066000,B=0.066000,A=1.000000),Bloom6Tint=(R=0.061000,G=0.061000,B=0.061000,A=1.000000),BloomConvolutionSize=1.000000,BloomConvolutionTexture=None,BloomConvolutionCenterUV=(X=0.500000,Y=0.500000),BloomConvolutionPreFilterMin=7.000000,BloomConvolutionPreFilterMax=15000.000000,BloomConvolutionPreFilterMult=15.000000,BloomConvolutionBufferScale=0.133000,BloomDirtMask=None,BloomDirtMaskIntensity=0.000000,BloomDirtMaskTint=(R=0.500000,G=0.500000,B=0.500000,A=1.000000),AmbientCubemapTint=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),AmbientCubemapIntensity=1.000000,AmbientCubemap=None,CameraShutterSpeed=60.000000,CameraISO=100.000000,DepthOfFieldFstop=4.000000,DepthOfFieldMinFstop=1.200000,DepthOfFieldBladeCount=5,AutoExposureBias=0.000000,AutoExposureBiasBackup=0.000000,bOverride_AutoExposureBiasBackup=False,AutoExposureApplyPhysicalCameraExposure=True,AutoExposureBiasCurve=None,AutoExposureMeterMask=None,AutoExposureLowPercent=80.000000,AutoExposureHighPercent=98.300003,AutoExposureMinBrightness=0.030000,AutoExposureMaxBrightness=2.000000,AutoExposureSpeedUp=3.000000,AutoExposureSpeedDown=1.000000,HistogramLogMin=-8.000000,HistogramLogMax=4.000000,LensFlareIntensity=1.000000,LensFlareTint=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),LensFlareBokehSize=3.000000,LensFlareThreshold=8.000000,LensFlareBokehShape=None,LensFlareTints[0]=(R=1.000000,G=0.800000,B=0.400000,A=0.600000),LensFlareTints[1]=(R=1.000000,G=1.000000,B=0.600000,A=0.530000),LensFlareTints[2]=(R=0.800000,G=0.800000,B=1.000000,A=0.460000),LensFlareTints[3]=(R=0.500000,G=1.000000,B=0.400000,A=0.390000),LensFlareTints[4]=(R=0.500000,G=0.800000,B=1.000000,A=0.310000),LensFlareTints[5]=(R=0.900000,G=1.000000,B=0.800000,A=0.270000),LensFlareTints[6]=(R=1.000000,G=0.800000,B=0.400000,A=0.220000),LensFlareTints[7]=(R=0.900000,G=0.700000,B=0.700000,A=0.150000),VignetteIntensity=0.400000,GrainJitter=0.000000,GrainIntensity=0.000000,AmbientOcclusionIntensity=1.000000,AmbientOcclusionStaticFraction=1.000000,AmbientOcclusionRadius=200.000000,AmbientOcclusionRadiusInWS=False,AmbientOcclusionFadeDistance=8000.000000,AmbientOcclusionFadeRadius=5000.000000,AmbientOcclusionPower=2.000000,AmbientOcclusionBias=3.000000,AmbientOcclusionQuality=50.000000,AmbientOcclusionMipBlend=0.600000,AmbientOcclusionMipScale=1.700000,AmbientOcclusionMipThreshold=0.010000,AmbientOcclusionTemporalBlendWeight=0.100000,RayTracingAO=True,RayTracingAOSamplesPerPixel=1,RayTracingAOIntensity=1.000000,RayTracingAORadius=200.000000,IndirectLightingColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),IndirectLightingIntensity=1.000000,RayTracingGIType=Disabled,RayTracingGIMaxBounces=1,RayTracingGISamplesPerPixel=4,ColorGradingIntensity=1.000000,ColorGradingLUT=None,DepthOfFieldSensorWidth=24.576000,DepthOfFieldFocalDistance=0.000000,DepthOfFieldDepthBlurAmount=1.000000,DepthOfFieldDepthBlurRadius=0.000000,DepthOfFieldFocalRegion=0.000000,DepthOfFieldNearTransitionRegion=300.000000,DepthOfFieldFarTransitionRegion=500.000000,DepthOfFieldScale=0.000000,DepthOfFieldNearBlurSize=15.000000,DepthOfFieldFarBlurSize=15.000000,DepthOfFieldOcclusion=0.400000,DepthOfFieldSkyFocusDistance=0.000000,DepthOfFieldVignetteSize=200.000000,MotionBlurAmount=0.500000,MotionBlurMax=5.000000,MotionBlurTargetFPS=30,MotionBlurPerObjectSize=0.500000,LPVIntensity=1.000000,LPVVplInjectionBias=0.640000,LPVSize=5312.000000,LPVSecondaryOcclusionIntensity=0.000000,LPVSecondaryBounceIntensity=0.000000,LPVGeometryVolumeBias=0.384000,LPVEmissiveInjectionIntensity=1.000000,LPVDirectionalOcclusionIntensity=0.000000,LPVDirectionalOcclusionRadius=8.000000,LPVDiffuseOcclusionExponent=1.000000,LPVSpecularOcclusionExponent=7.000000,LPVDiffuseOcclusionIntensity=1.000000,LPVSpecularOcclusionIntensity=1.000000,ReflectionsType=RayTracing,ScreenSpaceReflectionIntensity=100.000000,ScreenSpaceReflectionQuality=50.000000,ScreenSpaceReflectionMaxRoughness=0.600000,RayTracingReflectionsMaxRoughness=0.600000,RayTracingReflectionsMaxBounces=1,RayTracingReflectionsSamplesPerPixel=1,RayTracingReflectionsShadows=Hard_shadows,RayTracingReflectionsTranslucency=False,TranslucencyType=Raster,RayTracingTranslucencyMaxRoughness=0.600000,RayTracingTranslucencyRefractionRays=3,RayTracingTranslucencySamplesPerPixel=1,RayTracingTranslucencyShadows=Hard_shadows,RayTracingTranslucencyRefraction=True,PathTracingMaxBounces=32,PathTracingSamplesPerPixel=16384,LPVFadeRange=0.000000,LPVDirectionalOcclusionFadeRange=0.000000,ScreenPercentage=100.000000,WeightedBlendables=(Array=)),ThumbnailSkySphere=None)"
+    },
+    {
+     "lineno": 277,
+     "op": "",
+     "key": "ThumbNailMultiplier",
+     "value": "1.000000"
+    }
+   ]
+  },
+  {
+   "name": "/Script/MoviePlayer.MoviePlayerSettings",
+   "entries": [
+    {
+     "lineno": 280,
+     "op": "",
+     "key": "bWaitForMoviesToComplete",
+     "value": "True"
+    },
+    {
+     "lineno": 281,
+     "op": "",
+     "key": "bMoviesAreSkippable",
+     "value": "False"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AsyncLoadingScreen.LoadingScreenSettings",
+   "entries": [
+    {
+     "lineno": 284,
+     "op": "",
+     "key": "StartupLoadingScreen",
+     "value": "(MinimumLoadingScreenDisplayTime=-1,bAutoCompleteWhenLoadingCompletes=False,bMoviesAreSkippable=True,bWaitForManualStop=False,bAllowInEarlyStartup=True,bAllowEngineTick=False,PlaybackType=MT_Normal,MoviePaths=(\"LoadingScreen\"),bShuffle=False,bSetDisplayMovieIndexManually=False,bShowWidgetOverlay=False,Layout=ALSL_Classic,Background=(Images=(/Game/LoadingScreens/Screen3.Screen3),ImageStretch=ScaleToFitX,Padding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),BackgroundColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000),bSetDisplayBackgroundManually=False),TipWidget=(TipText=,Appearance=(ColorAndOpacity=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),Font=(FontObject=Font'\"/Game/UI/Font/Sansation_Font.Sansation_Font\"',FontMaterial=None,OutlineSettings=(OutlineSize=0,bSeparateFillAlpha=False,bApplyOutlineToDropShadows=False,OutlineMaterial=None,OutlineColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000)),TypefaceFontName=\"Bold\",Size=20,LetterSpacing=0),ShadowOffset=(X=0.000000,Y=0.000000),ShadowColorAndOpacity=(R=0.000000,G=0.000000,B=0.000000,A=0.000000),Justification=Left),TipWrapAt=1000.000000,bSetDisplayTipTextManually=False),LoadingWidget=(LoadingIconType=LIT_CircularThrobber,LoadingWidgetType=LWT_Horizontal,TransformTranslation=(X=0.000000,Y=0.000000),TransformScale=(X=1.000000,Y=1.000000),TransformPivot=(X=0.500000,Y=0.500000),LoadingText=NSLOCTEXT(\"AsyncLoadingScreen\", \"Loading\", \"LOADING\"),bLoadingTextRightPosition=True,bLoadingTextTopPosition=True,Appearance=(ColorAndOpacity=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),Font=(FontObject=Font'\"/Game/UI/Font/Sansation_Font.Sansation_Font\"',FontMaterial=None,OutlineSettings=(OutlineSize=0,bSeparateFillAlpha=False,bApplyOutlineToDropShadows=False,OutlineMaterial=None,OutlineColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000)),TypefaceFontName=\"Bold\",Size=32,LetterSpacing=0),ShadowOffset=(X=0.000000,Y=0.000000),ShadowColorAndOpacity=(R=0.000000,G=0.000000,B=0.000000,A=0.000000),Justification=Left),ThrobberSettings=(NumberOfPieces=3,bAnimateHorizontally=True,bAnimateVertically=True,bAnimateOpacity=True,Image=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False)),CircularThrobberSettings=(NumberOfPieces=6,Period=0.750000,Radius=64.000000,Image=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False)),ImageSequenceSettings=(Images=,Scale=(X=1.000000,Y=1.000000),Interval=0.050000,bPlayReverse=False),TextAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),LoadingIconAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),Space=1.000000))"
+    },
+    {
+     "lineno": 285,
+     "op": "",
+     "key": "DefaultLoadingScreen",
+     "value": "(MinimumLoadingScreenDisplayTime=-1,bAutoCompleteWhenLoadingCompletes=True,bMoviesAreSkippable=False,bWaitForManualStop=False,bAllowInEarlyStartup=false,bAllowEngineTick=False,PlaybackType=MT_Normal,MoviePaths=(\"\"),bShuffle=False,bSetDisplayMovieIndexManually=False,bShowWidgetOverlay=True,Layout=ALSL_Classic,Background=(Images=(/Game/LoadingScreens/Screen3.Screen3),ImageStretch=ScaleToFitX,Padding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),BackgroundColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000),bSetDisplayBackgroundManually=False),TipWidget=(TipText=,Appearance=(ColorAndOpacity=(SpecifiedColor=(R=0.062500,G=0.062500,B=0.062500,A=1.000000),ColorUseRule=UseColor_Specified),Font=(FontObject=Font'\"/Game/UI/Font/Sansation_Font.Sansation_Font\"',FontMaterial=None,OutlineSettings=(OutlineSize=0,bSeparateFillAlpha=False,bApplyOutlineToDropShadows=False,OutlineMaterial=None,OutlineColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000)),TypefaceFontName=\"Regular\",Size=20,LetterSpacing=0),ShadowOffset=(X=0.000000,Y=0.000000),ShadowColorAndOpacity=(R=0.000000,G=0.000000,B=0.000000,A=0.000000),Justification=Left),TipWrapAt=1000.000000,bSetDisplayTipTextManually=False),LoadingWidget=(LoadingIconType=LIT_Throbber,LoadingWidgetType=LWT_Horizontal,TransformTranslation=(X=0.000000,Y=0.000000),TransformScale=(X=1.000000,Y=1.000000),TransformPivot=(X=0.500000,Y=0.500000),LoadingText=NSLOCTEXT(\"AsyncLoadingScreen\", \"Loading\", \"LOADING\"),bLoadingTextRightPosition=True,bLoadingTextTopPosition=True,Appearance=(ColorAndOpacity=(SpecifiedColor=(R=0.078125,G=0.078125,B=0.078125,A=1.000000),ColorUseRule=UseColor_Specified),Font=(FontObject=Font'\"/Game/UI/Font/Sansation_Font.Sansation_Font\"',FontMaterial=None,OutlineSettings=(OutlineSize=0,bSeparateFillAlpha=False,bApplyOutlineToDropShadows=False,OutlineMaterial=None,OutlineColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000)),TypefaceFontName=\"Bold\",Size=32,LetterSpacing=0),ShadowOffset=(X=0.000000,Y=0.000000),ShadowColorAndOpacity=(R=0.000000,G=0.000000,B=0.000000,A=0.000000),Justification=Left),ThrobberSettings=(NumberOfPieces=1,bAnimateHorizontally=True,bAnimateVertically=False,bAnimateOpacity=True,Image=(ImageSize=(X=64.000000,Y=64.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=0.343750,G=0.343750,B=0.343750,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=Texture2D'\"/Game/UI/Textures/LoadingIcon01.LoadingIcon01\"',ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False)),CircularThrobberSettings=(NumberOfPieces=6,Period=0.750000,Radius=64.000000,Image=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False)),ImageSequenceSettings=(Images=,Scale=(X=1.000000,Y=1.000000),Interval=0.050000,bPlayReverse=False),TextAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),LoadingIconAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),Space=1.000000))"
+    },
+    {
+     "lineno": 286,
+     "op": "",
+     "key": "Classic",
+     "value": "(bIsWidgetAtBottom=True,bIsLoadingWidgetAtLeft=True,Space=1.000000,TipAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),BorderHorizontalAlignment=HAlign_Fill,BorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),BorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False))"
+    },
+    {
+     "lineno": 287,
+     "op": "",
+     "key": "Center",
+     "value": "(bIsTipAtBottom=True,TipAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),BorderHorizontalAlignment=HAlign_Fill,BorderVerticalOffset=0.000000,BorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),BorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False))"
+    },
+    {
+     "lineno": 288,
+     "op": "",
+     "key": "Letterbox",
+     "value": "(bIsLoadingWidgetAtTop=True,TipAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),LoadingWidgetAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),TopBorderHorizontalAlignment=HAlign_Fill,BottomBorderHorizontalAlignment=HAlign_Fill,TopBorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),BottomBorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TopBorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False),BottomBorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False))"
+    },
+    {
+     "lineno": 289,
+     "op": "",
+     "key": "Sidebar",
+     "value": "(bIsWidgetAtRight=True,bIsLoadingWidgetAtTop=True,Space=1.000000,VerticalAlignment=VAlign_Center,LoadingWidgetAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),TipAlignment=(HorizontalAlignment=HAlign_Center,VerticalAlignment=VAlign_Center),BorderVerticalAlignment=VAlign_Fill,BorderHorizontalOffset=0.000000,BorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),BorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False))"
+    },
+    {
+     "lineno": 290,
+     "op": "",
+     "key": "DualSidebar",
+     "value": "(bIsLoadingWidgetAtRight=True,LeftVerticalAlignment=VAlign_Center,RightVerticalAlignment=VAlign_Center,LeftBorderVerticalAlignment=VAlign_Fill,RightBorderVerticalAlignment=VAlign_Fill,LeftBorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),RightBorderPadding=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),LeftBorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False),RightBorderBackground=(ImageSize=(X=32.000000,Y=32.000000),Margin=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),TintColor=(SpecifiedColor=(R=1.000000,G=1.000000,B=1.000000,A=1.000000),ColorUseRule=UseColor_Specified),ResourceObject=None,ResourceName=\"\",UVRegion=(Min=(X=0.000000,Y=0.000000),Max=(X=0.000000,Y=0.000000),bIsValid=0),DrawAs=Image,Tiling=NoTile,Mirroring=NoMirror,ImageType=NoImage,bIsDynamicallyLoaded=False))"
+    }
+   ]
+  },
+  {
+   "name": "/Script/RaidGame.GamepadCursorSettings",
+   "entries": [
+    {
+     "lineno": 293,
+     "op": "",
+     "key": "AnalogCursorAccelerationCurve",
+     "value": "(EditorCurveData=(Keys=((Time=0.000252,Value=-0.011991),(Time=1.000000,Value=1.000000)),DefaultValue=340282346638528859811704183484516925440.000000,PreInfinityExtrap=RCCE_Constant,PostInfinityExtrap=RCCE_Constant),ExternalCurve=None)"
+    },
+    {
+     "lineno": 294,
+     "op": "",
+     "key": "bAnalogCursorNoAcceleration",
+     "value": "False"
+    },
+    {
+     "lineno": 295,
+     "op": "",
+     "key": "MaxAnalogCursorSpeedWhenHovered",
+     "value": "325.000000"
+    },
+    {
+     "lineno": 296,
+     "op": "",
+     "key": "bUseEngineAnalogCursor",
+     "value": "False"
+    },
+    {
+     "lineno": 297,
+     "op": "",
+     "key": "AnalogCursorDeadZone",
+     "value": "0.100000"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.GameEngine",
+   "entries": [
+    {
+     "lineno": 300,
+     "op": "!",
+     "key": "NetDriverDefinitions",
+     "value": "ClearArray"
+    },
+    {
+     "lineno": 301,
+     "op": "+",
+     "key": "NetDriverDefinitions",
+     "value": "(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")"
+    },
+    {
+     "lineno": 302,
+     "op": "+",
+     "key": "NetDriverDefinitions",
+     "value": "(DefName=\"DemoNetDriver\",DriverClassName=\"/Script/Engine.DemoNetDriver\",DriverClassNameFallback=\"/Script/Engine.DemoNetDriver\")"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.AudioSettings",
+   "entries": [
+    {
+     "lineno": 306,
+     "op": "",
+     "key": "VoiPSoundClass",
+     "value": "/Game/Sounds/SC_VOIP_Mics.SC_VOIP_Mics"
+    }
+   ]
+  },
+  {
+   "name": "/Script/OnlineSubsystemUtils.IpNetDriver",
+   "entries": [
+    {
+     "lineno": 309,
+     "op": "",
+     "key": "NetConnectionClassName",
+     "value": "/Script/OnlineSubsystemUtils.IpConnection"
+    }
+   ]
+  },
+  {
+   "name": "/Script/PgosWeaver.PgosWeaverSettings",
+   "entries": [
+    {
+     "lineno": 312,
+     "op": "",
+     "key": "BadgeWithNumberUI",
+     "value": "/PgosOverlay/BlueprintUI/Elements/PgosOverlay_NotificationBadge.PgosOverlay_NotificationBadge_C"
+    },
+    {
+     "lineno": 313,
+     "op": "",
+     "key": "BadgeWithoutNumberUI",
+     "value": "/PgosOverlay/BlueprintUI/Elements/PgosOverlay_NotificationBadge.PgosOverlay_NotificationBadge_C"
+    },
+    {
+     "lineno": 314,
+     "op": "",
+     "key": "PageContentPlaceholderClassPath",
+     "value": "/PgosOverlay/BlueprintUI/PgosPagePlaceholderWidget_BP.PgosPagePlaceholderWidget_BP_C"
+    },
+    {
+     "lineno": 315,
+     "op": "",
+     "key": "IsPlayerNameChangeable",
+     "value": "False"
+    },
+    {
+     "lineno": 316,
+     "op": "",
+     "key": "bShowPlayerAvatarMenuEntry",
+     "value": "False"
+    },
+    {
+     "lineno": 317,
+     "op": "",
+     "key": "ActivePageColorStart",
+     "value": "(R=0.384356,G=0.395608,B=0.390000,A=0.700000)"
+    },
+    {
+     "lineno": 318,
+     "op": "",
+     "key": "ActivePageColor",
+     "value": "(R=0.384356,G=0.395608,B=0.390000,A=0.454902)"
+    },
+    {
+     "lineno": 319,
+     "op": "",
+     "key": "IsMailEnabled",
+     "value": "True"
+    },
+    {
+     "lineno": 320,
+     "op": "",
+     "key": "IsChatPopoutUtilityVisible",
+     "value": "True"
+    },
+    {
+     "lineno": 321,
+     "op": "",
+     "key": "IsVoiceSettingPanelVisible",
+     "value": "False"
+    },
+    {
+     "lineno": 322,
+     "op": "",
+     "key": "VoiceSettings",
+     "value": "(IsPushToTalk=False,MicVolume=100,SpeakerVolume=100,IsMicEnabled=False,IsSpeakerEnabled=False)"
+    },
+    {
+     "lineno": 323,
+     "op": "",
+     "key": "AnnouncementSettings",
+     "value": "(EnableDeletion=False,UseCustomAnnouncementView=False,CustomAnnouncementViewUI=None)"
+    }
+   ]
+  }
+ ]
+}

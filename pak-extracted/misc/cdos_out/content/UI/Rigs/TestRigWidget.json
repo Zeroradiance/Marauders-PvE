@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/Rigs/TestRigWidget.uasset","cdos":[{"name":"Default__TestRigWidget_C","class":"TestRigWidget_C","index":6,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

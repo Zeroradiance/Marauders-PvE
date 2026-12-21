@@ -1,0 +1,40 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1129 (file=1129)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 22
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1005
+  import_count        = 4
+  import_offset       = 893
+  tail_offset         = 73
+== names (22) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/Crews/S_MatchTypeInfos
+  [  3] BoolProperty
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] DescText_15_0D314AFE465D550B6A38398D07621E87
+  [  7] Guid
+  [  8] HasACooldownTimer_20_3604C85F4176E90C658038B5EBBB0408
+  [  9] Image_10_A6F156DD464D43643FA940BAEF946C1C
+  [ 10] IntProperty
+  [ 11] MaxMembers_18_884672B745784DD6000D6885E94D60F6
+  [ 12] Name_8_49E98337420F5D1206EF10B830F2EEC1
+  [ 13] None
+  [ 14] ObjectProperty
+  [ 15] Package
+  [ 16] S_MatchTypeInfos
+  [ 17] StrProperty
+  [ 18] StructProperty
+  [ 19] TeamSize_12_4B69223341139CB96A00C3A1444CB638
+  [ 20] Texture2D
+  [ 21] UserDefinedStruct

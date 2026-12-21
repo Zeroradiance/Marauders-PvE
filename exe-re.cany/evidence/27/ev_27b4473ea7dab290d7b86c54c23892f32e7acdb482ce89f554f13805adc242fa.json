@@ -1,0 +1,100 @@
+{
+  "id": "ev_27b4473ea7dab290d7b86c54c23892f32e7acdb482ce89f554f13805adc242fa",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "AwsN_Nak"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1440d3e28",
+        "references": [
+          {
+            "from": "0x1440cd858",
+            "function": null
+          },
+          {
+            "from": "0x1440d7150",
+            "function": null
+          },
+          {
+            "from": "0x1454d37f0",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsN_NakRPC"
+      },
+      {
+        "address": "0x1440d3e38",
+        "references": [
+          {
+            "from": "0x1440cd868",
+            "function": null
+          },
+          {
+            "from": "0x1440d7160",
+            "function": null
+          },
+          {
+            "from": "0x1454d3840",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsN_NakStartMM"
+      },
+      {
+        "address": "0x1440d3e48",
+        "references": [
+          {
+            "from": "0x1440cd878",
+            "function": null
+          },
+          {
+            "from": "0x1440d7170",
+            "function": null
+          },
+          {
+            "from": "0x1454d3890",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsN_NakStartSoloMM"
+      }
+    ],
+    "total": 3
+  },
+  "summary": "3 strings match \"AwsN_Nak\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [],
+  "links": []
+}

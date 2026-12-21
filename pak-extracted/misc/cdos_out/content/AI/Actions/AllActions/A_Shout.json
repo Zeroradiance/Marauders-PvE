@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Shout.uasset","cdos":[{"name":"Default__A_Shout_C","class":"A_Shout_C","index":6,"outer":0,"size":377,"complete":true,"consumed":377,"properties":[["UberGraphFrame",null],["Voice Line",["FuckOff","Attack","CoverMe"]],["name","Shout"],["MaxSecondsForAction",0.5],["OrderPriority",0],["effects",null]]}]}

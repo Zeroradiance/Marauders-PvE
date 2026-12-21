@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/SecurityCameras/UA_Camera01.uasset","cdos":[{"name":"Default__UA_Camera01_C","class":"UA_Camera01_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["DestroyedMeshToSwitchTo",-29],["ExplodeVFXtoUse",-19],["WorldMesh",9],["RootComponent",5]]}]}

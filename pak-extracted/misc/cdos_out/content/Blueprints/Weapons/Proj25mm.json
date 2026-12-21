@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/Proj25mm.uasset","cdos":[{"name":"Default__Proj25mm_C","class":"Proj25mm_C","index":5,"outer":0,"size":280,"complete":true,"consumed":280,"properties":[["UberGraphFrame",null],["HitDamage",20],["MovementComp",10],["ParticleComp",9],["ExplosionTemplate",-4],["CollisionComp",16],["RemoteRole",139],["RootComponent",16]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/ProjTorpedo.uasset","cdos":[{"name":"Default__ProjTorpedo_C","class":"ProjTorpedo_C","index":8,"outer":0,"size":280,"complete":true,"consumed":280,"properties":[["UberGraphFrame",null],["HitDamage",300],["MovementComp",14],["ParticleComp",13],["ExplosionTemplate",-3],["CollisionComp",20],["RemoteRole",171],["RootComponent",20]]}]}

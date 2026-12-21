@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Attachments/TestAttachment_Muzzle.uasset","cdos":[{"name":"Default__TestAttachment_Muzzle_C","class":"TestAttachment_Muzzle_C","index":1,"outer":0,"size":121,"complete":true,"consumed":121,"properties":[["Root",3],["AttachmentMesh",7],["bReplicateMovement",true],["RootComponent",3]]}]}

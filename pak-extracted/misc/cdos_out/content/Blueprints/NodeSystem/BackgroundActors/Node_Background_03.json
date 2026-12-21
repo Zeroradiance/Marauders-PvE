@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/BackgroundActors/Node_Background_03.uasset","cdos":[{"name":"Default__Node_Background_03_C","class":"Node_Background_03_C","index":3,"outer":0,"size":177,"complete":true,"consumed":177,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["NetUpdateFrequency",1]]}]}

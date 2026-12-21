@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Pawns/BPResetFindCover.uasset","cdos":[{"name":"Default__BPResetFindCover_C","class":"BPResetFindCover_C","index":3,"outer":0,"size":281,"complete":true,"consumed":281,"properties":[["UberGraphFrame",null],["InCoverBB",{"AllowedTypes":null,"SelectedKeyName":"None","SelectedKeyType":0,"SelectedKeyID":255,"bNoneIsAllowedValue":false}]]}]}

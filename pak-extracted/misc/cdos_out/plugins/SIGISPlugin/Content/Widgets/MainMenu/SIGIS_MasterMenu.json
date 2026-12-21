@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/SIGIS_MasterMenu.uasset","cdos":[{"name":"Default__SIGIS_MasterMenu_C","class":"SIGIS_MasterMenu_C","index":14,"outer":0,"size":132,"complete":true,"consumed":132,"properties":[["UberGraphFrame",null],["bHasScriptImplementedPaint",false],["Visibility","ESlateVisibility::Collapsed"]]}]}

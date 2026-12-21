@@ -1,0 +1,252 @@
+{
+ "format": "count_prefixed",
+ "source_file": "pak-test/unpacked/Engine/Plugins/Online/OnlineSubsystemUtils/Content/Localization/OnlineSubsystemUtils/en/OnlineSubsystemUtils.locres",
+ "file_size": 1391,
+ "header": {
+  "hex": "0e147475674a03fc4a15909dc3377f1b01070300000000000003000000180000004550617274795265736572766174696f6e",
+  "u32": [
+   "0x7574140e",
+   "0xfc034a67",
+   "0x9d90154a",
+   "0x1b7f37c3",
+   "0x30701",
+   "0x0",
+   "0x300",
+   "0x1800",
+   "0x61504500",
+   "0x52797472",
+   "0x72657365",
+   "0x69746176"
+  ]
+ },
+ "key_table": {
+  "start": 29,
+  "end": 775,
+  "record_count": 20,
+  "translatable": 20,
+  "namespace_headers": 3,
+  "guid_keys": 0,
+  "bare_keys": 20
+ },
+ "value_table": {
+  "start": 779,
+  "end": 1391,
+  "value_count": 20,
+  "encoding_counts": {
+   "ansi": 20,
+   "utf16": 0
+  },
+  "flag_counts": {}
+ },
+ "validation": {
+  "eof_reached": true,
+  "all_translatable_vidx_in_range": true,
+  "translatable_covers_all_values": true,
+  "distinct_value_idx": 20
+ },
+ "entries": [
+  {
+   "key": "Accepted",
+   "section": "EPartyReservationResult",
+   "value_idx": 0,
+   "value": "Accepted",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "InvalidReservation",
+   "section": "EPartyReservationResult",
+   "value_idx": 1,
+   "value": "Bad reservation request",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "DuplicateReservation",
+   "section": "EPartyReservationResult",
+   "value_idx": 2,
+   "value": "Duplicate reservation detected",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "FullGame",
+   "section": "EPartyReservationResult",
+   "value_idx": 3,
+   "value": "Game full",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "ReservationNotFound",
+   "section": "EPartyReservationResult",
+   "value_idx": 4,
+   "value": "No Reservation",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "NoResponse",
+   "section": "EPartyReservationResult",
+   "value_idx": 5,
+   "value": "No response",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "DeniedResponse",
+   "section": "EPartyReservationResult",
+   "value_idx": 6,
+   "value": "Not accepting connections",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "ContainsExistingPlayers",
+   "section": "EPartyReservationResult",
+   "value_idx": 7,
+   "value": "Party members already in session",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BannedResponse",
+   "section": "EPartyReservationResult",
+   "value_idx": 8,
+   "value": "Player Banned",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "GeneralError",
+   "section": "EPartyReservationResult",
+   "value_idx": 9,
+   "value": "Unknown Error",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "FlushLeaderboards",
+   "section": "K2Node",
+   "value_idx": 10,
+   "value": "Flush Leaderboards",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "K2Node_LeaderboardFlush_Tooltip",
+   "section": "K2Node",
+   "value_idx": 11,
+   "value": "Flushes leaderboards for a session",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "LeaderboardFlushCategory",
+   "section": "K2Node",
+   "value_idx": 12,
+   "value": "Online|Leaderboard",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "GenericBeaconConnectionFailed",
+   "section": "NetworkErrors",
+   "value_idx": 13,
+   "value": "Beacon Connection Failed.",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnFailureError",
+   "section": "NetworkErrors",
+   "value_idx": 14,
+   "value": "Join failure, Couldn't spawn beacon.",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnClientWorldPackageNameError",
+   "section": "NetworkErrors",
+   "value_idx": 15,
+   "value": "Join failure, existing ClientWorldPackageName.",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnExistingActorError",
+   "section": "NetworkErrors",
+   "value_idx": 16,
+   "value": "Join failure, existing beacon actor.",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnNetGUIDAckError2",
+   "section": "NetworkErrors",
+   "value_idx": 17,
+   "value": "Join failure, no actor at NetGUIDAck.",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnNetGUIDAckError1",
+   "section": "NetworkErrors",
+   "value_idx": 18,
+   "value": "Join failure, no host object at NetGUIDAck.",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "BeaconSpawnUnexpectedError",
+   "section": "NetworkErrors",
+   "value_idx": 19,
+   "value": "Join failure, unexpected control message.",
+   "enc": "ansi",
+   "flag": null
+  }
+ ],
+ "sections": [
+  {
+   "name": "EPartyReservationResult",
+   "count": 10,
+   "keys": [
+    "Accepted",
+    "InvalidReservation",
+    "DuplicateReservation",
+    "FullGame",
+    "ReservationNotFound",
+    "NoResponse",
+    "DeniedResponse",
+    "ContainsExistingPlayers",
+    "BannedResponse",
+    "GeneralError"
+   ]
+  },
+  {
+   "name": "K2Node",
+   "count": 3,
+   "keys": [
+    "FlushLeaderboards",
+    "K2Node_LeaderboardFlush_Tooltip",
+    "LeaderboardFlushCategory"
+   ]
+  },
+  {
+   "name": "NetworkErrors",
+   "count": 7,
+   "keys": [
+    "GenericBeaconConnectionFailed",
+    "BeaconSpawnFailureError",
+    "BeaconSpawnClientWorldPackageNameError",
+    "BeaconSpawnExistingActorError",
+    "BeaconSpawnNetGUIDAckError2",
+    "BeaconSpawnNetGUIDAckError1",
+    "BeaconSpawnUnexpectedError"
+   ]
+  }
+ ],
+ "namespace_headers": [],
+ "domain": "OnlineSubsystemUtils",
+ "culture": "en"
+}

@@ -1,0 +1,7 @@
+[package]
+name = "ghidra-cache-persist"
+version = "0.1.0"
+edition = "2021"
+description = "Persist the Marauders exe's Ghidra deep-analysis project from tmpfs to disk (project-scoped symlink)"
+
+[dependencies]

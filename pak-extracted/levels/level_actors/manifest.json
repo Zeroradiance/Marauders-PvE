@@ -1,0 +1,260 @@
+{
+ "needles": [
+  "playerstart",
+  "spawn",
+  "worldsettings",
+  "gamemode",
+  "gamestate",
+  "volume",
+  "trigger",
+  "nav",
+  "loot",
+  "item",
+  "pickup",
+  "door",
+  "interactable",
+  "mission",
+  "objective",
+  "extract",
+  "elevator",
+  "keycard",
+  "container",
+  "ainode",
+  "ai_",
+  "cover",
+  "bp_",
+  "raider",
+  "default__",
+  "recast",
+  "contract",
+  "vendor",
+  "node",
+  "hatch",
+  "gate",
+  "evac"
+ ],
+ "maps": {
+  "Arena_Deathmatch": {
+   "exports_total": 5790,
+   "matched": 179,
+   "with_transform": 145,
+   "file": "Arena_Deathmatch.actors.json"
+  },
+  "Arena_Deathmatch_PlanetKiller": {
+   "exports_total": 5569,
+   "matched": 121,
+   "with_transform": 109,
+   "file": "Arena_Deathmatch_PlanetKiller.actors.json"
+  },
+  "Asteriod_Mine_01": {
+   "exports_total": 38128,
+   "matched": 1477,
+   "with_transform": 754,
+   "file": "Asteriod_Mine_01.actors.json"
+  },
+  "Asteriod_Mine_Large_01": {
+   "exports_total": 65784,
+   "matched": 1906,
+   "with_transform": 1128,
+   "file": "Asteriod_Mine_Large_01.actors.json"
+  },
+  "Capital_Frigate_01_Ai_Interior": {
+   "exports_total": 10128,
+   "matched": 251,
+   "with_transform": 164,
+   "file": "Capital_Frigate_01_Ai_Interior.actors.json"
+  },
+  "Capital_Frigate_01_Interior": {
+   "exports_total": 9922,
+   "matched": 180,
+   "with_transform": 121,
+   "file": "Capital_Frigate_01_Interior.actors.json"
+  },
+  "Colony_Cruiser_01": {
+   "exports_total": 50532,
+   "matched": 3001,
+   "with_transform": 2570,
+   "file": "Colony_Cruiser_01.actors.json"
+  },
+  "EmptyServerLoad": {
+   "exports_total": 5,
+   "matched": 2,
+   "with_transform": 0,
+   "file": "EmptyServerLoad.actors.json"
+  },
+  "Fast_Frigate_01_Ai_Interior": {
+   "exports_total": 10706,
+   "matched": 215,
+   "with_transform": 169,
+   "file": "Fast_Frigate_01_Ai_Interior.actors.json"
+  },
+  "Fortress_01": {
+   "exports_total": 41462,
+   "matched": 925,
+   "with_transform": 765,
+   "file": "Fortress_01.actors.json"
+  },
+  "Guild_Base_Alpha_01": {
+   "exports_total": 9052,
+   "matched": 1187,
+   "with_transform": 945,
+   "file": "Guild_Base_Alpha_01.actors.json"
+  },
+  "Light_Ship_Dock_A": {
+   "exports_total": 8,
+   "matched": 3,
+   "with_transform": 0,
+   "file": "Light_Ship_Dock_A.actors.json"
+  },
+  "MainMenu": {
+   "exports_total": 9231,
+   "matched": 280,
+   "with_transform": 194,
+   "file": "MainMenu.actors.json"
+  },
+  "MerchantShip_01": {
+   "exports_total": 34544,
+   "matched": 1421,
+   "with_transform": 933,
+   "file": "MerchantShip_01.actors.json"
+  },
+  "Merchant_Frigate_01_Interior": {
+   "exports_total": 9817,
+   "matched": 130,
+   "with_transform": 87,
+   "file": "Merchant_Frigate_01_Interior.actors.json"
+  },
+  "Mini_Mine_01": {
+   "exports_total": 57845,
+   "matched": 2223,
+   "with_transform": 1567,
+   "file": "Mini_Mine_01.actors.json"
+  },
+  "MoonBase_01": {
+   "exports_total": 48469,
+   "matched": 4691,
+   "with_transform": 3443,
+   "file": "MoonBase_01.actors.json"
+  },
+  "Navy_Outpost_01": {
+   "exports_total": 59865,
+   "matched": 11045,
+   "with_transform": 10479,
+   "file": "Navy_Outpost_01.actors.json"
+  },
+  "Penal_Colony_01": {
+   "exports_total": 42297,
+   "matched": 2494,
+   "with_transform": 1384,
+   "file": "Penal_Colony_01.actors.json"
+  },
+  "Planet_Killer_01": {
+   "exports_total": 68877,
+   "matched": 2096,
+   "with_transform": 1614,
+   "file": "Planet_Killer_01.actors.json"
+  },
+  "Rebel_Base_01": {
+   "exports_total": 54923,
+   "matched": 1530,
+   "with_transform": 1235,
+   "file": "Rebel_Base_01.actors.json"
+  },
+  "Scout_Frigate_01_Ai_Interior": {
+   "exports_total": 11936,
+   "matched": 255,
+   "with_transform": 201,
+   "file": "Scout_Frigate_01_Ai_Interior.actors.json"
+  },
+  "Scout_Frigate_01_Interior": {
+   "exports_total": 11899,
+   "matched": 240,
+   "with_transform": 189,
+   "file": "Scout_Frigate_01_Interior.actors.json"
+  },
+  "ServerInital": {
+   "exports_total": 119,
+   "matched": 36,
+   "with_transform": 32,
+   "file": "ServerInital.actors.json"
+  },
+  "ShipBlockOut": {
+   "exports_total": 10670,
+   "matched": 199,
+   "with_transform": 159,
+   "file": "ShipBlockOut.actors.json"
+  },
+  "Space_Alpha": {
+   "exports_total": 3401,
+   "matched": 394,
+   "with_transform": 233,
+   "file": "Space_Alpha.actors.json"
+  },
+  "Space_Beta": {
+   "exports_total": 2783,
+   "matched": 360,
+   "with_transform": 202,
+   "file": "Space_Beta.actors.json"
+  },
+  "Space_Charlie": {
+   "exports_total": 3870,
+   "matched": 416,
+   "with_transform": 270,
+   "file": "Space_Charlie.actors.json"
+  },
+  "Space_Delta": {
+   "exports_total": 4488,
+   "matched": 401,
+   "with_transform": 240,
+   "file": "Space_Delta.actors.json"
+  },
+  "Space_Raider_01": {
+   "exports_total": 132,
+   "matched": 42,
+   "with_transform": 34,
+   "file": "Space_Raider_01.actors.json"
+  },
+  "Space_Raider_02": {
+   "exports_total": 1667,
+   "matched": 44,
+   "with_transform": 36,
+   "file": "Space_Raider_02.actors.json"
+  },
+  "Space_Solo_01": {
+   "exports_total": 4805,
+   "matched": 369,
+   "with_transform": 226,
+   "file": "Space_Solo_01.actors.json"
+  },
+  "Space_Solo_02": {
+   "exports_total": 3517,
+   "matched": 398,
+   "with_transform": 237,
+   "file": "Space_Solo_02.actors.json"
+  },
+  "Spaceport_01": {
+   "exports_total": 29831,
+   "matched": 1596,
+   "with_transform": 978,
+   "file": "Spaceport_01.actors.json"
+  },
+  "Starter_Frigate_01_Interior": {
+   "exports_total": 11902,
+   "matched": 243,
+   "with_transform": 189,
+   "file": "Starter_Frigate_01_Interior.actors.json"
+  },
+  "Strike_Frigate_01_Ai_Interior": {
+   "exports_total": 8566,
+   "matched": 512,
+   "with_transform": 488,
+   "file": "Strike_Frigate_01_Ai_Interior.actors.json"
+  },
+  "Strike_Frigate_01_Interior": {
+   "exports_total": 8522,
+   "matched": 498,
+   "with_transform": 478,
+   "file": "Strike_Frigate_01_Interior.actors.json"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+file:            level_payloads/Fast_Frigate_01_Ai_Interior.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Ships/Fast_Frigate_01_Ai_Interior.umap
+uexp_len:        8708502
+payload_len:     8708498  size_sum=8708498
+exports:         10706
+complete:        1  partial: 10705
+property bytes:  consumed=6399817 / size=8708498 (73.5%)
+transforms:      RelativeLocation=5248, RelativeRotation=5002, RelativeScale3D=4085
+
+top 25 classes:
+     5067  StaticMeshComponent
+     5031  StaticMeshActor
+       78  PointLightComponent
+       75  PointLight
+       63  SceneComponent
+       46  ParticleSystemComponent
+       40  BillboardComponent
+       36  SplineMeshComponent
+       28  BodySetup
+       28  DecalActor
+       28  DecalComponent
+       26  SpotLightComponent
+       20  ShipInside_DamageExplosion_C
+       20  SpotLight
+       11  AudioComponent
+       10  ShipInside_DamageDebrisFall_C
+        8  Emitter
+        8  SplineComponent
+        6  AmbientSound
+        6  ShipInside_DamageSteam_C
+        6  spline_pipebig_plastic_black_C
+        5  CapsuleComponent
+        5  Model
+        4  AINodeStart_C
+        4  BrushComponent
+
+server-relevant keyword hits (class+name):
+       57  Door
+       33  Container
+        4  Volume
+        4  Pickup
+        4  Loot
+        3  Nav
+        2  Extract
+        1  Spawn
+        1  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+    10134  Mesh
+    10098  StaticMesh
+      300  Light
+       56  Decal
+       40  Billboard
+        2  PostProcess
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': -2031.88720703125, 'Y': 85985.625, 'Z': -965.2633056640625}
+  AudioComponent0  [AudioComponent]  loc={'X': -2020.337158203125, 'Y': 90276.7734375, 'Z': -782.2393798828125}
+  AudioComponent0  [AudioComponent]  loc={'X': -6741.44580078125, 'Y': 89665.2890625, 'Z': -1028.054443359375}
+  AudioComponent0  [AudioComponent]  loc={'X': -6711.64892578125, 'Y': 86489.0390625, 'Z': -1046.580078125}
+  AudioComponent0  [AudioComponent]  loc={'X': -1858.8106689453125, 'Y': 88264.6875, 'Z': -1079.72412109375}

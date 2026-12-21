@@ -1,0 +1,35 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 960 (file=960)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 17
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 840
+  import_count        = 3
+  import_offset       = 756
+  tail_offset         = 73
+== names (17) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Structs/FNavItemCustomAction
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] FNavItemCustomAction
+  [  6] Guid
+  [  7] None
+  [  8] OnDown_14_95B155D642DDC56C4E1726B2CCECF98F
+  [  9] OnEnter_17_59504D61409CB936D41C32B14F57D83B
+  [ 10] OnLeft_16_BD46AE704A395659053DF080CDD23545
+  [ 11] OnRight_15_70316DE74755558EF0B282AB83F5F2D9
+  [ 12] OnUp_13_BD42F57C416E1C133A6CC1BC6F0A8335
+  [ 13] Package
+  [ 14] StrProperty
+  [ 15] StructProperty
+  [ 16] UserDefinedStruct

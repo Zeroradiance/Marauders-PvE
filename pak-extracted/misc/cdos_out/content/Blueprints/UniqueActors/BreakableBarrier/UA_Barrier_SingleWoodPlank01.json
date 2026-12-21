@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/BreakableBarrier/UA_Barrier_SingleWoodPlank01.uasset","cdos":[{"name":"Default__UA_Barrier_SingleWoodPlank01_C","class":"UA_Barrier_SingleWoodPlank01_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["BrokenMeshToUse",0],["Health",35],["WorldMesh",10],["RootComponent",6]]}]}

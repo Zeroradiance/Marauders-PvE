@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/SmokeBomb.uasset","cdos":[{"name":"Default__SmokeBomb_C","class":"SmokeBomb_C","index":7,"outer":0,"size":232,"complete":true,"consumed":232,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["bCanBeDamaged",false],["InitialLifeSpan",35],["NetUpdateFrequency",22]]}]}

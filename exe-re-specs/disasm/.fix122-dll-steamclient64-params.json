@@ -1,0 +1,12 @@
+{
+  "queries": [
+    "0x38366060",
+    "0x38675280"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/steamclient64.dll/stage128-12.2-recovery.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/steamclient64.dll/decomp-recovery-12.2.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 7200,
+  "process_timeout_secs": 7200,
+  "payload_mb": 1024
+}

@@ -1,0 +1,369 @@
+2026-12-20 16:38:05 INFO  (LoggingInitialization) Using log config file: jar:file:/home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-12-20 16:38:05 INFO  (LoggingInitialization) Using log file: /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/eossdk-12.3-dev-retry.log  
+2026-12-20 16:38:05 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-12-20 16:38:05 INFO  (Preferences) Loading user preferences: /home/zeroradiance/.config/ghidra/ghidra_12.3_DEV/preferences  
+2026-12-20 16:38:05 INFO  (ClassSearcher) Searching for classes...  
+2026-12-20 16:38:06 INFO  (ClassSearcher) Class search complete (903 ms)  
+2026-12-20 16:38:06 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-12-20 16:38:06 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-12-20 16:38:06 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-12-20 16:38:06 INFO  (UnixSystemTrustKeyStoreUtil) Loaded 113 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt  
+2026-12-20 16:38:06 INFO  (DefaultTrustManagerFactory) Loaded 113 trusted CA certificates from the OS trust store.  
+2026-12-20 16:38:06 INFO  (DefaultTrustManagerFactory) Loaded 113 trusted CA certificates from the Java default trust store.  
+2026-12-20 16:38:06 INFO  (AnalyzeHeadless) Headless startup complete (1784 ms)  
+2026-12-20 16:38:06 INFO  (ClassSearcher) Class searcher loaded 62 extension points (20 false positives)  
+2026-12-20 16:38:06 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/JVM/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/DATA/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/BSim/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Swift/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/PDB/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/PIC/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/8051/ghidra_scripts  
+2026-12-20 16:38:06 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-12-20 16:38:06 INFO  (HeadlessAnalyzer) Creating project: /home/zeroradiance/Projects/marauders/ghidra-12.3-eossdk/eossdk-project  
+2026-12-20 16:38:06 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
+2026-12-20 16:38:06 DEBUG (DefaultProjectManager) 	no recent project directories found  
+2026-12-20 16:38:06 WARN  (GhidraToolTemplate) Tool supported content class not found: ghidra.program.model.listing.DataTypeArchive  
+2026-12-20 16:38:06 WARN  (GhidraToolTemplate) Tool supported content class not found: ghidra.program.model.listing.DataTypeArchive  
+2026-12-20 16:38:06 WARN  (GhidraToolTemplate) Tool supported content class not found: ghidra.program.model.listing.DataTypeArchive  
+2026-12-20 16:38:06 ERROR (HeadlessAnalyzer) Abort due to error: Directory not found: /home/zeroradiance/Projects/marauders/ghidra-12.3-eossdk  
+2026-12-20 16:38:25 INFO  (LoggingInitialization) Using log config file: jar:file:/home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-12-20 16:38:25 INFO  (LoggingInitialization) Using log file: /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/eossdk-12.3-dev-retry.log  
+2026-12-20 16:38:25 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-12-20 16:38:25 INFO  (Preferences) Loading user preferences: /home/zeroradiance/.config/ghidra/ghidra_12.3_DEV/preferences  
+2026-12-20 16:38:25 INFO  (ClassSearcher) Searching for classes...  
+2026-12-20 16:38:26 INFO  (ClassSearcher) Class search complete (1016 ms)  
+2026-12-20 16:38:26 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-12-20 16:38:26 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-12-20 16:38:26 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-12-20 16:38:26 INFO  (UnixSystemTrustKeyStoreUtil) Loaded 113 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt  
+2026-12-20 16:38:26 INFO  (DefaultTrustManagerFactory) Loaded 113 trusted CA certificates from the OS trust store.  
+2026-12-20 16:38:27 INFO  (DefaultTrustManagerFactory) Loaded 113 trusted CA certificates from the Java default trust store.  
+2026-12-20 16:38:27 INFO  (AnalyzeHeadless) Headless startup complete (1843 ms)  
+2026-12-20 16:38:27 INFO  (ClassSearcher) Class searcher loaded 62 extension points (20 false positives)  
+2026-12-20 16:38:27 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/JVM/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/DATA/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/BSim/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Swift/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/PDB/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/PIC/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/8051/ghidra_scripts  
+2026-12-20 16:38:27 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-12-20 16:38:27 INFO  (HeadlessAnalyzer) Creating project: /home/zeroradiance/Projects/marauders/ghidra-12.3-eossdk/eossdk-project  
+2026-12-20 16:38:27 INFO  (DefaultProject) Creating project: /home/zeroradiance/Projects/marauders/ghidra-12.3-eossdk/eossdk-project  
+2026-12-20 16:38:27 INFO  (HeadlessAnalyzer) REPORT: Processing input files:   
+2026-12-20 16:38:27 INFO  (HeadlessAnalyzer)      project: /home/zeroradiance/Projects/marauders/ghidra-12.3-eossdk/eossdk-project  
+2026-12-20 16:38:27 INFO  (HeadlessAnalyzer) IMPORTING: file:///home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin/EOSSDK-Win64-Shipping.dll  
+2026-12-20 16:38:28 DEBUG (SleighLanguage) Initialize Language 335ms (135ms in lock): /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/x86/data/languages/x86-64.slaspec -> /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Processors/x86/data/languages/x86-64.sla  
+2026-12-20 16:38:28 INFO  (ProgramLoader) Using Loader: Portable Executable (PE)  
+2026-12-20 16:38:28 INFO  (ProgramLoader) Using Language/Compiler: x86:LE:64:default:windows  
+2026-12-20 16:38:28 INFO  (ProgramLoader) Using Library Search Path: [., /bin, /lib, /lib64, /lib/x86_64-linux-gnu, /lib/aarch64-linux-gnu, /usr/bin, /usr/lib, /usr/X11R6/bin, /usr/X11R6/lib, /usr/java/packages/lib, /usr/lib64]  
+2026-12-20 16:38:28 INFO  (TLSDirectory) TLS callbacks at 180f22f50  
+2026-12-20 16:38:36 INFO  (ProgramLoader) Additional info:
+Loading file:///home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin/EOSSDK-Win64-Shipping.dll?MD5=83f1aaa98548bb516ebc2ea978215725...
+------------------------------------------------
+
+Searching 7 paths for library ADVAPI32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-CONIO-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-CONVERT-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-ENVIRONMENT-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-FILESYSTEM-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-HEAP-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-MATH-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-RUNTIME-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-STDIO-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-STRING-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-TIME-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library API-MS-WIN-CRT-UTILITY-L1-1-0.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library BCRYPT.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library CRYPT32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library D3D11.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library D3D12.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library DSOUND.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library DXGI.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library GDI32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library IPHLPAPI.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library KERNEL32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library MFPLAT.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library MSVCP140.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library NORMALIZ.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library OLE32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library SECUR32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library SHELL32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library USER32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library VCRUNTIME140.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library VCRUNTIME140_1.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library VERSION.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library WINHTTP.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library WINMM.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library WINTRUST.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library WLDAP32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library WS2_32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 7 paths for library XAUDIO2_9REDIST.DLL...
+Library not found.
+------------------------------------------------
+
+Linking the External Programs of 'EOSSDK-Win64-Shipping.dll' to imported libraries...
+  [ADVAPI32.DLL] -> not found in project
+  [CRYPT32.DLL] -> not found in project
+  [USER32.DLL] -> not found in project
+  [GDI32.DLL] -> not found in project
+  [WS2_32.DLL] -> not found in project
+  [WLDAP32.DLL] -> not found in project
+  [NORMALIZ.DLL] -> not found in project
+  [WINMM.DLL] -> not found in project
+  [KERNEL32.DLL] -> not found in project
+  [SHELL32.DLL] -> not found in project
+  [OLE32.DLL] -> not found in project
+  [IPHLPAPI.DLL] -> not found in project
+  [WINTRUST.DLL] -> not found in project
+  [SECUR32.DLL] -> not found in project
+  [WINHTTP.DLL] -> not found in project
+  [MSVCP140.DLL] -> not found in project
+  [VERSION.DLL] -> not found in project
+  [BCRYPT.DLL] -> not found in project
+  [VCRUNTIME140.DLL] -> not found in project
+  [VCRUNTIME140_1.DLL] -> not found in project
+  [API-MS-WIN-CRT-RUNTIME-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-STRING-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-CONVERT-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-MATH-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-UTILITY-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-HEAP-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-STDIO-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-TIME-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-ENVIRONMENT-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-CONIO-L1-1-0.DLL] -> not found in project
+  [API-MS-WIN-CRT-FILESYSTEM-L1-1-0.DLL] -> not found in project
+  [DSOUND.DLL] -> not found in project
+  [XAUDIO2_9REDIST.DLL] -> not found in project
+  [DXGI.DLL] -> not found in project
+  [D3D11.DLL] -> not found in project
+  [MFPLAT.DLL] -> not found in project
+  [D3D12.DLL] -> not found in project
+------------------------------------------------
+
+  
+2026-12-20 16:38:36 INFO  (HeadlessAnalyzer) IMPORTING: Loaded 0 additional files  
+2026-12-20 16:38:36 INFO  (HeadlessAnalyzer) ANALYZING all memory and code: file:///home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin/EOSSDK-Win64-Shipping.dll  
+2026-12-20 16:38:36 WARN  (NoReturnFunctionAnalyzer) Ignoring leading '_' chars on no-return name '___raise_securityfailure' specified in file: /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/data/PEFunctionsThatDoNotReturn  
+2026-12-20 16:38:36 WARN  (NoReturnFunctionAnalyzer) Ignoring leading '_' chars on no-return name '___report_rangecheckfailure' specified in file: /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/data/PEFunctionsThatDoNotReturn  
+2026-12-20 16:38:36 INFO  (DWARFAnalyzer) Unable to find DWARF information, skipping DWARF analysis  
+2026-12-20 16:38:36 DEBUG (SymbolServerService) SymbolServerService: querying Program's Import Location - /home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin for EOSSDK-Win64-Shipping.pdb, bfc76329-d02d-4f78-80d9-87d779e63b81, 1, 0, ???  
+2026-12-20 16:38:36 DEBUG (SymbolServerService) SymbolServerService: got 0 results from Program's Import Location - /home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin  
+2026-12-20 16:38:36 DEBUG (SymbolServerService) SymbolServerService: found 0 matches  
+2026-12-20 16:38:36 INFO  (PdbUniversalAnalyzer) Skipping PDB processing: failed to locate PDB file in configured locations  
+2026-12-20 16:38:36 INFO  (PdbUniversalAnalyzer) Use a script to set the PDB file location. I.e.,
+    PdbAnalyzer.setPdbFileOption(currentProgram, new File("/path/to/pdb/file.pdb")); or
+    PdbUniversalAnalyzer.setPdbFileOption(currentProgram, new File("/path/to/pdb/file.pdb"));
+Or set the symbol server search configuration using:    PdbPlugin.saveSymbolServerServiceConfig(...);
+ This must be done using a pre-script (prior to analysis).  
+2026-12-20 16:39:49 INFO  (DecompilerSwitchAnalyzer) hit non-returning function, restarting decompiler switch analyzer later  
+2026-12-20 16:39:54 WARN  (DecompileCallback) Decompiling 18014ffc0: Unable to read bytes at ram:00000000  
+2026-12-20 16:39:54 WARN  (DecompileCallback) Decompiling 18014ffc0: Unable to read bytes at ram:00000000  
+2026-12-20 16:39:55 WARN  (DecompileCallback) Decompiling 180150020: Unable to read bytes at ram:00000000  
+2026-12-20 16:39:55 WARN  (DecompileCallback) Decompiling 180150020: Unable to read bytes at ram:00000000  
+2026-12-20 16:39:55 WARN  (DecompileCallback) Decompiling 1801309b0: Unable to read bytes at ram:00000000  
+2026-12-20 16:41:15 INFO  (PackedDatabaseCache) Packed database cache: /var/tmp/zeroradiance-ghidra/packed-db-cache  
+2026-12-20 16:41:16 DEBUG (PackedDatabaseCache) Caching packed database: /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/data/typeinfo/win32/windows_vs12_64.gdt  
+2026-12-20 16:41:16 DEBUG (PackedDatabase) Unpacking database /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/data/typeinfo/win32/windows_vs12_64.gdt -> /var/tmp/zeroradiance-ghidra/packed-db-cache/pdb929AC9F5/db.1.gbf  
+2026-12-20 16:41:16 DEBUG (PackedDatabaseCache) Cache update completed: /home/zeroradiance/Projects/marauders/ghidra_12.3_DEV/Ghidra/Features/Base/data/typeinfo/win32/windows_vs12_64.gdt  
+2026-12-20 16:41:36 WARN  (DecompileCallback) Decompiling 180128470: Unable to read bytes at ram:00000000  
+2026-12-20 16:41:56 INFO  (ApplyDataArchiveAnalyzer) Applied data type archive: windows_vs12_64  
+2026-12-20 16:42:02 INFO  (ApplyDataArchiveAnalyzer) Applied data type archive: windows_vs12_64  
+2026-12-20 16:42:02 INFO  (ApplyDataArchiveAnalyzer) Applied data type archive: windows_vs12_64  
+2026-12-20 16:43:47 INFO  (AutoAnalysisManager) -----------------------------------------------------
+    ASCII Strings                              1.950 secs
+    Apply Data Archives                        0.416 secs
+    Call Convention ID                         0.163 secs
+    Call-Fixup Installer                       1.986 secs
+    Create Address Tables                      2.619 secs
+    Create Address Tables - One Time          15.371 secs
+    Create Function                            0.632 secs
+    DWARF                                      0.002 secs
+    Data Reference                             5.469 secs
+    Decompiler Switch Analysis                24.955 secs
+    Decompiler Switch Analysis - One Time     10.893 secs
+    Demangler Microsoft                        0.220 secs
+    Disassemble                                0.032 secs
+    Disassemble Entry Points                  53.325 secs
+    Embedded Media                             0.106 secs
+    External Entry References                  0.004 secs
+    Function ID                               19.074 secs
+    Function Start Search                      0.280 secs
+    Non-Returning Functions - Discovered      10.850 secs
+    Non-Returning Functions - Known            0.144 secs
+    PDB Universal                              0.008 secs
+    Reference                                  8.400 secs
+    Scalar Operand References                 23.897 secs
+    Shared Return Calls                        3.601 secs
+    Source Language Support                    0.011 secs
+    Stack                                     61.722 secs
+    Subroutine References                      3.943 secs
+    Subroutine References - One Time           0.052 secs
+    Variadic Function Signature Override       4.590 secs
+    Windows x86 PE Exception Handling          0.052 secs
+    Windows x86 PE RTTI Analyzer               1.256 secs
+    Windows x86 Thread Environment Block (TEB) Analyzer     0.017 secs
+    WindowsResourceReference                   2.403 secs
+    x86 Constant Reference Analyzer           52.351 secs
+-----------------------------------------------------
+     Total Time   310 secs
+-----------------------------------------------------
+  
+2026-12-20 16:43:47 INFO  (HeadlessAnalyzer) REPORT: Analysis succeeded for file: file:///home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin/EOSSDK-Win64-Shipping.dll  
+2026-12-20 16:43:47 INFO  (HeadlessAnalyzer) REPORT: Execute script: Fix122.java   
+2026-12-20 16:43:47 INFO  (HeadlessAnalyzer) SCRIPT: /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share/Fix122.java  
+2026-12-20 16:43:47 INFO  (GhidraScript) Fix122.java> Fix122: program=EOSSDK-Win64-Shipping.dll language=x86/little/64/default queries=2 timeout_min=60 fn_timeout_secs=3600 process_timeout_secs=3600 payload_mb=1024  
+2026-12-20 16:43:47 INFO  (GhidraScript) Fix122.java> Fix122: recovery shard -> /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/decomp-recovery-12.3.jsonl  
+2026-12-20 16:43:48 INFO  (GhidraScript) Fix122.java>   -> OK  0x1806f1230 (FUN_1806f1230, 11005 chars, 111 ms)  
+2026-12-20 16:43:48 INFO  (GhidraScript) Fix122.java>   -> OK  0x1807198c0 (FUN_1807198c0, 20423 chars, 164 ms)  
+2026-12-20 16:43:48 INFO  (GhidraScript) Fix122.java> Fix122: recovery shard closed (2 records)  
+2026-12-20 16:43:48 INFO  (GhidraScript) Fix122.java> Fix122: WROTE /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/eossdk-12.3-dev-retry.json  ok=2 fail=0  
+2026-12-20 16:43:48 INFO  (HeadlessAnalyzer) ANALYZING changes made by post scripts: file:///home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin/EOSSDK-Win64-Shipping.dll  
+2026-12-20 16:43:48 INFO  (HeadlessAnalyzer) REPORT: Post-analysis succeeded for file: file:///home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Plugins/EOSCore/Source/ThirdParty/EOSLibrary/Bin/EOSSDK-Win64-Shipping.dll  
+2026-12-20 16:43:48 INFO  (LocalFileSystem) /EOSSDK-Win64-Shipping.dll: file created (zeroradiance)  
+2026-12-20 16:43:48 INFO  (HeadlessAnalyzer) REPORT: Save succeeded for: /EOSSDK-Win64-Shipping.dll (eossdk-project:/EOSSDK-Win64-Shipping.dll)  
+2026-12-20 16:43:48 INFO  (HeadlessAnalyzer) REPORT: Import succeeded  

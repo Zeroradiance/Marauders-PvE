@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_ThinkQuick.uasset","cdos":[{"name":"Default__A_ThinkQuick_C","class":"A_ThinkQuick_C","index":7,"outer":0,"size":325,"complete":true,"consumed":325,"properties":[["UberGraphFrame",null],["name","Think_Quick"],["MaxSecondsForAction",0.4000000059604645],["OrderPriority",0],["effects",null]]}]}

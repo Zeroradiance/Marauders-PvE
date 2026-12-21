@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/VendingMachines/Vendor_Ration.uasset","cdos":[{"name":"Default__Vendor_Ration_C","class":"Vendor_Ration_C","index":1,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["WorldMesh",9],["RootComponent",5]]}]}

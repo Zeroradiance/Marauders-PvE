@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/ProjTorpedo_Explosion.uasset","cdos":[{"name":"Default__ProjTorpedo_Explosion_C","class":"ProjTorpedo_Explosion_C","index":1,"outer":0,"size":153,"complete":true,"consumed":153,"properties":[["ExplosionFX",-14],["ExplosionLight",3],["ExplosionLightFadeOut",0.75],["ExplosionSound",-20],["RootComponent",3]]}]}

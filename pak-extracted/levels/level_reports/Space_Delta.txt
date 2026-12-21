@@ -1,0 +1,60 @@
+file:            level_payloads/Space_Delta.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Delta.umap
+uexp_len:        14528141
+payload_len:     14528137  size_sum=14528137
+exports:         4488
+complete:        1  partial: 4487
+property bytes:  consumed=4289164 / size=14528137 (29.5%)
+transforms:      RelativeLocation=1844, RelativeRotation=1604, RelativeScale3D=1454
+
+top 25 classes:
+     1668  StaticMeshComponent
+     1568  StaticMeshActor
+      172  BodySetup
+      139  SceneComponent
+      106  SplineMeshComponent
+       93  BoxComponent
+       80  NodePoint_C
+       68  PointLightComponent
+       67  Model
+       66  BrushComponent
+       59  WidgetComponent
+       47  BlockingVolume
+       44  CapsuleComponent
+       40  SkeletalMeshComponent
+       34  ParticleSystemComponent
+       26  TimelineComponent
+       21  ReplicationVolume_C
+       17  PostProcessComponent
+       17  RaidUseableAirLockComponent
+       17  RaidUseableInsideAirLockConsole
+       17  StationAirlockDockingAreaAbility_C
+       14  RaidFrigateIntSpawn
+       12  FrigInteriorSpawn_C
+       10  RaidTeamStart
+        9  NavMeshBoundsVolume
+
+server-relevant keyword hits (class+name):
+      105  Volume
+       37  Door
+       30  Spawn
+       24  Nav
+        2  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     3395  Mesh
+     3239  StaticMesh
+       81  Light
+       40  SkeletalMesh
+       18  PostProcess
+        4  Foliage
+        2  Billboard
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': -58160.58203125, 'Y': 8151.7099609375, 'Z': -10039.18359375}
+  AudioComponent0  [AudioComponent]  loc={'X': -58160.58203125, 'Y': 8151.7099609375, 'Z': -10039.18359375}
+  Box  [BoxComponent]  loc={'X': 6950.134765625, 'Y': -31217.21484375, 'Z': 0}
+  Box1  [BoxComponent]  loc={'X': -7832.0546875, 'Y': 39497.48828125, 'Z': 0}
+  Box2  [BoxComponent]  loc={'X': -20772.28125, 'Y': -138521.84375, 'Z': -0.0029296875}

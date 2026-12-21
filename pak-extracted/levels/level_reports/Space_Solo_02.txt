@@ -1,0 +1,60 @@
+file:            level_payloads/Space_Solo_02.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Solo_02.umap
+uexp_len:        11762551
+payload_len:     11762547  size_sum=11762547
+exports:         3517
+complete:        1  partial: 3516
+property bytes:  consumed=3644788 / size=11762547 (31.0%)
+transforms:      RelativeLocation=1425, RelativeRotation=1204, RelativeScale3D=1077
+
+top 25 classes:
+     1246  StaticMeshComponent
+     1170  StaticMeshActor
+      141  BodySetup
+      135  SceneComponent
+      106  SplineMeshComponent
+       95  BoxComponent
+       78  NodePoint_C
+       67  PointLightComponent
+       51  WidgetComponent
+       48  CapsuleComponent
+       36  Model
+       36  SkeletalMeshComponent
+       35  BrushComponent
+       34  ParticleSystemComponent
+       23  ReplicationVolume_C
+       17  BlockingVolume
+       17  PostProcessComponent
+       17  RaidTeamStart
+       17  RaidUseableAirLockComponent
+       17  RaidUseableInsideAirLockConsole
+       17  StationAirlockDockingAreaAbility_C
+       16  PointLight
+       14  RaidFrigateIntSpawn
+       12  FrigInteriorSpawn_C
+        8  NavMeshBoundsVolume
+
+server-relevant keyword hits (class+name):
+       76  Volume
+       61  Door
+       38  Spawn
+       16  Nav
+       10  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     2570  Mesh
+     2419  StaticMesh
+      125  Light
+       36  SkeletalMesh
+       18  PostProcess
+        4  Foliage
+        2  Billboard
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': -83211.5, 'Y': 8151.7412109375, 'Z': -10039.18359375}
+  Box  [BoxComponent]  loc={'X': 6950.134765625, 'Y': -31217.21484375, 'Z': 0}
+  Box1  [BoxComponent]  loc={'X': -7832.0546875, 'Y': 39497.48828125, 'Z': 0}
+  Box2  [BoxComponent]  loc={'X': 35281.27734375, 'Y': -123175.015625, 'Z': -0.0029296875}
+  InSideComp  [BoxComponent]  loc={'X': 0.064453125, 'Y': -2044.703125, 'Z': 0}

@@ -1,0 +1,14 @@
+{
+  "queries": [
+    "0x141ae8d20",
+    "0x141b48f70",
+    "0x141b90620",
+    "0x141c65ac0",
+    "0x141cedc70",
+    "0x1410a78a0",
+    "0x1439d73c0"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage121-failure-recovery-retry.json",
+  "max_disasm_lines": 40000,
+  "decompile_timeout_min": 30
+}

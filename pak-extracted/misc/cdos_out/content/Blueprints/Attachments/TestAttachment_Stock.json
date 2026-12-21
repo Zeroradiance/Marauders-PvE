@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Attachments/TestAttachment_Stock.uasset","cdos":[{"name":"Default__TestAttachment_Stock_C","class":"TestAttachment_Stock_C","index":1,"outer":0,"size":136,"complete":true,"consumed":136,"properties":[["Root",3],["AttachmentMesh",7],["AttachmentSlot","EAttachmentSlot::Stock"],["RootComponent",3]]}]}

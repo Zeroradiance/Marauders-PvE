@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Charge_NoFire.uasset","cdos":[{"name":"Default__A_Charge_NoFire_C","class":"A_Charge_NoFire_C","index":7,"outer":0,"size":362,"complete":true,"consumed":362,"properties":[["UberGraphFrame",null],["Boned Aimed At",["spine_02","thigh_r","thigh_l"]],["name","Charge NoFire"],["MaxSecondsForAction",1],["effects",null]]}]}

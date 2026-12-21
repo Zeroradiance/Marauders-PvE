@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Rotating/MA_MineBoreDrillHead01.uasset","cdos":[{"name":"Default__MA_MineBoreDrillHead01_C","class":"MA_MineBoreDrillHead01_C","index":1,"outer":0,"size":98,"complete":true,"consumed":98,"properties":[["RelativeRotation",{"Pitch":0,"Yaw":0,"Roll":1.5}],["New Cull Distance",12500]]}]}

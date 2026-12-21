@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Game/BP_RaidSpectatorPawn.uasset","cdos":[{"name":"Default__BP_RaidSpectatorPawn_C","class":"BP_RaidSpectatorPawn_C","index":1,"outer":0,"size":121,"complete":true,"consumed":121,"properties":[["MovementComponent",6],["CollisionComponent",7],["bAddDefaultMovementBindings",false],["RootComponent",7]]}]}

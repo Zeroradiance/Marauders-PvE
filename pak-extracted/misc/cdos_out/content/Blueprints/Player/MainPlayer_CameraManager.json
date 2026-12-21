@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Player/MainPlayer_CameraManager.uasset","cdos":[{"name":"Default__MainPlayer_CameraManager_C","class":"MainPlayer_CameraManager_C","index":4,"outer":0,"size":123,"complete":true,"consumed":123,"properties":[["UberGraphFrame",null],["TransformComponent",6],["RootComponent",6]]}]}

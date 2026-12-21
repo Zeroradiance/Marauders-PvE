@@ -1,0 +1,13 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "RaidAIController", "va": "0x14458b6b4", "rva": "0x458b6b4", "file_offset": 72917684, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidAIController", "va": "0x1445e2552", "rva": "0x45e2552", "file_offset": 73273682, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGOAPController", "va": "0x1445f6a9a", "rva": "0x45f6a9a", "file_offset": 73356954, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "GOAPBrain", "va": "0x1445cda62", "rva": "0x45cda62", "file_offset": 73188962, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "GOAPAction", "va": "0x1445cc422", "rva": "0x45cc422", "file_offset": 73183266, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidNodeBot", "va": "0x1445f8ad2", "rva": "0x45f8ad2", "file_offset": 73365202, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidAIShipController", "va": "0x1445e3932", "rva": "0x45e3932", "file_offset": 73278770, "section": ".xtext", "encoding": "utf16", "exact": true }
+  ]
+}

@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Wiggle.uasset","cdos":[{"name":"Default__A_Wiggle_C","class":"A_Wiggle_C","index":9,"outer":0,"size":361,"complete":true,"consumed":361,"properties":[["UberGraphFrame",null],["name","Wiggle"],["MaxSecondsForAction",1],["effects",null]]}]}

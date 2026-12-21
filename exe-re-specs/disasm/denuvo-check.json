@@ -1,0 +1,12 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "Denuvo", "va": "0x14aff1530", "rva": "0xaff1530", "file_offset": 176224560, "section": ".xcode", "encoding": "ascii", "exact": false },
+    {"target": "Denuvo", "va": "0x14c5ca547", "rva": "0xc5ca547", "file_offset": 199133511, "section": ".xcode", "encoding": "ascii", "exact": false },
+    {"target": "Denuvo", "va": "0x14cdea441", "rva": "0xcdea441", "file_offset": 207652929, "section": ".xcode", "encoding": "ascii", "exact": false },
+    {"target": "denuvo", "va": "0x1471978c0", "rva": "0x71978c0", "file_offset": 110845120, "section": ".xcode", "encoding": "ascii", "exact": false },
+    {"target": "denuvo", "va": "0x148519029", "rva": "0x8519029", "file_offset": 131298345, "section": ".xcode", "encoding": "ascii", "exact": false },
+    {"target": "denuvo", "va": "0x1485190d9", "rva": "0x85190d9", "file_offset": 131298521, "section": ".xcode", "encoding": "ascii", "exact": false }
+  ]
+}

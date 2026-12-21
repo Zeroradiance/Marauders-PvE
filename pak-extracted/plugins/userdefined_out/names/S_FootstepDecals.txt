@@ -1,0 +1,47 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1659 (file=1659)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 29
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1519
+  import_count        = 12
+  import_offset       = 1183
+  tail_offset         = 73
+== names (29) ==
+  [  0] /Game/Blueprints/FootstepDecal/S_FootstepDecals
+  [  1] /Game/Materials/FootDecal/MIC_Footprint_L_Muddy
+  [  2] /Game/Materials/FootDecal/MIC_Footprint_R_Muddy
+  [  3] /Game/Raid_Source/PhysMats/Mud
+  [  4] /Script/CoreUObject
+  [  5] /Script/Engine
+  [  6] /Script/PhysicsCore
+  [  7] CausedByWhatPhysMat_3_4F12828249012FEFDEB2CCB84593161B
+  [  8] Class
+  [  9] Decal_LeftFootMIC_13_CF28DFB54D5A0D57427FC78E8D92A582
+  [ 10] Decal_RightFootMIC_14_D671BC8A41F907C81690088BBB82F9D1
+  [ 11] Default__UserDefinedStruct
+  [ 12] FloatProperty
+  [ 13] Guid
+  [ 14] IntProperty
+  [ 15] LengthOfTimeEachStepLasts_8_6E91DC6B4392A983EDF3F9B0007C10BE
+  [ 16] MaterialInstance
+  [ 17] MaterialInstanceConstant
+  [ 18] MIC_Footprint_L_Muddy
+  [ 19] MIC_Footprint_R_Muddy
+  [ 20] Mud
+  [ 21] None
+  [ 22] NumberOfStepsLasts_5_CD3B0EF243F0642159410F887A335505
+  [ 23] ObjectProperty
+  [ 24] Package
+  [ 25] PhysicalMaterial
+  [ 26] S_FootstepDecals
+  [ 27] StructProperty
+  [ 28] UserDefinedStruct

@@ -1,0 +1,1 @@
+{"package":"None","source":"Raid_Source/Fluorescence/blueprints/splines/spline_muddy_road.uasset","cdos":[{"name":"Default__spline_muddy_road_C","class":"spline_muddy_road_C","index":2,"outer":0,"size":146,"complete":true,"consumed":146,"properties":[["PrimaryActorTick",{"bStartWithTickEnabled":false,"bAllowTickOnDedicatedServer":false}],["NetUpdateFrequency",1]]}]}

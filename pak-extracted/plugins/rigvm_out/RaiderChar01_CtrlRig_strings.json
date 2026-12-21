@@ -1,0 +1,486 @@
+[
+ {
+  "offset": 6524,
+  "text": "Roll"
+ },
+ {
+  "offset": 6601,
+  "text": "Pitch"
+ },
+ {
+  "offset": 6755,
+  "text": "TurnDelay_Delay_Strength_ADS_16_2CBBEF2B4DCD28E8D76E2A839B318911"
+ },
+ {
+  "offset": 6855,
+  "text": "TurnDelay_Delay_Damp_ADS_15_E3A8CDBD4D73577CD054D0824864FA70"
+ },
+ {
+  "offset": 6951,
+  "text": "TurnDelay_Delay_Blend_ADS_17_7B54EE3F4E9F736001BFB9B4C3C92B65"
+ },
+ {
+  "offset": 7048,
+  "text": "Rotation"
+ },
+ {
+  "offset": 7092,
+  "text": "TurnDelay_Roll_ADS_MinMax_103_7F568AED4CC1A1DF4E8383823FAAAF29"
+ },
+ {
+  "offset": 7190,
+  "text": "Recoil_ShootShakeADS_MaxAngle_129_BEDA2AFF4205C936A7B00391430008D5"
+ },
+ {
+  "offset": 7292,
+  "text": "Translation"
+ },
+ {
+  "offset": 7339,
+  "text": "Translation.X"
+ },
+ {
+  "offset": 7388,
+  "text": "Translation.Y"
+ },
+ {
+  "offset": 7437,
+  "text": "Translation.Z"
+ },
+ {
+  "offset": 7486,
+  "text": "TurnDelay_Delay_Strength_7_9D4C298545D26492B0FB558030F34115"
+ },
+ {
+  "offset": 7581,
+  "text": "TurnDelay_Delay_Damp_9_8CD8CD804FD8BFBEEAB708B557F18288"
+ },
+ {
+  "offset": 7672,
+  "text": "TurnDelay_Delay_Blend_11_FF2FEC6C44145776AA5212BBC3F93F9A"
+ },
+ {
+  "offset": 7765,
+  "text": "TurnDelay_Roll_MinMax_106_6AD1CCD8464CD02BD03507B0DDFBDCFF"
+ },
+ {
+  "offset": 7859,
+  "text": "Recoil_ShootShake_MaxAngle_127_40ABA3744DA5D5DC8EA4F2AA3B1128BD"
+ },
+ {
+  "offset": 7935,
+  "text": "/Script/ControlRig.ControlRigExecuteContext"
+ },
+ {
+  "offset": 7983,
+  "text": "/Script/CoreUObject.Quat"
+ },
+ {
+  "offset": 8012,
+  "text": "/Script/CoreUObject.Rotator"
+ },
+ {
+  "offset": 8044,
+  "text": "/Script/CoreUObject.Vector"
+ },
+ {
+  "offset": 8075,
+  "text": "/Script/ControlRig.CRSimPoint"
+ },
+ {
+  "offset": 8109,
+  "text": "/Script/CoreUObject.Transform"
+ },
+ {
+  "offset": 8143,
+  "text": "/Script/ControlRig.CachedRigElement"
+ },
+ {
+  "offset": 8206,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 8271,
+  "text": "(Pitch=46.206772,Yaw=-32.184208,Roll=71.470245)"
+ },
+ {
+  "offset": 8327,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 8384,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 8449,
+  "text": "(Pitch=46.206779,Yaw=-32.184200,Roll=71.470268)"
+ },
+ {
+  "offset": 8505,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 8570,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 8613,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 8680,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 8723,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 8766,
+  "text": "(Mass=1.000000,LinearDamping=0.010000,Position=(X=0.000000,Y=0.000000,Z=0.000000),LinearVelocity=(X=0.000000,Y=0.000000,Z=0.000000))"
+ },
+ {
+  "offset": 8920,
+  "text": "(Pitch=46.206787,Yaw=-32.184185,Roll=71.470276)"
+ },
+ {
+  "offset": 8976,
+  "text": "(Rotation=(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847),Translation=(X=-57.058826,Y=-2.254389,Z=111.451614))"
+ },
+ {
+  "offset": 9096,
+  "text": "(Key=(Type=Control,Name=\"ctrl_WeaponLoc\"),Index=1,ContainerVersion=464183)"
+ },
+ {
+  "offset": 9179,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 9340,
+  "text": "(Pitch=46.206787,Yaw=-32.184185,Roll=71.470276)"
+ },
+ {
+  "offset": 9436,
+  "text": "(Pitch=46.206779,Yaw=-32.184200,Roll=71.470268)"
+ },
+ {
+  "offset": 9492,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 9549,
+  "text": "(Pitch=46.206772,Yaw=-32.184208,Roll=71.470245)"
+ },
+ {
+  "offset": 9621,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9664,
+  "text": "(X=71.470245,Y=46.206772,Z=-32.184208)"
+ },
+ {
+  "offset": 9735,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9810,
+  "text": "(Pitch=46.206772,Yaw=-32.184208,Roll=71.470245)"
+ },
+ {
+  "offset": 9978,
+  "text": "(Pitch=46.206772,Yaw=-32.184208,Roll=71.470245)"
+ },
+ {
+  "offset": 10034,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 10082,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 10130,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 10178,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 10242,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 10314,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 10362,
+  "text": "(Rotation=(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847),Translation=(X=-57.058826,Y=-2.254389,Z=111.451614))"
+ },
+ {
+  "offset": 10482,
+  "text": "(Rotation=(X=0.920347,Y=-0.171283,Z=0.349056,W=-0.042233),Translation=(X=-37.171452,Y=-12.082373,Z=129.354752))"
+ },
+ {
+  "offset": 10602,
+  "text": "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=464183)"
+ },
+ {
+  "offset": 10679,
+  "text": "(X=-37.171452,Y=-12.082373,Z=129.354752)"
+ },
+ {
+  "offset": 10728,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 10777,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 10826,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 10875,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 10924,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 10989,
+  "text": "(Pitch=46.206779,Yaw=-32.184200,Roll=71.470268)"
+ },
+ {
+  "offset": 11045,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 11102,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 11167,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 11210,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 11277,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 11320,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 11363,
+  "text": "(Mass=1.000000,LinearDamping=0.010000,Position=(X=0.000000,Y=0.000000,Z=0.000000),LinearVelocity=(X=0.000000,Y=0.000000,Z=0.000000))"
+ },
+ {
+  "offset": 11517,
+  "text": "(Pitch=46.206787,Yaw=-32.184185,Roll=71.470276)"
+ },
+ {
+  "offset": 11573,
+  "text": "(Rotation=(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847),Translation=(X=-57.058826,Y=-2.254389,Z=111.451614))"
+ },
+ {
+  "offset": 11693,
+  "text": "(Key=(Type=Control,Name=\"ctrl_WeaponLoc\"),Index=1,ContainerVersion=464183)"
+ },
+ {
+  "offset": 11776,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 11913,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 11956,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 12023,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 12066,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 12109,
+  "text": "(Mass=1.000000,LinearDamping=0.010000,Position=(X=0.000000,Y=0.000000,Z=0.000000),LinearVelocity=(X=0.000000,Y=0.000000,Z=0.000000))"
+ },
+ {
+  "offset": 12287,
+  "text": "(Pitch=46.206787,Yaw=-32.184185,Roll=71.470276)"
+ },
+ {
+  "offset": 12343,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 12400,
+  "text": "(Pitch=46.206779,Yaw=-32.184200,Roll=71.470268)"
+ },
+ {
+  "offset": 12472,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 12515,
+  "text": "(X=71.470268,Y=46.206779,Z=-32.184200)"
+ },
+ {
+  "offset": 12586,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 12661,
+  "text": "(Pitch=46.206779,Yaw=-32.184200,Roll=71.470268)"
+ },
+ {
+  "offset": 12805,
+  "text": "(Pitch=46.206779,Yaw=-32.184200,Roll=71.470268)"
+ },
+ {
+  "offset": 12861,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 12909,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 12957,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 13005,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 13053,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 13112,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 13160,
+  "text": "(Rotation=(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847),Translation=(X=-57.058826,Y=-2.254389,Z=111.451614))"
+ },
+ {
+  "offset": 13280,
+  "text": "(Rotation=(X=0.920347,Y=-0.171283,Z=0.349056,W=-0.042233),Translation=(X=-37.171452,Y=-12.082373,Z=129.354752))"
+ },
+ {
+  "offset": 13400,
+  "text": "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=464183)"
+ },
+ {
+  "offset": 13477,
+  "text": "(X=-37.171452,Y=-12.082373,Z=129.354752)"
+ },
+ {
+  "offset": 13526,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 13575,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 13624,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 13673,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 15211,
+  "text": "/Script/ControlRig.RigElementKey"
+ },
+ {
+  "offset": 15248,
+  "text": "/Script/CoreUObject.Transform"
+ },
+ {
+  "offset": 15282,
+  "text": "/Script/CoreUObject.Rotator"
+ },
+ {
+  "offset": 15314,
+  "text": "/Script/CoreUObject.Vector"
+ },
+ {
+  "offset": 15345,
+  "text": "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings"
+ },
+ {
+  "offset": 15418,
+  "text": "(Type=Bone,Name=\"upperarm_r\")"
+ },
+ {
+  "offset": 15456,
+  "text": "(Type=Bone,Name=\"lowerarm_r\")"
+ },
+ {
+  "offset": 15494,
+  "text": "(Type=Bone,Name=\"hand_r\")"
+ },
+ {
+  "offset": 15539,
+  "text": "(Pitch=0.000000,Yaw=0.000000,Roll=0.000000)"
+ },
+ {
+  "offset": 15591,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 15634,
+  "text": "(Type=Control,Name=\"ctrl_WeaponLoc\")"
+ },
+ {
+  "offset": 15718,
+  "text": "(X=50.000000,Y=50.000000,Z=100.000000)"
+ },
+ {
+  "offset": 15765,
+  "text": "(X=4.000000,Y=1.000000,Z=0.000000)"
+ },
+ {
+  "offset": 15808,
+  "text": "(X=0.200000,Y=1.000000,Z=1.000000)"
+ },
+ {
+  "offset": 15875,
+  "text": "(X=1.000000,Y=1.000000,Z=1.000000)"
+ },
+ {
+  "offset": 15926,
+  "text": "(X=-1.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 16058,
+  "text": "(X=4.000000,Y=2.000000,Z=0.000000)"
+ },
+ {
+  "offset": 16101,
+  "text": "(X=0.500000,Y=0.200000,Z=1.000000)"
+ },
+ {
+  "offset": 19787,
+  "text": "(Name=\"Update\")"
+ }
+]

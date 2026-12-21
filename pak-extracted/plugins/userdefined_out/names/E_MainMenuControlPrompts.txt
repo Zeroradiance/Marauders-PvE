@@ -1,0 +1,50 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1427 (file=1427)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 32
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1307
+  import_count        = 3
+  import_offset       = 1223
+  tail_offset         = 73
+== names (32) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/Inventory/E_MainMenuControlPrompts
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] E_MainMenuControlPrompts
+  [  7] E_MainMenuControlPrompts::E_MAX
+  [  8] E_MainMenuControlPrompts::NewEnumerator0
+  [  9] E_MainMenuControlPrompts::NewEnumerator1
+  [ 10] E_MainMenuControlPrompts::NewEnumerator2
+  [ 11] E_MainMenuControlPrompts::NewEnumerator3
+  [ 12] E_MainMenuControlPrompts::NewEnumerator4
+  [ 13] E_MainMenuControlPrompts::NewEnumerator5
+  [ 14] E_MainMenuControlPrompts::NewEnumerator6
+  [ 15] E_MainMenuControlPrompts::NewEnumerator8
+  [ 16] E_MainMenuControlPrompts::NewEnumerator9
+  [ 17] MapProperty
+  [ 18] NameProperty
+  [ 19] NewEnumerator0
+  [ 20] NewEnumerator1
+  [ 21] NewEnumerator2
+  [ 22] NewEnumerator3
+  [ 23] NewEnumerator4
+  [ 24] NewEnumerator5
+  [ 25] NewEnumerator6
+  [ 26] NewEnumerator8
+  [ 27] NewEnumerator9
+  [ 28] None
+  [ 29] Package
+  [ 30] TextProperty
+  [ 31] UserDefinedEnum

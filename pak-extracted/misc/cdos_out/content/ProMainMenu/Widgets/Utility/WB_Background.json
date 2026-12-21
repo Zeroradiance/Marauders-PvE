@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Widgets/Utility/WB_Background.uasset","cdos":[{"name":"Default__WB_Background_C","class":"WB_Background_C","index":3,"outer":0,"size":158,"complete":true,"consumed":158,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false],["Visibility","ESlateVisibility::HitTestInvisible"]]}]}

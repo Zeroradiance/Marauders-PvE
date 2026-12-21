@@ -1,0 +1,1 @@
+{"package":"None","source":"DmgType_Explosion.uasset","cdos":[{"name":"Default__DmgType_Explosion_C","class":"DmgType_Explosion_C","index":1,"outer":0,"size":115,"complete":true,"consumed":115,"properties":[["bIsBlastDamage",true],["bScaleMomentumByMass",false],["bRadialDamageVelChange",true],["DestructibleDamageSpreadScale",6]]}]}

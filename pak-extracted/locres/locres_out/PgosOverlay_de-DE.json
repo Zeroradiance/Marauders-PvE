@@ -1,0 +1,2611 @@
+{
+ "source_file": "pak-test/unpacked/RaidGame/Plugins/PgosOverlay/Content/Localization/PgosOverlay/de-DE/PgosOverlay.locres",
+ "file_size": 27551,
+ "header": {
+  "hex": "0e147475674a03fc4a15909dc3377f1b02c62e000000000000370100000e0000000000000001000000001e000000eff7edf4",
+  "u32": [
+   "0x7574140e",
+   "0xfc034a67",
+   "0x9d90154a",
+   "0x1b7f37c3",
+   "0x2ec602",
+   "0x0",
+   "0x13700",
+   "0xe00",
+   "0x0",
+   "0x100",
+   "0x1e0000",
+   "0xf7ef0000"
+  ]
+ },
+ "key_table": {
+  "start": 50,
+  "end": 11978,
+  "record_count": 324,
+  "translatable": 311,
+  "namespace_headers": 13,
+  "guid_keys": 30,
+  "bare_keys": 294
+ },
+ "value_table": {
+  "start": 11978,
+  "end": 27551,
+  "value_count": 273,
+  "encoding_counts": {
+   "ansi": 176,
+   "utf16": 97
+  },
+  "flag_counts": {
+   "1": 244,
+   "2": 21,
+   "3": 7,
+   "4": 1
+  }
+ },
+ "validation": {
+  "eof_reached": true,
+  "all_translatable_vidx_in_range": true,
+  "translatable_covers_all_values": true,
+  "distinct_value_idx": 273
+ },
+ "entries": [
+  {
+   "key": "BDD6E83448913732E6DD0EBB430D7B49",
+   "kind": "guid",
+   "value_idx": 0,
+   "value": "ANNEHMEN",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "1483E2914802111780E9B69F4AE01500",
+   "kind": "guid",
+   "value_idx": 1,
+   "value": "ANKÜNDIGUNG",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ECC7931D44233824F1F6DAA3595B02E7",
+   "kind": "guid",
+   "value_idx": 2,
+   "value": "Gruppenadministrator",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "2F7E63A545C0720416916E86876ABA6A",
+   "kind": "guid",
+   "value_idx": 3,
+   "value": "Alle",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "2831C83443CA9B6140F0569F766DCF30",
+   "kind": "guid",
+   "value_idx": 4,
+   "value": "Kanalname",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "1A8285CA46306DA84CCCF9B136750D82",
+   "kind": "guid",
+   "value_idx": 5,
+   "value": "Avatar wählen",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "D89C498D4ED3B0F973114385BEFEC588",
+   "kind": "guid",
+   "value_idx": 6,
+   "value": "Verbinden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ECDF3E724F90B79BBADD00A8DAE203D9",
+   "kind": "guid",
+   "value_idx": 7,
+   "value": "Verbindung mit sozialem Netzwerk wird hergestellt, bitte warten …",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "27AE941B44890BC8713259B054F125C0",
+   "kind": "guid",
+   "value_idx": 8,
+   "value": "Gruppenbeschreibung",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "4F559D8B4457EFAFB12C87B6359E0A50",
+   "kind": "guid",
+   "value_idx": 9,
+   "value": "Bearbeiten",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "394B63F74EC7E676C9E510AA2A682C82",
+   "kind": "guid",
+   "value_idx": 10,
+   "value": "Freundschaftsanfrage",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "98EBB23948F8A8CD992CEBAFE4332A30",
+   "kind": "guid",
+   "value_idx": 11,
+   "value": "Liste der Gruppenadministratoren",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "22B1BBCF470D1EBEA1255FA609E863C7",
+   "kind": "guid",
+   "value_idx": 12,
+   "value": "BENUTZERNAMEN WÄHLEN",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "73650D4C48B9390ABD98DDA428F81B73",
+   "kind": "guid",
+   "value_idx": 13,
+   "value": "UNGÜLTIGES SPIELEROBJEKT",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "A7056B7246A000E862AD3D9342EF2A61",
+   "kind": "guid",
+   "value_idx": 14,
+   "value": "Laden fehlgeschlagen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CD184CD040223E1B9A9678B29D3F8097",
+   "kind": "guid",
+   "value_idx": 15,
+   "value": "Lädt …",
+   "enc": "utf16",
+   "flag": 4
+  },
+  {
+   "key": "3A8A09A84D07F87C85B77481F301D0B3",
+   "kind": "guid",
+   "value_idx": 16,
+   "value": "Mitglieder",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "9E450C79408EDF61750F70B7A536C3EB",
+   "kind": "guid",
+   "value_idx": 17,
+   "value": "Benachrichtigung",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "C7047B4B409390F2314D6A839C1836F5",
+   "kind": "guid",
+   "value_idx": 18,
+   "value": "Benachrichtigungsüberschrift",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "4BB51B344E85A1FB9D0B61BACD7DF680",
+   "kind": "guid",
+   "value_idx": 19,
+   "value": "Spieler-ID",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "B2BDEC4C4131CC719F71029D3D60DAFA",
+   "kind": "guid",
+   "value_idx": 20,
+   "value": "Bitte melde dich an über",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "1B833A9C44690447BD20B08A77BCF282",
+   "kind": "guid",
+   "value_idx": 21,
+   "value": "Profil nicht verfügbar. Benutzer ist möglicherweise offline oder es ist keine Verbindung möglich. Bitte versuche es später erneut.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EC77F21F47357EF3ED746188582147E8",
+   "kind": "guid",
+   "value_idx": 22,
+   "value": "ABLEHNEN",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "47A643DC41EABE4A0B9847AF82E00C8D",
+   "kind": "guid",
+   "value_idx": 23,
+   "value": "Text scrollen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "61B281D646D32921D6F6C5A6285961B2",
+   "kind": "guid",
+   "value_idx": 24,
+   "value": "Name ändern",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "10A04CDF478D65C7A3711292B2E09FE2",
+   "kind": "guid",
+   "value_idx": 25,
+   "value": "Teilen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "E7689A2A4A1F83D026AFB09048F727FC",
+   "kind": "guid",
+   "value_idx": 26,
+   "value": "Überschrifttext",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "C1FB26B447CEC165E1294EA9656E2DDB",
+   "kind": "guid",
+   "value_idx": 27,
+   "value": "Liste aller Mitglieder +",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CE45A4104F12898D3553E9BDBA6005A1",
+   "kind": "guid",
+   "value_idx": 28,
+   "value": "In Text umwandeln",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "D9F81E7842F6BD7F34330D8323EE79BB",
+   "kind": "guid",
+   "value_idx": 29,
+   "value": "Test",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PlayerWasKickedOut",
+   "kind": "bare",
+   "value_idx": 30,
+   "value": "wurde entfernt.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SendMessage",
+   "kind": "bare",
+   "value_idx": 31,
+   "value": "Nachricht senden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Game",
+   "kind": "bare",
+   "value_idx": 32,
+   "value": "Spiel",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Party",
+   "kind": "bare",
+   "value_idx": 33,
+   "value": "Gruppe",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "WaitForConnected",
+   "kind": "bare",
+   "value_idx": 34,
+   "value": "Der Kanal wird verbunden. Bitte warten …",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ReconnectForBrokenChannel",
+   "kind": "bare",
+   "value_idx": 35,
+   "value": "Der Kanal wurde getrennt. Bitte auf erneute Verbindung warten …",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Unknown",
+   "kind": "bare",
+   "value_idx": 36,
+   "value": "Unbekannt",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "World",
+   "kind": "bare",
+   "value_idx": 37,
+   "value": "Welt",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "TimeFormatYesterday",
+   "kind": "bare",
+   "value_idx": 38,
+   "value": "Gestern %H:%M",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Delete Chat",
+   "kind": "bare",
+   "value_idx": 39,
+   "value": "Chat löschen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Dismiss Group",
+   "kind": "bare",
+   "value_idx": 40,
+   "value": "Gruppe auflösen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Leave Group",
+   "kind": "bare",
+   "value_idx": 41,
+   "value": "Gruppe verlassen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "View Profile",
+   "kind": "bare",
+   "value_idx": 42,
+   "value": "Profil ansehen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "DeleteFriendWarnMessage",
+   "kind": "bare",
+   "value_idx": 43,
+   "value": "Möchtest du {display_name} wirklich entfernen? Du wirst dann von dieser Person keine Nachrichten und keine Sprachchat-Einladungen mehr erhalten.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Block",
+   "kind": "bare",
+   "value_idx": 44,
+   "value": "Blockieren",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Change Name",
+   "kind": "bare",
+   "value_idx": 24,
+   "value": "Name ändern",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "DELETE CONFIRMATION",
+   "kind": "bare",
+   "value_idx": 45,
+   "value": "BESTÄTIGUNG ENTFERNEN",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Delete",
+   "kind": "bare",
+   "value_idx": 46,
+   "value": "Entfernen",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "GroupJoin",
+   "kind": "bare",
+   "value_idx": 47,
+   "value": "Beitreten",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "JoinGroup",
+   "kind": "bare",
+   "value_idx": 48,
+   "value": "Gruppe beitreten",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "Accept",
+   "kind": "bare",
+   "value_idx": 49,
+   "value": "Annehmen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Add Friend",
+   "kind": "bare",
+   "value_idx": 50,
+   "value": "Freund hinzufügen",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "BlockPlayerWarnMessage",
+   "kind": "bare",
+   "value_idx": 51,
+   "value": "Möchtest du {display_name} wirklich blockieren? Du wirst dann von dieser Person keine Nachrichten und keine Sprachchat-Einladungen mehr erhalten.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "DeleteRequestWarnMessage",
+   "kind": "bare",
+   "value_idx": 52,
+   "value": "Möchtest du diese Anfrage wirklich löschen?",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "BLOCK CONFIRMATION",
+   "kind": "bare",
+   "value_idx": 53,
+   "value": "BLOCKIEREN BESTÄTIGEN",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "DELETE CONFIRMATION",
+   "kind": "bare",
+   "value_idx": 54,
+   "value": "ENTFERNEN BESTÄTIGEN",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Reject",
+   "kind": "bare",
+   "value_idx": 55,
+   "value": "Ablehnen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Request Sent",
+   "kind": "bare",
+   "value_idx": 56,
+   "value": "Anfrage gesendet",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Revoke",
+   "kind": "bare",
+   "value_idx": 57,
+   "value": "Widerrufen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "AcceptFriendRequest",
+   "kind": "bare",
+   "value_idx": 0,
+   "value": "ANNEHMEN",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "BlockedCategoryTitle",
+   "kind": "bare",
+   "value_idx": 58,
+   "value": "Blockiert ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CreateGroup",
+   "kind": "bare",
+   "value_idx": 59,
+   "value": "Gruppe erstellen",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "FindFriendOrGroup",
+   "kind": "bare",
+   "value_idx": 60,
+   "value": "Freund/Gruppe finden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequestTitle",
+   "kind": "bare",
+   "value_idx": 10,
+   "value": "Freundschaftsanfrage",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "ReceivedRequestFormat",
+   "kind": "bare",
+   "value_idx": 61,
+   "value": "Freundschaftsanfrage ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "FriendSuggestionsFormat",
+   "kind": "bare",
+   "value_idx": 62,
+   "value": "Freundesvorschläge ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EmptyFriendCategoryTitle",
+   "kind": "bare",
+   "value_idx": 63,
+   "value": "Freunde",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "FriendCategoryTitle",
+   "kind": "bare",
+   "value_idx": 64,
+   "value": "Freunde ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchGroupResultsFormat",
+   "kind": "bare",
+   "value_idx": 65,
+   "value": "Gruppenergebnisse ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "EmptyGroupCategoryTitle",
+   "kind": "bare",
+   "value_idx": 66,
+   "value": "Gruppen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupCategoryTitle",
+   "kind": "bare",
+   "value_idx": 67,
+   "value": "Gruppen ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PlatformCategory",
+   "kind": "bare",
+   "value_idx": 68,
+   "value": "Plattform-Freunde",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchPlayerResultsFormat",
+   "kind": "bare",
+   "value_idx": 69,
+   "value": "Spielerergebnisse ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ReceiveFriendRequestFormat",
+   "kind": "bare",
+   "value_idx": 70,
+   "value": "Freundschaftsanfrage von {0} erhalten.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "RecentPlayedPlayersFormat",
+   "kind": "bare",
+   "value_idx": 71,
+   "value": "Kürzlich gespielt ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "RecommendedGroupListFormat",
+   "kind": "bare",
+   "value_idx": 72,
+   "value": "Empfohlene Gruppen ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GotoAddFriendHintMessage",
+   "kind": "bare",
+   "value_idx": 73,
+   "value": "Mit <hyperlink>Hinzufügen eines Freundes</> beginnen.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GotoCreateGroupHintMessage",
+   "kind": "bare",
+   "value_idx": 74,
+   "value": "Mit <hyperlink>Erstellen einer Gruppe</> beginnen.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Expired",
+   "kind": "bare",
+   "value_idx": 75,
+   "value": "abgelaufen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Group Invitation Title",
+   "kind": "bare",
+   "value_idx": 76,
+   "value": "Gruppeneinladung",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group Invitation Body",
+   "kind": "bare",
+   "value_idx": 77,
+   "value": "Lädt dich ein, der Gruppe [{GroupName}] beizutreten. Bitte bestätigen, um beizutreten.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Join",
+   "kind": "bare",
+   "value_idx": 78,
+   "value": "UNISCITI",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Processing",
+   "kind": "bare",
+   "value_idx": 15,
+   "value": "Lädt …",
+   "enc": "utf16",
+   "flag": 4
+  },
+  {
+   "key": "Error",
+   "kind": "bare",
+   "value_idx": 79,
+   "value": "Fehler",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Failed to claim",
+   "kind": "bare",
+   "value_idx": 80,
+   "value": "Konnte nicht beansprucht werden.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "New friend",
+   "kind": "bare",
+   "value_idx": 81,
+   "value": "Neuer Freund",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Server Error",
+   "kind": "bare",
+   "value_idx": 82,
+   "value": "Server-Fehler",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips",
+   "kind": "bare",
+   "value_idx": 83,
+   "value": "Tipps",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "You got a new item.",
+   "kind": "bare",
+   "value_idx": 84,
+   "value": "Du hast einen neuen Gegenstand erhalten.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "You must exit current party first",
+   "kind": "bare",
+   "value_idx": 85,
+   "value": "Du musst zuerst deine aktuelle Gruppe verlassen.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "NewFriendFormat",
+   "kind": "bare",
+   "value_idx": 86,
+   "value": "{0} ist jetzt mit dir befreundet.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Edit Remark",
+   "kind": "bare",
+   "value_idx": 9,
+   "value": "Bearbeiten",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "Mute",
+   "kind": "bare",
+   "value_idx": 87,
+   "value": "Stummschalten",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Unmute",
+   "kind": "bare",
+   "value_idx": 88,
+   "value": "Stummschaltung aufheben",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatSendEmptyTextContent",
+   "kind": "bare",
+   "value_idx": 89,
+   "value": "Leere Nachricht ist nicht erlaubt. Bitte versuchen Sie es erneut.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "HiddenPlayerName",
+   "kind": "bare",
+   "value_idx": 90,
+   "value": "Versteckt",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_ProfanityCheck",
+   "kind": "bare",
+   "value_idx": 91,
+   "value": "Unangemessene Wörter erkannt. Bitte versuchen Sie es erneut.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatMsgIsTooLong",
+   "kind": "bare",
+   "value_idx": 92,
+   "value": "Nachrichtenlängenlimit überschritten. Bitte versuchen Sie es erneut.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFailed_RecordTooShort",
+   "kind": "bare",
+   "value_idx": 93,
+   "value": "Bitte nehmen Sie länger als 1 Sekunde auf",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_VoiceDisabledInPrivacySetting",
+   "kind": "bare",
+   "value_idx": 94,
+   "value": "Die Datenschutzeinstellung in der Konsole deaktiviert die Stimme des Spielers.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ChatError.SendFailed.Blocked",
+   "kind": "bare",
+   "value_idx": 95,
+   "value": "Die Datenschutzeinstellung in der Konsole beschränkt die Aktion",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Contacts.RecentlyPlayed",
+   "kind": "bare",
+   "value_idx": 96,
+   "value": "Kürzlich gemeinsam spielen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_Restricted",
+   "kind": "bare",
+   "value_idx": 97,
+   "value": "Der eingeschränkte Account beschränkt den Sprachchat",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Contacts.Find.SearchBoxText",
+   "kind": "bare",
+   "value_idx": 98,
+   "value": "Suche nach UID/Benutzername/Gruppen-ID",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ChatError.SendFailed.BlockedByPeer",
+   "kind": "bare",
+   "value_idx": 99,
+   "value": "Der Spieler hat eingestellt, keine Chat-Nachrichten zu erhalten",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_UnblockPlayerInPlatformBlockList",
+   "kind": "bare",
+   "value_idx": 100,
+   "value": "Sie können den Spieler nur aus der Konsole freischalten",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_PlayerInBlockList",
+   "kind": "bare",
+   "value_idx": 101,
+   "value": "Sie haben den Spieler aus der Konsole blockiert.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_PlayerInMuteList",
+   "kind": "bare",
+   "value_idx": 102,
+   "value": "Sie haben den Spieler aus der Konsole stummgeschaltet.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.DescChanged",
+   "kind": "bare",
+   "value_idx": 103,
+   "value": "<Highlight>{Who}</> <System>hat die Gruppenbeschreibung geändert.</>",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.NameChanged",
+   "kind": "bare",
+   "value_idx": 104,
+   "value": "<Highlight>{Who}</> <System>hat den Gruppennamen zu</> <Highlight>„{GroupName}“</> geändert.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.MemberJoined",
+   "kind": "bare",
+   "value_idx": 105,
+   "value": "<Highlight>{Who}</> <System>ist der Gruppe beigetreten.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.MemberLeft",
+   "kind": "bare",
+   "value_idx": 106,
+   "value": "<Highlight>{Who}</> <System>hat die Gruppe verlassen.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.MemberRemoved",
+   "kind": "bare",
+   "value_idx": 107,
+   "value": "<Highlight>{Who}</> <System>{Be} von</> <Highlight>{Operator}</> aus der Gruppe entfernt.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.AdminGranted",
+   "kind": "bare",
+   "value_idx": 108,
+   "value": "<Highlight>{Who}</><System> wurde Gruppenadministrator.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.OwnerChanged",
+   "kind": "bare",
+   "value_idx": 109,
+   "value": "<Highlight>{Who}</><System> wurde Gruppeninhaber.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.AnnouncementChanged",
+   "kind": "bare",
+   "value_idx": 110,
+   "value": "<Highlight>{Who}</><System> hat eine neue Gruppenankündigung gepostet.</>",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.AdminRevoked",
+   "kind": "bare",
+   "value_idx": 111,
+   "value": "<Highlight>{Who}</><System> {Be} als Gruppenadministrator entfernt.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "NewlyCreatedGroupTips",
+   "kind": "bare",
+   "value_idx": 112,
+   "value": "<System>Du hast einen Gruppen-Chat erstellt.</> <HyperLink>Lade Mitglieder dazu ein.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.UnSupported",
+   "kind": "bare",
+   "value_idx": 113,
+   "value": "<System>Nicht unterstützter Nachrichtentyp</>",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequest_Accept",
+   "kind": "bare",
+   "value_idx": 49,
+   "value": "Annehmen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "VoiceSetting_ActiveVoiceChannel",
+   "kind": "bare",
+   "value_idx": 114,
+   "value": "Aktiver Sprachkanal",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CommonText_Add",
+   "kind": "bare",
+   "value_idx": 115,
+   "value": "Hinzufügen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ContactMenu_OpenText",
+   "kind": "bare",
+   "value_idx": 116,
+   "value": "Kontakt hinzufügen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ContactsView_Stranger_AddFriend",
+   "kind": "bare",
+   "value_idx": 50,
+   "value": "Freund hinzufügen",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "DescriptiveCommandName_AddFriend",
+   "kind": "bare",
+   "value_idx": 50,
+   "value": "Freund hinzufügen",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "GroupAdminEdit.Title.Add",
+   "kind": "bare",
+   "value_idx": 117,
+   "value": "Gruppenadministrator hinzufügen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendAddNickname_MenuEntry",
+   "kind": "bare",
+   "value_idx": 118,
+   "value": "Nickname hinzufügen",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "FriendAddNickname_WindowTitle",
+   "kind": "bare",
+   "value_idx": 118,
+   "value": "Nickname hinzufügen",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Added",
+   "kind": "bare",
+   "value_idx": 119,
+   "value": "Hinzugefügt",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Notice_DismissGroup",
+   "kind": "bare",
+   "value_idx": 120,
+   "value": "Nach Auflösung der Gruppe werden alle Mitglieder aus der Gruppe entfernt.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_AttachmentList_Title",
+   "kind": "bare",
+   "value_idx": 121,
+   "value": "Zubehör-[/0:$(Gegenstand|Gegenstände)/]",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Back",
+   "kind": "bare",
+   "value_idx": 122,
+   "value": "Zurück",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_Back",
+   "kind": "bare",
+   "value_idx": 122,
+   "value": "Zurück",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Blocked",
+   "kind": "bare",
+   "value_idx": 123,
+   "value": "Blockiert",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CanBeSelected",
+   "kind": "bare",
+   "value_idx": 124,
+   "value": "Kann ausgewählt werden",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Cancel",
+   "kind": "bare",
+   "value_idx": 125,
+   "value": "Abbrechen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_SpecialBack",
+   "kind": "bare",
+   "value_idx": 125,
+   "value": "Abbrechen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "ChangeAvatarFrame",
+   "kind": "bare",
+   "value_idx": 126,
+   "value": "Avatar-Rahmen ändern",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChangeAvatarImage",
+   "kind": "bare",
+   "value_idx": 127,
+   "value": "Avatar-Bild ändern",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_ChannelMembers",
+   "kind": "bare",
+   "value_idx": 128,
+   "value": "Kanalmitglieder",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "AvatarFramePickerTitle",
+   "kind": "bare",
+   "value_idx": 129,
+   "value": "Frame wählen ",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "AvatarImagePickerTitle",
+   "kind": "bare",
+   "value_idx": 5,
+   "value": "Avatar wählen",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Claim",
+   "kind": "bare",
+   "value_idx": 130,
+   "value": "Beanspruchen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ClaimAll",
+   "kind": "bare",
+   "value_idx": 131,
+   "value": "Alles beanspruchen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_AttachmentList_Claimed",
+   "kind": "bare",
+   "value_idx": 132,
+   "value": "Beansprucht",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CreateGroupHint",
+   "kind": "bare",
+   "value_idx": 133,
+   "value": "Klicke auf ERSTELLEN, um automatisch eine Gruppe zu erstellen. Anschließend kannst du auf der Gruppeninfo-Seite Mitglieder einladen.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "DialogButtons_CloseDialog",
+   "kind": "bare",
+   "value_idx": 134,
+   "value": "Schließen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_CloseOverlay",
+   "kind": "bare",
+   "value_idx": 135,
+   "value": "Overlay schließen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Collapse",
+   "kind": "bare",
+   "value_idx": 136,
+   "value": "Einklappen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_Fold",
+   "kind": "bare",
+   "value_idx": 136,
+   "value": "Einklappen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_SpecialConfirm",
+   "kind": "bare",
+   "value_idx": 137,
+   "value": "Bestätigen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NaviBar_Contacts",
+   "kind": "bare",
+   "value_idx": 138,
+   "value": "Kontakte",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Create",
+   "kind": "bare",
+   "value_idx": 139,
+   "value": "Erstellen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CreateGroup",
+   "kind": "bare",
+   "value_idx": 59,
+   "value": "Gruppe erstellen",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "DescriptiveCommandName_CreateGroup",
+   "kind": "bare",
+   "value_idx": 59,
+   "value": "Gruppe erstellen",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "Delete",
+   "kind": "bare",
+   "value_idx": 46,
+   "value": "Entfernen",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "DeleteRead",
+   "kind": "bare",
+   "value_idx": 140,
+   "value": "Gelesene löschen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DeleteRead_Succeeded",
+   "kind": "bare",
+   "value_idx": 141,
+   "value": "Nachrichten gelöscht",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "PlayerPicker_Deselect",
+   "kind": "bare",
+   "value_idx": 142,
+   "value": "Auswahl aufheben",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Notice_DismissGroup_Button",
+   "kind": "bare",
+   "value_idx": 143,
+   "value": "Auflösen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Done",
+   "kind": "bare",
+   "value_idx": 144,
+   "value": "Fertig",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Edit",
+   "kind": "bare",
+   "value_idx": 9,
+   "value": "Bearbeiten",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "Voice2TextEmptyResult",
+   "kind": "bare",
+   "value_idx": 145,
+   "value": "Kein Ergebnis",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_EnableMic",
+   "kind": "bare",
+   "value_idx": 146,
+   "value": "Mikrofon aktivieren",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_EnableSpeaker",
+   "kind": "bare",
+   "value_idx": 147,
+   "value": "Lautsprecher aktivieren",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CommandText_Enter",
+   "kind": "bare",
+   "value_idx": 148,
+   "value": "Eingeben",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupNameHint",
+   "kind": "bare",
+   "value_idx": 149,
+   "value": "Gib deinen Gruppennamen ein.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Expand",
+   "kind": "bare",
+   "value_idx": 150,
+   "value": "Ausklappen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ShareLink.ButtonText.Default.Expired",
+   "kind": "bare",
+   "value_idx": 75,
+   "value": "abgelaufen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Mail_HintMessage_FailedToClaim",
+   "kind": "bare",
+   "value_idx": 151,
+   "value": "Beanspruchen aufgrund von internem Fehler ({ErrorCode}) fehlgeschlagen, versuche es bitte später noch einmal.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_CreateGroup_ExceedLimit",
+   "kind": "bare",
+   "value_idx": 152,
+   "value": "Gruppe konnte nicht erstellt werden, da du schon Inhaber von 5 Gruppen bist. Du kannst eine neue Gruppe erstellen, sobald du eine Gruppe auf einen neuen Inhaber übertragen hast oder eine Gruppe auflöst.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_JoinGroup_NotExist",
+   "kind": "bare",
+   "value_idx": 153,
+   "value": "Beitritt fehlgeschlagen, diese Gruppe existiert nicht.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_JoinGroup_GroupIsFull",
+   "kind": "bare",
+   "value_idx": 154,
+   "value": "Beitritt fehlgeschlagen, da die Gruppe ihre maximale Mitgliederzahl erreicht hat. Bitte versuche es später noch mal oder tritt einer anderen Gruppe bei.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "JoinGroup_AlreadyJoinedOtherOfficialGroup",
+   "kind": "bare",
+   "value_idx": 155,
+   "value": "Du kannst nur einer offiziellen Gruppe beitreten.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "AddFriend_NotAllowed",
+   "kind": "bare",
+   "value_idx": 156,
+   "value": "Dieser Spieler akzeptiert keine Freundschaftsanfragen.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_TransferGroup_ExceedLimit",
+   "kind": "bare",
+   "value_idx": 157,
+   "value": "Leitung konnte nicht übertragen werden — das ausgewählte Mitglied darf nicht mehr als 5 Gruppen leiten.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_OperationFailed",
+   "kind": "bare",
+   "value_idx": 158,
+   "value": "{operation} wegen internem Fehler ({code}) fehlgeschlagen.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error.FailedToConnect",
+   "kind": "bare",
+   "value_idx": 159,
+   "value": "Verbindung fehlgeschlagen. Der Dienst ist vorübergehend nicht verfügbar. Bitte drücke auf „Verbinden“, um es erneut zu versuchen.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SendAppShareLinkTips",
+   "kind": "bare",
+   "value_idx": 160,
+   "value": "Senden des Links zum Teilen der App fehlgeschlagen.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CommonText_FoldUnfold",
+   "kind": "bare",
+   "value_idx": 161,
+   "value": "Ein-/Ausklappen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_MicMode_FreeTalk",
+   "kind": "bare",
+   "value_idx": 162,
+   "value": "Offenes Mikrofon",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Contacts.FriendRequestFormat",
+   "kind": "bare",
+   "value_idx": 163,
+   "value": "Freundschaftsanfragen ({Count})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GotoSearchPlayer",
+   "kind": "bare",
+   "value_idx": 164,
+   "value": "FREUNDE HINZUFÜGEN:",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupAdmin",
+   "kind": "bare",
+   "value_idx": 2,
+   "value": "Gruppenadministrator",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "GroupAnnouncement",
+   "kind": "bare",
+   "value_idx": 165,
+   "value": "Gruppenankündigung",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupDesc",
+   "kind": "bare",
+   "value_idx": 8,
+   "value": "Gruppenbeschreibung",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "GroupID",
+   "kind": "bare",
+   "value_idx": 166,
+   "value": "Gruppen-ID",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupIcon",
+   "kind": "bare",
+   "value_idx": 167,
+   "value": "Gruppensymbol",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupName",
+   "kind": "bare",
+   "value_idx": 168,
+   "value": "Gruppenname",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Notice_LeaveGroup",
+   "kind": "bare",
+   "value_idx": 169,
+   "value": "Wenn du diese Gruppe verlässt, erhältst du keine Gruppenmitteilungen mehr.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EditBox_Input",
+   "kind": "bare",
+   "value_idx": 170,
+   "value": "Eingabe",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Chat.Input.AllowedLength",
+   "kind": "bare",
+   "value_idx": 171,
+   "value": "Maximal {Num} Zeichen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Self.ChangeName.Hint",
+   "kind": "bare",
+   "value_idx": 172,
+   "value": "Gib deinen Benutzernamen ein.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_Default",
+   "kind": "bare",
+   "value_idx": 173,
+   "value": "Interner Fehler ({code}), bitte versuche es später erneut.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_InvatationExpired",
+   "kind": "bare",
+   "value_idx": 174,
+   "value": "Einladung abgelaufen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Invite",
+   "kind": "bare",
+   "value_idx": 175,
+   "value": "Einladen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "InviteGroupMember",
+   "kind": "bare",
+   "value_idx": 176,
+   "value": "Gruppenmitglied einladen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Command_JoinGroup",
+   "kind": "bare",
+   "value_idx": 48,
+   "value": "Gruppe beitreten",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "ContactsView_Stranger_AddGroup",
+   "kind": "bare",
+   "value_idx": 48,
+   "value": "Gruppe beitreten",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "Notice_LeaveGroup_Button",
+   "kind": "bare",
+   "value_idx": 177,
+   "value": "Verlassen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Loading",
+   "kind": "bare",
+   "value_idx": 15,
+   "value": "Lädt …",
+   "enc": "utf16",
+   "flag": 4
+  },
+  {
+   "key": "NaviBar_Mail",
+   "kind": "bare",
+   "value_idx": 178,
+   "value": "Nachrichten",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Me",
+   "kind": "bare",
+   "value_idx": 179,
+   "value": "Ich",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "MemberRemark",
+   "kind": "bare",
+   "value_idx": 180,
+   "value": "Mitgliederanmerkung",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_Menu",
+   "kind": "bare",
+   "value_idx": 181,
+   "value": "Menü",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupProfile.Buttons.SendMessage",
+   "kind": "bare",
+   "value_idx": 182,
+   "value": "Nachricht",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "PlayerProfile.Buttons.SendMessage",
+   "kind": "bare",
+   "value_idx": 182,
+   "value": "Nachricht",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Error_SendChatMessageNetworkError",
+   "kind": "bare",
+   "value_idx": 183,
+   "value": "Fehler beim Senden der Nachricht. Bitte versuche es später noch einmal.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_SendMessage_Muted",
+   "kind": "bare",
+   "value_idx": 184,
+   "value": "Nachricht konnte nicht versandt werden, da du in der Gruppe stummgeschaltet wurdest.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_MicMode",
+   "kind": "bare",
+   "value_idx": 185,
+   "value": "Mikrofonmodus",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_MicVolume",
+   "kind": "bare",
+   "value_idx": 186,
+   "value": "Mikrofonlautstärke",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "WorldChat.SystemMessages.More",
+   "kind": "bare",
+   "value_idx": 187,
+   "value": "Mehr ({num})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips_MuteMember",
+   "kind": "bare",
+   "value_idx": 188,
+   "value": "Mitglied wurde stummgeschaltet.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "MyNicknameInGroup",
+   "kind": "bare",
+   "value_idx": 189,
+   "value": "Mein Nickname in der Gruppe",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "MyRemarkInGroup",
+   "kind": "bare",
+   "value_idx": 190,
+   "value": "Meine Kommentare in der Gruppe",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_NetworkError",
+   "kind": "bare",
+   "value_idx": 191,
+   "value": "Netzwerkfehler.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_NextTab",
+   "kind": "bare",
+   "value_idx": 192,
+   "value": "Nächster Tab",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SearchPlayer_NoResults",
+   "kind": "bare",
+   "value_idx": 193,
+   "value": "Keine Treffer gefunden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_ActiveVoiceChannel_None",
+   "kind": "bare",
+   "value_idx": 194,
+   "value": "Keine",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_AttachmentList_NotClaimed",
+   "kind": "bare",
+   "value_idx": 195,
+   "value": "Nicht beansprucht",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "NotSet",
+   "kind": "bare",
+   "value_idx": 196,
+   "value": "Nicht festgelegt",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ConfirmationWindow_Title",
+   "kind": "bare",
+   "value_idx": 197,
+   "value": "Anmerkung",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "NaviBar_Notice",
+   "kind": "bare",
+   "value_idx": 197,
+   "value": "Anmerkung",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "NoticeTitle",
+   "kind": "bare",
+   "value_idx": 198,
+   "value": "Notiz",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ConfirmationWIndow_Title",
+   "kind": "bare",
+   "value_idx": 197,
+   "value": "Anmerkung",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "Mail_DeleteReadMessageBox_Title",
+   "kind": "bare",
+   "value_idx": 17,
+   "value": "Benachrichtigung",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Off",
+   "kind": "bare",
+   "value_idx": 199,
+   "value": "Aus",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "On",
+   "kind": "bare",
+   "value_idx": 200,
+   "value": "Ein",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips_YouCantEditRemark",
+   "kind": "bare",
+   "value_idx": 201,
+   "value": "Nur der Gruppeninhaber und Administratoren können Anmerkungen bearbeiten.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "External",
+   "kind": "bare",
+   "value_idx": 202,
+   "value": "Plattform-Freund",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Self.ChangeName.Note",
+   "kind": "bare",
+   "value_idx": 203,
+   "value": "Vermeide die Verwendung deines echten Namens.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PressEnterToSend",
+   "kind": "bare",
+   "value_idx": 204,
+   "value": "Zum Senden EINGABE drücken.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_PreviousTab",
+   "kind": "bare",
+   "value_idx": 205,
+   "value": "Vorheriger Tab",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PrivacySetting_PrivacySettings",
+   "kind": "bare",
+   "value_idx": 206,
+   "value": "Datenschutzeinstellungen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_ActionLimitedByConsole",
+   "kind": "bare",
+   "value_idx": 207,
+   "value": "Die Datenschutzeinstellung in der Konsole beschränkt die Aktion.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Processing",
+   "kind": "bare",
+   "value_idx": 15,
+   "value": "Lädt …",
+   "enc": "utf16",
+   "flag": 4
+  },
+  {
+   "key": "VoiceSetting_MicMode_PushToTalk",
+   "kind": "bare",
+   "value_idx": 208,
+   "value": "Zum Sprechen drücken",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "PrivacySetting_AllowFriendRequest",
+   "kind": "bare",
+   "value_idx": 209,
+   "value": "Freundschaftsanfragen erlauben",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextRecording",
+   "kind": "bare",
+   "value_idx": 210,
+   "value": "Aufnahme läuft. Sprich jetzt.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequest_Reject",
+   "kind": "bare",
+   "value_idx": 55,
+   "value": "Ablehnen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Remove",
+   "kind": "bare",
+   "value_idx": 46,
+   "value": "Entfernen",
+   "enc": "ansi",
+   "flag": 3
+  },
+  {
+   "key": "GroupAdminEdit.Title.Remove",
+   "kind": "bare",
+   "value_idx": 211,
+   "value": "Gruppenadministrator entfernen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "RemoveGroupMember",
+   "kind": "bare",
+   "value_idx": 212,
+   "value": "Gruppenmitglied entfernen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequestReceived",
+   "kind": "bare",
+   "value_idx": 213,
+   "value": "Anfrage erhalten",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequestSent",
+   "kind": "bare",
+   "value_idx": 56,
+   "value": "Anfrage gesendet",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Error_RequestTimeout",
+   "kind": "bare",
+   "value_idx": 214,
+   "value": "Anfrage abgelaufen. Bitte versuche es später erneut.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Requesting",
+   "kind": "bare",
+   "value_idx": 215,
+   "value": "Anfrage läuft …",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Retry",
+   "kind": "bare",
+   "value_idx": 216,
+   "value": "Erneut versuchen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "RevertBlockedPlayer",
+   "kind": "bare",
+   "value_idx": 57,
+   "value": "Widerrufen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Save",
+   "kind": "bare",
+   "value_idx": 217,
+   "value": "Speichern",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Search",
+   "kind": "bare",
+   "value_idx": 218,
+   "value": "Suchen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchIDOrName",
+   "kind": "bare",
+   "value_idx": 219,
+   "value": "ID/Name suchen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchResults",
+   "kind": "bare",
+   "value_idx": 220,
+   "value": "Suchergebnisse",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchUIDOrNameOrRemark",
+   "kind": "bare",
+   "value_idx": 221,
+   "value": "UID/Name/Anmerkung suchen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CommonText_SelectListItem",
+   "kind": "bare",
+   "value_idx": 222,
+   "value": "Auswählen",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "PlayerPicker_Select",
+   "kind": "bare",
+   "value_idx": 222,
+   "value": "Auswählen",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "UserCommand_Confirm",
+   "kind": "bare",
+   "value_idx": 222,
+   "value": "Auswählen",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "SelectedMembers",
+   "kind": "bare",
+   "value_idx": 223,
+   "value": "Ausgewählte Mitglieder",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Send",
+   "kind": "bare",
+   "value_idx": 224,
+   "value": "Senden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips_GroupInvitationSent",
+   "kind": "bare",
+   "value_idx": 225,
+   "value": "Gruppeneinladung wurde versendet.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DetailView_Sender",
+   "kind": "bare",
+   "value_idx": 226,
+   "value": "Absender: {sender}",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_Profanity",
+   "kind": "bare",
+   "value_idx": 227,
+   "value": "Enthält unangemessene Wörter, bitte versuche es noch mal.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ContactsView.PlatformPlayer.Share",
+   "kind": "bare",
+   "value_idx": 25,
+   "value": "Teilen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "ChatView_OpenEmojiList",
+   "kind": "bare",
+   "value_idx": 228,
+   "value": "Emoji anzeigen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Contacts_ShowRequests",
+   "kind": "bare",
+   "value_idx": 229,
+   "value": "Anfragen anzeigen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PrivacySetting_AllowSearchByOthers",
+   "kind": "bare",
+   "value_idx": 230,
+   "value": "In der Suchliste für Kontakte erscheinen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_SpeakerVolume",
+   "kind": "bare",
+   "value_idx": 231,
+   "value": "Lautsprecherlautstärke",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "StartChat",
+   "kind": "bare",
+   "value_idx": 232,
+   "value": "Chat starten",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Submit",
+   "kind": "bare",
+   "value_idx": 233,
+   "value": "Absenden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Subtitle",
+   "kind": "bare",
+   "value_idx": 234,
+   "value": "Untertitel",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_HintMessage_SuccessfullyClaimed",
+   "kind": "bare",
+   "value_idx": 235,
+   "value": "Nachrichtenanhänge beansprucht.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "WorldChat.SuperUser",
+   "kind": "bare",
+   "value_idx": 236,
+   "value": "Systemnachricht",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "WorldChat.SystemMessageDetail.Title",
+   "kind": "bare",
+   "value_idx": 237,
+   "value": "Systemnachrichten ({num})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error.InvalidSessionState",
+   "kind": "bare",
+   "value_idx": 238,
+   "value": "Systemfehler — Ungültige Anmeldeinformationen. Bitte verlassen und erneut anmelden.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChatWidget.InputMessageHint",
+   "kind": "bare",
+   "value_idx": 239,
+   "value": "NACHRICHT EINGEBEN",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Notice_NoContacts",
+   "kind": "bare",
+   "value_idx": 240,
+   "value": "Keine Kontakte vorhanden. Bitte füge zuerst Kontakte hinzu.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendPicker.NoCandidates",
+   "kind": "bare",
+   "value_idx": 241,
+   "value": "Keine wählbaren Objekte verfügbar.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DetailView_Time",
+   "kind": "bare",
+   "value_idx": 242,
+   "value": "Zeit: {datetime}",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Title",
+   "kind": "bare",
+   "value_idx": 243,
+   "value": "Überschrift",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Transfer",
+   "kind": "bare",
+   "value_idx": 244,
+   "value": "Übertragen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "TransferGroup",
+   "kind": "bare",
+   "value_idx": 245,
+   "value": "Leitung übertragen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFailed",
+   "kind": "bare",
+   "value_idx": 246,
+   "value": "Übersetzung fehlgeschlagen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFinished",
+   "kind": "bare",
+   "value_idx": 247,
+   "value": "Übersetzung abgeschlossen",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextProcessing",
+   "kind": "bare",
+   "value_idx": 248,
+   "value": "Übersetzung läuft …",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "TryAgainLater",
+   "kind": "bare",
+   "value_idx": 249,
+   "value": "Versuche es später erneut.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Tips_UnmuteMember",
+   "kind": "bare",
+   "value_idx": 250,
+   "value": "Stummschaltung des Mitglieds wurde aufgehoben.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CommandText_View",
+   "kind": "bare",
+   "value_idx": 251,
+   "value": "Anzeigen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ViewMore",
+   "kind": "bare",
+   "value_idx": 252,
+   "value": "Weitere ansehen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ViewProfile",
+   "kind": "bare",
+   "value_idx": 42,
+   "value": "Profil ansehen",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "VoiceSetting_ChatSettings",
+   "kind": "bare",
+   "value_idx": 253,
+   "value": "Sprachchateinstellungen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "NaviBar_VoiceSettings",
+   "kind": "bare",
+   "value_idx": 254,
+   "value": "Spracheinstellungen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ChatView_OpenVoiceToText",
+   "kind": "bare",
+   "value_idx": 28,
+   "value": "In Text umwandeln",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "WorldChat.Name",
+   "kind": "bare",
+   "value_idx": 37,
+   "value": "Welt",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "You",
+   "kind": "bare",
+   "value_idx": 255,
+   "value": "Du",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DeleteReadMessageBox_Content",
+   "kind": "bare",
+   "value_idx": 256,
+   "value": "Alle GELESENEN und BEANSPRUCHTEN Nachrichten löschen? (GELESENE, aber NICHT BEANSPRUCHTE Nachrichten werden nicht gelöscht.)",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_NotInChannel",
+   "kind": "bare",
+   "value_idx": 257,
+   "value": "Du bist in keinem Sprachchat-Kanal.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Notice_LeaveGroup_Owner",
+   "kind": "bare",
+   "value_idx": 258,
+   "value": "Du bist Gruppenleiter. Bitte übertrage die Leitung der Gruppe, bevor du sie verlässt.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Announcement.ListView.Nothing",
+   "kind": "bare",
+   "value_idx": 259,
+   "value": "Sie haben noch keine Ankündigungen erhalten.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail.ListView.Nothing",
+   "kind": "bare",
+   "value_idx": 260,
+   "value": "Sie haben noch keine E-Mails erhalten.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "NoMessages",
+   "kind": "bare",
+   "value_idx": 261,
+   "value": "Du hast hier keine Nachrichten.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "AddFriend_TooFrequently",
+   "kind": "bare",
+   "value_idx": 262,
+   "value": "Eine Freundschaftsanfrage bei diesem Spieler steht noch aus.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatFrequencyLimit",
+   "kind": "bare",
+   "value_idx": 263,
+   "value": "Bitte warte und versuche es später noch einmal.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatPlayerIsPunished",
+   "kind": "bare",
+   "value_idx": 264,
+   "value": "Sie wurden dauerhaft von den Administratoren stummgeschaltet.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFailed_DeviceError",
+   "kind": "bare",
+   "value_idx": 265,
+   "value": "Dein Mikrofon konnte entweder nicht erkannt werden oder wird von anderen Applikationen verwendet.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "MessagePreviewLink",
+   "kind": "bare",
+   "value_idx": 266,
+   "value": "[Link teilen]",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "MessagePreviewSystemMessage",
+   "kind": "bare",
+   "value_idx": 267,
+   "value": "[Systemnachricht]",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "WasPassiveVoice",
+   "kind": "bare",
+   "value_idx": 268,
+   "value": "wurde",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "WerePassiveVoice",
+   "kind": "bare",
+   "value_idx": 269,
+   "value": "wurden",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "DefaultGroupName",
+   "kind": "bare",
+   "value_idx": 270,
+   "value": "{Player}s Gruppe",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips_AdminPermissions",
+   "kind": "bare",
+   "value_idx": 271,
+   "value": "{max} Mitglieder können als Gruppenadministratoren festgelegt werden. Gruppenadministratoren dürfen Folgendes:\r\n\r\n1. Den Gruppen-Chatnamen ändern\r\n2. Gruppenmitteilungen versenden\r\n3. Gruppenmitglieder entfernen\r\n4. Mitgliederanmerkungen bearbeiten\r\n5. Mitglieder stummschalten bzw. die Stummschaltung aufheben.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "TipsAfterCopyUID",
+   "kind": "bare",
+   "value_idx": 272,
+   "value": "{uid_name} in die Zwischenablage kopiert: {uid_value}",
+   "enc": "ansi",
+   "flag": 1
+  }
+ ],
+ "namespace_headers": [
+  {
+   "key": "PgosOverlay.Chat",
+   "kind": "bare",
+   "trailer": "02000000bb360848"
+  },
+  {
+   "key": "PgosOverlay.ChatChannel",
+   "kind": "bare",
+   "trailer": "06000000e6d7ddcb"
+  },
+  {
+   "key": "PgosOverlay.ChattingLibrary",
+   "kind": "bare",
+   "trailer": "01000000a970b5f3"
+  },
+  {
+   "key": "PgosOverlay.Conversation",
+   "kind": "bare",
+   "trailer": "04000000691d2a99"
+  },
+  {
+   "key": "PgosOverlay.FriendList",
+   "kind": "bare",
+   "trailer": "07000000ba9876f5"
+  },
+  {
+   "key": "PgosOverlay.FriendRequestList",
+   "kind": "bare",
+   "trailer": "09000000536ce06c"
+  },
+  {
+   "key": "PgosOverlay.FriendsPanel",
+   "kind": "bare",
+   "trailer": "13000000b5759fdb"
+  },
+  {
+   "key": "PgosOverlay.Group",
+   "kind": "bare",
+   "trailer": "040000000d77c750"
+  },
+  {
+   "key": "PgosOverlay.Menu",
+   "kind": "bare",
+   "trailer": "010000007dd17f7f"
+  },
+  {
+   "key": "PgosOverlay.Notification",
+   "kind": "bare",
+   "trailer": "0800000095b8ed49"
+  },
+  {
+   "key": "PgosOverlay.PlayerViewMenu",
+   "kind": "bare",
+   "trailer": "0300000096329fd3"
+  },
+  {
+   "key": "PgosOverlay.StringTable",
+   "kind": "bare",
+   "trailer": "0e0000006fdc2617"
+  },
+  {
+   "key": "UIStrings",
+   "kind": "bare",
+   "trailer": "cb000000409cc115"
+  }
+ ],
+ "format": "walk",
+ "domain": "PgosOverlay",
+ "culture": "de-DE"
+}

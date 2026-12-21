@@ -1,0 +1,13 @@
+{
+  "queries": [
+    "0x141b90620",
+    "0x141b48f70",
+    "0x141ae8d20"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage130-monsters-45-bigcap.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/full-decomp/decomp-recovery-12.2-monsters-45.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 21600,
+  "process_timeout_secs": 21600,
+  "payload_mb": 1024
+}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Drips/Dripping_Water_HitMetal.uasset","cdos":[{"name":"Default__Dripping_Water_HitMetal_C","class":"Dripping_Water_HitMetal_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["TimeBeforeHitGround",0.699999988079071],["Sound_Drip hit floor sound",-23],["Check_MinGoal",4]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/PrestigeUnlocks_Widget.uasset","cdos":[{"name":"Default__PrestigeUnlocks_Widget_C","class":"PrestigeUnlocks_Widget_C","index":9,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

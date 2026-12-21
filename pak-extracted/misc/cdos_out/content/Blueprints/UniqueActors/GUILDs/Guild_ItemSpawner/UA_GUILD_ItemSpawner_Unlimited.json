@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/GUILDs/Guild_ItemSpawner/UA_GUILD_ItemSpawner_Unlimited.uasset","cdos":[{"name":"Default__UA_GUILD_ItemSpawner_Unlimited_C","class":"UA_GUILD_ItemSpawner_Unlimited_C","index":1,"outer":0,"size":152,"complete":true,"consumed":152,"properties":[["ItemInfo",{"InteractionDistance":200}],["WorldMesh",8],["RootComponent",4]]}]}

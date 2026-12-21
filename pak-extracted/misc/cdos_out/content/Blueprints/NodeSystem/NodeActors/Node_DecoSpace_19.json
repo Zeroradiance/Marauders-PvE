@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/NodeActors/Node_DecoSpace_19.uasset","cdos":[{"name":"Default__Node_DecoSpace_19_C","class":"Node_DecoSpace_19_C","index":1,"outer":0,"size":63,"complete":true,"consumed":63,"properties":[["bNetLoadOnClient",false],["NetUpdateFrequency",1]]}]}

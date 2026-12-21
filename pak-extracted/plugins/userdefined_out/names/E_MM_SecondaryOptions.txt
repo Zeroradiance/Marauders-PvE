@@ -1,0 +1,56 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1609 (file=1609)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 38
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1489
+  import_count        = 3
+  import_offset       = 1405
+  tail_offset         = 73
+== names (38) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/MM_Subwidgets/E_MM_SecondaryOptions
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] E_MM_SecondaryOptions
+  [  7] E_MM_SecondaryOptions::E_MM_MAX
+  [  8] E_MM_SecondaryOptions::NewEnumerator0
+  [  9] E_MM_SecondaryOptions::NewEnumerator1
+  [ 10] E_MM_SecondaryOptions::NewEnumerator10
+  [ 11] E_MM_SecondaryOptions::NewEnumerator11
+  [ 12] E_MM_SecondaryOptions::NewEnumerator2
+  [ 13] E_MM_SecondaryOptions::NewEnumerator3
+  [ 14] E_MM_SecondaryOptions::NewEnumerator4
+  [ 15] E_MM_SecondaryOptions::NewEnumerator5
+  [ 16] E_MM_SecondaryOptions::NewEnumerator6
+  [ 17] E_MM_SecondaryOptions::NewEnumerator7
+  [ 18] E_MM_SecondaryOptions::NewEnumerator8
+  [ 19] E_MM_SecondaryOptions::NewEnumerator9
+  [ 20] MapProperty
+  [ 21] NameProperty
+  [ 22] NewEnumerator0
+  [ 23] NewEnumerator1
+  [ 24] NewEnumerator10
+  [ 25] NewEnumerator11
+  [ 26] NewEnumerator2
+  [ 27] NewEnumerator3
+  [ 28] NewEnumerator4
+  [ 29] NewEnumerator5
+  [ 30] NewEnumerator6
+  [ 31] NewEnumerator7
+  [ 32] NewEnumerator8
+  [ 33] NewEnumerator9
+  [ 34] None
+  [ 35] Package
+  [ 36] TextProperty
+  [ 37] UserDefinedEnum

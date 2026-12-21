@@ -1,0 +1,1 @@
+{"package":"None","source":"InMatchCinematics/Notify_Cine_TransitionFadeToBlack.uasset","cdos":[{"name":"Default__Notify_Cine_TransitionFadeToBlack_C","class":"Notify_Cine_TransitionFadeToBlack_C","index":2,"outer":0,"size":63,"complete":true,"consumed":63,"properties":[["ShowBlack",true],["PlaybackSpeed",1]]}]}

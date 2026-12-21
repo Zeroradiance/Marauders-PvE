@@ -1,0 +1,97 @@
+{
+ "RaiderChar01_CtrlRig": {
+  "size": 19807,
+  "string_count": 121,
+  "graph_nodes": [
+   "TurnDelay_Delay_Strength_ADS_16_2CBBEF2B4DCD28E8D76E2A839B318911",
+   "TurnDelay_Delay_Damp_ADS_15_E3A8CDBD4D73577CD054D0824864FA70",
+   "TurnDelay_Delay_Blend_ADS_17_7B54EE3F4E9F736001BFB9B4C3C92B65",
+   "TurnDelay_Roll_ADS_MinMax_103_7F568AED4CC1A1DF4E8383823FAAAF29",
+   "Recoil_ShootShakeADS_MaxAngle_129_BEDA2AFF4205C936A7B00391430008D5",
+   "TurnDelay_Delay_Strength_7_9D4C298545D26492B0FB558030F34115",
+   "TurnDelay_Delay_Damp_9_8CD8CD804FD8BFBEEAB708B557F18288",
+   "TurnDelay_Delay_Blend_11_FF2FEC6C44145776AA5212BBC3F93F9A",
+   "TurnDelay_Roll_MinMax_106_6AD1CCD8464CD02BD03507B0DDFBDCFF",
+   "Recoil_ShootShake_MaxAngle_127_40ABA3744DA5D5DC8EA4F2AA3B1128BD"
+  ],
+  "bone_refs_sample": [
+   "(Key=(Type=Control,Name=\"ctrl_WeaponLoc\"),Index=1,ContainerVersion=464183)",
+   "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=464183)",
+   "(Key=(Type=Control,Name=\"ctrl_WeaponLoc\"),Index=1,ContainerVersion=464183)",
+   "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=464183)",
+   "(Type=Bone,Name=\"upperarm_r\")",
+   "(Type=Bone,Name=\"lowerarm_r\")",
+   "(Type=Bone,Name=\"hand_r\")",
+   "(Type=Control,Name=\"ctrl_WeaponLoc\")"
+  ],
+  "type_refs": [
+   "/Script/ControlRig.CRSimPoint",
+   "/Script/ControlRig.CachedRigElement",
+   "/Script/ControlRig.ControlRigExecuteContext",
+   "/Script/ControlRig.RigElementKey",
+   "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings",
+   "/Script/CoreUObject.Quat",
+   "/Script/CoreUObject.Rotator",
+   "/Script/CoreUObject.Transform",
+   "/Script/CoreUObject.Vector"
+  ],
+  "rigunits": [
+   "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings"
+  ]
+ },
+ "RaiderChar01_CtrlRig_HitReacts": {
+  "size": 16403,
+  "string_count": 131,
+  "graph_nodes": [],
+  "bone_refs_sample": [
+   "(Key=(Type=Bone,Name=\"hand_r\"),Index=24,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"hand_l\"),Index=46,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"lowerarm_l\"),Index=44,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"foot_r\"),Index=13,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"calf_r\"),Index=11,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"foot_l\"),Index=8,ContainerVersion=79410)",
+   "(Key=(Type=Bone,Name=\"calf_l\"),Index=6,ContainerVersion=79410)"
+  ],
+  "type_refs": [
+   "/Script/ControlRig.CachedRigElement",
+   "/Script/ControlRig.ControlRigExecuteContext",
+   "/Script/ControlRig.RigElementKey",
+   "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings",
+   "/Script/CoreUObject.Quat",
+   "/Script/CoreUObject.Rotator",
+   "/Script/CoreUObject.Transform",
+   "/Script/CoreUObject.Vector"
+  ],
+  "rigunits": [
+   "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings"
+  ]
+ },
+ "RaiderChar01_Recoil_CtrlRig": {
+  "size": 3536,
+  "string_count": 31,
+  "graph_nodes": [
+   "Recoil_Kickback_114_E193D55F4188FFCF22D691909689D07C"
+  ],
+  "bone_refs_sample": [
+   "(Key=(Type=Control,Name=\"ctrl_WeaponLoc\"),Index=1,ContainerVersion=469527)",
+   "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=469527)",
+   "(Type=Bone,Name=\"upperarm_r\")",
+   "(Type=Bone,Name=\"lowerarm_r\")",
+   "(Type=Bone,Name=\"hand_r\")",
+   "(Type=Control,Name=\"ctrl_WeaponLoc\")",
+   "(Name=\"Update\")"
+  ],
+  "type_refs": [
+   "/Script/ControlRig.CachedRigElement",
+   "/Script/ControlRig.ControlRigExecuteContext",
+   "/Script/ControlRig.RigElementKey",
+   "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings",
+   "/Script/CoreUObject.Transform",
+   "/Script/CoreUObject.Vector"
+  ],
+  "rigunits": [
+   "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings"
+  ]
+ }
+}

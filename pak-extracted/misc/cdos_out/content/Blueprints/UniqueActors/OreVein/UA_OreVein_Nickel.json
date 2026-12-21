@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/OreVein/UA_OreVein_Nickel.uasset","cdos":[{"name":"Default__UA_OreVein_Nickel_C","class":"UA_OreVein_Nickel_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["0to1_ChanceForBlockerToSpawn",0.10000000149011612],["WorldMesh",9],["RootComponent",5]]}]}

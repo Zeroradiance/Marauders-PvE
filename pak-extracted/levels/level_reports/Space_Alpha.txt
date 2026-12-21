@@ -1,0 +1,60 @@
+file:            level_payloads/Space_Alpha.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Alpha.umap
+uexp_len:        11137634
+payload_len:     11137630  size_sum=11137630
+exports:         3401
+complete:        1  partial: 3400
+property bytes:  consumed=3416057 / size=11137630 (30.7%)
+transforms:      RelativeLocation=1367, RelativeRotation=1141, RelativeScale3D=1064
+
+top 25 classes:
+     1199  StaticMeshComponent
+     1123  StaticMeshActor
+      140  BodySetup
+      137  SceneComponent
+      106  SplineMeshComponent
+       93  BoxComponent
+       80  NodePoint_C
+       65  PointLightComponent
+       51  WidgetComponent
+       39  CapsuleComponent
+       36  SkeletalMeshComponent
+       35  Model
+       34  BrushComponent
+       34  ParticleSystemComponent
+       23  ReplicationVolume_C
+       17  BlockingVolume
+       17  PostProcessComponent
+       17  RaidUseableAirLockComponent
+       17  RaidUseableInsideAirLockConsole
+       17  StationAirlockDockingAreaAbility_C
+       14  PointLight
+       14  RaidFrigateIntSpawn
+       12  FrigInteriorSpawn_C
+        9  RaidTeamStart
+        8  NavMeshBoundsVolume
+
+server-relevant keyword hits (class+name):
+       75  Volume
+       58  Door
+       36  Spawn
+       23  Nav
+        8  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     2476  Mesh
+     2325  StaticMesh
+      115  Light
+       36  SkeletalMesh
+       18  PostProcess
+        4  Foliage
+        2  Billboard
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': -58160.58203125, 'Y': 8151.7099609375, 'Z': -10039.18359375}
+  AudioComponent0  [AudioComponent]  loc={'X': -58160.58203125, 'Y': 8151.7099609375, 'Z': -10039.18359375}
+  InSideComp  [BoxComponent]  loc={'X': 0.064453125, 'Y': -2044.703125, 'Z': 0}
+  InSideComp  [BoxComponent]  loc={'X': -37470.28515625, 'Y': 0, 'Z': 0}
+  BrushComponent0  [BrushComponent]  loc={'X': 24578.11328125, 'Y': 72744.1328125, 'Z': 133}

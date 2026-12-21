@@ -1,0 +1,1251 @@
+{
+ "file": "pak-test/unpacked/RaidGame/Config/DefaultInput.ini",
+ "bytes": 23032,
+ "sections": [
+  {
+   "name": "/Script/Engine.PlayerInput",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "+",
+     "key": "DebugExecBindings",
+     "value": "(Key=L,Command=\"ToggleInfiniteAmmo\")"
+    },
+    {
+     "lineno": 3,
+     "op": "+",
+     "key": "DebugExecBindings",
+     "value": "(Key=L,Command=\"ToggleInfiniteClip\", Control=True)"
+    },
+    {
+     "lineno": 4,
+     "op": "+",
+     "key": "DebugExecBindings",
+     "value": "(Key=T,Command=\"ToggleMatchTimer\")"
+    },
+    {
+     "lineno": 5,
+     "op": "+",
+     "key": "DebugExecBindings",
+     "value": "(Key=T, Command=\"ForceMatchStart\", Control=True)"
+    }
+   ]
+  },
+  {
+   "name": "/Script/RaidGame.RaidPlayerInput",
+   "entries": [
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "AccelerationPower",
+     "value": "0"
+    },
+    {
+     "lineno": 9,
+     "op": "",
+     "key": "Acceleration",
+     "value": "0.00005f"
+    },
+    {
+     "lineno": 10,
+     "op": "",
+     "key": "AccelerationOffset",
+     "value": "0"
+    },
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "AccelerationMax",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.InputSettings",
+   "entries": [
+    {
+     "lineno": 14,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_LeftX\",AxisProperties=(DeadZone=0.25,Exponent=1.f,Sensitivity=1.f))"
+    },
+    {
+     "lineno": 15,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_LeftY\",AxisProperties=(DeadZone=0.25,Exponent=1.f,Sensitivity=1.f))"
+    },
+    {
+     "lineno": 16,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_RightX\",AxisProperties=(DeadZone=0.25,Exponent=1.f,Sensitivity=1.f))"
+    },
+    {
+     "lineno": 17,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_RightY\",AxisProperties=(DeadZone=0.25,Exponent=1.f,Sensitivity=1.f))"
+    },
+    {
+     "lineno": 18,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MouseX\",AxisProperties=(DeadZone=0.f,Exponent=1.f,Sensitivity=0.07f))"
+    },
+    {
+     "lineno": 19,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MouseY\",AxisProperties=(DeadZone=0.f,Exponent=1.f,Sensitivity=0.07f))"
+    },
+    {
+     "lineno": 20,
+     "op": "-",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Mouse2D\",AxisProperties=(DeadZone=0.f,Exponent=1.f,Sensitivity=0.07f))"
+    },
+    {
+     "lineno": 21,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MouseWheelAxis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 22,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_LeftTriggerAxis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 23,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_RightTriggerAxis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 24,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Left_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 25,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Left_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 26,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Daydream_Left_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 27,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Mouse2D\",AxisProperties=(DeadZone=0.000000,Sensitivity=0.070000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 28,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Daydream_Left_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 29,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Daydream_Right_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 30,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Daydream_Right_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 31,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Vive_Left_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 32,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Vive_Left_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 33,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Vive_Left_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 34,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Vive_Right_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 35,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Vive_Right_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 36,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Vive_Right_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 37,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Left_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 38,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Left_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 39,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Left_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 40,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Left_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 41,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Left_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 42,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Right_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 43,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Right_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 44,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Right_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 45,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Right_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 46,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MixedReality_Right_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 47,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusGo_Left_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 48,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusGo_Left_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 49,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusGo_Right_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 50,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusGo_Right_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 51,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_Grip_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 52,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 53,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 54,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 55,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_Grip_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 56,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 57,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 58,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 59,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Grip_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 60,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Grip_Force\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 61,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 62,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 63,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 64,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 65,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 66,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Trackpad_Force\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 67,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Left_Trackpad_Touch\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 68,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Grip_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 69,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Grip_Force\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 70,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Trigger_Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 71,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 72,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 73,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Trackpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 74,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Trackpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 75,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"ValveIndex_Right_Trackpad_Force\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 76,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Left_TriggerAxis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 77,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Left_Grip1Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 78,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Left_Grip2Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 79,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Right_Thumbstick_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 80,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Right_Thumbstick_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 81,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Right_TriggerAxis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 82,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Right_Grip1Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 83,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Right_Grip2Axis\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 84,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_Special_Left_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 85,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_Special_Left_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 86,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_Thumbstick\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 87,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_FaceButton1\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 88,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_Trigger\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 89,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_FaceButton2\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 90,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_IndexPointing\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 91,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Left_ThumbUp\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 92,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Left_Thumbstick_Z\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 93,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MotionController_Right_Thumbstick_Z\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 94,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouchpad_Touchpad_X\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 95,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouchpad_Touchpad_Y\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 96,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Left_HandGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 97,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Left_IndexGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 98,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Left_MiddleGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 99,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Left_RingGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 100,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Left_PinkyGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 101,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Right_HandGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 102,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Right_IndexGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 103,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Right_MiddleGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 104,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Right_RingGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 105,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"SteamVR_Knuckles_Right_PinkyGrip\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 106,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_Thumbstick\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 107,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_FaceButton1\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 108,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_Trigger\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 109,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_FaceButton2\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 110,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_IndexPointing\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 111,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"OculusTouch_Right_ThumbUp\",AxisProperties=(DeadZone=0.000000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 112,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_LeftX\",AxisProperties=(DeadZone=0.150000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 113,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_LeftY\",AxisProperties=(DeadZone=0.150000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 114,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_RightX\",AxisProperties=(DeadZone=0.150000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 115,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"Gamepad_RightY\",AxisProperties=(DeadZone=0.150000,Sensitivity=1.000000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 116,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MouseX\",AxisProperties=(DeadZone=0.000000,Sensitivity=0.070000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 117,
+     "op": "+",
+     "key": "AxisConfig",
+     "value": "(AxisKeyName=\"MouseY\",AxisProperties=(DeadZone=0.000000,Sensitivity=0.070000,Exponent=1.000000,bInvert=False))"
+    },
+    {
+     "lineno": 118,
+     "op": "",
+     "key": "bAltEnterTogglesFullscreen",
+     "value": "True"
+    },
+    {
+     "lineno": 119,
+     "op": "",
+     "key": "bF11TogglesFullscreen",
+     "value": "True"
+    },
+    {
+     "lineno": 120,
+     "op": "",
+     "key": "bUseMouseForTouch",
+     "value": "False"
+    },
+    {
+     "lineno": 121,
+     "op": "",
+     "key": "bEnableMouseSmoothing",
+     "value": "False"
+    },
+    {
+     "lineno": 122,
+     "op": "",
+     "key": "bEnableFOVScaling",
+     "value": "False"
+    },
+    {
+     "lineno": 123,
+     "op": "",
+     "key": "bCaptureMouseOnLaunch",
+     "value": "True"
+    },
+    {
+     "lineno": 124,
+     "op": "",
+     "key": "bAlwaysShowTouchInterface",
+     "value": "False"
+    },
+    {
+     "lineno": 125,
+     "op": "",
+     "key": "bShowConsoleOnFourFingerTap",
+     "value": "True"
+    },
+    {
+     "lineno": 126,
+     "op": "",
+     "key": "bEnableGestureRecognizer",
+     "value": "False"
+    },
+    {
+     "lineno": 127,
+     "op": "",
+     "key": "bUseAutocorrect",
+     "value": "False"
+    },
+    {
+     "lineno": 128,
+     "op": "",
+     "key": "DefaultViewportMouseCaptureMode",
+     "value": "CapturePermanently_IncludingInitialMouseDown"
+    },
+    {
+     "lineno": 129,
+     "op": "",
+     "key": "DefaultViewportMouseLockMode",
+     "value": "LockOnCapture"
+    },
+    {
+     "lineno": 130,
+     "op": "",
+     "key": "FOVScale",
+     "value": "0.011110"
+    },
+    {
+     "lineno": 131,
+     "op": "",
+     "key": "DoubleClickTime",
+     "value": "0.200000"
+    },
+    {
+     "lineno": 132,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Boost\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftMouseButton)"
+    },
+    {
+     "lineno": 133,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"CancelInput\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=SpaceBar)"
+    },
+    {
+     "lineno": 134,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ConfirmInput\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftMouseButton)"
+    },
+    {
+     "lineno": 135,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Control\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftControl)"
+    },
+    {
+     "lineno": 136,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Fire\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftMouseButton)"
+    },
+    {
+     "lineno": 137,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"InGameMenu\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Escape)"
+    },
+    {
+     "lineno": 138,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Jump\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=SpaceBar)"
+    },
+    {
+     "lineno": 139,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"LeanLeft\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Q)"
+    },
+    {
+     "lineno": 140,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"LeanRight\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=E)"
+    },
+    {
+     "lineno": 141,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"LowerStance\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=X)"
+    },
+    {
+     "lineno": 142,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"MeleeWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=V)"
+    },
+    {
+     "lineno": 143,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"NextWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=MouseScrollUp)"
+    },
+    {
+     "lineno": 144,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PrevWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=MouseScrollDown)"
+    },
+    {
+     "lineno": 145,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PrimWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=One)"
+    },
+    {
+     "lineno": 146,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PushToTalk\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=V)"
+    },
+    {
+     "lineno": 147,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"RaiseStance\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=C)"
+    },
+    {
+     "lineno": 148,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Reload\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=R)"
+    },
+    {
+     "lineno": 149,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Run\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftShift)"
+    },
+    {
+     "lineno": 150,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"SecWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Two)"
+    },
+    {
+     "lineno": 151,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Target\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=RightMouseButton)"
+    },
+    {
+     "lineno": 152,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Targeting\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=RightMouseButton)"
+    },
+    {
+     "lineno": 153,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ToggleInventory\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Tab)"
+    },
+    {
+     "lineno": 154,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ToggleScoreboard\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Global_View)"
+    },
+    {
+     "lineno": 155,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Use\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F)"
+    },
+    {
+     "lineno": 156,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PistolWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Three)"
+    },
+    {
+     "lineno": 157,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ToggleFireMode\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=X)"
+    },
+    {
+     "lineno": 158,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice01\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F1)"
+    },
+    {
+     "lineno": 159,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice02\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F2)"
+    },
+    {
+     "lineno": 160,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice03\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F3)"
+    },
+    {
+     "lineno": 161,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice04\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F4)"
+    },
+    {
+     "lineno": 162,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice05\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F5)"
+    },
+    {
+     "lineno": 163,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice06\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F6)"
+    },
+    {
+     "lineno": 164,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice07\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F7)"
+    },
+    {
+     "lineno": 165,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Voice08\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=F8)"
+    },
+    {
+     "lineno": 166,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ToggleFireMode\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_DPad_Down)"
+    },
+    {
+     "lineno": 167,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Jump\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_FaceButton_Bottom)"
+    },
+    {
+     "lineno": 168,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Fire\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_RightTrigger)"
+    },
+    {
+     "lineno": 169,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Control\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_FaceButton_Right)"
+    },
+    {
+     "lineno": 170,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ToggleInventory\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_DPad_Up)"
+    },
+    {
+     "lineno": 171,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Run\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_LeftThumbstick)"
+    },
+    {
+     "lineno": 172,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"LeanLeft\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_LeftShoulder)"
+    },
+    {
+     "lineno": 173,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"LeanRight\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_RightShoulder)"
+    },
+    {
+     "lineno": 174,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Reload\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_FaceButton_Top)"
+    },
+    {
+     "lineno": 175,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"InGameMenu\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_Special_Right)"
+    },
+    {
+     "lineno": 176,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"NextWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_DPad_Right)"
+    },
+    {
+     "lineno": 177,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PrevWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_DPad_Left)"
+    },
+    {
+     "lineno": 178,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"MenuSelect\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_RightTrigger)"
+    },
+    {
+     "lineno": 179,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"MenuOptions\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_LeftTrigger)"
+    },
+    {
+     "lineno": 180,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Targeting\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Gamepad_LeftTrigger)"
+    },
+    {
+     "lineno": 181,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"MeleeWeapon\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Four)"
+    },
+    {
+     "lineno": 182,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"QuickLoot\",bShift=False,bCtrl=True,bAlt=False,bCmd=False,Key=LeftMouseButton)"
+    },
+    {
+     "lineno": 183,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"QuickDiscard\",bShift=False,bCtrl=True,bAlt=False,bCmd=False,Key=LeftMouseButton)"
+    },
+    {
+     "lineno": 184,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"QuickUse\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=MiddleMouseButton)"
+    },
+    {
+     "lineno": 185,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PrimaryClick\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftMouseButton)"
+    },
+    {
+     "lineno": 186,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"SecondaryClick\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=RightMouseButton)"
+    },
+    {
+     "lineno": 187,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Freelook\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=MiddleMouseButton)"
+    },
+    {
+     "lineno": 188,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"Salvage\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=R)"
+    },
+    {
+     "lineno": 189,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"TacticalWalk\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=LeftAlt)"
+    },
+    {
+     "lineno": 190,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"ToggleMuteOther\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=M)"
+    },
+    {
+     "lineno": 191,
+     "op": "+",
+     "key": "ActionMappings",
+     "value": "(ActionName=\"PodFire\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=RightMouseButton)"
+    },
+    {
+     "lineno": 192,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"LookUp\",Scale=-1.000000,Key=MouseY)"
+    },
+    {
+     "lineno": 193,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"LookUpRate\",Scale=1.000000,Key=Gamepad_Special_Left)"
+    },
+    {
+     "lineno": 194,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveForward\",Scale=-1.000000,Key=S)"
+    },
+    {
+     "lineno": 195,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveForward\",Scale=1.000000,Key=W)"
+    },
+    {
+     "lineno": 196,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveRight\",Scale=-1.000000,Key=A)"
+    },
+    {
+     "lineno": 197,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveRight\",Scale=1.000000,Key=D)"
+    },
+    {
+     "lineno": 198,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveUp\",Scale=-1.000000,Key=LeftControl)"
+    },
+    {
+     "lineno": 199,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveUp\",Scale=1.000000,Key=SpaceBar)"
+    },
+    {
+     "lineno": 200,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"Turn\",Scale=1.000000,Key=MouseX)"
+    },
+    {
+     "lineno": 201,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveForward\",Scale=1.000000,Key=Gamepad_LeftY)"
+    },
+    {
+     "lineno": 202,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"MoveRight\",Scale=1.000000,Key=Gamepad_LeftX)"
+    },
+    {
+     "lineno": 203,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"ControllerLook\",Scale=1.000000,Key=Gamepad_RightY)"
+    },
+    {
+     "lineno": 204,
+     "op": "+",
+     "key": "AxisMappings",
+     "value": "(AxisName=\"ControllerTurn\",Scale=1.000000,Key=Gamepad_RightX)"
+    },
+    {
+     "lineno": 205,
+     "op": "",
+     "key": "DefaultPlayerInputClass",
+     "value": "/Script/Engine.PlayerInput"
+    },
+    {
+     "lineno": 206,
+     "op": "",
+     "key": "DefaultInputComponentClass",
+     "value": "/Script/Engine.InputComponent"
+    },
+    {
+     "lineno": 207,
+     "op": "",
+     "key": "DefaultTouchInterface",
+     "value": "/Engine/MobileResources/HUD/DefaultVirtualJoysticks.DefaultVirtualJoysticks"
+    },
+    {
+     "lineno": 208,
+     "op": "-",
+     "key": "ConsoleKeys",
+     "value": "Tilde"
+    },
+    {
+     "lineno": 209,
+     "op": "+",
+     "key": "ConsoleKeys",
+     "value": "Tilde"
+    },
+    {
+     "lineno": 210,
+     "op": "+",
+     "key": "ConsoleKeys",
+     "value": "#"
+    }
+   ]
+  }
+ ]
+}

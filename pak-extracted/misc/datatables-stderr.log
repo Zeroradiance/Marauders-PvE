@@ -1,0 +1,10 @@
+skip RaidGame/Content/Blueprints/NodeSystem/MasterAILoadouts.uasset: FName index out of range at 0x46B
+skip RaidGame/Content/Blueprints/NodeSystem/MasterNodeSpawns.uasset: FName index out of range at 0x12C
+skip RaidGame/Content/Blueprints/RealisticProjectiles/RP_MaterialProperties.uasset: FName index out of range at 0x6B
+skip RaidGame/Content/Characters/MainPlayer/Player_HealingAnims_DT.uasset: FName index out of range at 0xA5
+skip RaidGame/Content/Data/DT_PlayerAppearance.uasset: FName index out of range at 0x165
+skip RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/Guide/DT_GuideInfo.uasset: FName index out of range at 0x190
+skip RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/SIGIS_ExampleItemData.uasset: FName index out of range at 0xA0
+skip RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/SIGIS_ExampleRecipeist.uasset: FName index out of range at 0x58F
+skip RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/ShopKeepers/DT_ShopKeeperUI_info.uasset: FName index out of range at 0x207
+skip RaidGame/Plugins/SIGISPlugin/Content/Widgets/MainMenu/Crews/DT_MatchTypesInfo.uasset: FName index out of range at 0x132

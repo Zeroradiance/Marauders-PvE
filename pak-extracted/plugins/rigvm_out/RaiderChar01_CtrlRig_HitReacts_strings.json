@@ -1,0 +1,526 @@
+[
+ {
+  "offset": 3896,
+  "text": "Rotation"
+ },
+ {
+  "offset": 3940,
+  "text": "Pitch"
+ },
+ {
+  "offset": 4020,
+  "text": "Roll"
+ },
+ {
+  "offset": 4171,
+  "text": "Translation.X"
+ },
+ {
+  "offset": 4220,
+  "text": "Translation.Y"
+ },
+ {
+  "offset": 4269,
+  "text": "Translation.Z"
+ },
+ {
+  "offset": 4318,
+  "text": "Translation"
+ },
+ {
+  "offset": 4365,
+  "text": "Scale3D"
+ },
+ {
+  "offset": 4385,
+  "text": "/Script/ControlRig.ControlRigExecuteContext"
+ },
+ {
+  "offset": 4433,
+  "text": "/Script/CoreUObject.Transform"
+ },
+ {
+  "offset": 4467,
+  "text": "/Script/ControlRig.CachedRigElement"
+ },
+ {
+  "offset": 4507,
+  "text": "/Script/CoreUObject.Quat"
+ },
+ {
+  "offset": 4536,
+  "text": "/Script/CoreUObject.Rotator"
+ },
+ {
+  "offset": 4568,
+  "text": "/Script/CoreUObject.Vector"
+ },
+ {
+  "offset": 4622,
+  "text": "(Rotation=(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847),Translation=(X=-57.058826,Y=-2.254389,Z=111.451614))"
+ },
+ {
+  "offset": 4742,
+  "text": "(Key=(Type=Bone,Name=\"hand_r\"),Index=24,ContainerVersion=79410)"
+ },
+ {
+  "offset": 4814,
+  "text": "(Rotation=(X=0.920347,Y=-0.171283,Z=0.349056,W=-0.042233),Translation=(X=-37.171452,Y=-12.082373,Z=129.354752))"
+ },
+ {
+  "offset": 4934,
+  "text": "(Key=(Type=Bone,Name=\"lowerarm_r\"),Index=22,ContainerVersion=79410)"
+ },
+ {
+  "offset": 5010,
+  "text": "(Rotation=(X=0.653855,Y=0.427132,Z=-0.157124,W=0.604436),Translation=(X=57.058819,Y=-2.254388,Z=111.451614))"
+ },
+ {
+  "offset": 5127,
+  "text": "(Key=(Type=Bone,Name=\"hand_l\"),Index=46,ContainerVersion=79410)"
+ },
+ {
+  "offset": 5199,
+  "text": "(Rotation=(X=-0.042239,Y=-0.349042,Z=-0.171281,W=-0.920352),Translation=(X=37.170849,Y=-12.082412,Z=129.354065))"
+ },
+ {
+  "offset": 5320,
+  "text": "(Key=(Type=Bone,Name=\"lowerarm_l\"),Index=44,ContainerVersion=79410)"
+ },
+ {
+  "offset": 5396,
+  "text": "(Rotation=(X=0.707962,Y=-0.010294,Z=-0.706139,W=-0.007251),Translation=(X=-11.345424,Y=-6.630960,Z=10.589600))"
+ },
+ {
+  "offset": 5515,
+  "text": "(Key=(Type=Bone,Name=\"foot_r\"),Index=13,ContainerVersion=79410)"
+ },
+ {
+  "offset": 5587,
+  "text": "(Rotation=(X=-0.705087,Y=0.064765,Z=0.705101,W=-0.038610),Translation=(X=-11.231341,Y=-0.518575,Z=52.069458))"
+ },
+ {
+  "offset": 5705,
+  "text": "(Key=(Type=Bone,Name=\"calf_r\"),Index=11,ContainerVersion=79410)"
+ },
+ {
+  "offset": 5777,
+  "text": "(Rotation=(X=-0.017359,Y=-0.707753,Z=-0.014336,W=0.706101),Translation=(X=11.345430,Y=-6.630960,Z=10.589592))"
+ },
+ {
+  "offset": 5895,
+  "text": "(Key=(Type=Bone,Name=\"foot_l\"),Index=8,ContainerVersion=79410)"
+ },
+ {
+  "offset": 5966,
+  "text": "(Rotation=(X=0.063294,Y=0.705113,Z=-0.040085,W=-0.705126),Translation=(X=11.446966,Y=-0.518132,Z=52.069424))"
+ },
+ {
+  "offset": 6083,
+  "text": "(Key=(Type=Bone,Name=\"calf_l\"),Index=6,ContainerVersion=79410)"
+ },
+ {
+  "offset": 6154,
+  "text": "(X=0.000000,Y=-0.000000,Z=-0.168825,W=0.985646)"
+ },
+ {
+  "offset": 6210,
+  "text": "(Pitch=0.000000,Yaw=-19.439022,Roll=-0.000000)"
+ },
+ {
+  "offset": 6265,
+  "text": "(Rotation=(X=0.000000,Y=0.000000,Z=0.168825,W=-0.985646),Translation=(X=13.401268,Y=0.000000,Z=0.000000))"
+ },
+ {
+  "offset": 6379,
+  "text": "(Key=(Type=Bone,Name=\"head\"),Index=62,ContainerVersion=79410)"
+ },
+ {
+  "offset": 6449,
+  "text": "(X=0.000000,Y=0.000000,Z=0.168825,W=-0.985646)"
+ },
+ {
+  "offset": 6520,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 6563,
+  "text": "(X=-0.000000,Y=0.000000,Z=-19.439022)"
+ },
+ {
+  "offset": 6609,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 6660,
+  "text": "(Pitch=0.000000,Yaw=-19.439022,Roll=-0.000000)"
+ },
+ {
+  "offset": 6715,
+  "text": "(Key=(Type=Bone,Name=\"head\"),Index=62,ContainerVersion=79410)"
+ },
+ {
+  "offset": 6785,
+  "text": "(X=0.000000,Y=-0.707107,Z=0.000000,W=0.707107)"
+ },
+ {
+  "offset": 6840,
+  "text": "(Pitch=90.000000,Yaw=0.000000,Roll=0.000000)"
+ },
+ {
+  "offset": 6893,
+  "text": "(Rotation=(X=0.000000,Y=0.707107,Z=0.000000,W=-0.707107),Translation=(X=0.000000,Y=0.000000,Z=99.345200))"
+ },
+ {
+  "offset": 7007,
+  "text": "(Key=(Type=Bone,Name=\"pelvis\"),Index=1,ContainerVersion=79410)"
+ },
+ {
+  "offset": 7078,
+  "text": "(X=0.000000,Y=0.707107,Z=0.000000,W=-0.707107)"
+ },
+ {
+  "offset": 7157,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 7200,
+  "text": "(X=0.000000,Y=90.000000,Z=0.000000)"
+ },
+ {
+  "offset": 7244,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 7295,
+  "text": "(Pitch=90.000000,Yaw=0.000000,Roll=0.000000)"
+ },
+ {
+  "offset": 7348,
+  "text": "(Key=(Type=Bone,Name=\"pelvis\"),Index=1,ContainerVersion=79410)"
+ },
+ {
+  "offset": 7419,
+  "text": "(X=0.000000,Y=-0.000000,Z=0.000000,W=1.000000)"
+ },
+ {
+  "offset": 7474,
+  "text": "(Pitch=0.000000,Yaw=0.000000,Roll=0.000000)"
+ },
+ {
+  "offset": 7526,
+  "text": "(Rotation=(X=0.000000,Y=0.000000,Z=0.000000,W=-1.000000),Translation=(X=8.094665,Y=0.000000,Z=0.000001))"
+ },
+ {
+  "offset": 7639,
+  "text": "(Key=(Type=Bone,Name=\"spine_03\"),Index=16,ContainerVersion=79410)"
+ },
+ {
+  "offset": 7713,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000,W=-1.000000)"
+ },
+ {
+  "offset": 7792,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 7835,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 7878,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 7929,
+  "text": "(Pitch=0.000000,Yaw=0.000000,Roll=0.000000)"
+ },
+ {
+  "offset": 7981,
+  "text": "(Key=(Type=Bone,Name=\"spine_03\"),Index=16,ContainerVersion=79410)"
+ },
+ {
+  "offset": 8055,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 8120,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 8163,
+  "text": "(X=-57.058826,Y=-2.254389,Z=111.451614)"
+ },
+ {
+  "offset": 8211,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 8262,
+  "text": "(Pitch=46.206779,Yaw=-32.184174,Roll=71.470261)"
+ },
+ {
+  "offset": 8318,
+  "text": "(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847)"
+ },
+ {
+  "offset": 8431,
+  "text": "(Pitch=46.206779,Yaw=-32.184174,Roll=71.470261)"
+ },
+ {
+  "offset": 8487,
+  "text": "(Rotation=(X=-0.604436,Y=-0.157132,Z=-0.427143,W=0.653847),Translation=(X=-57.058826,Y=-2.254389,Z=111.451614))"
+ },
+ {
+  "offset": 8607,
+  "text": "(X=-37.171452,Y=-12.082373,Z=129.354752)"
+ },
+ {
+  "offset": 8656,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 8705,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 8754,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 8803,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 8852,
+  "text": "(X=37.170849,Y=-12.082412,Z=129.354065)"
+ },
+ {
+  "offset": 8900,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 8949,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 8998,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9047,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9096,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9139,
+  "text": "(X=-11.231341,Y=50.000000,Z=52.069458)"
+ },
+ {
+  "offset": 9186,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9229,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9272,
+  "text": "(X=50.000000,Y=-0.518575,Z=100.000000)"
+ },
+ {
+  "offset": 9319,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9362,
+  "text": "(X=0.000000,Y=0.000000,Z=52.069458)"
+ },
+ {
+  "offset": 9406,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9455,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9504,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9553,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9602,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9645,
+  "text": "(X=11.446966,Y=50.000000,Z=100.000000)"
+ },
+ {
+  "offset": 9692,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9735,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9778,
+  "text": "(X=50.000000,Y=-0.518132,Z=100.000000)"
+ },
+ {
+  "offset": 9825,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 9868,
+  "text": "(X=0.000000,Y=0.000000,Z=52.069424)"
+ },
+ {
+  "offset": 9912,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 9961,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 10010,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 10059,
+  "text": "(Key=(),Index=65535,ContainerVersion=-1)"
+ },
+ {
+  "offset": 12389,
+  "text": "/Script/ControlRig.RigElementKey"
+ },
+ {
+  "offset": 12426,
+  "text": "/Script/CoreUObject.Rotator"
+ },
+ {
+  "offset": 12458,
+  "text": "/Script/CoreUObject.Vector"
+ },
+ {
+  "offset": 12489,
+  "text": "/Script/CoreUObject.Transform"
+ },
+ {
+  "offset": 12523,
+  "text": "/Script/ControlRig.RigUnit_TwoBoneIKSimple_DebugSettings"
+ },
+ {
+  "offset": 12596,
+  "text": "(Type=Bone,Name=\"hand_r\")"
+ },
+ {
+  "offset": 12640,
+  "text": "(Type=Bone,Name=\"lowerarm_r\")"
+ },
+ {
+  "offset": 12678,
+  "text": "(Type=Bone,Name=\"hand_l\")"
+ },
+ {
+  "offset": 12712,
+  "text": "(Type=Bone,Name=\"lowerarm_l\")"
+ },
+ {
+  "offset": 12750,
+  "text": "(Type=Bone,Name=\"foot_r\")"
+ },
+ {
+  "offset": 12784,
+  "text": "(Type=Bone,Name=\"calf_r\")"
+ },
+ {
+  "offset": 12818,
+  "text": "(Type=Bone,Name=\"foot_l\")"
+ },
+ {
+  "offset": 12852,
+  "text": "(Type=Bone,Name=\"calf_l\")"
+ },
+ {
+  "offset": 12886,
+  "text": "(Type=Bone,Name=\"head\")"
+ },
+ {
+  "offset": 12923,
+  "text": "(Pitch=0.000000,Yaw=0.000000,Roll=0.000000)"
+ },
+ {
+  "offset": 12975,
+  "text": "(X=50.000000,Y=50.000000,Z=100.000000)"
+ },
+ {
+  "offset": 13022,
+  "text": "(X=2.000000,Y=1.000000,Z=0.000000)"
+ },
+ {
+  "offset": 13065,
+  "text": "(X=0.200000,Y=1.000000,Z=1.000000)"
+ },
+ {
+  "offset": 13137,
+  "text": "(Type=Bone,Name=\"pelvis\")"
+ },
+ {
+  "offset": 13176,
+  "text": "(X=2.500000,Y=1.000000,Z=0.000000)"
+ },
+ {
+  "offset": 13219,
+  "text": "(X=0.400000,Y=1.000000,Z=1.000000)"
+ },
+ {
+  "offset": 13291,
+  "text": "(Type=Bone,Name=\"spine_03\")"
+ },
+ {
+  "offset": 13348,
+  "text": "(Type=Bone,Name=\"upperarm_r\")"
+ },
+ {
+  "offset": 13413,
+  "text": "(X=-1.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 13457,
+  "text": "(X=0.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 13559,
+  "text": "(Type=Bone,Name=\"upperarm_l\")"
+ },
+ {
+  "offset": 13597,
+  "text": "(X=1.000000,Y=0.000000,Z=0.000000)"
+ },
+ {
+  "offset": 13656,
+  "text": "(Type=Bone,Name=\"thigh_r\")"
+ },
+ {
+  "offset": 13691,
+  "text": "(X=0.000000,Y=0.000000,Z=1.000000)"
+ },
+ {
+  "offset": 13782,
+  "text": "(Type=Bone,Name=\"thigh_l\")"
+ },
+ {
+  "offset": 16383,
+  "text": "(Name=\"Update\")"
+ }
+]

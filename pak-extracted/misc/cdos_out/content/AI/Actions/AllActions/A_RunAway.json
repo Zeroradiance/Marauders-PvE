@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_RunAway.uasset","cdos":[{"name":"Default__A_RunAway_C","class":"A_RunAway_C","index":7,"outer":0,"size":393,"complete":true,"consumed":393,"properties":[["UberGraphFrame",null],["name","RunAway"],["MaxSecondsForAction",5],["OrderPriority",0],["effects",null]]}]}

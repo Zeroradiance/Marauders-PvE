@@ -1,0 +1,2483 @@
+{
+ "file": "/home/zeroradiance/.qwen/scratch-workspaces/scratch-usJBkM/pak-test/unpacked/RaidGame/Config/DefaultEngine.ini",
+ "bytes": 30910,
+ "sections": [
+  {
+   "name": "Core.Log",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "",
+     "key": "LogSteamAudio",
+     "value": "all off"
+    }
+   ]
+  },
+  {
+   "name": "OodleHandlerComponent",
+   "entries": [
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "bEnableOodle",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "Core.System",
+   "entries": [
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "HangDuration",
+     "value": "25.0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.Engine",
+   "entries": [
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "GameEngine",
+     "value": "/Script/RaidGame.RaidEngine"
+    },
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "NearClipPlane",
+     "value": "0.010000"
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "bEnableColorClear",
+     "value": "true"
+    },
+    {
+     "lineno": 14,
+     "op": "",
+     "key": "LocalPlayerClassName",
+     "value": "/Script/RaidGame.RaidLocalPlayer"
+    },
+    {
+     "lineno": 15,
+     "op": "",
+     "key": "GameUserSettingsClassName",
+     "value": "/Script/Engine.GameUserSettings"
+    },
+    {
+     "lineno": 16,
+     "op": "",
+     "key": "GameViewportClientClassName",
+     "value": "/Script/SIGISPlugin.SIGISGameViewportClient"
+    },
+    {
+     "lineno": 17,
+     "op": "+",
+     "key": "K2FieldRedirects",
+     "value": "(OldFieldName=\"Pawn.Health\",NewFieldName=\"RaidCharacter.Health\")"
+    },
+    {
+     "lineno": 18,
+     "op": "+",
+     "key": "ActiveClassRedirects",
+     "value": "(OldClassName=\"RaidGameInfo\",NewClassName=\"/Script/RaidGame.RaidGameMode\")"
+    },
+    {
+     "lineno": 19,
+     "op": "+",
+     "key": "ActiveClassRedirects",
+     "value": "(OldClassName=\"RaidCamera\",NewClassName=\"/Script/RaidGame.RaidPlayerCameraManager\")"
+    },
+    {
+     "lineno": 20,
+     "op": "+",
+     "key": "ActiveClassRedirects",
+     "value": "(OldClassName=\"SkeletalMeshComponent\",OldSubobjName=\"RaidPawnMesh0\",NewSubobjName=\"CharacterMesh0\")"
+    },
+    {
+     "lineno": 21,
+     "op": "+",
+     "key": "ActiveClassRedirects",
+     "value": "(OldClassName=\"BTTask_HasLosTo\",NewClassName=\"/Script/RaidGame.BTDecorator_HasLoSTo\")"
+    },
+    {
+     "lineno": 22,
+     "op": "+",
+     "key": "ActiveClassRedirects",
+     "value": "(OldClassName=\"/Script/OpenWorldStarter.MyMMOCharacterWithAbilities\",NewClassName=\"/Script/RaidGame.MyMMOCharacterWithAbilities\")"
+    },
+    {
+     "lineno": 23,
+     "op": "",
+     "key": "bSmoothFrameRate",
+     "value": "True"
+    },
+    {
+     "lineno": 24,
+     "op": "",
+     "key": "SmoothedFrameRateRange",
+     "value": "(LowerBound=(Type=Inclusive,Value=40.000000),UpperBound=(Type=Exclusive,Value=120.000000))"
+    },
+    {
+     "lineno": 25,
+     "op": "",
+     "key": "bUseFixedFrameRate",
+     "value": "False"
+    },
+    {
+     "lineno": 26,
+     "op": "",
+     "key": "FixedFrameRate",
+     "value": "60.000000"
+    },
+    {
+     "lineno": 27,
+     "op": "",
+     "key": "MinDesiredFrameRate",
+     "value": "40.000000"
+    }
+   ]
+  },
+  {
+   "name": "Analytics",
+   "entries": [
+    {
+     "lineno": 30,
+     "op": "",
+     "key": "ProviderModuleName",
+     "value": "GameAnalytics"
+    }
+   ]
+  },
+  {
+   "name": "CrashReportClient",
+   "entries": [
+    {
+     "lineno": 33,
+     "op": "",
+     "key": "CrashReportClientVersion",
+     "value": "1.0"
+    },
+    {
+     "lineno": 34,
+     "op": "",
+     "key": "DataRouterUrl",
+     "value": "\"https://o293983.ingest.sentry.io/api/4504119884316672/unreal/b5e1766227f44d46bf4275289ded3f05/\""
+    },
+    {
+     "lineno": 35,
+     "op": "",
+     "key": "bSendLogFile",
+     "value": "true"
+    },
+    {
+     "lineno": 36,
+     "op": "",
+     "key": "CanSendWhenUIFailedToInitialize",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/OnlineSubsystemUtils.IpNetDriver",
+   "entries": [
+    {
+     "lineno": 39,
+     "op": "",
+     "key": "ReplicationDriverClassName",
+     "value": "\"/Script/RaidGame.RaidReplicationGraph\""
+    }
+   ]
+  },
+  {
+   "name": "/Script/OnlineSubsystemUtils.IpNetDriver",
+   "entries": [
+    {
+     "lineno": 42,
+     "op": "",
+     "key": "InitialConnectTimeout",
+     "value": "160.0"
+    },
+    {
+     "lineno": 43,
+     "op": "",
+     "key": "ConnectionTimeout",
+     "value": "80"
+    },
+    {
+     "lineno": 44,
+     "op": "",
+     "key": "bNoTimeouts",
+     "value": "false"
+    },
+    {
+     "lineno": 45,
+     "op": "",
+     "key": "MaxInternetClientRate",
+     "value": "200000"
+    },
+    {
+     "lineno": 46,
+     "op": "",
+     "key": "MaxClientRate",
+     "value": "200000"
+    },
+    {
+     "lineno": 47,
+     "op": "",
+     "key": "NetServerMaxTickRate",
+     "value": "60"
+    },
+    {
+     "lineno": 48,
+     "op": "",
+     "key": "LanServerMaxTickRate",
+     "value": "60"
+    },
+    {
+     "lineno": 49,
+     "op": "",
+     "key": "MaxNetTickRate",
+     "value": "60"
+    },
+    {
+     "lineno": 50,
+     "op": "",
+     "key": "NetClientTicksPerSecond",
+     "value": "60"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.Player",
+   "entries": [
+    {
+     "lineno": 53,
+     "op": "",
+     "key": "ConfiguredInternetSpeed",
+     "value": "200000"
+    },
+    {
+     "lineno": 54,
+     "op": "",
+     "key": "ConfiguredLanSpeed",
+     "value": "200000"
+    }
+   ]
+  },
+  {
+   "name": "ConsoleVariables",
+   "entries": [
+    {
+     "lineno": 57,
+     "op": "",
+     "key": "net.DelayUnmappedRPCs",
+     "value": "1"
+    },
+    {
+     "lineno": 58,
+     "op": "",
+     "key": "net.MaxRPCPerNetUpdate",
+     "value": "10"
+    },
+    {
+     "lineno": 59,
+     "op": "",
+     "key": "net.MaxNetStringSize",
+     "value": "67108864"
+    },
+    {
+     "lineno": 60,
+     "op": "",
+     "key": "net.UseAdaptiveNetUpdateFrequesncy",
+     "value": "1"
+    },
+    {
+     "lineno": 61,
+     "op": "",
+     "key": "net.MaxChannelSize",
+     "value": "655350"
+    }
+   ]
+  },
+  {
+   "name": "Audio",
+   "entries": [
+    {
+     "lineno": 65,
+     "op": "",
+     "key": "EnableAudioMixer",
+     "value": "true"
+    },
+    {
+     "lineno": 66,
+     "op": "",
+     "key": "UseAudioMixer",
+     "value": "True"
+    }
+   ]
+  },
+  {
+   "name": "OnlineSubsystem",
+   "entries": [
+    {
+     "lineno": 69,
+     "op": "",
+     "key": "DefaultPlatformService",
+     "value": "Null"
+    }
+   ]
+  },
+  {
+   "name": "OnlineSubsystemSteam",
+   "entries": [
+    {
+     "lineno": 72,
+     "op": "",
+     "key": "bEnabled",
+     "value": "false"
+    },
+    {
+     "lineno": 73,
+     "op": "",
+     "key": "SteamDevAppId",
+     "value": "1789480"
+    },
+    {
+     "lineno": 74,
+     "op": "",
+     "key": "SteamAppId",
+     "value": "1789480"
+    },
+    {
+     "lineno": 75,
+     "op": "",
+     "key": "bUseSteamNetworking",
+     "value": "false"
+    }
+   ]
+  },
+  {
+   "name": "OnlineSubsystemEOSCore",
+   "entries": [
+    {
+     "lineno": 78,
+     "op": "",
+     "key": "bEnabled",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/OnlineSubsystemEOSCore.EOSCoreSettings",
+   "entries": [
+    {
+     "lineno": 84,
+     "op": "",
+     "key": "DefaultConfigurationName",
+     "value": "DefaultConfig"
+    },
+    {
+     "lineno": 85,
+     "op": "",
+     "key": "TickBudgetInMilliseconds",
+     "value": "0"
+    },
+    {
+     "lineno": 86,
+     "op": "",
+     "key": "IOSClientId",
+     "value": ""
+    },
+    {
+     "lineno": 87,
+     "op": "",
+     "key": "AndroidClientId",
+     "value": ""
+    },
+    {
+     "lineno": 88,
+     "op": "+",
+     "key": "EOSConfigurations",
+     "value": "(ConfigName=\"DefaultConfig\",ProductId=\"3fa2836b729c46baa59d6f5d29ef2f60\",SandboxId=\"efc8fc5ec40c4306beeb18c45622614c\",DeploymentId=\"b358402ae4ed4d888d66da24c4205904\",ClientId=\"xyza78913iSrEijRT17eU2kEgGsOwKy8\",ClientSecret=\"qFunS4fL513o92k9gsTK+tQd+r+p7ns8OzoX+P8wWKY\",EncryptionKey=\"1111111111111111111111111111111111111111111111111111111111111111\",bEnableRTC=False)"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.GameEngine",
+   "entries": [
+    {
+     "lineno": 92,
+     "op": "!",
+     "key": "NetDriverDefinitions",
+     "value": "ClearArray"
+    },
+    {
+     "lineno": 93,
+     "op": "+",
+     "key": "NetDriverDefinitions",
+     "value": "(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")"
+    }
+   ]
+  },
+  {
+   "name": "DerivedDataBackendGraph",
+   "entries": [
+    {
+     "lineno": 97,
+     "op": "",
+     "key": "MinimumDaysToKeepFile",
+     "value": "7"
+    },
+    {
+     "lineno": 98,
+     "op": "",
+     "key": "Root",
+     "value": "(Type=KeyLength, Length=120, Inner=AsyncPut)"
+    },
+    {
+     "lineno": 99,
+     "op": "",
+     "key": "AsyncPut",
+     "value": "(Type=AsyncPut, Inner=Hierarchy)"
+    },
+    {
+     "lineno": 100,
+     "op": "",
+     "key": "Hierarchy",
+     "value": "(Type=Hierarchical, Inner=Boot, Inner=Pak, Inner=EnginePak, Inner=Local, Inner=Shared)"
+    },
+    {
+     "lineno": 101,
+     "op": "",
+     "key": "Boot",
+     "value": "(Type=Boot, Filename=U:/UE4/RaidGame/DerivedDataCache/Boot.ddc, MaxCacheSize=256)"
+    },
+    {
+     "lineno": 102,
+     "op": "",
+     "key": "Local",
+     "value": "(Type=FileSystem, ReadOnly=false, Clean=false, Flush=false, PurgeTransient=true, DeleteUnused=true, UnusedFileAge=17, FoldersToClean=-1, Path=../../../Engine/DerivedDataCache)"
+    },
+    {
+     "lineno": 103,
+     "op": "",
+     "key": "Shared",
+     "value": "(Type=FileSystem, ReadOnly=false, Clean=false, Flush=false, DeleteUnused=true, UnusedFileAge=19, FoldersToClean=-1, Path=\\\\M3chserver-pc\\f\\DDC, EnvPathOverride=UE-SharedDataCachePath)"
+    },
+    {
+     "lineno": 104,
+     "op": "",
+     "key": "AltShared",
+     "value": "(Type=FileSystem, ReadOnly=true, Clean=false, Flush=false, DeleteUnused=true, UnusedFileAge=19, FoldersToClean=-1, Path=\\\\M3chserver-pc\\f\\DDC2, EnvPathOverride=UE-SharedDataCachePath2)"
+    },
+    {
+     "lineno": 105,
+     "op": "",
+     "key": "Pak",
+     "value": "(Type=ReadPak, Filename=U:/UE4/RaidGame/DerivedDataCache/DDC.ddp)"
+    },
+    {
+     "lineno": 106,
+     "op": "",
+     "key": "EnginePak",
+     "value": "(Type=ReadPak, Filename=U:/Unreal/RaidEngine/Engine/DerivedDataCache/DDC.ddp)"
+    },
+    {
+     "lineno": 107,
+     "op": "",
+     "key": "UE-SharedDataCachePath",
+     "value": "\\\\X:\\DDC"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.DemoNetDriver",
+   "entries": [
+    {
+     "lineno": 110,
+     "op": "",
+     "key": "NetConnectionClassName",
+     "value": "/Script/Engine.DemoNetConnection"
+    },
+    {
+     "lineno": 111,
+     "op": "",
+     "key": "DemoSpectatorClass",
+     "value": "/Script/Raidgame.RaidDemoSpectator"
+    }
+   ]
+  },
+  {
+   "name": "/Script/UnrealEd.EditorEngine",
+   "entries": [
+    {
+     "lineno": 114,
+     "op": "",
+     "key": "LocalPlayerClassName",
+     "value": "/Script/RaidGame.RaidLocalPlayer"
+    }
+   ]
+  },
+  {
+   "name": "SystemSettings",
+   "entries": [
+    {
+     "lineno": 117,
+     "op": "",
+     "key": "p.PositionLerp",
+     "value": "0.02"
+    },
+    {
+     "lineno": 118,
+     "op": "",
+     "key": "TEXTUREGROUP_Character",
+     "value": "(MinLODSize=256,MaxLODSize=4096,LODBias=0)"
+    },
+    {
+     "lineno": 119,
+     "op": "",
+     "key": "TEXTUREGROUP_CharacterNormalMap",
+     "value": "(MinLODSize=256,MaxLODSize=4096,LODBias=0)"
+    },
+    {
+     "lineno": 120,
+     "op": "",
+     "key": "TEXTUREGROUP_CharacterSpecular",
+     "value": "(MinLODSize=256,MaxLODSize=4096,LODBias=0)"
+    },
+    {
+     "lineno": 121,
+     "op": "",
+     "key": "TEXTUREGROUP_Cinematic",
+     "value": "(MinLODSize=256,MaxLODSize=4096,LODBias=0)"
+    },
+    {
+     "lineno": 122,
+     "op": "",
+     "key": "TEXTUREGROUP_Effects",
+     "value": "(MinLODSize=128,MaxLODSize=512,LODBias=1)"
+    },
+    {
+     "lineno": 123,
+     "op": "",
+     "key": "TEXTUREGROUP_Lightmap",
+     "value": "(MinLODSize=512,MaxLODSize=4096,LODBias=0)"
+    },
+    {
+     "lineno": 124,
+     "op": "",
+     "key": "TEXTUREGROUP_Shadowmap",
+     "value": "(MinLODSize=512,MaxLODSize=4096,LODBias=0,NumStreamedMips=3)"
+    },
+    {
+     "lineno": 125,
+     "op": "",
+     "key": "TEXTUREGROUP_RenderTarget",
+     "value": "(MinLODSize=1,MaxLODSize=4096,LODBias=0)"
+    },
+    {
+     "lineno": 126,
+     "op": "",
+     "key": "TEXTUREGROUP_Skybox",
+     "value": "(MinLODSize=512,MaxLODSize=2048,LODBias=0)"
+    },
+    {
+     "lineno": 127,
+     "op": "",
+     "key": "TEXTUREGROUP_UI",
+     "value": "(MinLODSize=512,MaxLODSize=1024,LODBias=1)"
+    },
+    {
+     "lineno": 128,
+     "op": "",
+     "key": "TEXTUREGROUP_Vehicle",
+     "value": "(MinLODSize=512,MaxLODSize=1024,LODBias=0)"
+    },
+    {
+     "lineno": 129,
+     "op": "",
+     "key": "TEXTUREGROUP_VehicleNormalMap",
+     "value": "(MinLODSize=512,MaxLODSize=1024,LODBias=0)"
+    },
+    {
+     "lineno": 130,
+     "op": "",
+     "key": "TEXTUREGROUP_VehicleSpecular",
+     "value": "(MinLODSize=512,MaxLODSize=1024,LODBias=0)"
+    },
+    {
+     "lineno": 131,
+     "op": "",
+     "key": "TEXTUREGROUP_Weapon",
+     "value": "(MinLODSize=256,MaxLODSize=1024,LODBias=0)"
+    },
+    {
+     "lineno": 132,
+     "op": "",
+     "key": "TEXTUREGROUP_WeaponNormalMap",
+     "value": "(MinLODSize=256,MaxLODSize=1024,LODBias=0)"
+    },
+    {
+     "lineno": 133,
+     "op": "",
+     "key": "TEXTUREGROUP_WeaponSpecular",
+     "value": "(MinLODSize=256,MaxLODSize=1024,LODBias=0)"
+    },
+    {
+     "lineno": 134,
+     "op": "",
+     "key": "TEXTUREGROUP_World",
+     "value": "(MinLODSize=256,MaxLODSize=1024,LODBias=1)"
+    },
+    {
+     "lineno": 135,
+     "op": "",
+     "key": "TEXTUREGROUP_WorldNormalMap",
+     "value": "(MinLODSize=256,MaxLODSize=1024,LODBias=1)"
+    },
+    {
+     "lineno": 136,
+     "op": "",
+     "key": "TEXTUREGROUP_WorldSpecular",
+     "value": "(MinLODSize=256,MaxLODSize=1024,LODBias=1)"
+    },
+    {
+     "lineno": 137,
+     "op": "",
+     "key": "TEXTUREGROUP_MobileFlattened",
+     "value": "(MinLODSize=8,MaxLODSize=256,LODBias=0)"
+    },
+    {
+     "lineno": 138,
+     "op": "",
+     "key": "r.setres",
+     "value": "1280x720f"
+    },
+    {
+     "lineno": 139,
+     "op": "",
+     "key": "net.UseRecvMulti",
+     "value": "1"
+    },
+    {
+     "lineno": 140,
+     "op": "",
+     "key": "net.RecvMultiCapacity",
+     "value": "8192"
+    },
+    {
+     "lineno": 141,
+     "op": "",
+     "key": "net.IpNetDriverUseReceiveThread",
+     "value": "1"
+    },
+    {
+     "lineno": 142,
+     "op": "",
+     "key": "net.IpConnectionUseSendTasks",
+     "value": "1"
+    },
+    {
+     "lineno": 143,
+     "op": "",
+     "key": "net.IpNetDriverReceiveThreadQueueMaxPackets",
+     "value": "8192"
+    },
+    {
+     "lineno": 144,
+     "op": "",
+     "key": "net.MaxNetStringSize",
+     "value": "67108864"
+    },
+    {
+     "lineno": 145,
+     "op": "",
+     "key": "net.MaxRPCPerNetUpdate",
+     "value": "10"
+    },
+    {
+     "lineno": 146,
+     "op": "",
+     "key": "tick.AllowAsyncTickDispatch",
+     "value": "1"
+    },
+    {
+     "lineno": 147,
+     "op": "",
+     "key": "tick.AllowAsyncTickCleanup",
+     "value": "1"
+    },
+    {
+     "lineno": 148,
+     "op": "",
+     "key": "AllowAsyncRenderThreadUpdates",
+     "value": "1"
+    },
+    {
+     "lineno": 149,
+     "op": "",
+     "key": "AllowAsyncRenderThreadUpdatesDuringGamethreadUpdates",
+     "value": "1"
+    },
+    {
+     "lineno": 150,
+     "op": "",
+     "key": "fx.PSCMan.Enable",
+     "value": "0"
+    },
+    {
+     "lineno": 151,
+     "op": "",
+     "key": "net.PartialBunchReliableThreshold",
+     "value": "4"
+    },
+    {
+     "lineno": 152,
+     "op": "",
+     "key": "net.ProcessQueuedBunchesMillisecondLimit",
+     "value": "0"
+    },
+    {
+     "lineno": 153,
+     "op": "",
+     "key": "net.MaxConstructedPartialBunchSizeBytes",
+     "value": "131072"
+    },
+    {
+     "lineno": 154,
+     "op": "",
+     "key": "net.DoPacketOrderCorrection",
+     "value": "1"
+    },
+    {
+     "lineno": 155,
+     "op": "",
+     "key": "net.MagicHeader",
+     "value": "1110"
+    }
+   ]
+  },
+  {
+   "name": "SystemSettingsEditor",
+   "entries": [
+    {
+     "lineno": 157,
+     "op": "",
+     "key": "r.setres",
+     "value": "1280x1024f"
+    }
+   ]
+  },
+  {
+   "name": "Kismet",
+   "entries": [
+    {
+     "lineno": 160,
+     "op": "",
+     "key": "AllowDerivedBlueprints",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.CollisionProfile",
+   "entries": [
+    {
+     "lineno": 163,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"NoCollision\",CollisionEnabled=NoCollision,ObjectTypeName=\"WorldStatic\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore),(Channel=\"Camera\",Response=ECR_Ignore)),HelpMessage=\"No collision\",bCanModify=False)"
+    },
+    {
+     "lineno": 164,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"BlockAll\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"WorldStatic\",CustomResponses=,HelpMessage=\"WorldStatic object that blocks all actors by default. All new custom channels will use its own default response. \",bCanModify=False)"
+    },
+    {
+     "lineno": 165,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"OverlapAll\",CollisionEnabled=QueryOnly,ObjectTypeName=\"WorldStatic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Overlap),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldStatic object that overlaps all actors by default. All new custom channels will use its own default response. \",bCanModify=False)"
+    },
+    {
+     "lineno": 166,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"BlockAllDynamic\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"WorldDynamic\",CustomResponses=,HelpMessage=\"WorldDynamic object that blocks all actors by default. All new custom channels will use its own default response. \",bCanModify=False)"
+    },
+    {
+     "lineno": 167,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"OverlapAllDynamic\",CollisionEnabled=QueryOnly,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Overlap),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldDynamic object that overlaps all actors by default. All new custom channels will use its own default response. \",bCanModify=False)"
+    },
+    {
+     "lineno": 168,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"IgnoreOnlyPawn\",CollisionEnabled=QueryOnly,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Vehicle\",Response=ECR_Ignore)),HelpMessage=\"WorldDynamic object that ignores Pawn and Vehicle. All other channels will be set to default.\",bCanModify=False)"
+    },
+    {
+     "lineno": 169,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"OverlapOnlyPawn\",CollisionEnabled=QueryOnly,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Ignore)),HelpMessage=\"WorldDynamic object that overlaps Pawn, Camera, and Vehicle. All other channels will be set to default. \",bCanModify=False)"
+    },
+    {
+     "lineno": 170,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"Pawn\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"Pawn\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"Pawn object. Can be used for capsule of any playerable character or AI. \",bCanModify=False)"
+    },
+    {
+     "lineno": 171,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"Spectator\",CollisionEnabled=QueryOnly,ObjectTypeName=\"Pawn\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Block),(Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Visibility\",Response=ECR_Ignore),(Channel=\"WorldDynamic\",Response=ECR_Ignore),(Channel=\"Camera\",Response=ECR_Ignore),(Channel=\"PhysicsBody\",Response=ECR_Ignore),(Channel=\"Vehicle\",Response=ECR_Ignore),(Channel=\"Destructible\",Response=ECR_Ignore)),HelpMessage=\"Pawn object that ignores all other actors except WorldStatic.\",bCanModify=False)"
+    },
+    {
+     "lineno": 172,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"CharacterMesh\",CollisionEnabled=QueryOnly,ObjectTypeName=\"Pawn\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Vehicle\",Response=ECR_Ignore),(Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"Pawn object that is used for Character Mesh. All other channels will be set to default.\",bCanModify=False)"
+    },
+    {
+     "lineno": 173,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"PhysicsActor\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"PhysicsBody\",CustomResponses=,HelpMessage=\"Simulating actors\",bCanModify=False)"
+    },
+    {
+     "lineno": 174,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"Destructible\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"Destructible\",CustomResponses=,HelpMessage=\"Destructible actors\",bCanModify=False)"
+    },
+    {
+     "lineno": 175,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"InvisibleWall\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"WorldStatic\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"WorldStatic object that is invisible.\",bCanModify=False)"
+    },
+    {
+     "lineno": 176,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"InvisibleWallDynamic\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"WorldDynamic object that is invisible.\",bCanModify=False)"
+    },
+    {
+     "lineno": 177,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"Trigger\",CollisionEnabled=QueryOnly,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Ignore),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldDynamic object that is used for trigger. All other channels will be set to default.\",bCanModify=False)"
+    },
+    {
+     "lineno": 178,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"Ragdoll\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"PhysicsBody\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"Simulating Skeletal Mesh Component. All other channels will be set to default.\",bCanModify=False)"
+    },
+    {
+     "lineno": 179,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"Vehicle\",CollisionEnabled=QueryAndPhysics,ObjectTypeName=\"Vehicle\",CustomResponses=,HelpMessage=\"Vehicle object that blocks Vehicle, WorldStatic, and WorldDynamic. All other channels will be set to default.\",bCanModify=False)"
+    },
+    {
+     "lineno": 180,
+     "op": "-",
+     "key": "Profiles",
+     "value": "(Name=\"UI\",CollisionEnabled=QueryOnly,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Block),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldStatic object that overlaps all actors by default. All new custom channels will use its own default response. \",bCanModify=False)"
+    },
+    {
+     "lineno": 181,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"NoCollision\",CollisionEnabled=NoCollision,bCanModify=False,ObjectTypeName=\"WorldStatic\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore),(Channel=\"Camera\",Response=ECR_Ignore)),HelpMessage=\"No collision\")"
+    },
+    {
+     "lineno": 182,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"BlockAll\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"WorldStatic\",CustomResponses=,HelpMessage=\"WorldStatic object that blocks all actors by default. All new custom channels will use its own default response. \")"
+    },
+    {
+     "lineno": 183,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"OverlapAll\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"WorldStatic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Overlap),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldStatic object that overlaps all actors by default. All new custom channels will use its own default response. \")"
+    },
+    {
+     "lineno": 184,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"BlockAllDynamic\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=,HelpMessage=\"WorldDynamic object that blocks all actors by default. All new custom channels will use its own default response. \")"
+    },
+    {
+     "lineno": 185,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"OverlapAllDynamic\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Overlap),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldDynamic object that overlaps all actors by default. All new custom channels will use its own default response. \")"
+    },
+    {
+     "lineno": 186,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"IgnoreOnlyPawn\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Vehicle\",Response=ECR_Ignore)),HelpMessage=\"WorldDynamic object that ignores Pawn and Vehicle. All other channels will be set to default.\")"
+    },
+    {
+     "lineno": 187,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"OverlapOnlyPawn\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Ignore)),HelpMessage=\"WorldDynamic object that overlaps Pawn, Camera, and Vehicle. All other channels will be set to default. \")"
+    },
+    {
+     "lineno": 188,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"Pawn\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"Pawn\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"Pawn object. Can be used for capsule of any playerable character or AI. \")"
+    },
+    {
+     "lineno": 189,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"Spectator\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"Pawn\",CustomResponses=((Channel=\"WorldStatic\"),(Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Visibility\",Response=ECR_Ignore),(Channel=\"WorldDynamic\",Response=ECR_Ignore),(Channel=\"Camera\",Response=ECR_Ignore),(Channel=\"PhysicsBody\",Response=ECR_Ignore),(Channel=\"Vehicle\",Response=ECR_Ignore),(Channel=\"Destructible\",Response=ECR_Ignore)),HelpMessage=\"Pawn object that ignores all other actors except WorldStatic.\")"
+    },
+    {
+     "lineno": 190,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"CharacterMesh\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"Pawn\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Vehicle\",Response=ECR_Ignore),(Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"Pawn object that is used for Character Mesh. All other channels will be set to default.\")"
+    },
+    {
+     "lineno": 191,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"PhysicsActor\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"PhysicsBody\",CustomResponses=,HelpMessage=\"Simulating actors\")"
+    },
+    {
+     "lineno": 192,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"Destructible\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"Destructible\",CustomResponses=,HelpMessage=\"Destructible actors\")"
+    },
+    {
+     "lineno": 193,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"InvisibleWall\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"WorldStatic\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"WorldStatic object that is invisible.\")"
+    },
+    {
+     "lineno": 194,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"InvisibleWallDynamic\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"WorldDynamic object that is invisible.\")"
+    },
+    {
+     "lineno": 195,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"Trigger\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\",Response=ECR_Ignore),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldDynamic object that is used for trigger. All other channels will be set to default.\")"
+    },
+    {
+     "lineno": 196,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"Ragdoll\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"PhysicsBody\",CustomResponses=((Channel=\"Pawn\",Response=ECR_Ignore),(Channel=\"Visibility\",Response=ECR_Ignore)),HelpMessage=\"Simulating Skeletal Mesh Component. All other channels will be set to default.\")"
+    },
+    {
+     "lineno": 197,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"Vehicle\",CollisionEnabled=QueryAndPhysics,bCanModify=False,ObjectTypeName=\"Vehicle\",CustomResponses=,HelpMessage=\"Vehicle object that blocks Vehicle, WorldStatic, and WorldDynamic. All other channels will be set to default.\")"
+    },
+    {
+     "lineno": 198,
+     "op": "+",
+     "key": "Profiles",
+     "value": "(Name=\"UI\",CollisionEnabled=QueryOnly,bCanModify=False,ObjectTypeName=\"WorldDynamic\",CustomResponses=((Channel=\"WorldStatic\",Response=ECR_Overlap),(Channel=\"Pawn\",Response=ECR_Overlap),(Channel=\"Visibility\"),(Channel=\"WorldDynamic\",Response=ECR_Overlap),(Channel=\"Camera\",Response=ECR_Overlap),(Channel=\"PhysicsBody\",Response=ECR_Overlap),(Channel=\"Vehicle\",Response=ECR_Overlap),(Channel=\"Destructible\",Response=ECR_Overlap)),HelpMessage=\"WorldStatic object that overlaps all actors by default. All new custom channels will use its own default response. \")"
+    },
+    {
+     "lineno": 199,
+     "op": "+",
+     "key": "DefaultChannelResponses",
+     "value": "(Channel=ECC_GameTraceChannel1,DefaultResponse=ECR_Block,bTraceType=True,bStaticObject=False,Name=\"Weapon\")"
+    },
+    {
+     "lineno": 200,
+     "op": "+",
+     "key": "DefaultChannelResponses",
+     "value": "(Channel=ECC_GameTraceChannel2,DefaultResponse=ECR_Block,bTraceType=False,bStaticObject=False,Name=\"Projectile\")"
+    },
+    {
+     "lineno": 201,
+     "op": "+",
+     "key": "DefaultChannelResponses",
+     "value": "(Channel=ECC_GameTraceChannel3,DefaultResponse=ECR_Block,bTraceType=False,bStaticObject=False,Name=\"Pickup\")"
+    },
+    {
+     "lineno": 202,
+     "op": "+",
+     "key": "DefaultChannelResponses",
+     "value": "(Channel=ECC_GameTraceChannel4,DefaultResponse=ECR_Block,bTraceType=True,bStaticObject=False,Name=\"WeaponObstruction\")"
+    },
+    {
+     "lineno": 203,
+     "op": "+",
+     "key": "DefaultChannelResponses",
+     "value": "(Channel=ECC_GameTraceChannel5,DefaultResponse=ECR_Ignore,bTraceType=True,bStaticObject=False,Name=\"SoundBlock\")"
+    },
+    {
+     "lineno": 204,
+     "op": "+",
+     "key": "DefaultChannelResponses",
+     "value": "(Channel=ECC_GameTraceChannel6,DefaultResponse=ECR_Ignore,bTraceType=True,bStaticObject=False,Name=\"Mantle\")"
+    },
+    {
+     "lineno": 205,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"OverlapAllDynamic\",CustomResponses=((Channel=\"Weapon\",Response=ECR_Ignore)))"
+    },
+    {
+     "lineno": 206,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"InvisibleWall\",CustomResponses=((Channel=\"Weapon\",Response=ECR_Ignore)))"
+    },
+    {
+     "lineno": 207,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"Trigger\",CustomResponses=((Channel=\"Weapon\",Response=ECR_Ignore),(Channel=\"Projectile\",Response=ECR_Ignore)))"
+    },
+    {
+     "lineno": 208,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"Pawn\",CustomResponses=((Channel=\"Projectile\",Response=ECR_Overlap),(Channel=\"Pickup\",Response=ECR_Overlap)))"
+    },
+    {
+     "lineno": 209,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"BlockAll\",CustomResponses=((Channel=\"SoundBlock\")))"
+    },
+    {
+     "lineno": 210,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"Destructible\",CustomResponses=((Channel=\"SoundBlock\")))"
+    },
+    {
+     "lineno": 211,
+     "op": "+",
+     "key": "EditProfiles",
+     "value": "(Name=\"BlockAllDynamic\",CustomResponses=((Channel=\"SoundBlock\")))"
+    },
+    {
+     "lineno": 212,
+     "op": "-",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"BlockingVolume\",NewName=\"InvisibleWall\")"
+    },
+    {
+     "lineno": 213,
+     "op": "-",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"InterpActor\",NewName=\"IgnoreOnlyPawn\")"
+    },
+    {
+     "lineno": 214,
+     "op": "-",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"StaticMeshComponent\",NewName=\"BlockAllDynamic\")"
+    },
+    {
+     "lineno": 215,
+     "op": "-",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"SkeletalMeshActor\",NewName=\"PhysicsActor\")"
+    },
+    {
+     "lineno": 216,
+     "op": "-",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"InvisibleActor\",NewName=\"InvisibleWallDynamic\")"
+    },
+    {
+     "lineno": 217,
+     "op": "+",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"BlockingVolume\",NewName=\"InvisibleWall\")"
+    },
+    {
+     "lineno": 218,
+     "op": "+",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"InterpActor\",NewName=\"IgnoreOnlyPawn\")"
+    },
+    {
+     "lineno": 219,
+     "op": "+",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"StaticMeshComponent\",NewName=\"BlockAllDynamic\")"
+    },
+    {
+     "lineno": 220,
+     "op": "+",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"SkeletalMeshActor\",NewName=\"PhysicsActor\")"
+    },
+    {
+     "lineno": 221,
+     "op": "+",
+     "key": "ProfileRedirects",
+     "value": "(OldName=\"InvisibleActor\",NewName=\"InvisibleWallDynamic\")"
+    },
+    {
+     "lineno": 222,
+     "op": "-",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"Static\",NewName=\"WorldStatic\")"
+    },
+    {
+     "lineno": 223,
+     "op": "-",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"Dynamic\",NewName=\"WorldDynamic\")"
+    },
+    {
+     "lineno": 224,
+     "op": "-",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"VehicleMovement\",NewName=\"Vehicle\")"
+    },
+    {
+     "lineno": 225,
+     "op": "-",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"PawnMovement\",NewName=\"Pawn\")"
+    },
+    {
+     "lineno": 226,
+     "op": "+",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"Static\",NewName=\"WorldStatic\")"
+    },
+    {
+     "lineno": 227,
+     "op": "+",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"Dynamic\",NewName=\"WorldDynamic\")"
+    },
+    {
+     "lineno": 228,
+     "op": "+",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"VehicleMovement\",NewName=\"Vehicle\")"
+    },
+    {
+     "lineno": 229,
+     "op": "+",
+     "key": "CollisionChannelRedirects",
+     "value": "(OldName=\"PawnMovement\",NewName=\"Pawn\")"
+    }
+   ]
+  },
+  {
+   "name": "BehaviorTreesEd",
+   "entries": [
+    {
+     "lineno": 232,
+     "op": "",
+     "key": "BehaviorTreeEditorEnabled",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/NavigationSystem.NavigationSystemV1",
+   "entries": [
+    {
+     "lineno": 235,
+     "op": "+",
+     "key": "SupportedAgents",
+     "value": "(AgentRadius=35.0,AgentHeight=144.0,Name=\"Common\")"
+    },
+    {
+     "lineno": 236,
+     "op": "",
+     "key": "DataGatheringMode",
+     "value": "Instant"
+    },
+    {
+     "lineno": 237,
+     "op": "",
+     "key": "bGenerateNavigationOnlyAroundNavigationInvokers",
+     "value": "False"
+    }
+   ]
+  },
+  {
+   "name": "/Script/EngineSettings.GameMapsSettings",
+   "entries": [
+    {
+     "lineno": 240,
+     "op": "",
+     "key": "EditorStartupMap",
+     "value": "/Game/Maps/MainMenu.MainMenu"
+    },
+    {
+     "lineno": 241,
+     "op": "",
+     "key": "GameDefaultMap",
+     "value": "/Game/Maps/MainMenu.MainMenu"
+    },
+    {
+     "lineno": 242,
+     "op": "",
+     "key": "GameInstanceClass",
+     "value": "/SIGISPlugin/ExampleBlueprints/SIGIS_ExampleGameInstance.SIGIS_ExampleGameInstance_C"
+    },
+    {
+     "lineno": 243,
+     "op": "",
+     "key": "bUseSplitscreen",
+     "value": "True"
+    },
+    {
+     "lineno": 244,
+     "op": "",
+     "key": "TwoPlayerSplitscreenLayout",
+     "value": "Horizontal"
+    },
+    {
+     "lineno": 245,
+     "op": "",
+     "key": "ThreePlayerSplitscreenLayout",
+     "value": "FavorTop"
+    },
+    {
+     "lineno": 246,
+     "op": "",
+     "key": "GlobalDefaultGameMode",
+     "value": "/Game/Blueprints/Intro/BP_GM_Intro.BP_GM_Intro_C"
+    },
+    {
+     "lineno": 247,
+     "op": "",
+     "key": "GlobalDefaultServerGameMode",
+     "value": "/Game/Blueprints/Game/SpaceGameMode.SpaceGameMode_C"
+    },
+    {
+     "lineno": 248,
+     "op": "",
+     "key": "ServerDefaultMap",
+     "value": "/Game/Maps/Space_Raider_02.Space_Raider_02"
+    }
+   ]
+  },
+  {
+   "name": "HTTP",
+   "entries": [
+    {
+     "lineno": 251,
+     "op": "",
+     "key": "HttpTimeout",
+     "value": "60"
+    },
+    {
+     "lineno": 252,
+     "op": "",
+     "key": "HttpConnectionTimeout",
+     "value": "-1"
+    },
+    {
+     "lineno": 253,
+     "op": "",
+     "key": "HttpReceiveTimeout",
+     "value": "-1"
+    },
+    {
+     "lineno": 254,
+     "op": "",
+     "key": "HttpSendTimeout",
+     "value": "-1"
+    },
+    {
+     "lineno": 255,
+     "op": "",
+     "key": "HttpMaxConnectionsPerServer",
+     "value": "16"
+    },
+    {
+     "lineno": 256,
+     "op": "",
+     "key": "bEnableHttp",
+     "value": "true"
+    },
+    {
+     "lineno": 257,
+     "op": "",
+     "key": "bUseNullHttp",
+     "value": "false"
+    },
+    {
+     "lineno": 258,
+     "op": "",
+     "key": "HttpDelayTime",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "HTTP",
+   "entries": [
+    {
+     "lineno": 261,
+     "op": "",
+     "key": "HttpThreadActiveFrameTimeInSeconds",
+     "value": "0.0001"
+    }
+   ]
+  },
+  {
+   "name": "/Script/NavigationSystem.RecastNavMesh",
+   "entries": [
+    {
+     "lineno": 264,
+     "op": "",
+     "key": "bDrawPolyEdges",
+     "value": "False"
+    },
+    {
+     "lineno": 265,
+     "op": "",
+     "key": "bDistinctlyDrawTilesBeingBuilt",
+     "value": "True"
+    },
+    {
+     "lineno": 266,
+     "op": "",
+     "key": "DrawOffset",
+     "value": "10.000000"
+    },
+    {
+     "lineno": 267,
+     "op": "",
+     "key": "bFixedTilePoolSize",
+     "value": "False"
+    },
+    {
+     "lineno": 268,
+     "op": "",
+     "key": "TilePoolSize",
+     "value": "1024"
+    },
+    {
+     "lineno": 269,
+     "op": "",
+     "key": "TileSizeUU",
+     "value": "1000.000000"
+    },
+    {
+     "lineno": 270,
+     "op": "",
+     "key": "CellSize",
+     "value": "19.000000"
+    },
+    {
+     "lineno": 271,
+     "op": "",
+     "key": "CellHeight",
+     "value": "10.000000"
+    },
+    {
+     "lineno": 272,
+     "op": "",
+     "key": "AgentRadius",
+     "value": "34.000000"
+    },
+    {
+     "lineno": 273,
+     "op": "",
+     "key": "AgentHeight",
+     "value": "144.000000"
+    },
+    {
+     "lineno": 274,
+     "op": "",
+     "key": "AgentMaxHeight",
+     "value": "160.000000"
+    },
+    {
+     "lineno": 275,
+     "op": "",
+     "key": "AgentMaxSlope",
+     "value": "44.000000"
+    },
+    {
+     "lineno": 276,
+     "op": "",
+     "key": "AgentMaxStepHeight",
+     "value": "35.000000"
+    },
+    {
+     "lineno": 277,
+     "op": "",
+     "key": "MinRegionArea",
+     "value": "0.000000"
+    },
+    {
+     "lineno": 278,
+     "op": "",
+     "key": "MergeRegionSize",
+     "value": "400.000000"
+    },
+    {
+     "lineno": 279,
+     "op": "",
+     "key": "MaxSimplificationError",
+     "value": "1.300000"
+    },
+    {
+     "lineno": 280,
+     "op": "",
+     "key": "MaxSimultaneousTileGenerationJobsCount",
+     "value": "1024"
+    },
+    {
+     "lineno": 281,
+     "op": "",
+     "key": "TileNumberHardLimit",
+     "value": "1048576"
+    },
+    {
+     "lineno": 282,
+     "op": "",
+     "key": "DefaultDrawDistance",
+     "value": "5000.000000"
+    },
+    {
+     "lineno": 283,
+     "op": "",
+     "key": "DefaultMaxSearchNodes",
+     "value": "2048.000000"
+    },
+    {
+     "lineno": 284,
+     "op": "",
+     "key": "DefaultMaxHierarchicalSearchNodes",
+     "value": "2048.000000"
+    },
+    {
+     "lineno": 285,
+     "op": "",
+     "key": "RegionPartitioning",
+     "value": "Watershed"
+    },
+    {
+     "lineno": 286,
+     "op": "",
+     "key": "LayerPartitioning",
+     "value": "Watershed"
+    },
+    {
+     "lineno": 287,
+     "op": "",
+     "key": "RegionChunkSplits",
+     "value": "2"
+    },
+    {
+     "lineno": 288,
+     "op": "",
+     "key": "LayerChunkSplits",
+     "value": "2"
+    },
+    {
+     "lineno": 289,
+     "op": "",
+     "key": "bSortNavigationAreasByCost",
+     "value": "False"
+    },
+    {
+     "lineno": 290,
+     "op": "",
+     "key": "bPerformVoxelFiltering",
+     "value": "True"
+    },
+    {
+     "lineno": 291,
+     "op": "",
+     "key": "bMarkLowHeightAreas",
+     "value": "False"
+    },
+    {
+     "lineno": 292,
+     "op": "",
+     "key": "bDoFullyAsyncNavDataGathering",
+     "value": "False"
+    },
+    {
+     "lineno": 293,
+     "op": "",
+     "key": "bUseBetterOffsetsFromCorners",
+     "value": "True"
+    },
+    {
+     "lineno": 294,
+     "op": "",
+     "key": "bUseVirtualFilters",
+     "value": "True"
+    },
+    {
+     "lineno": 295,
+     "op": "",
+     "key": "bUseVoxelCache",
+     "value": "False"
+    },
+    {
+     "lineno": 296,
+     "op": "",
+     "key": "TileSetUpdateInterval",
+     "value": "1.000000"
+    },
+    {
+     "lineno": 297,
+     "op": "",
+     "key": "HeuristicScale",
+     "value": "0.999000"
+    },
+    {
+     "lineno": 298,
+     "op": "",
+     "key": "VerticalDeviationFromGroundCompensation",
+     "value": "0.000000"
+    },
+    {
+     "lineno": 299,
+     "op": "",
+     "key": "bForceRebuildOnLoad",
+     "value": "False"
+    },
+    {
+     "lineno": 300,
+     "op": "",
+     "key": "RuntimeGeneration",
+     "value": "Static"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.StreamingSettings",
+   "entries": [
+    {
+     "lineno": 305,
+     "op": "",
+     "key": "s.ProcessPrestreamingRequests",
+     "value": "True"
+    },
+    {
+     "lineno": 306,
+     "op": "",
+     "key": "s.AsyncLoadingThreadEnabled",
+     "value": "True"
+    },
+    {
+     "lineno": 307,
+     "op": "",
+     "key": "s.EventDrivenLoaderEnabled",
+     "value": "True"
+    },
+    {
+     "lineno": 308,
+     "op": "",
+     "key": "s.MinBulkDataSizeForAsyncLoading",
+     "value": "0"
+    },
+    {
+     "lineno": 309,
+     "op": "",
+     "key": "s.WarnIfTimeLimitExceeded",
+     "value": "False"
+    },
+    {
+     "lineno": 310,
+     "op": "",
+     "key": "s.TimeLimitExceededMultiplier",
+     "value": "1.5"
+    },
+    {
+     "lineno": 311,
+     "op": "",
+     "key": "s.AsyncLoadingUseFullTimeLimit",
+     "value": "0"
+    },
+    {
+     "lineno": 312,
+     "op": "",
+     "key": "s.TimeLimitExceededMinTime",
+     "value": "0.005"
+    },
+    {
+     "lineno": 313,
+     "op": "",
+     "key": "s.UseBackgroundLevelStreaming",
+     "value": "True"
+    },
+    {
+     "lineno": 314,
+     "op": "",
+     "key": "s.PriorityAsyncLoadingExtraTime",
+     "value": "1.0"
+    },
+    {
+     "lineno": 315,
+     "op": "",
+     "key": "s.ForceGCAfterLevelStreamedOut",
+     "value": "False"
+    },
+    {
+     "lineno": 316,
+     "op": "",
+     "key": "s.AllowLevelRequestsWhileAsyncLoadingInMatch",
+     "value": "True"
+    },
+    {
+     "lineno": 317,
+     "op": "",
+     "key": "s.AsyncLoadingTimeLimit",
+     "value": "1 ; deciamal will take longer but less fram hit, more like 20 will be quickoer but hitch"
+    },
+    {
+     "lineno": 319,
+     "op": "",
+     "key": "s.LevelStreamingActorsUpdateTimeLimit",
+     "value": "2"
+    },
+    {
+     "lineno": 320,
+     "op": "",
+     "key": "s.LevelStreamingComponentsRegistrationGranularity",
+     "value": "25"
+    },
+    {
+     "lineno": 322,
+     "op": "",
+     "key": "s.UnregisterComponentsTimeLimit",
+     "value": "1"
+    },
+    {
+     "lineno": 323,
+     "op": "",
+     "key": "s.LevelStreamingComponentsUnregistrationGranularity",
+     "value": "15"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.GarbageCollectionSettings",
+   "entries": [
+    {
+     "lineno": 328,
+     "op": "",
+     "key": "gc.MaxObjectsNotConsideredByGC",
+     "value": "50000"
+    },
+    {
+     "lineno": 329,
+     "op": "",
+     "key": "gc.SizeOfPermanentObjectPool",
+     "value": "6900000"
+    },
+    {
+     "lineno": 330,
+     "op": "",
+     "key": "gc.ActorClusteringEnabled",
+     "value": "True"
+    },
+    {
+     "lineno": 331,
+     "op": "",
+     "key": "gc.BlueprintClusteringEnabled",
+     "value": "True"
+    },
+    {
+     "lineno": 332,
+     "op": "",
+     "key": "gc.AllowParallelGC",
+     "value": "True"
+    },
+    {
+     "lineno": 333,
+     "op": "",
+     "key": "gc.TimeBetweenPurgingPendingKillObjects",
+     "value": "60"
+    },
+    {
+     "lineno": 334,
+     "op": "",
+     "key": "gc.CreateGCClusters",
+     "value": "True"
+    },
+    {
+     "lineno": 335,
+     "op": "",
+     "key": "gc.MergeGCClusters",
+     "value": "False"
+    }
+   ]
+  },
+  {
+   "name": "Voice",
+   "entries": [
+    {
+     "lineno": 338,
+     "op": "",
+     "key": "bEnabled",
+     "value": "True"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.RendererSettings",
+   "entries": [
+    {
+     "lineno": 341,
+     "op": "",
+     "key": "r.TonemapperFilm",
+     "value": "0"
+    },
+    {
+     "lineno": 342,
+     "op": "",
+     "key": "rhi.SyncInterval",
+     "value": "1"
+    },
+    {
+     "lineno": 343,
+     "op": "",
+     "key": "r.GTSyncType",
+     "value": "2"
+    },
+    {
+     "lineno": 344,
+     "op": "",
+     "key": "r.OneFrameThreadLag",
+     "value": "1"
+    },
+    {
+     "lineno": 345,
+     "op": "",
+     "key": "r.Vsync",
+     "value": "0"
+    },
+    {
+     "lineno": 346,
+     "op": "",
+     "key": "rhi.SyncSlackMS",
+     "value": "0"
+    },
+    {
+     "lineno": 347,
+     "op": "",
+     "key": "r.Mobile.AllowSoftwareOcclusion",
+     "value": "False"
+    },
+    {
+     "lineno": 348,
+     "op": "",
+     "key": "r.AllowOcclusionQueries",
+     "value": "True"
+    },
+    {
+     "lineno": 349,
+     "op": "",
+     "key": "r.EarlyZPass",
+     "value": "2"
+    },
+    {
+     "lineno": 350,
+     "op": "",
+     "key": "r.AllowStaticLighting",
+     "value": "False"
+    },
+    {
+     "lineno": 351,
+     "op": "",
+     "key": "r.GenerateMeshDistanceFields",
+     "value": "False"
+    },
+    {
+     "lineno": 352,
+     "op": "",
+     "key": "r.DistanceFieldBuild.EightBit",
+     "value": "True"
+    },
+    {
+     "lineno": 353,
+     "op": "",
+     "key": "r.EarlyZPassOnlyMaterialMasking",
+     "value": "True"
+    },
+    {
+     "lineno": 354,
+     "op": "",
+     "key": "r.MinScreenRadiusForDepthPrepass",
+     "value": "0.100000"
+    },
+    {
+     "lineno": 355,
+     "op": "",
+     "key": "r.MinScreenRadiusForLights",
+     "value": "0.100000"
+    },
+    {
+     "lineno": 356,
+     "op": "",
+     "key": "r.MinScreenRadiusForCSMDepth",
+     "value": "0.100000"
+    },
+    {
+     "lineno": 357,
+     "op": "",
+     "key": "r.CustomDepth",
+     "value": "1"
+    },
+    {
+     "lineno": 358,
+     "op": "",
+     "key": "r.HZBOcclusion",
+     "value": "0"
+    },
+    {
+     "lineno": 359,
+     "op": "",
+     "key": "r.SceneRenderTargetResizeMethod",
+     "value": "2"
+    },
+    {
+     "lineno": 360,
+     "op": "",
+     "key": "r.MeshStreaming",
+     "value": "True"
+    },
+    {
+     "lineno": 361,
+     "op": "",
+     "key": "r.LevelStreamingDistanceScale",
+     "value": "999999"
+    },
+    {
+     "lineno": 362,
+     "op": "",
+     "key": "r.Streaming.NumStaticComponentsProcessedPerFrame",
+     "value": "500"
+    }
+   ]
+  },
+  {
+   "name": "Animation.DefaultObjectSettings",
+   "entries": [
+    {
+     "lineno": 366,
+     "op": "",
+     "key": "BoneCompressionSettings",
+     "value": "\"/Game/AnimCompression/ACLAnimBoneCompressionSettings\""
+    },
+    {
+     "lineno": 367,
+     "op": "",
+     "key": "CurveCompressionSettings",
+     "value": "\"/Game/AnimCompression/ACLAnimCurveCompressionSettings\""
+    }
+   ]
+  },
+  {
+   "name": "/Script/IOSRuntimeSettings.IOSRuntimeSettings",
+   "entries": [
+    {
+     "lineno": 370,
+     "op": "",
+     "key": "MinimumiOSVersion",
+     "value": "IOS_11"
+    }
+   ]
+  },
+  {
+   "name": "URL",
+   "entries": [
+    {
+     "lineno": 373,
+     "op": "",
+     "key": "GameName",
+     "value": "RaidGame"
+    }
+   ]
+  },
+  {
+   "name": "/Script/HardwareTargeting.HardwareTargetingSettings",
+   "entries": [
+    {
+     "lineno": 376,
+     "op": "",
+     "key": "TargetedHardwareClass",
+     "value": "Desktop"
+    },
+    {
+     "lineno": 377,
+     "op": "",
+     "key": "AppliedTargetedHardwareClass",
+     "value": "Desktop"
+    },
+    {
+     "lineno": 378,
+     "op": "",
+     "key": "DefaultGraphicsPerformance",
+     "value": "Maximum"
+    },
+    {
+     "lineno": 379,
+     "op": "",
+     "key": "AppliedDefaultGraphicsPerformance",
+     "value": "Maximum"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.NetworkSettings",
+   "entries": [
+    {
+     "lineno": 382,
+     "op": "",
+     "key": "p.EnableMultiplayerWorldOriginRebasing",
+     "value": "True"
+    },
+    {
+     "lineno": 383,
+     "op": "",
+     "key": "n.VerifyPeer",
+     "value": "False"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.UserInterfaceSettings",
+   "entries": [
+    {
+     "lineno": 386,
+     "op": "",
+     "key": "RenderFocusRule",
+     "value": "Never"
+    },
+    {
+     "lineno": 387,
+     "op": "",
+     "key": "HardwareCursors",
+     "value": "()"
+    },
+    {
+     "lineno": 388,
+     "op": "",
+     "key": "SoftwareCursors",
+     "value": "((Default, /SIGISPlugin/Widgets/Cursor.Cursor_C))"
+    },
+    {
+     "lineno": 389,
+     "op": "",
+     "key": "DefaultCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 390,
+     "op": "",
+     "key": "TextEditBeamCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 391,
+     "op": "",
+     "key": "CrosshairsCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 392,
+     "op": "",
+     "key": "HandCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 393,
+     "op": "",
+     "key": "GrabHandCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 394,
+     "op": "",
+     "key": "GrabHandClosedCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 395,
+     "op": "",
+     "key": "SlashedCircleCursor",
+     "value": "None"
+    },
+    {
+     "lineno": 396,
+     "op": "",
+     "key": "ApplicationScale",
+     "value": "1.000000"
+    },
+    {
+     "lineno": 397,
+     "op": "",
+     "key": "UIScaleRule",
+     "value": "ShortestSide"
+    },
+    {
+     "lineno": 398,
+     "op": "",
+     "key": "CustomScalingRuleClass",
+     "value": "None"
+    },
+    {
+     "lineno": 399,
+     "op": "",
+     "key": "UIScaleCurve",
+     "value": "(EditorCurveData=(Keys=((Time=480.000000,Value=0.444000),(Time=720.000000,Value=1.000000),(Time=1080.000000,Value=1.000000),(Time=8640.000000,Value=8.000000)),PreInfinityExtrap=RCCE_Constant,PostInfinityExtrap=RCCE_Constant,DefaultValue=340282346638528859811704183484516925440.000000),ExternalCurve=None)"
+    },
+    {
+     "lineno": 400,
+     "op": "",
+     "key": "bAllowHighDPIInGameMode",
+     "value": "False"
+    },
+    {
+     "lineno": 401,
+     "op": "",
+     "key": "bLoadWidgetsOnDedicatedServer",
+     "value": "True"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.PhysicsSettings",
+   "entries": [
+    {
+     "lineno": 404,
+     "op": "",
+     "key": "PhysicErrorCorrection",
+     "value": "(PingExtrapolation=0.100000,PingLimit=100.000000,ErrorPerLinearDifference=1.000000,ErrorPerAngularDifference=1.000000,MaxRestoredStateError=1.000000,MaxLinearHardSnapDistance=400.000000,PositionLerp=0.000000,AngleLerp=0.400000,LinearVelocityCoefficient=100.000000,AngularVelocityCoefficient=10.000000,ErrorAccumulationSeconds=0.500000,ErrorAccumulationDistanceSq=15.000000,ErrorAccumulationSimilarity=100.000000)"
+    },
+    {
+     "lineno": 405,
+     "op": "",
+     "key": "DefaultDegreesOfFreedom",
+     "value": "Full3D"
+    },
+    {
+     "lineno": 406,
+     "op": "",
+     "key": "bSuppressFaceRemapTable",
+     "value": "False"
+    },
+    {
+     "lineno": 407,
+     "op": "",
+     "key": "bSupportUVFromHitResults",
+     "value": "False"
+    },
+    {
+     "lineno": 408,
+     "op": "",
+     "key": "bDisableActiveActors",
+     "value": "False"
+    },
+    {
+     "lineno": 409,
+     "op": "",
+     "key": "bDisableKinematicStaticPairs",
+     "value": "False"
+    },
+    {
+     "lineno": 410,
+     "op": "",
+     "key": "bDisableKinematicKinematicPairs",
+     "value": "False"
+    },
+    {
+     "lineno": 411,
+     "op": "",
+     "key": "bDisableCCD",
+     "value": "False"
+    },
+    {
+     "lineno": 412,
+     "op": "",
+     "key": "bEnableEnhancedDeterminism",
+     "value": "False"
+    },
+    {
+     "lineno": 413,
+     "op": "",
+     "key": "AnimPhysicsMinDeltaTime",
+     "value": "0.000000"
+    },
+    {
+     "lineno": 414,
+     "op": "",
+     "key": "bSimulateAnimPhysicsAfterReset",
+     "value": "False"
+    },
+    {
+     "lineno": 415,
+     "op": "",
+     "key": "MaxPhysicsDeltaTime",
+     "value": "0.033333"
+    },
+    {
+     "lineno": 416,
+     "op": "",
+     "key": "bSubstepping",
+     "value": "False"
+    },
+    {
+     "lineno": 417,
+     "op": "",
+     "key": "bSubsteppingAsync",
+     "value": "False"
+    },
+    {
+     "lineno": 418,
+     "op": "",
+     "key": "MaxSubstepDeltaTime",
+     "value": "0.008333"
+    },
+    {
+     "lineno": 419,
+     "op": "",
+     "key": "MaxSubsteps",
+     "value": "12"
+    },
+    {
+     "lineno": 420,
+     "op": "",
+     "key": "SyncSceneSmoothingFactor",
+     "value": "0.000000"
+    },
+    {
+     "lineno": 421,
+     "op": "",
+     "key": "InitialAverageFrameRate",
+     "value": "0.016667"
+    },
+    {
+     "lineno": 422,
+     "op": "",
+     "key": "PhysXTreeRebuildRate",
+     "value": "10"
+    },
+    {
+     "lineno": 423,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType1,Name=\"Concrete\")"
+    },
+    {
+     "lineno": 424,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType2,Name=\"Dirt\")"
+    },
+    {
+     "lineno": 425,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType3,Name=\"Water\")"
+    },
+    {
+     "lineno": 426,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType4,Name=\"Metal\")"
+    },
+    {
+     "lineno": 427,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType5,Name=\"Wood\")"
+    },
+    {
+     "lineno": 428,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType6,Name=\"Grass\")"
+    },
+    {
+     "lineno": 429,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType7,Name=\"Glass\")"
+    },
+    {
+     "lineno": 430,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType8,Name=\"Flesh\")"
+    },
+    {
+     "lineno": 431,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType9,Name=\"Plastic\")"
+    },
+    {
+     "lineno": 432,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType10,Name=\"Fabric\")"
+    },
+    {
+     "lineno": 433,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType11,Name=\"Mud\")"
+    },
+    {
+     "lineno": 434,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType12,Name=\"Gravel\")"
+    },
+    {
+     "lineno": 435,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType13,Name=\"MetalThin\")"
+    },
+    {
+     "lineno": 436,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType14,Name=\"Pipe\")"
+    },
+    {
+     "lineno": 437,
+     "op": "+",
+     "key": "PhysicalSurfaces",
+     "value": "(Type=SurfaceType15,Name=\"MetalCreaky\")"
+    },
+    {
+     "lineno": 438,
+     "op": "",
+     "key": "DefaultBroadphaseSettings",
+     "value": "(bUseMBPOnClient=False,bUseMBPOnServer=False,bUseMBPOuterBounds=False,MBPBounds=(Min=(X=0.000000,Y=0.000000,Z=0.000000),Max=(X=0.000000,Y=0.000000,Z=0.000000),IsValid=0),MBPOuterBounds=(Min=(X=0.000000,Y=0.000000,Z=0.000000),Max=(X=0.000000,Y=0.000000,Z=0.000000),IsValid=0),MBPNumSubdivs=2)"
+    },
+    {
+     "lineno": 439,
+     "op": "",
+     "key": "MinDeltaVelocityForHitEvents",
+     "value": "0.000000"
+    },
+    {
+     "lineno": 440,
+     "op": "",
+     "key": "ChaosSettings",
+     "value": "(DefaultThreadingModel=TaskGraph,DedicatedThreadTickMode=VariableCappedWithTarget,DedicatedThreadBufferMode=Double)"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISystem",
+   "entries": [
+    {
+     "lineno": 443,
+     "op": "",
+     "key": "bEnableBTAITasks",
+     "value": "True"
+    },
+    {
+     "lineno": 444,
+     "op": "",
+     "key": "AcceptanceRadius",
+     "value": "100.000000"
+    },
+    {
+     "lineno": 445,
+     "op": "",
+     "key": "DefaultSightCollisionChannel",
+     "value": "ECC_GameTraceChannel1"
+    }
+   ]
+  },
+  {
+   "name": "/Script/LuminRuntimeSettings.LuminRuntimeSettings",
+   "entries": [
+    {
+     "lineno": 448,
+     "op": "",
+     "key": "IconModelPath",
+     "value": "(Path=\"\")"
+    },
+    {
+     "lineno": 449,
+     "op": "",
+     "key": "IconPortalPath",
+     "value": "(Path=\"\")"
+    }
+   ]
+  },
+  {
+   "name": "/Script/WindowsTargetPlatform.WindowsTargetSettings",
+   "entries": [
+    {
+     "lineno": 452,
+     "op": "",
+     "key": "SpatializationPlugin",
+     "value": "Resonance Audio"
+    },
+    {
+     "lineno": 453,
+     "op": "",
+     "key": "OcclusionPlugin",
+     "value": "Built-in Occlusion"
+    },
+    {
+     "lineno": 454,
+     "op": "",
+     "key": "ReverbPlugin",
+     "value": "Resonance Audio"
+    },
+    {
+     "lineno": 455,
+     "op": "",
+     "key": "AudioCallbackBufferFrameSize",
+     "value": "256"
+    },
+    {
+     "lineno": 456,
+     "op": "",
+     "key": "AudioNumBuffersToEnqueue",
+     "value": "7"
+    }
+   ]
+  },
+  {
+   "name": "/Script/SteamAudio.SteamAudioSettings",
+   "entries": [
+    {
+     "lineno": 459,
+     "op": "",
+     "key": "IndirectSpatializationMethod",
+     "value": "HRTF"
+    }
+   ]
+  },
+  {
+   "name": "/Script/LinuxTargetPlatform.LinuxTargetSettings",
+   "entries": [
+    {
+     "lineno": 462,
+     "op": "",
+     "key": "OcclusionPlugin",
+     "value": "Built-in Occlusion"
+    },
+    {
+     "lineno": 463,
+     "op": "",
+     "key": "SpatializationPlugin",
+     "value": "Resonance Audio"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.LocalPlayer",
+   "entries": [
+    {
+     "lineno": 467,
+     "op": "",
+     "key": "AspectRatioAxisConstraint",
+     "value": "AspectRatio_MaintainYFOV"
+    }
+   ]
+  },
+  {
+   "name": "/Script/DLSS.DLSSSettings",
+   "entries": [
+    {
+     "lineno": 470,
+     "op": "",
+     "key": "bEnableDLSSD3D12",
+     "value": "False"
+    },
+    {
+     "lineno": 471,
+     "op": "",
+     "key": "bEnableDLSSD3D11",
+     "value": "False"
+    },
+    {
+     "lineno": 472,
+     "op": "",
+     "key": "bEnableDLSSVulkan",
+     "value": "False"
+    },
+    {
+     "lineno": 473,
+     "op": "",
+     "key": "bEnableDLSSInEditorViewports",
+     "value": "True"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Sentry.SentrySettings",
+   "entries": [
+    {
+     "lineno": 476,
+     "op": "",
+     "key": "UploadSymbolsAutomatically",
+     "value": "False"
+    },
+    {
+     "lineno": 477,
+     "op": "",
+     "key": "DsnUrl",
+     "value": "\"https://b5e1766227f44d46bf4275289ded3f05@o293983.ingest.sentry.io/4504119884316672\""
+    },
+    {
+     "lineno": 478,
+     "op": "",
+     "key": "InitAutomatically",
+     "value": "True"
+    },
+    {
+     "lineno": 479,
+     "op": "",
+     "key": "AutomaticBreadcrumbs",
+     "value": "(bOnMapLoadingStarted=False,bOnMapLoaded=False,bOnGameStateClassChanged=False,bOnGameSessionIDChanged=False,bOnUserActivityStringChanged=False)"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.RendererSettings",
+   "entries": [
+    {
+     "lineno": 483,
+     "op": "",
+     "key": "r.D3D11.UseAllowTearing",
+     "value": "0"
+    }
+   ]
+  }
+ ]
+}

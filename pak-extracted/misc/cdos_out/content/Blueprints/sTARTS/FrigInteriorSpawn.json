@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/sTARTS/FrigInteriorSpawn.uasset","cdos":[{"name":"Default__FrigInteriorSpawn_C","class":"FrigInteriorSpawn_C","index":1,"outer":0,"size":207,"complete":true,"consumed":207,"properties":[["CapsuleComponent",3],["GoodSprite",0],["BadSprite",0],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["RootComponent",3]]}]}

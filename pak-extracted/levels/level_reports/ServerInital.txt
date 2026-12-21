@@ -1,0 +1,59 @@
+file:            level_payloads/ServerInital.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/ServerInital.umap
+uexp_len:        1590991
+payload_len:     1590987  size_sum=1590987
+exports:         119
+complete:        1  partial: 118
+property bytes:  consumed=1418137 / size=1590987 (89.1%)
+transforms:      RelativeLocation=51, RelativeRotation=43, RelativeScale3D=33
+
+top 25 classes:
+       22  StaticMeshActor
+       22  StaticMeshComponent
+       14  CapsuleComponent
+        7  AINodeStart_C
+        7  RaiderModePlayerStart_C
+        6  SkeletalMeshActor
+        6  SkeletalMeshComponent
+        5  SceneComponent
+        3  Model
+        2  Function
+        2  export#2
+        2  BodySetup
+        2  BoxComponent
+        2  BrushComponent
+        2  PointLight
+        2  PointLightComponent
+        1  BlueprintGeneratedClass
+        1  BillboardComponent
+        1  BlockingVolume
+        1  BP_CoverGen_C
+        1  GYM_AI_RaiderMode_Spawner_C
+        1  Level
+        1  NavigationSystemModuleConfig
+        1  NavMeshBoundsVolume
+        1  RecastNavMesh
+
+server-relevant keyword hits (class+name):
+       12  Door
+        7  PlayerStart
+        3  Volume
+        3  Nav
+        1  Spawn
+        1  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+       58  Mesh
+       44  StaticMesh
+       12  SkeletalMesh
+        4  Light
+        1  Billboard
+
+transform examples (RelativeLocation decode):
+  InSideComp  [BoxComponent]  loc={'X': 0, 'Y': 1341.525390625, 'Z': -0.01171875}
+  BrushComponent0  [BrushComponent]  loc={'X': 12210, 'Y': -27302, 'Z': 755}
+  BrushComponent0  [BrushComponent]  loc={'X': 20149.486328125, 'Y': -31155.666015625, 'Z': 2857.724853515625}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 18706.060546875, 'Y': -31910.48046875, 'Z': 3685.181396484375}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 17189.38671875, 'Y': -31910.56640625, 'Z': 3685.181396484375}

@@ -1,0 +1,1 @@
+{"package":"None","source":"SimpleGore/BP_C_SimpleGoreSystem.uasset","cdos":[{"name":"Default__BP_C_SimpleGoreSystem_C","class":"BP_C_SimpleGoreSystem_C","index":5,"outer":0,"size":207,"complete":true,"consumed":207,"properties":[["UberGraphFrame",null],["Mesh_Foot",-110],["Mesh_Leg",-111],["Mesh_Hand",-113],["Mesh_Arm",-110],["bReplicates",true]]}]}

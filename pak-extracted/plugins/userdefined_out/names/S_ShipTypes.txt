@@ -1,0 +1,46 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1125 (file=1125)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 28
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1005
+  import_count        = 3
+  import_offset       = 921
+  tail_offset         = 73
+== names (28) ==
+  [  0] /Game/Ships/S_ShipTypes
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] MapProperty
+  [  7] NameProperty
+  [  8] NewEnumerator0
+  [  9] NewEnumerator1
+  [ 10] NewEnumerator2
+  [ 11] NewEnumerator3
+  [ 12] NewEnumerator4
+  [ 13] NewEnumerator5
+  [ 14] NewEnumerator6
+  [ 15] None
+  [ 16] Package
+  [ 17] S_ShipTypes
+  [ 18] S_ShipTypes::NewEnumerator0
+  [ 19] S_ShipTypes::NewEnumerator1
+  [ 20] S_ShipTypes::NewEnumerator2
+  [ 21] S_ShipTypes::NewEnumerator3
+  [ 22] S_ShipTypes::NewEnumerator4
+  [ 23] S_ShipTypes::NewEnumerator5
+  [ 24] S_ShipTypes::NewEnumerator6
+  [ 25] S_ShipTypes::S_MAX
+  [ 26] TextProperty
+  [ 27] UserDefinedEnum

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Ships_Attachments/BowGuns/ShipAttach_Bazooka.uasset","cdos":[{"name":"Default__ShipAttach_Bazooka_C","class":"ShipAttach_Bazooka_C","index":1,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["MenuDisplayMesh",-25],["InGameFrigateSpawnedActor",-3]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/ProjSmallShell.uasset","cdos":[{"name":"Default__ProjSmallShell_C","class":"ProjSmallShell_C","index":5,"outer":0,"size":251,"complete":true,"consumed":251,"properties":[["UberGraphFrame",null],["HitDamage",20],["MovementComp",10],["ParticleComp",9],["CollisionComp",16],["RemoteRole",133],["RootComponent",16]]}]}

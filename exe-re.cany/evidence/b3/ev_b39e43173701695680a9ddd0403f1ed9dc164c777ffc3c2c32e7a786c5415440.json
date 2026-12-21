@@ -1,0 +1,384 @@
+{
+  "id": "ev_b39e43173701695680a9ddd0403f1ed9dc164c777ffc3c2c32e7a786c5415440",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "core_overview_show",
+  "params": {},
+  "result": {
+    "architecture": "x86_64",
+    "bits": 64,
+    "counts": {
+      "basic_blocks": 376749,
+      "cross_references": 672578,
+      "exports": 312,
+      "functions": 50000,
+      "functions_with_generated_names": 49696,
+      "imports": 3991,
+      "instructions": 2090303,
+      "jump_tables": 12,
+      "strings": 200509,
+      "symbols": 0
+    },
+    "discovered_by": {
+      "entry_point": 1,
+      "export": 303,
+      "function_starts": 49696
+    },
+    "endianness": "little",
+    "entry_point": "0x14ea2a020",
+    "file": "RaidGame-Win64-Shipping.exe",
+    "format": "pe",
+    "image_base": "0x140000000",
+    "info": {
+      "linker_version": "14.29",
+      "pdb_path": "RaidGameProtected-Win64-Shipping.pdb",
+      "subsystem": "windows-gui",
+      "timestamp": "1723833837",
+      "tls_callbacks": "0x143f61088"
+    },
+    "kind": "executable",
+    "libraries": [
+      "ADVAPI32.dll",
+      "CRYPT32.dll",
+      "DSOUND.dll",
+      "GDI32.dll",
+      "IMM32.dll",
+      "IPHLPAPI.DLL",
+      "KERNEL32.dll",
+      "MSVCP140.dll",
+      "Normaliz.dll",
+      "OLEAUT32.dll",
+      "OPENGL32.dll",
+      "SETUPAPI.dll",
+      "SHELL32.dll",
+      "UIAutomationCore.DLL",
+      "USER32.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "VERSION.dll",
+      "WINHTTP.dll",
+      "WINMM.dll",
+      "WINTRUST.dll",
+      "WLDAP32.dll",
+      "WS2_32.dll",
+      "X3DAudio1_7.dll",
+      "XAPOFX1_5.dll",
+      "XINPUT1_3.dll",
+      "advapi32.dll",
+      "api-ms-win-crt-conio-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "aws-c-common.dll",
+      "aws-crt-cpp.dll",
+      "bcrypt.dll",
+      "d3d11.dll",
+      "d3d9.dll",
+      "dwmapi.dll",
+      "dxgi.dll",
+      "gdi32.dll",
+      "imagehlp.dll",
+      "kernel32.dll",
+      "nakama-cpp.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "shlwapi.dll",
+      "user32.dll",
+      "version.dll",
+      "wininet.dll",
+      "ws2_32.dll",
+      "aws-cpp-sdk-dynamodb.dll",
+      "aws-cpp-sdk-lambda.dll",
+      "steam_api64.dll",
+      "aws-cpp-sdk-core.dll",
+      "aws-cpp-sdk-gamelift.dll",
+      "EOSSDK-Win64-Shipping.dll",
+      "vivoxsdk.dll",
+      "PhysX3_x64.dll",
+      "PhysX3Cooking_x64.dll",
+      "PhysX3Common_x64.dll",
+      "PxFoundation_x64.dll",
+      "PxPvdSDK_x64.dll",
+      "ApexFramework_x64.dll",
+      "NvCloth_x64.dll",
+      "libvorbis_64.dll",
+      "libvorbisfile_64.dll",
+      "sentry.dll",
+      "d3d12.dll",
+      "SHLWAPI.dll",
+      "GFSDK_Aftermath_Lib.x64.dll",
+      "turbojpeg.dll",
+      "D3DCOMPILER_43.dll",
+      "XAudio2_9Redist.dll",
+      "libcef.dll",
+      "dbghelp.dll",
+      "MF.dll",
+      "MFPlat.DLL",
+      "MFReadWrite.dll"
+    ],
+    "mitigations": {
+      "canary": false,
+      "code_signature": null,
+      "control_flow_guard": false,
+      "encrypted": null,
+      "fortify": null,
+      "high_entropy_va": true,
+      "no_seh": false,
+      "nx": true,
+      "pie": true,
+      "relro": null,
+      "stripped": true
+    },
+    "section_count": 21,
+    "segments": [
+      {
+        "end": "0x144000000",
+        "entropy": 6.815457344055176,
+        "kind": "code",
+        "name": ".data2",
+        "perms": "r-x",
+        "size": 67104768,
+        "start": "0x140001000"
+      },
+      {
+        "end": "0x1454ba000",
+        "entropy": 5.048588275909424,
+        "kind": "rodata",
+        "name": ".xtext",
+        "perms": "r--",
+        "size": 21733376,
+        "start": "0x144000000"
+      },
+      {
+        "end": "0x145a85000",
+        "entropy": 4.20493221282959,
+        "kind": "data",
+        "name": ".reloc",
+        "perms": "rw-",
+        "size": 6074368,
+        "start": "0x1454ba000"
+      },
+      {
+        "end": "0x145e17000",
+        "entropy": 0.0,
+        "kind": "rodata",
+        "name": ".srdata",
+        "perms": "r--",
+        "size": 3743744,
+        "start": "0x145a85000"
+      },
+      {
+        "end": "0x145e18000",
+        "entropy": 0.11611507833003998,
+        "kind": "data",
+        "name": ".data",
+        "perms": "rw-",
+        "size": 4096,
+        "start": "0x145e17000"
+      },
+      {
+        "end": "0x145e1a000",
+        "entropy": 5.735028266906738,
+        "kind": "rodata",
+        "name": ".edata",
+        "perms": "r--",
+        "size": 8192,
+        "start": "0x145e18000"
+      },
+      {
+        "end": "0x145e42000",
+        "entropy": 5.486423969268799,
+        "kind": "rodata",
+        "name": ".tls",
+        "perms": "r--",
+        "size": 163840,
+        "start": "0x145e1a000"
+      },
+      {
+        "end": "0x145e61000",
+        "entropy": 7.972996711730957,
+        "kind": "rodata",
+        "name": ".didata",
+        "perms": "r--",
+        "size": 126976,
+        "start": "0x145e42000"
+      },
+      {
+        "end": "0x146017000",
+        "entropy": 0.0,
+        "kind": "other",
+        "name": ".arch",
+        "perms": "r--",
+        "size": 1794048,
+        "start": "0x145e61000"
+      },
+      {
+        "end": "0x14e9f6b8d",
+        "entropy": 6.780460357666016,
+        "kind": "code",
+        "name": ".xcode",
+        "perms": "rwx",
+        "size": 144571277,
+        "start": "0x146017000"
+      },
+      {
+        "end": "0x14ea27e98",
+        "entropy": 3.4601175785064697,
+        "kind": "code",
+        "name": ".00cfg",
+        "perms": "r-x",
+        "size": 200344,
+        "start": "0x14e9f7000"
+      },
+      {
+        "end": "0x14ea28005",
+        "entropy": 2.321928024291992,
+        "kind": "code",
+        "name": ".sdata",
+        "perms": "r-x",
+        "size": 5,
+        "start": "0x14ea28000"
+      },
+      {
+        "end": "0x14ea29009",
+        "entropy": 2.9477028846740723,
+        "kind": "code",
+        "name": ".data1",
+        "perms": "r-x",
+        "size": 9,
+        "start": "0x14ea29000"
+      },
+      {
+        "end": "0x14ea2a061",
+        "entropy": 4.750161170959473,
+        "kind": "code",
+        "name": ".xpdata",
+        "perms": "rwx",
+        "size": 97,
+        "start": "0x14ea2a000"
+      },
+      {
+        "end": "0x14ea2b910",
+        "entropy": 5.383612632751465,
+        "kind": "code",
+        "name": ".bss",
+        "perms": "rwx",
+        "size": 2320,
+        "start": "0x14ea2b000"
+      },
+      {
+        "end": "0x14ea2c218",
+        "entropy": 2.886526584625244,
+        "kind": "code",
+        "name": ".debug",
+        "perms": "rwx",
+        "size": 536,
+        "start": "0x14ea2c000"
+      },
+      {
+        "end": "0x14ea2db9b",
+        "entropy": 4.792970657348633,
+        "kind": "code",
+        "name": ".tls$",
+        "perms": "r-x",
+        "size": 2971,
+        "start": "0x14ea2d000"
+      },
+      {
+        "end": "0x14ec9ec08",
+        "entropy": 5.013052463531494,
+        "kind": "code",
+        "name": ".debug$P",
+        "perms": "rwx",
+        "size": 2558984,
+        "start": "0x14ea2e000"
+      },
+      {
+        "end": "0x14eca1800",
+        "entropy": 5.792847633361816,
+        "kind": "rodata",
+        "name": ".link",
+        "perms": "r--",
+        "size": 10240,
+        "start": "0x14ec9f000"
+      },
+      {
+        "end": "0x14f033380",
+        "entropy": 7.1673054695129395,
+        "kind": "rodata",
+        "name": ".sbss",
+        "perms": "r--",
+        "size": 3740544,
+        "start": "0x14eca2000"
+      },
+      {
+        "end": "0x14f27b490",
+        "entropy": 5.856979846954346,
+        "kind": "other",
+        "name": ".rdata",
+        "perms": "r--",
+        "size": 2389136,
+        "start": "0x14f034000"
+      }
+    ],
+    "toolchain_hints": [],
+    "warnings": [
+      "imports: Invalid PE import descriptor name"
+    ]
+  },
+  "summary": "PE (Windows) executable for x86_64 with 50000 functions, 200509 strings, 3991 imports from 85 libraries. Function discovery stopped at an analysis limit, so the function list is incomplete.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "strings_capped",
+      "message": "kept the first 200000 strings"
+    },
+    {
+      "code": "function_limit",
+      "message": "function discovery stopped after 50000 functions; the function list is incomplete and some code is not analysed"
+    },
+    {
+      "code": "indirect_jumps_unresolved",
+      "message": "455 indirect jumps could not be resolved; code they reach may be missing"
+    },
+    {
+      "code": "stripped_binary",
+      "message": "no local symbols: most function names are generated (sub_…)"
+    },
+    {
+      "code": "static_analysis_only",
+      "message": "functions reached only through computed pointers or at run time may be missing; absence is not proof"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x14ea2a020",
+      "label": "entry point"
+    }
+  ],
+  "links": []
+}

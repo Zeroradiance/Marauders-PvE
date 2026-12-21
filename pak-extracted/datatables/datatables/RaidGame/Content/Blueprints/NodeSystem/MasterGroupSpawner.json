@@ -1,0 +1,1 @@
+{"table":"MasterGroupSpawner","row_struct":"GroupSpawner","row_count":3,"rows":{"SQUAD_SAS":{"SquadCaptainLoadout":"SASCaptain01","SquadCrewAILoadouts":-4,"NumberOfCrew":3},"SQUAD_NAVY":{"SquadCaptainLoadout":"CommandoBoss02","SquadCrewAILoadouts":-3,"NumberOfCrew":3},"SQUAD_BOSS":{"SquadCaptainLoadout":"CommandoBoss01","SquadCrewAILoadouts":-2,"NumberOfCrew":3}}}

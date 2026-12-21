@@ -1,0 +1,1 @@
+{"program":"dbghelp.dll","language":"x86/little/64/default","total_functions":5699,"work":5699,"resume_skipped":0,"ok":5698,"empty":0,"timeout":0,"failed":1,"covered":5698,"elapsed_s":73.3,"failures_kept":1,"failures":[{"name":"FUN_103002ba0","addr":"103002ba0","reason":"error: Exception while decompiling 103002ba0: Response buffer size exceeded for: dbghelp.dll\n"}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_WardenCharge.uasset","cdos":[{"name":"Default__A_WardenCharge_C","class":"A_WardenCharge_C","index":7,"outer":0,"size":301,"complete":true,"consumed":301,"properties":[["UberGraphFrame",null],["name","Warden Charge"],["MaxSecondsForAction",1],["effects",null]]}]}

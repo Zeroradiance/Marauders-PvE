@@ -1,0 +1,11 @@
+{
+  "queries": [
+    "0x18009b8a0"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/APEX_Destructible_x64.dll/stage140-12.2-recovery.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/APEX_Destructible_x64.dll/decomp-recovery-12.2.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 7200,
+  "process_timeout_secs": 7200,
+  "payload_mb": 1024
+}

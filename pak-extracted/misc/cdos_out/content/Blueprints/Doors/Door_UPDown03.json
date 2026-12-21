@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Doors/Door_UPDown03.uasset","cdos":[{"name":"Default__Door_UPDown03_C","class":"Door_UPDown03_C","index":6,"outer":0,"size":152,"complete":true,"consumed":152,"properties":[["UberGraphFrame",null],["DoorHeightToGO",350],["WorldMesh",17],["RootComponent",10]]}]}

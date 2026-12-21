@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/FindAttackPoint.uasset","cdos":[{"name":"Default__FindAttackPoint_C","class":"FindAttackPoint_C","index":5,"outer":0,"size":524,"complete":true,"consumed":524,"properties":[["UberGraphFrame",null],["PointMovingToward",{"X":0,"Y":0,"Z":0}],["name","T_FindCoverAtcck"],["MaxSecondsForAction",10],["preconditions",null],["effects",null]]}]}

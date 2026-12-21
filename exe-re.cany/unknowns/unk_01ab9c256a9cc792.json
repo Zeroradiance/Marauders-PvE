@@ -1,0 +1,17 @@
+{
+  "id": "unk_01ab9c256a9cc792",
+  "revision": 2,
+  "question": "How is the AwsWs matchmaking WebSocket URL built at runtime? No hardcoded wss:// URL exists in the strings.",
+  "severity": "high",
+  "domain": "network",
+  "status": "open",
+  "probes": [
+    "Resolve the _guard_check_icall indirect target in FUN_140a4ac40 (find the real StartMM impl vtable slot)",
+    "Find the libwebsockets lws_client_connect call + what supplies the url/host arg",
+    "Check t17os /auth/get-token response schema for a ws/matchmaking url field",
+    "Runtime observation of the WS handshake (consent-gated, EAC ground rules)"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "PARTIAL (disasm 2026-12-17): no hardcoded wss://. 'webSocketUrl' is a GameLift Server-SDK field (processId/hostId/authToken; AWSGameLiftServerSDKServerParameters) = server-side, NOT the client AwsWs URL. AwsWs_StartMatchMaking thunk FUN_140a4ac40 dispatches via CFG-protected indirect call (_guard_check_icall) - hard to trace statically. libwebsockets 3.0 is the WS stack; 127.0.0.1:7777 loopback present. Verdict: URL assembled at runtime (likely from t17os token response or MM/backend response). NEXT: resolve CFG indirect target / libwebsockets connect call, or one runtime observation (consent-gated). Evidence: DISASM-EVIDENCE.md §5."
+}

@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/FireWeapon.uasset","cdos":[{"name":"Default__FireWeapon_C","class":"FireWeapon_C","index":5,"outer":0,"size":464,"complete":true,"consumed":464,"properties":[["UberGraphFrame",null],["name","T_FiringWeapon"],["MaxSecondsForAction",10],["preconditions",null],["effects",null]]}]}

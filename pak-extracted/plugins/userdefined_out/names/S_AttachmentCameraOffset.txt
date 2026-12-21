@@ -1,0 +1,55 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1758 (file=1758)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 37
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1626
+  import_count        = 10
+  import_offset       = 1346
+  tail_offset         = 73
+== names (37) ==
+  [  0] /Game/Blueprints/MainMenu/S_AttachmentCameraOffset
+  [  1] /Game/Sounds/WeaponAttachments/AttachToWpn_Metal_Click_Cue
+  [  2] /Script/CoreUObject
+  [  3] /Script/Engine
+  [  4] /Script/SIGISPlugin
+  [  5] AttachRelativeOffsetStartLoc_18_E013113B450F2BEA69A38A8F3238AA78
+  [  6] AttachSound_17_21BA33734506D085CD6D079DCEBCBAC7
+  [  7] AttachToWpn_Metal_Click_Cue
+  [  8] BoomLength_11_FFB72EEB4D214845A8EB7AB14C4C2BFF
+  [  9] ByteProperty
+  [ 10] CameraBoomOffsetTransform_10_C35F283C4573EC18CD4786A20E704A5C
+  [ 11] Class
+  [ 12] Default__UserDefinedStruct
+  [ 13] DetachSound_21_AC8492C5498210CD84A3B9973F951600
+  [ 14] EAttachmentSlot
+  [ 15] EAttachmentSlot::Muzzle
+  [ 16] Enum
+  [ 17] EnumProperty
+  [ 18] FloatProperty
+  [ 19] Guid
+  [ 20] None
+  [ 21] ObjectProperty
+  [ 22] Package
+  [ 23] Quat
+  [ 24] Rotation
+  [ 25] S_AttachmentCameraOffset
+  [ 26] Scale3D
+  [ 27] ScriptStruct
+  [ 28] SoundCue
+  [ 29] StructProperty
+  [ 30] Transform
+  [ 31] Translation
+  [ 32] UnderlyingType
+  [ 33] UserDefinedStruct
+  [ 34] Vector
+  [ 35] WhichAttachSlot_7_17402390479E1AE25400F7843A0755E0
+  [ 36] ZoomInbyX_12_A2B6698546F7A079C034718CFA9689D4

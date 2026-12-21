@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Wiggle_Invalid.uasset","cdos":[{"name":"Default__A_Wiggle_Invalid_C","class":"A_Wiggle_Invalid_C","index":9,"outer":0,"size":444,"complete":true,"consumed":444,"properties":[["UberGraphFrame",null],["name","Wiggle Invalid"],["MaxSecondsForAction",0.5],["effects",null]]}]}

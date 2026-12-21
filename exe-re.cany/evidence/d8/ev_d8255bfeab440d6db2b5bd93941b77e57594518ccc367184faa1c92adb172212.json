@@ -1,0 +1,54 @@
+{
+  "id": "ev_d8255bfeab440d6db2b5bd93941b77e57594518ccc367184faa1c92adb172212",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_xrefs_list",
+  "params": {
+    "address": "0x1440cae78",
+    "limit": 20,
+    "offset": 0
+  },
+  "result": {
+    "address": "0x1440cae78",
+    "name": null,
+    "references_from": [
+      {
+        "kind": "string",
+        "name": null,
+        "to": "0x1440c7df0"
+      }
+    ],
+    "references_to": [],
+    "total_to": 0
+  },
+  "summary": "0x1440cae78 is referenced from 0 places and refers to 1.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "static_references",
+      "message": "references made through computed pointers at run time are not seen"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 0,
+    "total": 0
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x1440cae78"
+    }
+  ],
+  "links": []
+}

@@ -1,0 +1,39 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1015 (file=1015)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 21
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 895
+  import_count        = 5
+  import_offset       = 755
+  tail_offset         = 73
+== names (21) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/ExampleBlueprints/CoreMissions/S_CoreMissions_ViewerInfo
+  [  3] BoomDistance_3_99B4651847372CBAFD9F95AA6255626C
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] FloatProperty
+  [  7] Guid
+  [  8] None
+  [  9] Package
+  [ 10] Quat
+  [ 11] Rotation
+  [ 12] S_CoreMissions_ViewerInfo
+  [ 13] Scale3D
+  [ 14] ScriptStruct
+  [ 15] StructProperty
+  [ 16] Transform
+  [ 17] TransformAdditive_6_C0060FDB4A6A12B4F98CD8A5D9B21151
+  [ 18] Translation
+  [ 19] UserDefinedStruct
+  [ 20] Vector

@@ -1,0 +1,99 @@
+{
+  "id": "ev_44af57ae5f00a6f5aad8554411bd45c2aa55f58873ed44e8ecf8237ea970847d",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 6,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "PutItemRequest"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x14418bec0",
+        "references": [
+          {
+            "from": "0x14418bd68",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "putItemRequest"
+      },
+      {
+        "address": "0x144194948",
+        "references": [
+          {
+            "from": "0x1405eb7af",
+            "function": "sub_1405eb770"
+          },
+          {
+            "from": "0x1405ec150",
+            "function": "sub_1405ec140"
+          }
+        ],
+        "section": ".xtext",
+        "text": "PutItemRequest"
+      },
+      {
+        "address": "0x144195088",
+        "references": [
+          {
+            "from": "0x1454f9788",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "PutItemRequest"
+      },
+      {
+        "address": "0x14545d234",
+        "references": [],
+        "section": ".xtext",
+        "text": "??0PutItemRequest@Model@DynamoDB@Aws@@QEAA@XZ"
+      },
+      {
+        "address": "0x14545d264",
+        "references": [],
+        "section": ".xtext",
+        "text": "?SetTableName@PutItemRequest@Model@DynamoDB@Aws@@QEAAXPEBD@Z"
+      },
+      {
+        "address": "0x14545d2a4",
+        "references": [],
+        "section": ".xtext",
+        "text": "?AddItem@PutItemRequest@Model@DynamoDB@Aws@@QEAAAEAV1234@PEBD$$QEAVAttributeValue@234@@Z"
+      }
+    ],
+    "total": 16
+  },
+  "summary": "16 strings match \"PutItemRequest\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 6,
+    "total": 16,
+    "next_offset": 6
+  },
+  "locations": [],
+  "links": []
+}

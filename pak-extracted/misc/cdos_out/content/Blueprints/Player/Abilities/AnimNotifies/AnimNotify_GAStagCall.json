@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Player/Abilities/AnimNotifies/AnimNotify_GAStagCall.uasset","cdos":[{"name":"Default__AnimNotify_GASTagCall_C","class":"AnimNotify_GASTagCall_C","index":2,"outer":0,"size":98,"complete":true,"consumed":98,"properties":[["EventTag",{"TagName":"None"}]]}]}

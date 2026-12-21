@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Widgets/Buttons/Content/WB_Text05.uasset","cdos":[{"name":"Default__WB_Text05_C","class":"WB_Text05_C","index":6,"outer":0,"size":158,"complete":true,"consumed":158,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false],["Visibility","ESlateVisibility::HitTestInvisible"]]}]}

@@ -1,0 +1,106 @@
+packages=25215  file_errors=0  no_uexp=0  size_mismatch=0
+payload_bytes=16216883745
+decoded_bytes=549981540 (3.4% of payload)
+exports=844917
+  complete property bags: 1358 (0.2%)  [13469 properties, 2252524 bytes]
+  partial bags:           843415 (99.8%)  [547729016 bytes consumed, 3277357 prefix properties]
+    - terminator+trailing: 843415  [property prefix + bulk/records after "None"]
+    - pure binary:         0  [no property prefix at all]
+    - desynced mid-bag:    0  [stopped before terminator]
+  DataTable row bags:     141 (0.0%)  [extracted by --batch]
+  empty (size 0):       0 (0.0%)
+  export decode errors:   3 (0.0%)
+  ERR ../pak-test/unpacked/RaidGame/Content/Characters/MainPlayer/RaiderChar01_CtrlRig.uasset: FName index out of range at 0x8
+  ERR ../pak-test/unpacked/RaidGame/Content/Characters/MainPlayer/RaiderChar01_CtrlRig_HitReacts.uasset: FName index out of range at 0x8
+  ERR ../pak-test/unpacked/RaidGame/Content/Characters/MainPlayer/RaiderChar01_Recoil_CtrlRig.uasset: FName index out of range at 0x8
+  trailing bulk by export class: 15665741669 bytes across 812 classes
+    StaticMesh                               3492 exports      11.39 GB
+    BodySetup                                7376 exports       1.98 GB
+    SkeletalMesh                              298 exports       0.61 GB
+    MapBuildDataRegistry                       25 exports       0.49 GB
+    TextureCube                               503 exports       0.44 GB
+    Texture2D                                2937 exports       0.20 GB
+    SoundWave                                9842 exports       0.17 GB
+    StaticMeshComponent                    347770 exports       0.10 GB
+    MaterialInstanceConstant                 1511 exports       0.07 GB
+    DestructibleMesh                           12 exports       0.05 GB
+    MorphTarget                               666 exports       0.05 GB
+    RecastNavMesh                              10 exports       0.03 GB
+    FoliageInstancedStaticMeshComponent        50 exports       0.02 GB
+    AnimSequence                             1891 exports       0.02 GB
+    Material                                  414 exports       0.02 GB
+    NavCollision                             3491 exports       0.01 GB
+    Function                                 7427 exports       0.01 GB
+    LandscapeMaterialInstanceConstant         179 exports       0.00 GB
+    LandscapeHeightfieldCollisionComponent      142 exports       0.00 GB
+    TextureLightProfile                         3 exports       0.00 GB
+    Level                                      37 exports       0.00 GB
+    StaticMeshActor                        336262 exports       0.00 GB
+    SplineMeshComponent                      6350 exports       0.00 GB
+    Model                                     492 exports       0.00 GB
+    LightMapTexture2D                         201 exports       0.00 GB
+    ShadowMapTexture2D                         22 exports       0.00 GB
+    BlueprintGeneratedClass                  1147 exports       0.00 GB
+    LandscapeMeshCollisionComponent             7 exports       0.00 GB
+    ParticleModuleRequired                    760 exports       0.00 GB
+    WidgetBlueprintGeneratedClass             107 exports       0.00 GB
+    Skeleton                                  103 exports       0.00 GB
+    AnimBlueprintGeneratedClass               101 exports       0.00 GB
+    SoundNodeWavePlayer                     10372 exports       0.00 GB
+    NiagaraSystem                               8 exports       0.00 GB
+    ControlRigBlueprintGeneratedClass           3 exports       0.00 GB
+    DecalComponent                           8867 exports       0.00 GB
+    DecalActor                               8707 exports       0.00 GB
+    SceneComponent                           7068 exports       0.00 GB
+    UserDefinedStruct                          31 exports       0.00 GB
+    PointLightComponent                      5124 exports       0.00 GB
+  property types referenced (name-table scan): 30 distinct
+    ObjectProperty                            21849 packages
+    FloatProperty                             21442 packages
+    IntProperty                               20314 packages
+    ByteProperty                              19462 packages
+    StructProperty                            13829 packages
+    ArrayProperty                             11711 packages
+    BoolProperty                               9371 packages
+    NameProperty                               7873 packages
+    SetProperty                                5246 packages
+    SoftObjectProperty                         1777 packages
+    EnumProperty                               1479 packages
+    StrProperty                                 908 packages
+    UInt32Property                              556 packages
+    TextProperty                                354 packages
+    UInt64Property                              307 packages
+    UInt16Property                              186 packages
+    MapProperty                                 165 packages
+    DelegateProperty                            126 packages
+    ValueHandlerNodeProperty                     83 packages
+    FieldPathProperty                            83 packages
+    Property                                     82 packages
+    InterfaceProperty                            75 packages
+    ClassProperty                                51 packages
+    MulticastInlineDelegateProperty              49 packages
+    Int16Property                                33 packages
+    MulticastSparseDelegateProperty              17 packages
+    LazyObjectProperty                            2 packages
+    Int8Property                                  2 packages
+    CameraRig_RailLogin_ExecuteUbergraph_MainMenu_RefProperty      1 packages
+    SoftClassProperty                             1 packages
+  example SetProperty packages:
+    ../pak-test/unpacked/RaidGame/Content/Sounds/Ambient/AmbientLoops/Amb_SpaceAmbience01_Loop_Cue.uasset
+    ../pak-test/unpacked/RaidGame/Content/Sounds/Ambient/AmbientLoops/Wavs/SpaceAmbience01_Loop_Stero.uasset
+    ../pak-test/unpacked/RaidGame/Content/Sounds/Ambient/Ambient_ColonyCruiserRaidArea01/Amb_ColonyCruiserRaid01_Loop_Cue.uasset
+  example MapProperty packages:
+    ../pak-test/unpacked/RaidGame/Content/Blueprints/InMatchCinematics/DropPodHatch/DropPodBootScreen.uasset
+    ../pak-test/unpacked/RaidGame/Content/Blueprints/InMatchCinematics/DropPodHatch/E_DropPodDoorStates.uasset
+    ../pak-test/unpacked/RaidGame/Content/Blueprints/InMatchCinematics/HangarDoor01/E_HangarDoorStates.uasset
+  SetProperty packages by content dir:
+    Sounds                         5246
+  MapProperty packages by content dir (with example):
+    Weapons                   65  ex: ../pak-test/unpacked/RaidGame/Content/Weapons/01_Uzi/AnimBP_Wpn_Uzi.uasset
+    ProMainMenu               21  ex: ../pak-test/unpacked/RaidGame/Content/ProMainMenu/Blueprints/Enums/EInputType.uasset
+    UI                        19  ex: ../pak-test/unpacked/RaidGame/Content/UI/E_Languages.uasset
+    Ships                     16  ex: ../pak-test/unpacked/RaidGame/Content/Ships/03_FastFrigate01/AnimBP_FastFrigate01.uasset
+    Characters                16  ex: ../pak-test/unpacked/RaidGame/Content/Characters/MainPlayer/AnimBPs/AnimBP_MainMenuSceneCharacters.uasset
+    Blueprints                11  ex: ../pak-test/unpacked/RaidGame/Content/Blueprints/InMatchCinematics/DropPodHatch/DropPodBootScreen.uasset
+    Ships_Extras              10  ex: ../pak-test/unpacked/RaidGame/Content/Ships_Extras/01_LargeTurret01/AnimBP_LargeTurret01.uasset
+    InMatchCinematics          7  ex: ../pak-test/unpacked/RaidGame/Content/InMatchCinematics/CameraTurretControls01/AnimBP_CameraControls.uasset

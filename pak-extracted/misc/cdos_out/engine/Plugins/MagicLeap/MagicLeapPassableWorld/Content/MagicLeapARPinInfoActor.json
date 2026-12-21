@@ -1,0 +1,1 @@
+{"package":"None","source":"Plugins/MagicLeap/MagicLeapPassableWorld/Content/MagicLeapARPinInfoActor.uasset","cdos":[{"name":"Default__MagicLeapARPinInfoActor_C","class":"MagicLeapARPinInfoActor_C","index":6,"outer":0,"size":123,"complete":true,"consumed":123,"properties":[["UberGraphFrame",null],["RotationSmoothSpeed",2],["RootComponent",8]]}]}

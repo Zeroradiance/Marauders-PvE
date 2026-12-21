@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Pawns/DetectifShouldRun.uasset","cdos":[{"name":"Default__DetectifShouldRun_C","class":"DetectifShouldRun_C","index":3,"outer":0,"size":108,"complete":true,"consumed":108,"properties":[["UberGraphFrame",null],["NodeName","BotShootEnemy"]]}]}

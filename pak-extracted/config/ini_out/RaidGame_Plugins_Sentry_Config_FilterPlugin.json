@@ -1,0 +1,17 @@
+{
+ "file": "pak-test/unpacked/RaidGame/Plugins/Sentry/Config/FilterPlugin.ini",
+ "bytes": 32,
+ "sections": [
+  {
+   "name": "FilterPlugin",
+   "entries": [
+    {
+     "lineno": 3,
+     "op": "",
+     "key": null,
+     "value": "/Scripts/..."
+    }
+   ]
+  }
+ ]
+}

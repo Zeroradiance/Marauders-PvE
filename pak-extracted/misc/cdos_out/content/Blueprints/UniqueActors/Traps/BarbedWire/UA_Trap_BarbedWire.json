@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/Traps/BarbedWire/UA_Trap_BarbedWire.uasset","cdos":[{"name":"Default__UA_Trap_BarbedWire_C","class":"UA_Trap_BarbedWire_C","index":1,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["WorldMesh",8],["RootComponent",4]]}]}

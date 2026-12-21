@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/MainMenu/MM_ShopKeeperChar.uasset","cdos":[{"name":"Default__MM_ShopKeeperChar_C","class":"MM_ShopKeeperChar_C","index":9,"outer":0,"size":206,"complete":true,"consumed":206,"properties":[["UberGraphFrame",null],["Current_Shopkeep",-1],["AmountCameraWillZoomBy",10],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

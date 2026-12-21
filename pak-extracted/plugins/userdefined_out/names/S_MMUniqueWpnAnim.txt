@@ -1,0 +1,38 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1162 (file=1162)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 20
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1034
+  import_count        = 9
+  import_offset       = 782
+  tail_offset         = 73
+== names (20) ==
+  [  0] /Game/Weapons/64_FAL/ABP_FAL
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] /SIGISPlugin/ExampleBlueprints/WeaponStats/S_MMUniqueWpnAnim
+  [  4] ABP_FAL_C
+  [  5] AnimBlueprintGeneratedClass
+  [  6] AnimInstance
+  [  7] Class
+  [  8] ClassProperty
+  [  9] Default__ABP_FAL_C
+  [ 10] Default__UserDefinedStruct
+  [ 11] Guid
+  [ 12] None
+  [ 13] ObjectProperty
+  [ 14] Package
+  [ 15] PrimaryWpnAnim_16_6E112FF04A694829EC2380B7A112079B
+  [ 16] S_MMUniqueWpnAnim
+  [ 17] SecodaryWpnAnim_17_E3D72F234FF88AA9F7B6D58186A3796D
+  [ 18] StructProperty
+  [ 19] UserDefinedStruct

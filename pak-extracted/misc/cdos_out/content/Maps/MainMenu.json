@@ -1,0 +1,1 @@
+{"package":"None","source":"Maps/MainMenu.umap","cdos":[{"name":"Default__MainMenu_C","class":"MainMenu_C","index":5,"outer":0,"size":177,"complete":true,"consumed":177,"properties":[["UberGraphFrame",null],["CameraRig_RailLogin_ExecuteUbergraph_MainMenu_RefProperty",108],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

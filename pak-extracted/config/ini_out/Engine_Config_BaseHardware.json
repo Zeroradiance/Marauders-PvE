@@ -1,0 +1,117 @@
+{
+ "file": "pak-test/unpacked/Engine/Config/BaseHardware.ini",
+ "bytes": 1462,
+ "sections": [
+  {
+   "name": "GPU_NVIDIA",
+   "entries": [
+    {
+     "lineno": 3,
+     "op": "",
+     "key": "SuggestedDriverVersion",
+     "value": "\"441.20\""
+    },
+    {
+     "lineno": 6,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"<=347.09\", Reason=\"Crashes with Paragon content using more recent GPU features\")"
+    },
+    {
+     "lineno": 8,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==372.70\", Reason=\"This driver version has many known stability issues\")"
+    },
+    {
+     "lineno": 10,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==388.31\", Reason=\"This driver version has known stability issues\")"
+    },
+    {
+     "lineno": 11,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==388.43\", Reason=\"This driver version has known stability issues\")"
+    },
+    {
+     "lineno": 12,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==388.71\", Reason=\"This driver version has known stability issues\")"
+    },
+    {
+     "lineno": 14,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==376.54\", Reason=\"This driver version has many known stability issues\")"
+    },
+    {
+     "lineno": 15,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==382.05\", Reason=\"This driver version has many known stability issues\")"
+    },
+    {
+     "lineno": 16,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==388.57\", Reason=\"This driver version has many known stability issues\")"
+    },
+    {
+     "lineno": 18,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==461.40\", Reason=\"This driver version has known stability issues\")"
+    }
+   ]
+  },
+  {
+   "name": "GPU_AMD",
+   "entries": [
+    {
+     "lineno": 21,
+     "op": "",
+     "key": "SuggestedDriverVersion",
+     "value": "\"19.11.1\""
+    },
+    {
+     "lineno": 22,
+     "op": "+",
+     "key": "SuggestedDriverVersion",
+     "value": "\"19.20.1;D3D12\""
+    },
+    {
+     "lineno": 24,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"==15.300.1025.1001\", Reason=\"Crashes with Paragon content using more recent GPU features\")"
+    },
+    {
+     "lineno": 26,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"<=22.19.662.4\", Reason=\"Older drivers known to cause crashes with integrated laptop graphics on at least R5 and R6\")"
+    },
+    {
+     "lineno": 28,
+     "op": "+",
+     "key": "Blacklist",
+     "value": "(DriverVersion=\"<=26.20.13031.15006\", Reason=\"Driver crashes creating PSOs\", RHI=\"D3D12\")"
+    }
+   ]
+  },
+  {
+   "name": "GPU_Intel",
+   "entries": [
+    {
+     "lineno": 32,
+     "op": "",
+     "key": "SuggestedDriverVersion",
+     "value": "\"\""
+    }
+   ]
+  }
+ ]
+}

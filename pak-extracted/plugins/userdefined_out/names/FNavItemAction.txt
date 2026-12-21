@@ -1,0 +1,48 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1644 (file=1644)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 30
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1516
+  import_count        = 7
+  import_offset       = 1320
+  tail_offset         = 73
+== names (30) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Enums/ENavActionTypes
+  [  1] /Game/UI/Widgets/ExampleButton/Structs/FNavItemAction
+  [  2] /Game/UI/Widgets/ExampleButton/Structs/FNavItemCustomAction
+  [  3] /Script/CoreUObject
+  [  4] /Script/Engine
+  [  5] ByteProperty
+  [  6] Class
+  [  7] CustomAction_16_15AFEA7945E6D92357F3AC9262ADF62C
+  [  8] Default__UserDefinedStruct
+  [  9] ENavActionTypes
+  [ 10] ENavActionTypes::NewEnumerator5
+  [ 11] FNavItemAction
+  [ 12] FNavItemCustomAction
+  [ 13] Guid
+  [ 14] None
+  [ 15] OnDown_14_95B155D642DDC56C4E1726B2CCECF98F
+  [ 16] OnDown_6_95B155D642DDC56C4E1726B2CCECF98F
+  [ 17] OnEnter_12_59504D61409CB936D41C32B14F57D83B
+  [ 18] OnEnter_17_59504D61409CB936D41C32B14F57D83B
+  [ 19] OnLeft_10_BD46AE704A395659053DF080CDD23545
+  [ 20] OnLeft_16_BD46AE704A395659053DF080CDD23545
+  [ 21] OnRight_15_70316DE74755558EF0B282AB83F5F2D9
+  [ 22] OnRight_8_70316DE74755558EF0B282AB83F5F2D9
+  [ 23] OnUp_13_BD42F57C416E1C133A6CC1BC6F0A8335
+  [ 24] OnUp_3_BD42F57C416E1C133A6CC1BC6F0A8335
+  [ 25] Package
+  [ 26] StrProperty
+  [ 27] StructProperty
+  [ 28] UserDefinedEnum
+  [ 29] UserDefinedStruct

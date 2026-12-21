@@ -1,0 +1,51 @@
+note: using Craft Anything bundled JDK at /run/user/1000/craft-anything-1000/engines-9500bb3ca17510d6/jdk/jdk-21.0.12.1+1 (tmpfs — re-provisioned on reboot)
+ghidra-query: project=craft-anything-project program=target-eae97d2fc03d queries=1 maxmem=10G readonly=true
+ghidra-query: java=/run/user/1000/craft-anything-1000/engines-9500bb3ca17510d6/jdk/jdk-21.0.12.1+1/bin/java
+openjdk version "21.0.12.1" 2026-08-18 LTS
+OpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/zeroradiance/.config/ghidra/ghidra_12.1.4_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/zeroradiance/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (689 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1510 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (20 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/zeroradiance/.config/craft-anything/engines/ghidra/ghidra_12.1.4_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/zeroradiance/Projects/marauders/ghidra-db/craft-anything-project (HeadlessAnalyzer)  
+INFO  Opening project: /home/zeroradiance/Projects/marauders/ghidra-db/craft-anything-project (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /target-eae97d2fc03d (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: CraftQuery.java  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share/CraftQuery.java (HeadlessAnalyzer)  
+INFO  CraftQuery.java> CraftQuery: program=target-eae97d2fc03d language=x86/little/64/default queries=1 (GhidraScript)  
+INFO  CraftQuery.java> done: ptr:0x14413ed10:32 -> data@ptr:0x14413ed10:32 (GhidraScript)  
+INFO  CraftQuery.java> CraftQuery: WROTE /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage34-gamelift-table-gap.json (GhidraScript)  
+ghidra-query: results written to /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage34-gamelift-table-gap.json

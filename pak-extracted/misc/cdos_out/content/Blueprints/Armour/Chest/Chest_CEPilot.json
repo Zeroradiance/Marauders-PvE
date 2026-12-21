@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Armour/Chest/Chest_CEPilot.uasset","cdos":[{"name":"Default__Chest_CEPilot_C","class":"Chest_CEPilot_C","index":1,"outer":0,"size":178,"complete":true,"consumed":178,"properties":[["ArmourMesh",6],["ArmourDamageMitagation",10],["ArmourConcusDamageMitagation",3],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Rotating/MA_Small_Fan01_NoSound.uasset","cdos":[{"name":"Default__MA_Small_Fan01_NoSound_C","class":"MA_Small_Fan01_NoSound_C","index":1,"outer":0,"size":69,"complete":true,"consumed":69,"properties":[["RelativeRotation",{"Pitch":0,"Yaw":3,"Roll":0}]]}]}

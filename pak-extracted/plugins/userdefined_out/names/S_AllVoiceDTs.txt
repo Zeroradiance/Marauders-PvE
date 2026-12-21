@@ -1,0 +1,38 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1049 (file=1049)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 20
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 921
+  import_count        = 5
+  import_offset       = 781
+  tail_offset         = 73
+== names (20) ==
+  [  0] /Game/Sounds/Voices/S_AllVoiceDTs
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] DataTable
+  [  5] Default__UserDefinedStruct
+  [  6] Guid
+  [  7] None
+  [  8] ObjectProperty
+  [  9] Package
+  [ 10] S_AllVoiceDTs
+  [ 11] SoftObjectProperty
+  [ 12] StructProperty
+  [ 13] TextProperty
+  [ 14] Texture2D
+  [ 15] UserDefinedStruct
+  [ 16] VoiceDTRef_17_D1411D8543AAF8FEFDB741985B8C1CE2
+  [ 17] VoiceSetDesc_19_A4997B1E422BDCEB514BCD9FC0D1ED2C
+  [ 18] VoicesetIcon_16_CF4300BD4B2B0DA941FBC3B7C4C38800
+  [ 19] VoiceSetName_18_FEB0C9434EDC2E0C272F419EAA0B870A

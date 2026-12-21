@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/CashRegister/CashRegister01.uasset","cdos":[{"name":"Default__CashRegister01_C","class":"CashRegister01_C","index":1,"outer":0,"size":128,"complete":true,"consumed":128,"properties":[["WhatToSpawn","SilverCoin"],["ChanceToSpawnItem0-1",0.30000001192092896],["WorldMesh",8],["RootComponent",5]]}]}

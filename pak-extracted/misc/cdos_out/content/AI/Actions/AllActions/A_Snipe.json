@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Snipe.uasset","cdos":[{"name":"Default__A_Snipe_C","class":"A_Snipe_C","index":8,"outer":0,"size":463,"complete":true,"consumed":463,"properties":[["UberGraphFrame",null],["name","Snipe"],["MaxSecondsForAction",2],["OrderPriority",0],["effects",null]]}]}

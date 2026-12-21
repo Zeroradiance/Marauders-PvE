@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Blueprints/MainMenu/BP_GM_MainMenu.uasset","cdos":[{"name":"Default__BP_GM_MainMenu_C","class":"BP_GM_MainMenu_C","index":1,"outer":0,"size":100,"complete":true,"consumed":100,"properties":[["PlayerControllerClass",-2],["HUDClass",-1],["DefaultPlayerName",null]]}]}

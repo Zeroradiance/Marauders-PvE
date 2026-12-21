@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Player/CamShake_PlayerHit01.uasset","cdos":[{"name":"Default__CamShake_PlayerHit01_C","class":"CamShake_PlayerHit01_C","index":1,"outer":0,"size":324,"complete":true,"consumed":324,"properties":[["OscillationDuration",0.5],["RotOscillation",{"Pitch":{"Amplitude":1,"Frequency":25},"Yaw":{"Amplitude":1,"Frequency":25}}]]}]}

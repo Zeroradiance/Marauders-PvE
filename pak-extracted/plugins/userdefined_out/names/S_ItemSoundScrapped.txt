@@ -1,0 +1,34 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 960 (file=960)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 16
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 836
+  import_count        = 4
+  import_offset       = 724
+  tail_offset         = 73
+== names (16) ==
+  [  0] /Game/Sounds/Items/MoveItem/ItemMove_Generic01_Start01_Cue
+  [  1] /Game/Sounds/Items/MoveItem/ItemMove_Generic01_Start01_Cue.ItemMove_Generic01_Start01_Cue
+  [  2] /Game/Sounds/Items/S_ItemSoundScrapped
+  [  3] /Script/CoreUObject
+  [  4] /Script/Engine
+  [  5] Class
+  [  6] Default__UserDefinedStruct
+  [  7] Guid
+  [  8] ItemScrapped_6_58E66EBF4A0A53B25B7A59B53A3D8CC2
+  [  9] None
+  [ 10] Package
+  [ 11] S_ItemSoundScrapped
+  [ 12] SoftObjectProperty
+  [ 13] SoundCue
+  [ 14] StructProperty
+  [ 15] UserDefinedStruct

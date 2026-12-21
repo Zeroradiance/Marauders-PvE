@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/Events/Event_FullScreenLeaderboard_Widget.uasset","cdos":[{"name":"Default__Event_FullScreenLeaderboard_Widget_C","class":"Event_FullScreenLeaderboard_Widget_C","index":7,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

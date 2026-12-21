@@ -1,0 +1,6 @@
+{
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/decomp-coverage-full.json",
+  "sample_target": 232886,
+  "timeout_s": 30,
+  "full": true
+}

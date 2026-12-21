@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/00_ActionParent.uasset","cdos":[{"name":"Default__00_ActionParent_C","class":"00_ActionParent_C","index":13,"outer":0,"size":257,"complete":true,"consumed":257,"properties":[["name","Fire"],["MaxSecondsForAction",3],["OrderPriority",1],["effects",null]]}]}

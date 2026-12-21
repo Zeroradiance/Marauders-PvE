@@ -1,0 +1,37 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1161 (file=1161)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 19
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1037
+  import_count        = 4
+  import_offset       = 925
+  tail_offset         = 73
+== names (19) ==
+  [  0] /Game/Sounds/Items/MoveItem/ItemMove_Generic01_Start01_Cue
+  [  1] /Game/Sounds/Items/MoveItem/ItemMove_Generic01_Start01_Cue.ItemMove_Generic01_Start01_Cue
+  [  2] /Game/Sounds/Items/MoveItem/ItemMove_Generic01_Stop01_Cue
+  [  3] /Game/Sounds/Items/MoveItem/ItemMove_Generic01_Stop01_Cue.ItemMove_Generic01_Stop01_Cue
+  [  4] /Game/Sounds/Items/S_ItemSounds
+  [  5] /Script/CoreUObject
+  [  6] /Script/Engine
+  [  7] Class
+  [  8] Default__UserDefinedStruct
+  [  9] Guid
+  [ 10] ItemPickup_2_58E66EBF4A0A53B25B7A59B53A3D8CC2
+  [ 11] ItemPutDown_4_5AC8BD004C55D797657DE1B5A5875FE1
+  [ 12] None
+  [ 13] Package
+  [ 14] S_ItemSounds
+  [ 15] SoftObjectProperty
+  [ 16] SoundCue
+  [ 17] StructProperty
+  [ 18] UserDefinedStruct

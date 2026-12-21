@@ -1,0 +1,34 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 861 (file=861)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 16
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 741
+  import_count        = 3
+  import_offset       = 657
+  tail_offset         = 73
+== names (16) ==
+  [  0] /Game/Data/Guild/S_GuildUnlocks
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] Guid
+  [  6] IntProperty
+  [  7] None
+  [  8] Package
+  [  9] S_GuildUnlocks
+  [ 10] StructProperty
+  [ 11] TextProperty
+  [ 12] Unlock_At_Rank_8_1D910E134F417DFACBE5CC9679F8FA51
+  [ 13] Unlock_Desc_7_2D03F979405547D2E6090794CE1E8CFA
+  [ 14] Unlock_Title_9_358AEEFB4D1A62C4E9E710BE78F8EA24
+  [ 15] UserDefinedStruct

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/CodeSafe/UA_SafeDoor01.uasset","cdos":[{"name":"Default__UA_SafeDoor01_C","class":"UA_SafeDoor01_C","index":1,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["WorldMesh",7],["RootComponent",3]]}]}

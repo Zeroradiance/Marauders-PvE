@@ -1,0 +1,40 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1071 (file=1071)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 22
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 951
+  import_count        = 3
+  import_offset       = 867
+  tail_offset         = 73
+== names (22) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Enums/ENavigationDeviceTypes
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] ENavigationDeviceTypes
+  [  7] ENavigationDeviceTypes::ENavigationDeviceTypes_MAX
+  [  8] ENavigationDeviceTypes::NewEnumerator0
+  [  9] ENavigationDeviceTypes::NewEnumerator1
+  [ 10] ENavigationDeviceTypes::NewEnumerator2
+  [ 11] ENavigationDeviceTypes::NewEnumerator3
+  [ 12] MapProperty
+  [ 13] NameProperty
+  [ 14] NewEnumerator0
+  [ 15] NewEnumerator1
+  [ 16] NewEnumerator2
+  [ 17] NewEnumerator3
+  [ 18] None
+  [ 19] Package
+  [ 20] TextProperty
+  [ 21] UserDefinedEnum

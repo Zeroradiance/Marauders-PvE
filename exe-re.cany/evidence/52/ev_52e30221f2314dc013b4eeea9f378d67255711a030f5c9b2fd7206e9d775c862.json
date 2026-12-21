@@ -1,0 +1,133 @@
+{
+  "id": "ev_52e30221f2314dc013b4eeea9f378d67255711a030f5c9b2fd7206e9d775c862",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": true,
+    "limit": 5000,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "EOS_AntiCheat(Client|Server)_(BeginSession|EndSession)|AcceptPlayerSession|ServerAcceptPlayer|ProtectMessageSessionKey"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x144151600",
+        "references": [
+          {
+            "from": "0x144152e78",
+            "function": null
+          },
+          {
+            "from": "0x144154c30",
+            "function": null
+          },
+          {
+            "from": "0x1454eeda0",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AcceptPlayerSession"
+      },
+      {
+        "address": "0x144159008",
+        "references": [],
+        "section": ".xtext",
+        "text": "ServerAcceptPlayer"
+      },
+      {
+        "address": "0x144159058",
+        "references": [
+          {
+            "from": "0x144159100",
+            "function": null
+          },
+          {
+            "from": "0x144159cd0",
+            "function": null
+          },
+          {
+            "from": "0x1454f0630",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "ServerAcceptPlayer"
+      },
+      {
+        "address": "0x144159c98",
+        "references": [
+          {
+            "from": "0x140b304aa",
+            "function": "sub_140b30420"
+          }
+        ],
+        "section": ".xtext",
+        "text": "ServerAcceptPlayer_Validate"
+      },
+      {
+        "address": "0x144249b70",
+        "references": [
+          {
+            "from": "0x144247990",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "EOSResult::EOS_AntiCheat_ProtectMessageSessionKeyRequired"
+      },
+      {
+        "address": "0x14549efe2",
+        "references": [],
+        "section": ".xtext",
+        "text": "EOS_AntiCheatClient_BeginSession"
+      },
+      {
+        "address": "0x14549f006",
+        "references": [],
+        "section": ".xtext",
+        "text": "EOS_AntiCheatClient_EndSession"
+      },
+      {
+        "address": "0x14549f242",
+        "references": [],
+        "section": ".xtext",
+        "text": "EOS_AntiCheatServer_BeginSession"
+      },
+      {
+        "address": "0x14549f266",
+        "references": [],
+        "section": ".xtext",
+        "text": "EOS_AntiCheatServer_EndSession"
+      }
+    ],
+    "total": 9
+  },
+  "summary": "9 strings match \"EOS_AntiCheat(Client|Server)_(BeginSession|EndSession)|AcceptPlayerSession|ServerAcceptPlayer|ProtectMessageSessionKey\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 9,
+    "total": 9
+  },
+  "locations": [],
+  "links": []
+}

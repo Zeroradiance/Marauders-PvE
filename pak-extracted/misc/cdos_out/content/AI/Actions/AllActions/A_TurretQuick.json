@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_TurretQuick.uasset","cdos":[{"name":"Default__A_TurretQuick_C","class":"A_TurretQuick_C","index":7,"outer":0,"size":532,"complete":true,"consumed":532,"properties":[["UberGraphFrame",null],["Voice Line",["FuckOff","Attack","CoverMe"]],["name","Turret Quick"],["MaxSecondsForAction",1.5],["OrderPriority",0],["effects",null]]}]}

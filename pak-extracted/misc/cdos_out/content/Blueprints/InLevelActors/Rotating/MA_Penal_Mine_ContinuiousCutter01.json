@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Rotating/MA_Penal_Mine_ContinuiousCutter01.uasset","cdos":[{"name":"Default__MA_Penal_Mine_ContinuiousCutter01_C","class":"MA_Penal_Mine_ContinuiousCutter01_C","index":1,"outer":0,"size":98,"complete":true,"consumed":98,"properties":[["RelativeRotation",{"Pitch":0,"Yaw":0,"Roll":0.5}],["New Cull Distance",12000]]}]}

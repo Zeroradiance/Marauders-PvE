@@ -1,0 +1,1 @@
+{"package":"None","source":"PgosOverlay/Content/BlueprintUI/Nav2/PgosNaviBarItem_BP.uasset","cdos":[{"name":"Default__PgosNaviBarItem_BP_C","class":"PgosNaviBarItem_BP_C","index":8,"outer":0,"size":143,"complete":true,"consumed":143,"properties":[["UberGraphFrame",null],["bIsFocusable",true],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

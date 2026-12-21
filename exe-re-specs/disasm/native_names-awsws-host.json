@@ -1,0 +1,13 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "t17service", "va": "0x14408e794", "rva": "0x408e794", "file_offset": 67687316, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "play.qa", "va": "0x14408e786", "rva": "0x408e786", "file_offset": 67687302, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "ProjectHarlock", "va": "0x14408e710", "rva": "0x408e710", "file_offset": 67687184, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "matchmaking", "va": "0x14414a2a0", "rva": "0x414a2a0", "file_offset": 68456096, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "matchmaking", "va": "0x14414fce0", "rva": "0x414fce0", "file_offset": 68479200, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "matchmaking", "va": "0x144277780", "rva": "0x4277780", "file_offset": 69690240, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": ".aws", "va": "0x14408feef", "rva": "0x408feef", "file_offset": 67693295, "section": ".xtext", "encoding": "ascii", "exact": false }
+  ]
+}

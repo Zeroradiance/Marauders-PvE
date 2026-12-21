@@ -1,0 +1,1 @@
+{"file":"pak-test/unpacked/Engine/Config/Windows/BaseWindowsEngine.ini","bytes":97,"sections":[{"name":"Audio","entries":[{"lineno":2,"op":"","key":"AudioCaptureModuleName","value":"AudioCaptureRtAudio"}]},{"name":"OnlineSubsystem","entries":[{"lineno":5,"op":"","key":"LocalPlatformName","value":"WIN"}]}]}

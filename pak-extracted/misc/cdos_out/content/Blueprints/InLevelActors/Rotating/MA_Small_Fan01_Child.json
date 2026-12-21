@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InLevelActors/Rotating/MA_Small_Fan01_Child.uasset","cdos":[{"name":"Default__MA_Small_Fan01_Child_C","class":"MA_Small_Fan01_Child_C","index":1,"outer":0,"size":69,"complete":true,"consumed":69,"properties":[["RelativeRotation",{"Pitch":0,"Yaw":4,"Roll":0}]]}]}

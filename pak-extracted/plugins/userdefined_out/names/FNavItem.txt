@@ -1,0 +1,44 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1470 (file=1470)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 26
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1338
+  import_count        = 10
+  import_offset       = 1058
+  tail_offset         = 73
+== names (26) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Libs/BP_navset_event_handler
+  [  1] /Game/UI/Widgets/ExampleButton/Structs/FNavItem
+  [  2] /Game/UI/Widgets/ExampleButton/Structs/FWidgetFix
+  [  3] /Script/CoreUObject
+  [  4] /Script/Engine
+  [  5] /Script/UMG
+  [  6] ArrayProperty
+  [  7] BlueprintGeneratedClass
+  [  8] BP_navset_event_handler_C
+  [  9] Class
+  [ 10] Default__BP_navset_event_handler_C
+  [ 11] Default__UserDefinedStruct
+  [ 12] FNavItem
+  [ 13] FWidgetFix
+  [ 14] Guid
+  [ 15] IntProperty
+  [ 16] NavigableWidgets_5_6E2081A042DEF7ED68953185A3D58380
+  [ 17] NavItemsEventHandler_16_6D3B9003466776B91BB65098D7031A41
+  [ 18] None
+  [ 19] ObjectProperty
+  [ 20] Package
+  [ 21] PanelReferance_9_4E5BD57648F39432D5027DB78636F72C
+  [ 22] SelectedWidgetIndex_12_CCC55F6E4DEDC51A992C498EF1CA1D4D
+  [ 23] StructProperty
+  [ 24] UserDefinedStruct
+  [ 25] Widget

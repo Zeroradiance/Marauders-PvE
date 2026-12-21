@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/SIGIS_DraggableItemWidget.uasset","cdos":[{"name":"Default__SIGIS_DraggableItemWidget_C","class":"SIGIS_DraggableItemWidget_C","index":29,"outer":0,"size":143,"complete":true,"consumed":143,"properties":[["UberGraphFrame",null],["bIsFocusable",true],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

@@ -1,0 +1,15 @@
+{
+  "id": "unk_9d89ae21f2cdb024",
+  "revision": 2,
+  "question": "Does the client call DynamoDB directly (aws-cpp-sdk-dynamodb request types are in the exe) or only via the execute-api gateway? This decides whether a replacement backend needs a DynamoDB-compatible API or just the gateway/Lambda surface.",
+  "severity": "high",
+  "domain": "network",
+  "status": "resolved",
+  "probes": [
+    "Study PutItemRequest callers sub_1405eb770 / sub_1405ec140",
+    "Check for DynamoDB credentials/Cognito vs routing through ApiUrl"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "RESOLVED (disasm, 2026-12-17): client calls DynamoDB DIRECTLY. FUN_1408e1fb0 (GetDBObject impl) lazily builds an AWS client from hardcoded creds (AccessKeyId AKIATTSOFIM4F4HX224N + 41-char secret). aws-cpp-sdk-dynamodb module linked (string 'aws-cpp-sdk-dynamodb.dll'); endpoint fragments 'dynamodb.'+'.amazonaws.com'. Client builds DynamoDB expressions locally: DynoGetMyScore FUN_1408d77b0 -> table 'Leaderboard' KeyConditionExpression '#playername = :name'; DynamoCreatePlayer FUN_1408d6750 -> 'SET version = :version, score = :score'. Send paths SendDynamoRequest/SendDynamoScoreRequest. Evidence: exe-re-specs/disasm/DISASM-EVIDENCE.md section 3 + decomp3B/FUN_1408e1fb0.c, FUN_1408d77b0.c, FUN_1408d6750.c; stage3-impl-B.json, stage3-sendpath-C.json. Caveat: final Dyno* transport hop is a vtable call (FUN_140a44650 -> +0x218); embedded signing keys + linked SDK are decisive for direct access."
+}

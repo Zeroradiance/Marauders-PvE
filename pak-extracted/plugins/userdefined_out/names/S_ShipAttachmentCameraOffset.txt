@@ -1,0 +1,57 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1911 (file=1911)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 39
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1775
+  import_count        = 12
+  import_offset       = 1439
+  tail_offset         = 73
+== names (39) ==
+  [  0] /Game/Ships/S_ShipAttachmentCameraOffset
+  [  1] /Game/Sounds/ShipAttachments/Ship_DetatchMod01_Cue
+  [  2] /Game/Sounds/WeaponAttachments/AttachToWpn_Metal_Click_Cue
+  [  3] /Script/CoreUObject
+  [  4] /Script/Engine
+  [  5] /Script/SIGISPlugin
+  [  6] AttachRelativeOffsetStartLoc_18_E013113B450F2BEA69A38A8F3238AA78
+  [  7] AttachSound_17_21BA33734506D085CD6D079DCEBCBAC7
+  [  8] AttachToWpn_Metal_Click_Cue
+  [  9] BoomLength_11_FFB72EEB4D214845A8EB7AB14C4C2BFF
+  [ 10] ByteProperty
+  [ 11] CameraBoomOffsetTransform_10_C35F283C4573EC18CD4786A20E704A5C
+  [ 12] Class
+  [ 13] Default__UserDefinedStruct
+  [ 14] DetachSound_22_823B80A24DD5998DFE458C90D937C599
+  [ 15] Enum
+  [ 16] EnumProperty
+  [ 17] EShipAttachmentSlot
+  [ 18] EShipAttachmentSlot::Gun_Bow
+  [ 19] FloatProperty
+  [ 20] Guid
+  [ 21] None
+  [ 22] ObjectProperty
+  [ 23] Package
+  [ 24] Quat
+  [ 25] Rotation
+  [ 26] S_ShipAttachmentCameraOffset
+  [ 27] Scale3D
+  [ 28] ScriptStruct
+  [ 29] Ship_DetatchMod01_Cue
+  [ 30] SoundCue
+  [ 31] StructProperty
+  [ 32] Transform
+  [ 33] Translation
+  [ 34] UnderlyingType
+  [ 35] UserDefinedStruct
+  [ 36] Vector
+  [ 37] WhichAttachSlot_19_17402390479E1AE25400F7843A0755E0
+  [ 38] ZoomInbyX_12_A2B6698546F7A079C034718CFA9689D4

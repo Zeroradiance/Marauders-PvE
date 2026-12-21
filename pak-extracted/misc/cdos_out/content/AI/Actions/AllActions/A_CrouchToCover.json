@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_CrouchToCover.uasset","cdos":[{"name":"Default__A_CrouchToCover_C","class":"A_CrouchToCover_C","index":9,"outer":0,"size":470,"complete":true,"consumed":470,"properties":[["UberGraphFrame",null],["name","Crouch To Cover"],["MaxSecondsForAction",15],["OrderPriority",0],["effects",null]]}]}

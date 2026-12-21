@@ -1,0 +1,80 @@
+{
+ "file": "pak-test/unpacked/Engine/Config/Windows/WindowsEngine.ini",
+ "bytes": 348,
+ "sections": [
+  {
+   "name": "Audio",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "",
+     "key": "AudioDeviceModuleName",
+     "value": "XAudio2"
+    },
+    {
+     "lineno": 3,
+     "op": "",
+     "key": "AudioMixerModuleName",
+     "value": "AudioMixerXAudio2"
+    },
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "PlatformHeadroomDB",
+     "value": "-3"
+    },
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "UseAudioMixer",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "TextureStreaming",
+   "entries": [
+    {
+     "lineno": 9,
+     "op": "",
+     "key": "PoolSizeVRAMPercentage",
+     "value": "70"
+    }
+   ]
+  },
+  {
+   "name": "SystemSettings",
+   "entries": [
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "r.setres",
+     "value": "1280x720"
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "framepro.ScopeMinTimeMicroseconds",
+     "value": "10"
+    },
+    {
+     "lineno": 14,
+     "op": "",
+     "key": "fx.NiagaraAllowRuntimeScalabilityChanges",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "PlatformCrypto",
+   "entries": [
+    {
+     "lineno": 17,
+     "op": "",
+     "key": "PlatformRequiresDataCrypto",
+     "value": "True"
+    }
+   ]
+  }
+ ]
+}

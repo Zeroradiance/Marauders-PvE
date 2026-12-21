@@ -1,0 +1,46 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1150 (file=1150)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 28
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1030
+  import_count        = 3
+  import_offset       = 946
+  tail_offset         = 73
+== names (28) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/Hangar/E_shipStats
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] E_ShipStats
+  [  7] E_ShipStats::E_MAX
+  [  8] E_ShipStats::NewEnumerator0
+  [  9] E_ShipStats::NewEnumerator1
+  [ 10] E_ShipStats::NewEnumerator2
+  [ 11] E_ShipStats::NewEnumerator3
+  [ 12] E_ShipStats::NewEnumerator4
+  [ 13] E_ShipStats::NewEnumerator5
+  [ 14] E_ShipStats::NewEnumerator6
+  [ 15] MapProperty
+  [ 16] NameProperty
+  [ 17] NewEnumerator0
+  [ 18] NewEnumerator1
+  [ 19] NewEnumerator2
+  [ 20] NewEnumerator3
+  [ 21] NewEnumerator4
+  [ 22] NewEnumerator5
+  [ 23] NewEnumerator6
+  [ 24] None
+  [ 25] Package
+  [ 26] TextProperty
+  [ 27] UserDefinedEnum

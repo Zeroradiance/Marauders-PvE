@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/2ButtonDoor/UA_2button01_Door01.uasset","cdos":[{"name":"Default__UA_2button01_Door01_C","class":"UA_2button01_Door01_C","index":1,"outer":0,"size":153,"complete":true,"consumed":153,"properties":[["DoorOpenDistance",125],["LightOnMaterial",-13],["LightOffMaterial",-12],["WorldMesh",8],["RootComponent",4]]}]}

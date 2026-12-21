@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/SIGIS_BugReport.uasset","cdos":[{"name":"Default__SIGIS_BugReport_C","class":"SIGIS_BugReport_C","index":13,"outer":0,"size":132,"complete":true,"consumed":132,"properties":[["UberGraphFrame",null],["WhatTypeOfTicket","ETicketType::TechSupport"],["bHasScriptImplementedPaint",false]]}]}

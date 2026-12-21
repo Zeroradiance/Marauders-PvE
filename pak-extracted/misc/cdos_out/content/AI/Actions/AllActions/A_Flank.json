@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Flank.uasset","cdos":[{"name":"Default__A_Flank_C","class":"A_Flank_C","index":8,"outer":0,"size":465,"complete":true,"consumed":465,"properties":[["UberGraphFrame",null],["name","Flank"],["MaxSecondsForAction",4],["OrderPriority",0],["effects",null]]}]}

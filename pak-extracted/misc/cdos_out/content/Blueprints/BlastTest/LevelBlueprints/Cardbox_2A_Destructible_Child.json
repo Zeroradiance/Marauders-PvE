@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/BlastTest/LevelBlueprints/Cardbox_2A_Destructible_Child.uasset","cdos":[{"name":"Default__Cardbox_2A_Destructible_Child_C","class":"Cardbox_2A_Destructible_Child_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["ApexMeshToSpawn",-3],["StaticMeshComponent",6],["RootComponent",6]]}]}

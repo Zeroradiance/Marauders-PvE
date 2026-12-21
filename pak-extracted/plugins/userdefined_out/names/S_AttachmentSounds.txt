@@ -1,0 +1,43 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1675 (file=1675)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 25
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1535
+  import_count        = 12
+  import_offset       = 1199
+  tail_offset         = 73
+== names (25) ==
+  [  0] /Game/Sounds/Items/S_AttachmentSounds
+  [  1] /Game/Sounds/WeaponAttachments/UI_Wpn_AttachStock_Metal_Cue
+  [  2] /Game/Sounds/WeaponAttachments/UI_Wpn_AttachStock_Metal_NoReverb_Cue
+  [  3] /Game/Sounds/WeaponAttachments/UI_Wpn_DetachStock_Metal_Cue
+  [  4] /Game/Sounds/WeaponAttachments/UI_Wpn_DetachStock_Metal_NoReverb_Cue
+  [  5] /Script/CoreUObject
+  [  6] /Script/Engine
+  [  7] AttachSound_13_567285A949C220F2EA9E9D8C34D1CBB9
+  [  8] AttachSound_WithReverb_14_16FAF18840F447F93333F98B0FAE96FB
+  [  9] Class
+  [ 10] Default__UserDefinedStruct
+  [ 11] DetachSound_15_27A56E854C0C8BA9FF5CEF8385779A27
+  [ 12] DetachSound_WithReverb_16_DD91D5A24B59CDF9613FB3A6DAD37D91
+  [ 13] Guid
+  [ 14] None
+  [ 15] ObjectProperty
+  [ 16] Package
+  [ 17] S_AttachmentSounds
+  [ 18] SoundCue
+  [ 19] StructProperty
+  [ 20] UI_Wpn_AttachStock_Metal_Cue
+  [ 21] UI_Wpn_AttachStock_Metal_NoReverb_Cue
+  [ 22] UI_Wpn_DetachStock_Metal_Cue
+  [ 23] UI_Wpn_DetachStock_Metal_NoReverb_Cue
+  [ 24] UserDefinedStruct

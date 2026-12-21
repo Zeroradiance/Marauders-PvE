@@ -1,0 +1,42 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1097 (file=1097)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 24
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 977
+  import_count        = 3
+  import_offset       = 893
+  tail_offset         = 73
+== names (24) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/Crews/E_MatchmakingStates
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] E_MatchmakingStates
+  [  7] E_MatchmakingStates::E_0_MAX
+  [  8] E_MatchmakingStates::NewEnumerator0
+  [  9] E_MatchmakingStates::NewEnumerator1
+  [ 10] E_MatchmakingStates::NewEnumerator2
+  [ 11] E_MatchmakingStates::NewEnumerator3
+  [ 12] E_MatchmakingStates::NewEnumerator4
+  [ 13] MapProperty
+  [ 14] NameProperty
+  [ 15] NewEnumerator0
+  [ 16] NewEnumerator1
+  [ 17] NewEnumerator2
+  [ 18] NewEnumerator3
+  [ 19] NewEnumerator4
+  [ 20] None
+  [ 21] Package
+  [ 22] TextProperty
+  [ 23] UserDefinedEnum

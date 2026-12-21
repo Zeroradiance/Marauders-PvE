@@ -1,0 +1,10 @@
+{
+ "file": "pak-test/unpacked/RaidGame/Plugins/JWT/Config/FilterPlugin.ini",
+ "bytes": 16,
+ "sections": [
+  {
+   "name": "FilterPlugin",
+   "entries": []
+  }
+ ]
+}

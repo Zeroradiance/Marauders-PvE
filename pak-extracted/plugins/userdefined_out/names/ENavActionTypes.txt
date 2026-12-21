@@ -1,0 +1,54 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1458 (file=1458)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 36
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1338
+  import_count        = 3
+  import_offset       = 1254
+  tail_offset         = 73
+== names (36) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Enums/ENavActionTypes
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] ENavActionTypes
+  [  7] ENavActionTypes::ENavActionTypes_MAX
+  [  8] ENavActionTypes::NewEnumerator0
+  [  9] ENavActionTypes::NewEnumerator1
+  [ 10] ENavActionTypes::NewEnumerator10
+  [ 11] ENavActionTypes::NewEnumerator2
+  [ 12] ENavActionTypes::NewEnumerator3
+  [ 13] ENavActionTypes::NewEnumerator4
+  [ 14] ENavActionTypes::NewEnumerator5
+  [ 15] ENavActionTypes::NewEnumerator6
+  [ 16] ENavActionTypes::NewEnumerator7
+  [ 17] ENavActionTypes::NewEnumerator8
+  [ 18] ENavActionTypes::NewEnumerator9
+  [ 19] MapProperty
+  [ 20] NameProperty
+  [ 21] NewEnumerator0
+  [ 22] NewEnumerator1
+  [ 23] NewEnumerator10
+  [ 24] NewEnumerator2
+  [ 25] NewEnumerator3
+  [ 26] NewEnumerator4
+  [ 27] NewEnumerator5
+  [ 28] NewEnumerator6
+  [ 29] NewEnumerator7
+  [ 30] NewEnumerator8
+  [ 31] NewEnumerator9
+  [ 32] None
+  [ 33] Package
+  [ 34] TextProperty
+  [ 35] UserDefinedEnum

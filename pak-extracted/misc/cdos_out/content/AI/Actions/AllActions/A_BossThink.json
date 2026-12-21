@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_BossThink.uasset","cdos":[{"name":"Default__A_BossThink_C","class":"A_BossThink_C","index":7,"outer":0,"size":542,"complete":true,"consumed":542,"properties":[["UberGraphFrame",null],["name","Think_Quick"],["MaxSecondsForAction",0.4000000059604645],["OrderPriority",0],["effects",null]]}]}

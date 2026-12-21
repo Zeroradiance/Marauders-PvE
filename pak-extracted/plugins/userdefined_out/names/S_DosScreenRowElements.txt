@@ -1,0 +1,40 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1221 (file=1221)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 22
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1089
+  import_count        = 8
+  import_offset       = 865
+  tail_offset         = 73
+== names (22) ==
+  [  0] /Game/Blueprints/InMatchCinematics/DropPodHatch/S_DosScreenRowElements
+  [  1] /Game/Sounds/UI/UI_DosNextLine01_Cue
+  [  2] /Script/CoreUObject
+  [  3] /Script/Engine
+  [  4] /Script/UMG
+  [  5] Class
+  [  6] Default__UserDefinedStruct
+  [  7] FloatProperty
+  [  8] Guid
+  [  9] None
+  [ 10] ObjectProperty
+  [ 11] Package
+  [ 12] RowFlash_11_F645E695446BE960D0AA18866559731D
+  [ 13] S_DosScreenRowElements
+  [ 14] Sound_8_4CF634AD40773B62F52B8FA470C54CB8
+  [ 15] SoundCue
+  [ 16] StructProperty
+  [ 17] Time_4_EC467BA9419D480B977AAE8371B75BD5
+  [ 18] UI_DosNextLine01_Cue
+  [ 19] UserDefinedStruct
+  [ 20] Widget
+  [ 21] Widget_5_B3355D964683699B9E41D18E14DDEBA4

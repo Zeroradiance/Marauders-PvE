@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/ObjectSpawner/UA_Mine_Spawner.uasset","cdos":[{"name":"Default__UA_Mine_Spawner_C","class":"UA_Mine_Spawner_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["0to1_ChanceForBlockerToSpawn",0.15000000596046448],["WorldMesh",9],["RootComponent",5]]}]}

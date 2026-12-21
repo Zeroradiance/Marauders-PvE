@@ -1,0 +1,50 @@
+{
+  "id": "ev_4899ad26e2f98ea01b937fb6e9a1281489ac8c30065ede9fc012d8612814c6d4",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_data_show",
+  "params": {
+    "address": "0x1440c7e20",
+    "type": null
+  },
+  "result": {
+    "address": "0x1440c7e20",
+    "name": null,
+    "references_to": 6,
+    "section": ".xtext",
+    "type": "string",
+    "value": {
+      "encoding": "ascii",
+      "starts_at": "0x1440c7e20",
+      "text": "AwsWs_StartMatchMaking"
+    }
+  },
+  "summary": "0x1440c7e20 looks like string.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "no_type_recovery",
+      "message": "the clean-room engine doesn't recover declared types; this reads the bytes and infers what they look like"
+    }
+  ],
+  "coverage": {
+    "status": "unknown"
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x1440c7e20"
+    }
+  ],
+  "links": []
+}

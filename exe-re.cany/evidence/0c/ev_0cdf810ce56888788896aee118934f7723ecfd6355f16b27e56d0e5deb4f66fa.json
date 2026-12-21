@@ -1,0 +1,54 @@
+{
+  "id": "ev_0cdf810ce56888788896aee118934f7723ecfd6355f16b27e56d0e5deb4f66fa",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 20,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "t17service"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x14408e778",
+        "references": [
+          {
+            "from": "0x14090028d",
+            "function": "sub_1408ffad0"
+          }
+        ],
+        "section": ".xtext",
+        "text": "https://2-0-0.play.qa.t17os.t17service.com/auth/get-token"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"t17service\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

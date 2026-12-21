@@ -1,0 +1,1 @@
+{"package":"None","source":"ReplicationActors/SpaceReplicationVolume.uasset","cdos":[{"name":"Default__SpaceReplicationVolume_C","class":"SpaceReplicationVolume_C","index":1,"outer":0,"size":204,"complete":true,"consumed":204,"properties":[["RootScence",4],["InSideComp",3],["bISSpaceArea",true],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["RootComponent",4]]}]}

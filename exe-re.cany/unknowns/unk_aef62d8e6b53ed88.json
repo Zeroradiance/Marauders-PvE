@@ -1,0 +1,15 @@
+{
+  "id": "unk_aef62d8e6b53ed88",
+  "revision": 2,
+  "question": "Where are the Nakama RPC names stored? Only one literal RPC name (healthcheck_rpc) is visible; RpcFunctionName is a struct field. Names may sit in a name table, be built at runtime, or Nakama RPC use may be minimal.",
+  "severity": "high",
+  "domain": "network",
+  "status": "resolved",
+  "probes": [
+    "Study NakamaRPCResponse consumers and the RpcFunctionName struct",
+    "Study callers of AwsN_NakRPC / SigNak_RPC"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "RESOLVED (disasm 2026-12-17): Nakama RPC names are runtime-supplied by the caller (pak/Blueprint). AwsN_NakRPC (FUN_140a48700) is a generic passthrough thunk: unpacks RPC name + payload (UTF-16) from exec context, calls FUN_14093a1d0, which invokes the Nakama client vtable RPC fn (vtable+0x240). Only healthcheck_rpc + masterstartfunction are literal in the exe. Replacement backend must serve the names the pak sends (recoverable from pak script per pak-exe cross-ref). Evidence: exe-re-specs/disasm/DISASM-EVIDENCE.md §4 + decomp3A/FUN_140a48700.c, decomp3B/FUN_14093a1d0.c."
+}

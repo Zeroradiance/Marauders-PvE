@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_ThinkTactical.uasset","cdos":[{"name":"Default__A_ThinkTactical_C","class":"A_ThinkTactical_C","index":7,"outer":0,"size":400,"complete":true,"consumed":400,"properties":[["UberGraphFrame",null],["name","Think_Tactical"],["MaxSecondsForAction",2],["OrderPriority",0],["effects",null]]}]}

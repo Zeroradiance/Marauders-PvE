@@ -1,0 +1,54 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 2236 (file=2236)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 36
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 2076
+  import_count        = 18
+  import_offset       = 1572
+  tail_offset         = 73
+== names (36) ==
+  [  0] /Game/Characters/MainPlayer/Animations/00_AllAnimSets/Mon_rc_GenericUseMeds_End
+  [  1] /Game/Characters/MainPlayer/Animations/00_AllAnimSets/Mon_rc_GenericUseMeds_StartLoop
+  [  2] /Game/Characters/MainPlayer/S_HealingAnimSets
+  [  3] /Game/Meds/01_Morphine/Anims/Meds_Morphine_Use
+  [  4] /Game/Meds/01_Morphine/Meds_Morphine_SkelMesh
+  [  5] /Game/Meds/01_Morphine/P_UsedMeds_Morphine
+  [  6] /Script/CoreUObject
+  [  7] /Script/Engine
+  [  8] AnimMontage
+  [  9] AnimSequence
+  [ 10] BoolProperty
+  [ 11] Cancel_12_8F07144B4E094B00B3731DAF392EC33B
+  [ 12] Class
+  [ 13] Default__UserDefinedStruct
+  [ 14] FinishHealAnim_11_9EAD149E4012C30B09FEC88CB45D5A16
+  [ 15] Guid
+  [ 16] Med_AnimToPlay_27_B9BDA19242B3DF7A0A5EEBA2C2817F4B
+  [ 17] Med_MeshToSpawn_26_E146740B44BBF329CAB724A24FCAE99E
+  [ 18] Meds_Morphine_SkelMesh
+  [ 19] Meds_Morphine_Use
+  [ 20] Mon_rc_GenericUseMeds_End
+  [ 21] Mon_rc_GenericUseMeds_StartLoop
+  [ 22] None
+  [ 23] ObjectProperty
+  [ 24] P_UsedMeds_Morphine
+  [ 25] Package
+  [ 26] ParticleSystem
+  [ 27] S_HealingAnimSets
+  [ 28] SkeletalMesh
+  [ 29] SoundCue
+  [ 30] SpawnMesh_15_32E2283245471149FFD08F9FC2D5FE0A
+  [ 31] StartLoopHealAnim_8_13F04F43439301E2C52F4CA4F637A77C
+  [ 32] StructProperty
+  [ 33] UsedMedsEndSound_32_C7CED3DF4F5882ADA19FE6A858E0CCC2
+  [ 34] UsedMedsVFX_22_42E7886743028FFEE62F70A126B145E5
+  [ 35] UserDefinedStruct

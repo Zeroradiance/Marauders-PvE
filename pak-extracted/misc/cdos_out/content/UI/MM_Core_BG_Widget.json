@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/MM_Core_BG_Widget.uasset","cdos":[{"name":"Default__MM_Core_BG_Widget_C","class":"MM_Core_BG_Widget_C","index":3,"outer":0,"size":146,"complete":true,"consumed":146,"properties":[["UberGraphFrame",null],["BlurStrength",2],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/MainHUD.uasset","cdos":[{"name":"Default__MainHUD_C","class":"MainHUD_C","index":13,"outer":0,"size":239,"complete":true,"consumed":239,"properties":[["UberGraphFrame",null],["BagTexture",-95],["LootTexture",-95],["EquipTexture",-94],["InGameOverlayClass",-98],["InMatchOverlayClass",-96],["MasterMenuClass",-99]]}]}

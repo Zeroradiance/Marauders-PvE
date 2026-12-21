@@ -1,0 +1,15 @@
+{
+  "id": "unk_b218ffd14a731ea6",
+  "revision": 2,
+  "question": "Is the ApiUrl (execute-api eu-central-1 /prod/) GraphQL or REST? No literal GraphQL string found in ASCII or UTF-16, so the assessment GraphQL assumption is unconfirmed.",
+  "severity": "medium",
+  "domain": "network",
+  "status": "resolved",
+  "probes": [
+    "Study sub_1408c08e0 and sub_1409e09a0 pseudo-C for request path/body construction",
+    "Check for a GraphQL query string or REST path segments built at runtime"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "RESOLVED-with-caveat (disasm 2026-12-17): ApiUrl is REST over AWS API Gateway. Transport=https://1lv5atybp2.execute-api.eu-central-1.amazonaws.com/prod/ (FUN_1408c08e0/FUN_1409e09a0). ZERO GraphQL protocol tokens in exe (no operationName/__schema/query{/mutation{). Sibling t17os auth is plainly REST (/auth/get-token, application/json). Class named USIGISGameInstanceGraphQL reads as internal name. CAVEAT/residual: GraphQL can ride API Gateway; query bodies may be built at runtime/in pak; final confirmation = disassemble SIGIS request-body builder (xrefs to FUN_1408c08e0 URL field). Evidence: DISASM-EVIDENCE.md §5."
+}

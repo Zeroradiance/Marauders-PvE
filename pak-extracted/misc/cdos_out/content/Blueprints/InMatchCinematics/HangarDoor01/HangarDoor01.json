@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InMatchCinematics/HangarDoor01/HangarDoor01.uasset","cdos":[{"name":"Default__HangarDoor01_C","class":"HangarDoor01_C","index":9,"outer":0,"size":177,"complete":true,"consumed":177,"properties":[["UberGraphFrame",null],["Speed",360],["PrimaryActorTick",{"bCanEverTick":true}]]}]}

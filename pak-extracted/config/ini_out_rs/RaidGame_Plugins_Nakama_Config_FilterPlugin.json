@@ -1,0 +1,1 @@
+{"file":"pak-test/unpacked/RaidGame/Plugins/Nakama/Config/FilterPlugin.ini","bytes":44,"sections":[{"name":"FilterPlugin","entries":[{"lineno":2,"op":"","key":null,"value":"/Binaries/ThirdParty/*.dll"}]}]}

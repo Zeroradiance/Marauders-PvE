@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Ships_Extras/ShipInsideActor/ShipInsideCritical_SpinLight.uasset","cdos":[{"name":"Default__ShipInsideCritical_SpinLight_C","class":"ShipInsideCritical_SpinLight_C","index":9,"outer":0,"size":184,"complete":true,"consumed":184,"properties":[["UberGraphFrame",null],["TH_Spinning",{"Handle":null}],["Speed",5]]}]}

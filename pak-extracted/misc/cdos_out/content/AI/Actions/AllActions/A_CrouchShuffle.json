@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_CrouchShuffle.uasset","cdos":[{"name":"Default__A_CrouchShuffle_C","class":"A_CrouchShuffle_C","index":9,"outer":0,"size":326,"complete":true,"consumed":326,"properties":[["UberGraphFrame",null],["name","Crouch Shuffle"],["MaxSecondsForAction",4],["OrderPriority",0],["effects",null]]}]}

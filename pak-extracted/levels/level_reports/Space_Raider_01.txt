@@ -1,0 +1,59 @@
+file:            level_payloads/Space_Raider_01.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Raider_01.umap
+uexp_len:        3844877
+payload_len:     3844873  size_sum=3844873
+exports:         132
+complete:        1  partial: 131
+property bytes:  consumed=1525463 / size=3844873 (39.7%)
+transforms:      RelativeLocation=58, RelativeRotation=51, RelativeScale3D=39
+
+top 25 classes:
+       28  StaticMeshActor
+       28  StaticMeshComponent
+       15  CapsuleComponent
+        8  AINodeStart_C
+        7  RaiderModePlayerStart_C
+        7  SkeletalMeshActor
+        7  SkeletalMeshComponent
+        5  SceneComponent
+        2  Function
+        2  export#2
+        2  BoxComponent
+        2  Model
+        2  PointLight
+        2  PointLightComponent
+        1  BlueprintGeneratedClass
+        1  BillboardComponent
+        1  BodySetup
+        1  BP_CoverGen_C
+        1  BrushComponent
+        1  GYM_AI_RaiderMode_Spawner_C
+        1  Level
+        1  LevelStreamingAlwaysLoaded
+        1  NavigationSystemModuleConfig
+        1  NavMeshBoundsVolume
+        1  RecastNavMesh
+
+server-relevant keyword hits (class+name):
+       14  Door
+        7  PlayerStart
+        3  Nav
+        2  Volume
+        1  Spawn
+        1  Spawner
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+       72  Mesh
+       56  StaticMesh
+       14  SkeletalMesh
+        4  Light
+        1  Billboard
+
+transform examples (RelativeLocation decode):
+  InSideComp  [BoxComponent]  loc={'X': 0, 'Y': 1341.525390625, 'Z': -0.01171875}
+  BrushComponent0  [BrushComponent]  loc={'X': 61221.5546875, 'Y': -5393.71875, 'Z': 1323.14306640625}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 59942.67578125, 'Y': -6034.64697265625, 'Z': 527.5768432617188}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 57788.703125, 'Y': -6571.8251953125, 'Z': 606.9907836914062}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 63477.80859375, 'Y': -1923.5283203125, 'Z': -21.61627197265625}

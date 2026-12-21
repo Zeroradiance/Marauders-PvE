@@ -1,0 +1,10 @@
+[package]
+name = "jsonx"
+version = "0.1.0"
+edition = "2021"
+description = "Std-only JSON reader for RE evidence: load a .json file, run jq-ish queries (.field, .a.b[0], index into arrays), print matching values. Read-only; no external crates."
+
+[dependencies]
+
+[profile.release]
+opt-level = 2

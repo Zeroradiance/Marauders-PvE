@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Armour/Chest/Chest_M1FlakRig.uasset","cdos":[{"name":"Default__Chest_M1FlakRig_C","class":"Chest_M1FlakRig_C","index":1,"outer":0,"size":178,"complete":true,"consumed":178,"properties":[["ArmourMesh",6],["ArmourDamageMitagation",7],["ArmourConcusDamageMitagation",1],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

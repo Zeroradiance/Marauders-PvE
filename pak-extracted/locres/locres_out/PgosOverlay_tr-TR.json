@@ -1,0 +1,2715 @@
+{
+ "source_file": "pak-test/unpacked/RaidGame/Plugins/PgosOverlay/Content/Localization/PgosOverlay/tr-TR/PgosOverlay.locres",
+ "file_size": 28636,
+ "header": {
+  "hex": "0e147475674a03fc4a15909dc3377f1b025130000000000000440100000e0000000000000001000000001e000000eff7edf4",
+  "u32": [
+   "0x7574140e",
+   "0xfc034a67",
+   "0x9d90154a",
+   "0x1b7f37c3",
+   "0x305102",
+   "0x0",
+   "0x14400",
+   "0xe00",
+   "0x0",
+   "0x100",
+   "0x1e0000",
+   "0xf7ef0000"
+  ]
+ },
+ "key_table": {
+  "start": 50,
+  "end": 12373,
+  "record_count": 337,
+  "translatable": 324,
+  "namespace_headers": 13,
+  "guid_keys": 30,
+  "bare_keys": 307
+ },
+ "value_table": {
+  "start": 12373,
+  "end": 28636,
+  "value_count": 285,
+  "encoding_counts": {
+   "ansi": 67,
+   "utf16": 218
+  },
+  "flag_counts": {
+   "1": 251,
+   "2": 30,
+   "3": 3,
+   "4": 1
+  }
+ },
+ "validation": {
+  "eof_reached": true,
+  "all_translatable_vidx_in_range": true,
+  "translatable_covers_all_values": true,
+  "distinct_value_idx": 285
+ },
+ "entries": [
+  {
+   "key": "BDD6E83448913732E6DD0EBB430D7B49",
+   "kind": "guid",
+   "value_idx": 0,
+   "value": "KABUL ET",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "1483E2914802111780E9B69F4AE01500",
+   "kind": "guid",
+   "value_idx": 1,
+   "value": "DUYURU",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ECC7931D44233824F1F6DAA3595B02E7",
+   "kind": "guid",
+   "value_idx": 2,
+   "value": "Grup Yöneticisi",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "2F7E63A545C0720416916E86876ABA6A",
+   "kind": "guid",
+   "value_idx": 3,
+   "value": "Hepsi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "2831C83443CA9B6140F0569F766DCF30",
+   "kind": "guid",
+   "value_idx": 4,
+   "value": "Kanal Adı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "1A8285CA46306DA84CCCF9B136750D82",
+   "kind": "guid",
+   "value_idx": 5,
+   "value": "Bir Avatar Seç",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "D89C498D4ED3B0F973114385BEFEC588",
+   "kind": "guid",
+   "value_idx": 6,
+   "value": "Bağlan",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ECDF3E724F90B79BBADD00A8DAE203D9",
+   "kind": "guid",
+   "value_idx": 7,
+   "value": "Sosyal hizmete bağlanılıyor, lütfen bekle...",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "27AE941B44890BC8713259B054F125C0",
+   "kind": "guid",
+   "value_idx": 8,
+   "value": "Grup Açıklaması",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "4F559D8B4457EFAFB12C87B6359E0A50",
+   "kind": "guid",
+   "value_idx": 9,
+   "value": "Düzenle",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "394B63F74EC7E676C9E510AA2A682C82",
+   "kind": "guid",
+   "value_idx": 10,
+   "value": "Arkadaşlık İsteği",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "98EBB23948F8A8CD992CEBAFE4332A30",
+   "kind": "guid",
+   "value_idx": 11,
+   "value": "Grup Yönetici Listesi",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "22B1BBCF470D1EBEA1255FA609E863C7",
+   "kind": "guid",
+   "value_idx": 12,
+   "value": "BİR KULLANICI ADI SEÇ",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "73650D4C48B9390ABD98DDA428F81B73",
+   "kind": "guid",
+   "value_idx": 13,
+   "value": "GEÇERSİZ OYUNCU NESNESİ",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "A7056B7246A000E862AD3D9342EF2A61",
+   "kind": "guid",
+   "value_idx": 14,
+   "value": "Yükleme Başarısız",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CD184CD040223E1B9A9678B29D3F8097",
+   "kind": "guid",
+   "value_idx": 15,
+   "value": "Yükleniyor...",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "3A8A09A84D07F87C85B77481F301D0B3",
+   "kind": "guid",
+   "value_idx": 16,
+   "value": "Üyeler",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "9E450C79408EDF61750F70B7A536C3EB",
+   "kind": "guid",
+   "value_idx": 17,
+   "value": "Bildirim Mesajı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "C7047B4B409390F2314D6A839C1836F5",
+   "kind": "guid",
+   "value_idx": 18,
+   "value": "Bildirim Başlığı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "B2D2746D4A25DF2017B486BDC11B9843",
+   "kind": "guid",
+   "value_idx": 19,
+   "value": "Seçenek",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "4BB51B344E85A1FB9D0B61BACD7DF680",
+   "kind": "guid",
+   "value_idx": 20,
+   "value": "Oyuncu Kimliği",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "B2BDEC4C4131CC719F71029D3D60DAFA",
+   "kind": "guid",
+   "value_idx": 21,
+   "value": "Lütfen şununla giriş yap:",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "1B833A9C44690447BD20B08A77BCF282",
+   "kind": "guid",
+   "value_idx": 22,
+   "value": "Profil mevcut değil. Kullanıcı çevrim dışı ya da ağ sorunları yaşıyor olabilir. Lütfen daha sonra tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EC77F21F47357EF3ED746188582147E8",
+   "kind": "guid",
+   "value_idx": 23,
+   "value": "REDDET",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "47A643DC41EABE4A0B9847AF82E00C8D",
+   "kind": "guid",
+   "value_idx": 24,
+   "value": "Metni Kaydır",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "61B281D646D32921D6F6C5A6285961B2",
+   "kind": "guid",
+   "value_idx": 25,
+   "value": "İsim Belirle",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "10A04CDF478D65C7A3711292B2E09FE2",
+   "kind": "guid",
+   "value_idx": 26,
+   "value": "Paylaş",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "E7689A2A4A1F83D026AFB09048F727FC",
+   "kind": "guid",
+   "value_idx": 27,
+   "value": "Başlık Metni",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "C1FB26B447CEC165E1294EA9656E2DDB",
+   "kind": "guid",
+   "value_idx": 28,
+   "value": "Tüm Üyeleri Gör +",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CE45A4104F12898D3553E9BDBA6005A1",
+   "kind": "guid",
+   "value_idx": 29,
+   "value": "Metne Çevir",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "PlayerWasKickedOut",
+   "kind": "bare",
+   "value_idx": 30,
+   "value": "kovuldu",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SendMessage",
+   "kind": "bare",
+   "value_idx": 31,
+   "value": "Mesaj Gönder",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Game",
+   "kind": "bare",
+   "value_idx": 32,
+   "value": "Oyun",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Lobby",
+   "kind": "bare",
+   "value_idx": 33,
+   "value": "Lobi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Party",
+   "kind": "bare",
+   "value_idx": 34,
+   "value": "Ekip",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Team",
+   "kind": "bare",
+   "value_idx": 35,
+   "value": "Takım",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "WaitForConnected",
+   "kind": "bare",
+   "value_idx": 36,
+   "value": "Kanala bağlanılıyor. Lütfen bekle...",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ReconnectForBrokenChannel",
+   "kind": "bare",
+   "value_idx": 37,
+   "value": "Kanalla bağlantı kesildi. Yeniden bağlanma bekleniyor...",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Unknown",
+   "kind": "bare",
+   "value_idx": 38,
+   "value": "Bilinmiyor",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "World",
+   "kind": "bare",
+   "value_idx": 39,
+   "value": "Dünya",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "TimeFormatToday",
+   "kind": "bare",
+   "value_idx": 40,
+   "value": "%H.%M",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "TimeFormatLastYear",
+   "kind": "bare",
+   "value_idx": 41,
+   "value": "%d/%m/%y",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "TimeFormatEarlier",
+   "kind": "bare",
+   "value_idx": 42,
+   "value": "%d/%m",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "TimeFormatYesterday",
+   "kind": "bare",
+   "value_idx": 43,
+   "value": "Dün %H.%M",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Delete Chat",
+   "kind": "bare",
+   "value_idx": 44,
+   "value": "Sohbeti Sil",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Dismiss Group",
+   "kind": "bare",
+   "value_idx": 45,
+   "value": "Grubu Dağıt",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Leave Group",
+   "kind": "bare",
+   "value_idx": 46,
+   "value": "Gruptan Ayrıl",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "View Profile",
+   "kind": "bare",
+   "value_idx": 47,
+   "value": "Profili Gör",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "DeleteFriendWarnMessage",
+   "kind": "bare",
+   "value_idx": 48,
+   "value": "{display_name} gerçekten silinsin mi? Silersen bir daha bu kişiden mesaj ya da sesli sohbet isteği almayacaksın.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Block",
+   "kind": "bare",
+   "value_idx": 49,
+   "value": "Engelle",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Change Name",
+   "kind": "bare",
+   "value_idx": 50,
+   "value": "İsim Değiştir",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "DELETE CONFIRMATION",
+   "kind": "bare",
+   "value_idx": 51,
+   "value": "SİLME ONAYI",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Delete",
+   "kind": "bare",
+   "value_idx": 52,
+   "value": "Sil",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "GroupJoin",
+   "kind": "bare",
+   "value_idx": 53,
+   "value": "Katıl",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "JoinGroup",
+   "kind": "bare",
+   "value_idx": 54,
+   "value": "gruba katıl",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Accept",
+   "kind": "bare",
+   "value_idx": 55,
+   "value": "Kabul Et",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Add Friend",
+   "kind": "bare",
+   "value_idx": 56,
+   "value": "Arkadaş Ekle",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "BlockPlayerWarnMessage",
+   "kind": "bare",
+   "value_idx": 57,
+   "value": "{display_name} gerçekten engellensin mi? Engellersen bir daha bu kişiden mesaj ya da sesli sohbet isteği almayacaksın.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "DeleteRequestWarnMessage",
+   "kind": "bare",
+   "value_idx": 58,
+   "value": "Bu isteği silmek isteğine emin misin?",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "BLOCK CONFIRMATION",
+   "kind": "bare",
+   "value_idx": 59,
+   "value": "ENGELLEME ONAYI",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "DELETE CONFIRMATION",
+   "kind": "bare",
+   "value_idx": 51,
+   "value": "SİLME ONAYI",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Reject",
+   "kind": "bare",
+   "value_idx": 60,
+   "value": "Reddet",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Request Sent",
+   "kind": "bare",
+   "value_idx": 61,
+   "value": "İstek Yollandı",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Revoke",
+   "kind": "bare",
+   "value_idx": 62,
+   "value": "Feshet",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "AcceptFriendRequest",
+   "kind": "bare",
+   "value_idx": 0,
+   "value": "KABUL ET",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "BlockedCategoryTitle",
+   "kind": "bare",
+   "value_idx": 63,
+   "value": "Engellenenler ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CreateGroup",
+   "kind": "bare",
+   "value_idx": 64,
+   "value": "Grup Oluştur",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "FindFriendOrGroup",
+   "kind": "bare",
+   "value_idx": 65,
+   "value": "Arkadaş/Grup Bul",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequestTitle",
+   "kind": "bare",
+   "value_idx": 10,
+   "value": "Arkadaşlık İsteği",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "ReceivedRequestFormat",
+   "kind": "bare",
+   "value_idx": 66,
+   "value": "Arkadaşlık İsteği ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendSuggestionsFormat",
+   "kind": "bare",
+   "value_idx": 67,
+   "value": "Arkadaş Tavsiyeleri ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EmptyFriendCategoryTitle",
+   "kind": "bare",
+   "value_idx": 68,
+   "value": "Arkadaşlar",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendCategoryTitle",
+   "kind": "bare",
+   "value_idx": 69,
+   "value": "Arkadaşlar ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SearchGroupResultsFormat",
+   "kind": "bare",
+   "value_idx": 70,
+   "value": "Grup Sonuçları ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EmptyGroupCategoryTitle",
+   "kind": "bare",
+   "value_idx": 71,
+   "value": "Gruplar",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupCategoryTitle",
+   "kind": "bare",
+   "value_idx": 72,
+   "value": "Gruplar ({0})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PlatformCategory",
+   "kind": "bare",
+   "value_idx": 73,
+   "value": "Platform Arkadaşları",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SearchPlayerResultsFormat",
+   "kind": "bare",
+   "value_idx": 74,
+   "value": "Oyuncu Sonuçları ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ReceiveFriendRequestFormat",
+   "kind": "bare",
+   "value_idx": 75,
+   "value": "{0}, bir arkadaşlık isteği iletti",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "RecentPlayedPlayersFormat",
+   "kind": "bare",
+   "value_idx": 76,
+   "value": "Yakında Oynanan ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "RecommendedGroupListFormat",
+   "kind": "bare",
+   "value_idx": 77,
+   "value": "Önerilen Gruplar ({0})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GotoAddFriendHintMessage",
+   "kind": "bare",
+   "value_idx": 78,
+   "value": "<hyperlink>Arkadaş eklemeye</> başla",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GotoCreateGroupHintMessage",
+   "kind": "bare",
+   "value_idx": 79,
+   "value": "<hyperlink>Grup oluşturmaya</> başla",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Expired",
+   "kind": "bare",
+   "value_idx": 80,
+   "value": "bitti",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Group Invitation Title",
+   "kind": "bare",
+   "value_idx": 81,
+   "value": "Grup Daveti",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Group Invitation Body",
+   "kind": "bare",
+   "value_idx": 82,
+   "value": "Seni [{GroupName}] grubuna katılmaya davet ediyor, katılmak için lütfen onayla.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Join",
+   "kind": "bare",
+   "value_idx": 53,
+   "value": "Katıl",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Processing",
+   "kind": "bare",
+   "value_idx": 83,
+   "value": "İşleniyor...",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Error",
+   "kind": "bare",
+   "value_idx": 84,
+   "value": "Hata",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Failed to claim",
+   "kind": "bare",
+   "value_idx": 85,
+   "value": "Alınamadı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "New friend",
+   "kind": "bare",
+   "value_idx": 86,
+   "value": "Yeni arkadaş",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Server Error",
+   "kind": "bare",
+   "value_idx": 87,
+   "value": "Sunucu Hatası",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Tips",
+   "kind": "bare",
+   "value_idx": 88,
+   "value": "İpuçları",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "You got a new item.",
+   "kind": "bare",
+   "value_idx": 89,
+   "value": "Yeni bir eşyan var.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "You must exit current party first",
+   "kind": "bare",
+   "value_idx": 90,
+   "value": "Önce mevcut ekibinden çıkmalısın",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NewFriendFormat",
+   "kind": "bare",
+   "value_idx": 91,
+   "value": "{0} artık arkadaşın.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Edit Remark",
+   "kind": "bare",
+   "value_idx": 9,
+   "value": "Düzenle",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "Mute",
+   "kind": "bare",
+   "value_idx": 92,
+   "value": "Sesi Kapat",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Unmute",
+   "kind": "bare",
+   "value_idx": 93,
+   "value": "Sesi Aç",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatSendEmptyTextContent",
+   "kind": "bare",
+   "value_idx": 94,
+   "value": "Boş mesaj izin verilmez, Lütfen tekrar deneyin.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "HiddenPlayerName",
+   "kind": "bare",
+   "value_idx": 95,
+   "value": "Gizli",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_ProfanityCheck",
+   "kind": "bare",
+   "value_idx": 96,
+   "value": "Uygun olmayan kelimeler tespit edildi. Lütfen tekrar deneyin.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatMsgIsTooLong",
+   "kind": "bare",
+   "value_idx": 97,
+   "value": "Mesaj uzunluğu sınırı aşıldı, Lütfen tekrar deneyin.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFailed_RecordTooShort",
+   "kind": "bare",
+   "value_idx": 98,
+   "value": "Lütfen 1 saniyeden fazla kaydedin",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_VoiceDisabledInPrivacySetting",
+   "kind": "bare",
+   "value_idx": 99,
+   "value": "Konsoldaki gizlilik ayarları, oyuncunun sesini devre dışı bıraktı.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChatError.SendFailed.Blocked",
+   "kind": "bare",
+   "value_idx": 100,
+   "value": "Konsoldaki gizlilik ayarları eylemleri sınırlandırır",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Contacts.RecentlyPlayed",
+   "kind": "bare",
+   "value_idx": 101,
+   "value": "Son zamanlarda birlikte oynamak",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_Restricted",
+   "kind": "bare",
+   "value_idx": 102,
+   "value": "Hesap sınırlaması sesli sohbeti sınırlandırdı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Contacts.Find.SearchBoxText",
+   "kind": "bare",
+   "value_idx": 103,
+   "value": "UID/Oyuncu adı/Grup kimliği ara",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChatError.SendFailed.BlockedByPeer",
+   "kind": "bare",
+   "value_idx": 104,
+   "value": "Oyuncu sohbet mesajları almayı reddetti",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_UnblockPlayerInPlatformBlockList",
+   "kind": "bare",
+   "value_idx": 105,
+   "value": "Konsoldan oyuncunun engellemesini kaldırmanıza izin verilir.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_PlayerInBlockList",
+   "kind": "bare",
+   "value_idx": 106,
+   "value": "Konsoldan oyuncuyu engellediniz.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Error_PlayerInMuteList",
+   "kind": "bare",
+   "value_idx": 107,
+   "value": "Konsoldan oyuncunun sesini kapattınız.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.DescChanged",
+   "kind": "bare",
+   "value_idx": 108,
+   "value": "<System>Şu üye, grup açıklamasını değiştirdi:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.NameChanged",
+   "kind": "bare",
+   "value_idx": 109,
+   "value": "<System>Şu üye, grup adını <Highlight>\"{GroupName}\"</> olarak değiştirdi:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.MemberJoined",
+   "kind": "bare",
+   "value_idx": 110,
+   "value": "<System>Şu üye, gruba katıldı:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.MemberLeft",
+   "kind": "bare",
+   "value_idx": 111,
+   "value": "<System>Şu üye, gruptan ayrıldı:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.MemberRemoved",
+   "kind": "bare",
+   "value_idx": 112,
+   "value": "<System>Şu üye, <Highlight>{Operator}</>{Be}tarafından gruptan çıkarıldı:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.AdminGranted",
+   "kind": "bare",
+   "value_idx": 113,
+   "value": "<System>Şu üye, grup yöneticisi oldu:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.OwnerChanged",
+   "kind": "bare",
+   "value_idx": 114,
+   "value": "<System>Şu üye, grubun sahibi oldu:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.AnnouncementChanged",
+   "kind": "bare",
+   "value_idx": 115,
+   "value": "<System>Şu üye, yeni bir grup duyurusu paylaştı:</> <Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.AdminRevoked",
+   "kind": "bare",
+   "value_idx": 116,
+   "value": "<System>Şu üye, grup yöneticiliğinden çıkarıldı:</>{Be}<Highlight>{Who}</>.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NewlyCreatedGroupTips",
+   "kind": "bare",
+   "value_idx": 117,
+   "value": "<System>Bir grup sohbeti oluşturdun.</> <HyperLink>Üye davet etmeye başla.</>",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Group.Event.UnSupported",
+   "kind": "bare",
+   "value_idx": 118,
+   "value": "<System>Desteklenmeyen mesaj tipi.</>",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequest_Accept",
+   "kind": "bare",
+   "value_idx": 55,
+   "value": "Kabul Et",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "VoiceSetting_ActiveVoiceChannel",
+   "kind": "bare",
+   "value_idx": 119,
+   "value": "Etkin Sesli Sohbet Kanalı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CommonText_Add",
+   "kind": "bare",
+   "value_idx": 120,
+   "value": "Ekle",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ContactMenu_OpenText",
+   "kind": "bare",
+   "value_idx": 121,
+   "value": "Kişi Ekle",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ContactsView_Stranger_AddFriend",
+   "kind": "bare",
+   "value_idx": 56,
+   "value": "Arkadaş Ekle",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "DescriptiveCommandName_AddFriend",
+   "kind": "bare",
+   "value_idx": 56,
+   "value": "Arkadaş Ekle",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "GroupAdminEdit.Title.Add",
+   "kind": "bare",
+   "value_idx": 122,
+   "value": "Grup Yöneticisi Ekle",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendAddNickname_MenuEntry",
+   "kind": "bare",
+   "value_idx": 123,
+   "value": "Takma Ad Ekle",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "FriendAddNickname_WindowTitle",
+   "kind": "bare",
+   "value_idx": 123,
+   "value": "Takma Ad Ekle",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Added",
+   "kind": "bare",
+   "value_idx": 124,
+   "value": "Eklendi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Notice_DismissGroup",
+   "kind": "bare",
+   "value_idx": 125,
+   "value": "Grup dağıtıldıktan sonra tüm üyeler gruptan çıkarılacak.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_AttachmentList_Title",
+   "kind": "bare",
+   "value_idx": 126,
+   "value": "Eklentideki Eşya(lar)",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Back",
+   "kind": "bare",
+   "value_idx": 127,
+   "value": "Geri",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_Back",
+   "kind": "bare",
+   "value_idx": 127,
+   "value": "Geri",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Blocked",
+   "kind": "bare",
+   "value_idx": 128,
+   "value": "Engellendi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "CanBeSelected",
+   "kind": "bare",
+   "value_idx": 129,
+   "value": "Seçilebilir",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Cancel",
+   "kind": "bare",
+   "value_idx": 130,
+   "value": "İptal",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_SpecialBack",
+   "kind": "bare",
+   "value_idx": 130,
+   "value": "İptal",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "ChangeAvatarFrame",
+   "kind": "bare",
+   "value_idx": 131,
+   "value": "Avatar Çerçevesini Değiştir",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChangeAvatarImage",
+   "kind": "bare",
+   "value_idx": 132,
+   "value": "Avatar Resmini Değiştir",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_ChannelMembers",
+   "kind": "bare",
+   "value_idx": 133,
+   "value": "Kanal Üyeleri",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NaviBar_Chat",
+   "kind": "bare",
+   "value_idx": 134,
+   "value": "Sohbet",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "AvatarFramePickerTitle",
+   "kind": "bare",
+   "value_idx": 135,
+   "value": "Bir Çerçeve Seç",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "AvatarImagePickerTitle",
+   "kind": "bare",
+   "value_idx": 5,
+   "value": "Bir Avatar Seç",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Claim",
+   "kind": "bare",
+   "value_idx": 136,
+   "value": "Al",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "ClaimAll",
+   "kind": "bare",
+   "value_idx": 137,
+   "value": "Hepsini Al",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_AttachmentList_Claimed",
+   "kind": "bare",
+   "value_idx": 138,
+   "value": "Alındı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CreateGroupHint",
+   "kind": "bare",
+   "value_idx": 139,
+   "value": "OLUŞTUR butonuna tıklamak, otomatik olarak bir grup oluşturacaktır. Sonrasında grup bilgilendirme sayfasından üye davet edebilirsin.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "DialogButtons_CloseDialog",
+   "kind": "bare",
+   "value_idx": 140,
+   "value": "Kapat",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_CloseOverlay",
+   "kind": "bare",
+   "value_idx": 141,
+   "value": "Üst Katmanı Kapat",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Collapse",
+   "kind": "bare",
+   "value_idx": 142,
+   "value": "Daralt",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_Fold",
+   "kind": "bare",
+   "value_idx": 142,
+   "value": "Daralt",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "UserCommand_SpecialConfirm",
+   "kind": "bare",
+   "value_idx": 143,
+   "value": "Onayla",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "NaviBar_Contacts",
+   "kind": "bare",
+   "value_idx": 144,
+   "value": "Kişiler",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Create",
+   "kind": "bare",
+   "value_idx": 145,
+   "value": "Oluştur",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CreateGroup",
+   "kind": "bare",
+   "value_idx": 64,
+   "value": "Grup Oluştur",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "DescriptiveCommandName_CreateGroup",
+   "kind": "bare",
+   "value_idx": 146,
+   "value": "Grup oluştur",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Delete",
+   "kind": "bare",
+   "value_idx": 52,
+   "value": "Sil",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "DeleteRead",
+   "kind": "bare",
+   "value_idx": 147,
+   "value": "Okunanları Sil",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DeleteRead_Succeeded",
+   "kind": "bare",
+   "value_idx": 148,
+   "value": "Mesajlar Silindi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PlayerPicker_Deselect",
+   "kind": "bare",
+   "value_idx": 149,
+   "value": "Seçimi Kaldır",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Notice_DismissGroup_Button",
+   "kind": "bare",
+   "value_idx": 150,
+   "value": "Dağıt",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Done",
+   "kind": "bare",
+   "value_idx": 151,
+   "value": "Tamam",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Edit",
+   "kind": "bare",
+   "value_idx": 9,
+   "value": "Düzenle",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "Voice2TextEmptyResult",
+   "kind": "bare",
+   "value_idx": 152,
+   "value": "Boş Sonuç",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_EnableMic",
+   "kind": "bare",
+   "value_idx": 153,
+   "value": "Mikrofonu Aç",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_EnableSpeaker",
+   "kind": "bare",
+   "value_idx": 154,
+   "value": "Hoparlörü Aç",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CommandText_Enter",
+   "kind": "bare",
+   "value_idx": 155,
+   "value": "Gir",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupNameHint",
+   "kind": "bare",
+   "value_idx": 156,
+   "value": "Grup Adı Gir",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Expand",
+   "kind": "bare",
+   "value_idx": 157,
+   "value": "Genişlet",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ShareLink.ButtonText.Default.Expired",
+   "kind": "bare",
+   "value_idx": 80,
+   "value": "bitti",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Mail_HintMessage_FailedToClaim",
+   "kind": "bare",
+   "value_idx": 158,
+   "value": "Dâhili hata ({ErrorCode}) sebebiyle alınamadı. Lütfen daha sonra tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_CreateGroup_ExceedLimit",
+   "kind": "bare",
+   "value_idx": 159,
+   "value": "Zaten 5 gruba sahip olduğun için grup oluşturulamadı. Bir grubu dağıttıktan ya da sahipliğini devrettikten sonra yeni bir grup oluşturabilirsin.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_JoinGroup_NotExist",
+   "kind": "bare",
+   "value_idx": 160,
+   "value": "Grup var olmadığı için katılamadın.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_JoinGroup_GroupIsFull",
+   "kind": "bare",
+   "value_idx": 161,
+   "value": "Grup, azami sayıda üyeye ulaştığı için katılamadın. Lütfen daha sonra tekrar dene ya da farklı bir grup seç.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "JoinGroup_AlreadyJoinedOtherOfficialGroup",
+   "kind": "bare",
+   "value_idx": 162,
+   "value": "Yalnızca 1 resmî gruba katılabilirsin.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "AddFriend_NotAllowed",
+   "kind": "bare",
+   "value_idx": 163,
+   "value": "Bu oyuncu, arkadaşlık isteklerini kabul etmiyor.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_TransferGroup_ExceedLimit",
+   "kind": "bare",
+   "value_idx": 164,
+   "value": "Seçili üyenin 5 grubu olduğu için liderlik devredilemedi.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_OperationFailed",
+   "kind": "bare",
+   "value_idx": 165,
+   "value": "Dâhilî hata ({code}) sebebiyle {operation} başarısız oldu",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error.FailedToConnect",
+   "kind": "bare",
+   "value_idx": 166,
+   "value": "Bağlantı başarısız. Sosyal hizmet, geçici olarak kullanılamıyor. Lütfen tekrar denemek için Bağlan'a tıkla.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SendAppShareLinkTips",
+   "kind": "bare",
+   "value_idx": 167,
+   "value": "Uygulama paylaşma bağlantısı gönderilemedi",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CommonText_FoldUnfold",
+   "kind": "bare",
+   "value_idx": 168,
+   "value": "Genişlet/Daralt",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_MicMode_FreeTalk",
+   "kind": "bare",
+   "value_idx": 169,
+   "value": "Serbest Konuş",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Contacts.FriendRequestFormat",
+   "kind": "bare",
+   "value_idx": 170,
+   "value": "Arkadaşlık İstekleri ({Count})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupIDShort",
+   "kind": "bare",
+   "value_idx": 171,
+   "value": "Grup Kimliği",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "GotoSearchPlayer",
+   "kind": "bare",
+   "value_idx": 172,
+   "value": "ARKADAŞ EKLEMEYE GİT:",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupAdmin",
+   "kind": "bare",
+   "value_idx": 2,
+   "value": "Grup Yöneticisi",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "GroupAnnouncement",
+   "kind": "bare",
+   "value_idx": 173,
+   "value": "Grup Duyurusu",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupDesc",
+   "kind": "bare",
+   "value_idx": 8,
+   "value": "Grup Açıklaması",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "GroupID",
+   "kind": "bare",
+   "value_idx": 171,
+   "value": "Grup Kimliği",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "GroupIcon",
+   "kind": "bare",
+   "value_idx": 174,
+   "value": "Grup Simgesi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "GroupName",
+   "kind": "bare",
+   "value_idx": 175,
+   "value": "Grup Adı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Notice_LeaveGroup",
+   "kind": "bare",
+   "value_idx": 176,
+   "value": "Bu gruptan çıkarsan artık grup mesajlarını almayacaksın.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "EditBox_Input",
+   "kind": "bare",
+   "value_idx": 177,
+   "value": "Giriş",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Chat.Input.AllowedLength",
+   "kind": "bare",
+   "value_idx": 178,
+   "value": "Maksimum {Num} karakter",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Self.ChangeName.Hint",
+   "kind": "bare",
+   "value_idx": 179,
+   "value": "Kullanıcı Adını Gir",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_Default",
+   "kind": "bare",
+   "value_idx": 180,
+   "value": "Dâhilî hata ({code}), lütfen daha sonra tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_InvatationExpired",
+   "kind": "bare",
+   "value_idx": 181,
+   "value": "Davet Sonlandı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Invite",
+   "kind": "bare",
+   "value_idx": 182,
+   "value": "Davet Et",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "InviteGroupMember",
+   "kind": "bare",
+   "value_idx": 183,
+   "value": "Grup Üyesi Davet Et",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Command_JoinGroup",
+   "kind": "bare",
+   "value_idx": 184,
+   "value": "Gruba Katıl",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "ContactsView_Stranger_AddGroup",
+   "kind": "bare",
+   "value_idx": 184,
+   "value": "Gruba Katıl",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "ContactsView.Group.Joined",
+   "kind": "bare",
+   "value_idx": 185,
+   "value": "Katıldı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Notice_LeaveGroup_Button",
+   "kind": "bare",
+   "value_idx": 186,
+   "value": "Ayrıl",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Loading",
+   "kind": "bare",
+   "value_idx": 15,
+   "value": "Yükleniyor...",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "NaviBar_Mail",
+   "kind": "bare",
+   "value_idx": 187,
+   "value": "Mesajlar",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Me",
+   "kind": "bare",
+   "value_idx": 188,
+   "value": "Ben",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "MemberRemark",
+   "kind": "bare",
+   "value_idx": 189,
+   "value": "Üye Görüşü",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_Menu",
+   "kind": "bare",
+   "value_idx": 190,
+   "value": "Menü",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupProfile.Buttons.SendMessage",
+   "kind": "bare",
+   "value_idx": 191,
+   "value": "Mesaj",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "PlayerProfile.Buttons.SendMessage",
+   "kind": "bare",
+   "value_idx": 31,
+   "value": "Mesaj Gönder",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Error_SendChatMessageNetworkError",
+   "kind": "bare",
+   "value_idx": 192,
+   "value": "Mesaj gönderilemedi. Lütfen daha sonra tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_SendMessage_Muted",
+   "kind": "bare",
+   "value_idx": 193,
+   "value": "Mesaj gönderilemedi. Grupta sesin kapatıldı.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_MicMode",
+   "kind": "bare",
+   "value_idx": 194,
+   "value": "Mikrofon Modu",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_MicVolume",
+   "kind": "bare",
+   "value_idx": 195,
+   "value": "Mikrofon Ses Seviyesi",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "WorldChat.SystemMessages.More",
+   "kind": "bare",
+   "value_idx": 196,
+   "value": "Daha Fazla ({num})",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips_MuteMember",
+   "kind": "bare",
+   "value_idx": 197,
+   "value": "Üyenin sesi başarıyla kapatıldı.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "MyNicknameInGroup",
+   "kind": "bare",
+   "value_idx": 198,
+   "value": "Gruptaki Takma Adım",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "MyRemarkInGroup",
+   "kind": "bare",
+   "value_idx": 199,
+   "value": "Gruptaki Yorumlarım",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_NetworkError",
+   "kind": "bare",
+   "value_idx": 200,
+   "value": "Ağ hatası.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_NextTab",
+   "kind": "bare",
+   "value_idx": 201,
+   "value": "Sonraki Sekme",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchPlayer_NoResults",
+   "kind": "bare",
+   "value_idx": 202,
+   "value": "Eşleşen bir arama sonucu bulunamadı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_ActiveVoiceChannel_None",
+   "kind": "bare",
+   "value_idx": 203,
+   "value": "Hiçbiri",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_AttachmentList_NotClaimed",
+   "kind": "bare",
+   "value_idx": 204,
+   "value": "Alınmadı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NotSet",
+   "kind": "bare",
+   "value_idx": 205,
+   "value": "Belirlenmemiş",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ConfirmationWindow_Title",
+   "kind": "bare",
+   "value_idx": 206,
+   "value": "Bildiri",
+   "enc": "ansi",
+   "flag": 4
+  },
+  {
+   "key": "NaviBar_Notice",
+   "kind": "bare",
+   "value_idx": 206,
+   "value": "Bildiri",
+   "enc": "ansi",
+   "flag": 4
+  },
+  {
+   "key": "NoticeTitle",
+   "kind": "bare",
+   "value_idx": 206,
+   "value": "Bildiri",
+   "enc": "ansi",
+   "flag": 4
+  },
+  {
+   "key": "ConfirmationWIndow_Title",
+   "kind": "bare",
+   "value_idx": 206,
+   "value": "Bildiri",
+   "enc": "ansi",
+   "flag": 4
+  },
+  {
+   "key": "Mail_DeleteReadMessageBox_Title",
+   "kind": "bare",
+   "value_idx": 207,
+   "value": "Bildirim",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "OK",
+   "kind": "bare",
+   "value_idx": 151,
+   "value": "Tamam",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Off",
+   "kind": "bare",
+   "value_idx": 208,
+   "value": "Kapalı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Offline",
+   "kind": "bare",
+   "value_idx": 209,
+   "value": "Çevrim dışı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "On",
+   "kind": "bare",
+   "value_idx": 210,
+   "value": "Açık",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Online",
+   "kind": "bare",
+   "value_idx": 211,
+   "value": "Çevrim içi",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Tips_YouCantEditRemark",
+   "kind": "bare",
+   "value_idx": 212,
+   "value": "Yalnızca grup sahibi ve yöneticileri görüşleri düzenleyebilir.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "External",
+   "kind": "bare",
+   "value_idx": 213,
+   "value": "Platform Arkadaşı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Self.ChangeName.Note",
+   "kind": "bare",
+   "value_idx": 214,
+   "value": "Gerçek adını kullanmaktan kaçın",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "PressEnterToSend",
+   "kind": "bare",
+   "value_idx": 215,
+   "value": "Enter ile Yolla",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "UserCommand_PreviousTab",
+   "kind": "bare",
+   "value_idx": 216,
+   "value": "Önceki Sekme",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "PrivacySetting_PrivacySettings",
+   "kind": "bare",
+   "value_idx": 217,
+   "value": "Gizlilik Ayarları",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ActionLimitedByConsole",
+   "kind": "bare",
+   "value_idx": 218,
+   "value": "Konsoldaki gizlilik ayarları eylemleri sınırlandırır.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Processing",
+   "kind": "bare",
+   "value_idx": 83,
+   "value": "İşleniyor...",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "VoiceSetting_MicMode_PushToTalk",
+   "kind": "bare",
+   "value_idx": 219,
+   "value": "Bas Konuş",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "PrivacySetting_AllowFriendRequest",
+   "kind": "bare",
+   "value_idx": 220,
+   "value": "Arkadaşlık İsteklerine İzin Ver",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextRecording",
+   "kind": "bare",
+   "value_idx": 221,
+   "value": "Kaydediliyor, lütfen konuş.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequest_Reject",
+   "kind": "bare",
+   "value_idx": 60,
+   "value": "Reddet",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Remove",
+   "kind": "bare",
+   "value_idx": 222,
+   "value": "Kaldır",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "GroupAdminEdit.Title.Remove",
+   "kind": "bare",
+   "value_idx": 223,
+   "value": "Grup Yöneticisini Çıkar",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "RemoveGroupMember",
+   "kind": "bare",
+   "value_idx": 224,
+   "value": "Grup Üyesini Çıkar",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequestReceived",
+   "kind": "bare",
+   "value_idx": 225,
+   "value": "İstek Alındı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendRequestSent",
+   "kind": "bare",
+   "value_idx": 61,
+   "value": "İstek Yollandı",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Error_RequestTimeout",
+   "kind": "bare",
+   "value_idx": 226,
+   "value": "İstek zaman aşımına uğradı. Lütfen daha sonra tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Requesting",
+   "kind": "bare",
+   "value_idx": 227,
+   "value": "İsteniyor...",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Retry",
+   "kind": "bare",
+   "value_idx": 228,
+   "value": "Tekrar Dene",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "RevertBlockedPlayer",
+   "kind": "bare",
+   "value_idx": 62,
+   "value": "Feshet",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "Save",
+   "kind": "bare",
+   "value_idx": 229,
+   "value": "Kaydet",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Search",
+   "kind": "bare",
+   "value_idx": 230,
+   "value": "Ara",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "SearchIDOrName",
+   "kind": "bare",
+   "value_idx": 231,
+   "value": "Kimlik/İsim ara",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SearchResults",
+   "kind": "bare",
+   "value_idx": 232,
+   "value": "Arama Sonuçları",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "SearchUIDOrNameOrRemark",
+   "kind": "bare",
+   "value_idx": 233,
+   "value": "Kullanıcı Kimliği/İsim/Görüş Ara",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CommonText_SelectListItem",
+   "kind": "bare",
+   "value_idx": 234,
+   "value": "Seç",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "PlayerPicker_Select",
+   "kind": "bare",
+   "value_idx": 234,
+   "value": "Seç",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "UserCommand_Confirm",
+   "kind": "bare",
+   "value_idx": 234,
+   "value": "Seç",
+   "enc": "utf16",
+   "flag": 3
+  },
+  {
+   "key": "SelectedMembers",
+   "kind": "bare",
+   "value_idx": 235,
+   "value": "Seçili Üyeler",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Send",
+   "kind": "bare",
+   "value_idx": 236,
+   "value": "Gönder",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Tips_GroupInvitationSent",
+   "kind": "bare",
+   "value_idx": 237,
+   "value": "Grup daveti başarıyla yollandı.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DetailView_Sender",
+   "kind": "bare",
+   "value_idx": 238,
+   "value": "Gönderen: {sender}",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_Profanity",
+   "kind": "bare",
+   "value_idx": 239,
+   "value": "Hassas kelimeler tespit edildi, lütfen tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ContactsView.PlatformPlayer.Share",
+   "kind": "bare",
+   "value_idx": 26,
+   "value": "Paylaş",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "ChatView_OpenEmojiList",
+   "kind": "bare",
+   "value_idx": 240,
+   "value": "Emojiyi Göster",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Contacts_ShowRequests",
+   "kind": "bare",
+   "value_idx": 241,
+   "value": "İstekleri Göster",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "PrivacySetting_AllowSearchByOthers",
+   "kind": "bare",
+   "value_idx": 242,
+   "value": "Kişi Arama Listesinde Görün",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_SpeakerVolume",
+   "kind": "bare",
+   "value_idx": 243,
+   "value": "Hoparlör Ses Seviyesi",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "StartChat",
+   "kind": "bare",
+   "value_idx": 244,
+   "value": "Sohbete Başla",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Submit",
+   "kind": "bare",
+   "value_idx": 236,
+   "value": "Gönder",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "Subtitle",
+   "kind": "bare",
+   "value_idx": 245,
+   "value": "Alt Başlık",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_HintMessage_SuccessfullyClaimed",
+   "kind": "bare",
+   "value_idx": 246,
+   "value": "Mesaj eklentileri alındı.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DetailView_Sender_Default",
+   "kind": "bare",
+   "value_idx": 247,
+   "value": "Sistem",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "WorldChat.SuperUser",
+   "kind": "bare",
+   "value_idx": 248,
+   "value": "Sistem Mesajı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "WorldChat.SystemMessageDetail.Title",
+   "kind": "bare",
+   "value_idx": 249,
+   "value": "Sistem Mesajı ({num})",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error.InvalidSessionState",
+   "kind": "bare",
+   "value_idx": 250,
+   "value": "Sistem hatası. Giriş bilgileri geçersiz. Lütfen oyundan çıkarak yeniden giriş yap.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChatWidget.InputMessageHint",
+   "kind": "bare",
+   "value_idx": 251,
+   "value": "BİR MESAJ YAZ",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Notice_NoContacts",
+   "kind": "bare",
+   "value_idx": 252,
+   "value": "Hiç kişi yok. Lütfen önce birkaç kişi ekle.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "FriendPicker.NoCandidates",
+   "kind": "bare",
+   "value_idx": 253,
+   "value": "Seçilebilir nesne yok.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DetailView_Time",
+   "kind": "bare",
+   "value_idx": 254,
+   "value": "Zaman: {datetime}",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Title",
+   "kind": "bare",
+   "value_idx": 255,
+   "value": "Başlık",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Transfer",
+   "kind": "bare",
+   "value_idx": 256,
+   "value": "Devret",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "TransferGroup",
+   "kind": "bare",
+   "value_idx": 257,
+   "value": "Sahipliği Devret",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFailed",
+   "kind": "bare",
+   "value_idx": 258,
+   "value": "Çeviri Başarısız",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFinished",
+   "kind": "bare",
+   "value_idx": 259,
+   "value": "Çeviri Tamamlandı",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextProcessing",
+   "kind": "bare",
+   "value_idx": 260,
+   "value": "Çeviri İşleniyor...",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "TryAgainLater",
+   "kind": "bare",
+   "value_idx": 261,
+   "value": "Daha sonra tekrar dene.",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Tips_UnmuteMember",
+   "kind": "bare",
+   "value_idx": 262,
+   "value": "Üyenin sesi başarıyla açıldı.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "CommandText_View",
+   "kind": "bare",
+   "value_idx": 263,
+   "value": "Görüntüle",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ViewMore",
+   "kind": "bare",
+   "value_idx": 264,
+   "value": "Daha Fazlası",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ViewProfile",
+   "kind": "bare",
+   "value_idx": 47,
+   "value": "Profili Gör",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "VoiceSetting_ChatSettings",
+   "kind": "bare",
+   "value_idx": 265,
+   "value": "Sesli Sohbet Ayarları",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NaviBar_VoiceSettings",
+   "kind": "bare",
+   "value_idx": 266,
+   "value": "Ses Ayarları",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "ChatView_OpenVoiceToText",
+   "kind": "bare",
+   "value_idx": 29,
+   "value": "Metne Çevir",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "WorldChat.Name",
+   "kind": "bare",
+   "value_idx": 39,
+   "value": "Dünya",
+   "enc": "utf16",
+   "flag": 2
+  },
+  {
+   "key": "You",
+   "kind": "bare",
+   "value_idx": 267,
+   "value": "Sen",
+   "enc": "ansi",
+   "flag": 1
+  },
+  {
+   "key": "Mail_DeleteReadMessageBox_Content",
+   "kind": "bare",
+   "value_idx": 268,
+   "value": "OKUNAN ve ALINAN tüm mesajlar silinsin mi? (OKUNAN ancak ALINMAYAN mesajlar silinmez.)",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "VoiceSetting_NotInChannel",
+   "kind": "bare",
+   "value_idx": 269,
+   "value": "Bir sesli sohbet kanalında değilsin",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Notice_LeaveGroup_Owner",
+   "kind": "bare",
+   "value_idx": 270,
+   "value": "Grup liderisin. Lütfen çıkmadan önce grubu devret.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Announcement.ListView.Nothing",
+   "kind": "bare",
+   "value_idx": 271,
+   "value": "Henüz herhangi bir duyuru almıyorsunuz.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Mail.ListView.Nothing",
+   "kind": "bare",
+   "value_idx": 272,
+   "value": "Henüz herhangi bir posta almıyorsunuz.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "NoMessages",
+   "kind": "bare",
+   "value_idx": 273,
+   "value": "Burada bir mesajın yok",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "AddFriend_TooFrequently",
+   "kind": "bare",
+   "value_idx": 274,
+   "value": "Bu oyuncuya gönderilen arkadaşlık isteği beklemede.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatFrequencyLimit",
+   "kind": "bare",
+   "value_idx": 275,
+   "value": "Lütfen bir süre bekledikten sonra tekrar dene.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Error_ChatPlayerIsPunished",
+   "kind": "bare",
+   "value_idx": 276,
+   "value": "Yöneticiler tarafından süresiz olarak susturuldunuz.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Voice2TextFailed_DeviceError",
+   "kind": "bare",
+   "value_idx": 277,
+   "value": "Mikrofonun algılanamadı ya da başka bir uygulama tarafından kullanılıyor.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "MessagePreviewLink",
+   "kind": "bare",
+   "value_idx": 278,
+   "value": "[Bağlantı Paylaş]",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "MessagePreviewSticker",
+   "kind": "bare",
+   "value_idx": 279,
+   "value": "[Çıkartma]",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "MessagePreviewSystemMessage",
+   "kind": "bare",
+   "value_idx": 280,
+   "value": "[Sistem Mesajı]",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "WasPassiveVoice",
+   "kind": "bare",
+   "value_idx": 281,
+   "value": " ",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "WerePassiveVoice",
+   "kind": "bare",
+   "value_idx": 281,
+   "value": " ",
+   "enc": "ansi",
+   "flag": 2
+  },
+  {
+   "key": "DefaultGroupName",
+   "kind": "bare",
+   "value_idx": 282,
+   "value": "{Player} Adlı Oyuncunun Grubu",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "Tips_AdminPermissions",
+   "kind": "bare",
+   "value_idx": 283,
+   "value": "En fazla {max} üye grup yöneticisi olarak atanabilir. Grup yöneticilerinin yetkileri şu şekildedir:\r\n\r\n1. Grup sohbeti adını değiştirmek\r\n2. Grupta bildiri yayınlamak\r\n3. Gruptan üye çıkarmak\r\n4. Üye görüşünü düzenlemek\r\n5. Üyelerin sesini açıp kapatmak.",
+   "enc": "utf16",
+   "flag": 1
+  },
+  {
+   "key": "TipsAfterCopyUID",
+   "kind": "bare",
+   "value_idx": 284,
+   "value": "{uid_name}, şunu kopyaladı: {uid_value}",
+   "enc": "utf16",
+   "flag": 1
+  }
+ ],
+ "namespace_headers": [
+  {
+   "key": "PgosOverlay.Chat",
+   "kind": "bare",
+   "trailer": "02000000bb360848"
+  },
+  {
+   "key": "PgosOverlay.ChatChannel",
+   "kind": "bare",
+   "trailer": "08000000e6d7ddcb"
+  },
+  {
+   "key": "PgosOverlay.ChattingLibrary",
+   "kind": "bare",
+   "trailer": "0400000055363651"
+  },
+  {
+   "key": "PgosOverlay.Conversation",
+   "kind": "bare",
+   "trailer": "04000000691d2a99"
+  },
+  {
+   "key": "PgosOverlay.FriendList",
+   "kind": "bare",
+   "trailer": "07000000ba9876f5"
+  },
+  {
+   "key": "PgosOverlay.FriendRequestList",
+   "kind": "bare",
+   "trailer": "09000000536ce06c"
+  },
+  {
+   "key": "PgosOverlay.FriendsPanel",
+   "kind": "bare",
+   "trailer": "13000000b5759fdb"
+  },
+  {
+   "key": "PgosOverlay.Group",
+   "kind": "bare",
+   "trailer": "040000000d77c750"
+  },
+  {
+   "key": "PgosOverlay.Menu",
+   "kind": "bare",
+   "trailer": "010000007dd17f7f"
+  },
+  {
+   "key": "PgosOverlay.Notification",
+   "kind": "bare",
+   "trailer": "0800000095b8ed49"
+  },
+  {
+   "key": "PgosOverlay.PlayerViewMenu",
+   "kind": "bare",
+   "trailer": "0300000096329fd3"
+  },
+  {
+   "key": "PgosOverlay.StringTable",
+   "kind": "bare",
+   "trailer": "0e0000006fdc2617"
+  },
+  {
+   "key": "UIStrings",
+   "kind": "bare",
+   "trailer": "d3000000409cc115"
+  }
+ ],
+ "format": "walk",
+ "domain": "PgosOverlay",
+ "culture": "tr-TR"
+}

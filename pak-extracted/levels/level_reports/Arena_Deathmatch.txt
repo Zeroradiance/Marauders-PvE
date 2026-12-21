@@ -1,0 +1,62 @@
+file:            level_payloads/Arena_Deathmatch.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/TestMaps/Arena_Deathmatch.umap
+uexp_len:        1557625
+payload_len:     1557621  size_sum=1557621
+exports:         5790
+complete:        1  partial: 5789
+property bytes:  consumed=1109175 / size=1557621 (71.2%)
+transforms:      RelativeLocation=2860, RelativeRotation=2013, RelativeScale3D=1500
+
+top 25 classes:
+     2795  StaticMeshComponent
+     2651  StaticMeshActor
+       83  SceneComponent
+       48  SIGIS_ExamplePickUP_C
+       30  PointLight
+       30  PointLightComponent
+       20  CapsuleComponent
+       15  RaidAINodeStart
+       12  SpotLight
+       12  SpotLightComponent
+       10  TextRenderComponent
+        8  TextRenderActor
+        6  SIGIS_Container_Ammo_C
+        5  DecalActor
+        5  DecalComponent
+        5  SIGIS_Container_02_Basic_C
+        5  SIGIS_Container_Common_C
+        4  Model
+        4  SIGIS_Container_Vault_C
+        3  BodySetup
+        3  BrushComponent
+        3  SIGIS_Container_03_Basic_C
+        3  SIGIS_Container_DeadCommando_C
+        3  SIGIS_Container_FoodTin_C
+        2  export#0
+
+server-relevant keyword hits (class+name):
+       48  Pickup
+       36  Container
+       35  Door
+       31  Loot
+        3  Volume
+        3  Spawn
+        3  Spawner
+        3  Nav
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     5448  Mesh
+     5446  StaticMesh
+       85  Light
+       10  Decal
+        2  Billboard
+        1  PostProcess
+
+transform examples (RelativeLocation decode):
+  BrushComponent0  [BrushComponent]  loc={'X': 21685.43359375, 'Y': 41934.375, 'Z': 1331.40673828125}
+  BrushComponent0  [BrushComponent]  loc={'X': 21693.23046875, 'Y': 41755.16796875, 'Z': 599.97265625}
+  BrushComponent0  [BrushComponent]  loc={'X': 23453.23046875, 'Y': 39995.16796875, 'Z': 599.97265625}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 18663.23046875, 'Y': 40585.32421875, 'Z': 439.97265625}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 20983.23046875, 'Y': 38640.32421875, 'Z': 1291.97265625}

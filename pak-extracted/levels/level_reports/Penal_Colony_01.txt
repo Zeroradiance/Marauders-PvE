@@ -1,0 +1,68 @@
+file:            level_payloads/Penal_Colony_01.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Raids/Penal_Colony_01.umap
+uexp_len:        47973738
+payload_len:     47973734  size_sum=47973734
+exports:         42297
+complete:        0  partial: 42297
+property bytes:  consumed=27326525 / size=47973734 (57.0%)
+transforms:      RelativeLocation=19787, RelativeRotation=16800, RelativeScale3D=12458
+
+top 25 classes:
+    19052  StaticMeshComponent
+    18064  StaticMeshActor
+      818  SplineMeshComponent
+      670  BodySetup
+      496  DecalComponent
+      492  DecalActor
+      416  SceneComponent
+      266  PointLightComponent
+      260  PointLight
+      246  SpotLightComponent
+      244  SpotLight
+       92  CapsuleComponent
+       83  SplineComponent
+       83  TextRenderComponent
+       68  AudioComponent
+       68  Raid_TextRender_Actor_C
+       68  TimelineComponent
+       55  AmbientSound
+       42  Common_SingleSpawner_C
+       42  ParticleSystemComponent
+       38  DrawSphereComponent
+       33  spline_metal_trim_C
+       25  SIGIS_Container_Basic_C
+       22  LootableCon_PlasticBarrel01_C
+       19  BoxComponent
+
+server-relevant keyword hits (class+name):
+      717  Door
+      321  Loot
+      236  Container
+       79  Spawn
+       76  Spawner
+       14  Item
+       13  Volume
+        8  Nav
+        6  Trigger
+        4  Elevator
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+    37939  Mesh
+    37116  StaticMesh
+     1432  Light
+      988  Decal
+       15  Billboard
+        2  Fog
+        1  Foliage
+        1  Material
+        1  PostProcess
+        1  SkeletalMesh
+
+transform examples (RelativeLocation decode):
+  AudioComponent0  [AudioComponent]  loc={'X': 63440.12890625, 'Y': 70654.2109375, 'Z': 844.9840087890625}
+  AudioComponent0  [AudioComponent]  loc={'X': 65097.80859375, 'Y': 73834.703125, 'Z': 750.2962646484375}
+  AudioComponent0  [AudioComponent]  loc={'X': 66177.1484375, 'Y': 73742.421875, 'Z': 775.9935913085938}
+  AudioComponent0  [AudioComponent]  loc={'X': 60677.234375, 'Y': 71731.046875, 'Z': 824.6713256835938}
+  AudioComponent0  [AudioComponent]  loc={'X': 57885.37109375, 'Y': 71852.8984375, 'Z': 680.4900512695312}

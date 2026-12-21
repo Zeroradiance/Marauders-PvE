@@ -1,0 +1,37 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1120 (file=1120)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 19
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 996
+  import_count        = 4
+  import_offset       = 884
+  tail_offset         = 73
+== names (19) ==
+  [  0] /Game/UI/Textures/TurretAmmo/TurretShellTypes_25mm_SingleTurret
+  [  1] /Game/UI/Textures/TurretAmmo/TurretShellTypes_25mm_SingleTurret.TurretShellTypes_25mm_SingleTurret
+  [  2] /Script/CoreUObject
+  [  3] /Script/Engine
+  [  4] /SIGISPlugin/ExampleBlueprints/ShipStats/S_Turret_Info
+  [  5] Class
+  [  6] Default__UserDefinedStruct
+  [  7] Guid
+  [  8] None
+  [  9] Package
+  [ 10] S_Turret_Info
+  [ 11] SoftObjectProperty
+  [ 12] StructProperty
+  [ 13] TextProperty
+  [ 14] Texture2D
+  [ 15] Turret_AmmoIcon_10_9FB8A1C642E594C683A0ABA0F0AD9746
+  [ 16] Turret_Desc_6_BF64A70248A03806292A0FA45D9628D6
+  [ 17] Turret_Name_7_BA7D9CCA445E78C1508881824613048E
+  [ 18] UserDefinedStruct

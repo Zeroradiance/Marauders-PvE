@@ -1,0 +1,59 @@
+file:            level_payloads/Space_Raider_02.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Space_Raider_02.umap
+uexp_len:        3218776
+payload_len:     3218772  size_sum=3218772
+exports:         1667
+complete:        1  partial: 1666
+property bytes:  consumed=1008170 / size=3218772 (31.3%)
+transforms:      RelativeLocation=794, RelativeRotation=771, RelativeScale3D=598
+
+top 25 classes:
+      775  StaticMeshComponent
+      751  StaticMeshActor
+       24  TimelineComponent
+       20  CapsuleComponent
+       16  PointLightComponent
+       10  SkeletalMeshComponent
+        8  AINodeStart_C
+        8  PointLight
+        8  RaiderModePlayerStart_C
+        8  SceneComponent
+        8  WidgetComponent
+        6  SkeletalMeshActor
+        4  DropPodHatch_C
+        2  Function
+        2  export#2
+        2  Model
+        1  BlueprintGeneratedClass
+        1  BillboardComponent
+        1  BodySetup
+        1  BoxComponent
+        1  BP_CoverGen_C
+        1  BrushComponent
+        1  GYM_AI_RaiderMode_Spawner_C
+        1  Level
+        1  LevelStreamingAlwaysLoaded
+
+server-relevant keyword hits (class+name):
+       12  Door
+        8  PlayerStart
+        3  Nav
+        1  Spawn
+        1  Spawner
+        1  Volume
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     1544  Mesh
+     1526  StaticMesh
+       28  Light
+       16  SkeletalMesh
+        1  Billboard
+
+transform examples (RelativeLocation decode):
+  Box  [BoxComponent]  loc={'X': 0, 'Y': 0, 'Z': -3833.391357421875}
+  BrushComponent0  [BrushComponent]  loc={'X': 23249.884765625, 'Y': -38145.40625, 'Z': -1041.7841796875}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 18411.591796875, 'Y': -31303.060546875, 'Z': 309.1411437988281}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 16821.216796875, 'Y': -30416.6484375, 'Z': -422.1687316894531}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 16730.26953125, 'Y': -32703.46875, 'Z': -404.2480773925781}

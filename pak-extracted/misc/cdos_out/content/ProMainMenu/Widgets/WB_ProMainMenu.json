@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Widgets/WB_ProMainMenu.uasset","cdos":[{"name":"Default__WB_ProMainMenu_C","class":"WB_ProMainMenu_C","index":42,"outer":0,"size":143,"complete":true,"consumed":143,"properties":[["UberGraphFrame",null],["bIsFocusable",true],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

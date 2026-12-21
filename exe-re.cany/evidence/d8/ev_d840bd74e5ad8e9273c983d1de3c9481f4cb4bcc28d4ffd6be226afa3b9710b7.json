@@ -1,0 +1,155 @@
+{
+  "id": "ev_d840bd74e5ad8e9273c983d1de3c9481f4cb4bcc28d4ffd6be226afa3b9710b7",
+  "subject": {
+    "kind": "pe",
+    "sha256": "eae97d2fc03db25e72e4e61e009039d03346c0c2e5b869eda0612942cf281b28",
+    "name": "RaidGame-Win64-Shipping.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": true,
+    "limit": 5000,
+    "mode": "regex",
+    "offset": 0,
+    "pattern": "AwsWs_"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1440c7df0",
+        "references": [
+          {
+            "from": "0x1440cae78",
+            "function": null
+          },
+          {
+            "from": "0x1440d5330",
+            "function": null
+          },
+          {
+            "from": "0x1440e5280",
+            "function": null
+          },
+          {
+            "from": "0x1440e9b68",
+            "function": null
+          },
+          {
+            "from": "0x1454cfb90",
+            "function": null
+          },
+          {
+            "from": "0x1454d80f0",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsWs_CancelMatchMaking"
+      },
+      {
+        "address": "0x1440c7e08",
+        "references": [
+          {
+            "from": "0x1440cae88",
+            "function": null
+          },
+          {
+            "from": "0x1440d5340",
+            "function": null
+          },
+          {
+            "from": "0x1440e5290",
+            "function": null
+          },
+          {
+            "from": "0x1440e9b78",
+            "function": null
+          },
+          {
+            "from": "0x1454cfbe0",
+            "function": null
+          },
+          {
+            "from": "0x1454d8140",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsWs_QueryMMTicket"
+      },
+      {
+        "address": "0x1440c7e20",
+        "references": [
+          {
+            "from": "0x1440cae98",
+            "function": null
+          },
+          {
+            "from": "0x1440d5350",
+            "function": null
+          },
+          {
+            "from": "0x1440e52a0",
+            "function": null
+          },
+          {
+            "from": "0x1440e9b88",
+            "function": null
+          },
+          {
+            "from": "0x1454cfc30",
+            "function": null
+          },
+          {
+            "from": "0x1454d8190",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsWs_StartMatchMaking"
+      },
+      {
+        "address": "0x1440c7e38",
+        "references": [
+          {
+            "from": "0x1440caea8",
+            "function": null
+          },
+          {
+            "from": "0x1440d5360",
+            "function": null
+          },
+          {
+            "from": "0x1454cfc80",
+            "function": null
+          }
+        ],
+        "section": ".xtext",
+        "text": "AwsWs_StartSoloMatchMaking"
+      }
+    ],
+    "total": 4
+  },
+  "summary": "4 strings match \"AwsWs_\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "linux-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 4,
+    "total": 4
+  },
+  "locations": [],
+  "links": []
+}

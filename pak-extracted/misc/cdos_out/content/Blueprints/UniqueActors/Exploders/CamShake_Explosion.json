@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/Exploders/CamShake_Explosion.uasset","cdos":[{"name":"Default__CamShake_Explosion_C","class":"CamShake_Explosion_C","index":1,"outer":0,"size":324,"complete":true,"consumed":324,"properties":[["OscillationDuration",0.75],["RotOscillation",{"Pitch":{"Amplitude":1,"Frequency":25},"Yaw":{"Amplitude":1,"Frequency":25}}]]}]}

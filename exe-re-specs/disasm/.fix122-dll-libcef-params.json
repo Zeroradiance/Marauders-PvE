@@ -1,0 +1,33 @@
+{
+  "queries": [
+    "0x18007f4d0",
+    "0x1800814d0",
+    "0x1800a3a3a",
+    "0x1806b5350",
+    "0x180fad310",
+    "0x1818b58b0",
+    "0x1818b9530",
+    "0x18191eb2c",
+    "0x18191ee64",
+    "0x181925160",
+    "0x181925658",
+    "0x181ba4b88",
+    "0x181bbb9b8",
+    "0x183368b54",
+    "0x18340db5c",
+    "0x18340e29c",
+    "0x18340e99c",
+    "0x18340f0c0",
+    "0x18341008c",
+    "0x1834104a0",
+    "0x183410810",
+    "0x183410cc0",
+    "0x18342d3c8"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/libcef.dll/stage128-12.2-recovery.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/libcef.dll/decomp-recovery-12.2.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 7200,
+  "process_timeout_secs": 7200,
+  "payload_mb": 1024
+}

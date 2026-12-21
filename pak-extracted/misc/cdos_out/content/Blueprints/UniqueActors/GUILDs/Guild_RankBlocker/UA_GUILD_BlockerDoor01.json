@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/GUILDs/Guild_RankBlocker/UA_GUILD_BlockerDoor01.uasset","cdos":[{"name":"Default__UA_GUILD_BlockerDoor01_C","class":"UA_GUILD_BlockerDoor01_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["MeshToUse",-21],["WorldMesh",8],["RootComponent",4]]}]}

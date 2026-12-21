@@ -1,0 +1,77 @@
+{
+ "file": "pak-test/unpacked/RaidGame/Config/DefaultGameplayTags.ini",
+ "bytes": 523,
+ "sections": [
+  {
+   "name": "/Script/GameplayTags.GameplayTagsSettings",
+   "entries": [
+    {
+     "lineno": 3,
+     "op": "",
+     "key": "ImportTagsFromConfig",
+     "value": "True"
+    },
+    {
+     "lineno": 4,
+     "op": "",
+     "key": "WarnOnInvalidTags",
+     "value": "True"
+    },
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "FastReplication",
+     "value": "True"
+    },
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "InvalidTagCharacters",
+     "value": "\"\\\"\\',\""
+    },
+    {
+     "lineno": 7,
+     "op": "",
+     "key": "NumBitsForContainerSize",
+     "value": "6"
+    },
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "NetIndexFirstBitSegment",
+     "value": "16"
+    },
+    {
+     "lineno": 9,
+     "op": "+",
+     "key": "GameplayTagList",
+     "value": "(Tag=\"Ability.BlocksInteraction\",DevComment=\"\")"
+    },
+    {
+     "lineno": 10,
+     "op": "+",
+     "key": "GameplayTagList",
+     "value": "(Tag=\"Ability.BlocksLooking\",DevComment=\"\")"
+    },
+    {
+     "lineno": 11,
+     "op": "+",
+     "key": "GameplayTagList",
+     "value": "(Tag=\"Ability.BlocksMovement\",DevComment=\"\")"
+    },
+    {
+     "lineno": 12,
+     "op": "+",
+     "key": "GameplayTagList",
+     "value": "(Tag=\"Event.Pilot.ManTurret\",DevComment=\"\")"
+    },
+    {
+     "lineno": 13,
+     "op": "+",
+     "key": "GameplayTagList",
+     "value": "(Tag=\"Event.Pilot.PossesShip\",DevComment=\"\")"
+    }
+   ]
+  }
+ ]
+}

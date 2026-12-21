@@ -1,0 +1,1018 @@
+[
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/DroidSansFallback.ufont",
+  "family": "Droid Sans Fallback",
+  "subfamily": "Regular",
+  "version": "Version 2.55b",
+  "full": "Droid Sans Fallback",
+  "ok": true
+ },
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/DroidSansMono.ufont",
+  "family": "Droid Sans Mono",
+  "subfamily": "Regular",
+  "version": "Version 1.00 build 107",
+  "full": "Droid Sans Mono",
+  "ok": true
+ },
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/RobotoBold.ufont",
+  "family": "Roboto",
+  "subfamily": "Bold",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Bold",
+  "ok": true
+ },
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/RobotoBoldItalic.ufont",
+  "family": "Roboto",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/RobotoItalic.ufont",
+  "family": "Roboto",
+  "subfamily": "Italic",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Italic",
+  "ok": true
+ },
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/RobotoLight.ufont",
+  "family": "Roboto Light",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Light",
+  "ok": true
+ },
+ {
+  "path": "./Engine/Content/EngineFonts/Faces/RobotoRegular.ufont",
+  "family": "Roboto",
+  "subfamily": "Regular",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-Black.ufont",
+  "family": "Barlow Black",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-BlackItalic.ufont",
+  "family": "Barlow Black",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Black Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-BoldItalic.ufont",
+  "family": "Barlow",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-ExtraBold.ufont",
+  "family": "Barlow ExtraBold",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow ExtraBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-ExtraBoldItalic.ufont",
+  "family": "Barlow ExtraBold",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow ExtraBold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-ExtraLight.ufont",
+  "family": "Barlow ExtraLight",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow ExtraLight",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-ExtraLightItalic.ufont",
+  "family": "Barlow ExtraLight",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow ExtraLight Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-Italic.ufont",
+  "family": "Barlow",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-Light.ufont",
+  "family": "Barlow Light",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-LightItalic.ufont",
+  "family": "Barlow Light",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Light Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-Medium.ufont",
+  "family": "Barlow Medium",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-MediumItalic.ufont",
+  "family": "Barlow Medium",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Medium Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-Regular.ufont",
+  "family": "Barlow",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-SemiBold.ufont",
+  "family": "Barlow SemiBold",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow SemiBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-SemiBoldItalic.ufont",
+  "family": "Barlow SemiBold",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow SemiBold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-Thin.ufont",
+  "family": "Barlow Thin",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow/Barlow-ThinItalic.ufont",
+  "family": "Barlow Thin",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Thin Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Black.ufont",
+  "family": "Barlow Condensed Black",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-BlackItalic.ufont",
+  "family": "Barlow Condensed Black",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Black Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Bold.ufont",
+  "family": "Barlow Condensed",
+  "subfamily": "Bold",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-BoldItalic.ufont",
+  "family": "Barlow Condensed",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-ExtraBold.ufont",
+  "family": "Barlow Condensed ExtraBold",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed ExtraBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-ExtraBoldItalic.ufont",
+  "family": "Barlow Condensed ExtraBold",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed ExtraBold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-ExtraLight.ufont",
+  "family": "Barlow Condensed ExtraLight",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed ExtraLight",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-ExtraLightItalic.ufont",
+  "family": "Barlow Condensed ExtraLight",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed ExtraLight Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Italic.ufont",
+  "family": "Barlow Condensed",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Light.ufont",
+  "family": "Barlow Condensed Light",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-LightItalic.ufont",
+  "family": "Barlow Condensed Light",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Light Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Medium.ufont",
+  "family": "Barlow Condensed Medium",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-MediumItalic.ufont",
+  "family": "Barlow Condensed Medium",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Medium Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Regular.ufont",
+  "family": "Barlow Condensed",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-SemiBold.ufont",
+  "family": "Barlow Condensed SemiBold",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed SemiBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-SemiBoldItalic.ufont",
+  "family": "Barlow Condensed SemiBold",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed SemiBold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-Thin.ufont",
+  "family": "Barlow Condensed Thin",
+  "subfamily": "Regular",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_Condensed/BarlowCondensed-ThinItalic.ufont",
+  "family": "Barlow Condensed Thin",
+  "subfamily": "Italic",
+  "version": "Version 1.101",
+  "full": "Barlow Condensed Thin Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Black.ufont",
+  "family": "Barlow Semi Condensed Black",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-BlackItalic.ufont",
+  "family": "Barlow Semi Condensed Black",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Black Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Bold.ufont",
+  "family": "Barlow Semi Condensed",
+  "subfamily": "Bold",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-BoldItalic.ufont",
+  "family": "Barlow Semi Condensed",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-ExtraBold.ufont",
+  "family": "Barlow Semi Condensed ExtraBold",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed ExtraBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-ExtraBoldItalic.ufont",
+  "family": "Barlow Semi Condensed ExtraBold",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed ExtraBold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-ExtraLight.ufont",
+  "family": "Barlow Semi Condensed ExLight",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed ExtraLight",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-ExtraLightItalic.ufont",
+  "family": "Barlow Semi Condensed ExLight",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed ExtraLight Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Italic.ufont",
+  "family": "Barlow Semi Condensed",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Light.ufont",
+  "family": "Barlow Semi Condensed Light",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-LightItalic.ufont",
+  "family": "Barlow Semi Condensed Light",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Light Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Medium.ufont",
+  "family": "Barlow Semi Condensed Medium",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-MediumItalic.ufont",
+  "family": "Barlow Semi Condensed Medium",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Medium Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Regular.ufont",
+  "family": "Barlow Semi Condensed",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-SemiBold.ufont",
+  "family": "Barlow Semi Condensed SemiBold",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed SemiBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-SemiBoldItalic.ufont",
+  "family": "Barlow Semi Condensed SemiBold",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed SemiBold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-Thin.ufont",
+  "family": "Barlow Semi Condensed Thin",
+  "subfamily": "Regular",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/ProMainMenu/Fonts/Barlow_SemiCondensed/BarlowSemiCondensed-ThinItalic.ufont",
+  "family": "Barlow Semi Condensed Thin",
+  "subfamily": "Italic",
+  "version": "Version 1.408",
+  "full": "Barlow Semi Condensed Thin Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/DoidSansFallback/Maraud_DroidSansFallback.ufont",
+  "family": "Droid Sans Fallback",
+  "subfamily": "Regular",
+  "version": "Version 2.55b",
+  "full": "Droid Sans Fallback",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/DoidSansFallback/Maraud_DroidSansMono.ufont",
+  "family": "Droid Sans Mono",
+  "subfamily": "Regular",
+  "version": "Version 1.00 build 107",
+  "full": "Droid Sans Mono",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan/NotoSans-Bold.ufont",
+  "family": "Noto Sans",
+  "subfamily": "Bold",
+  "version": "Version 1.04",
+  "full": "Noto Sans Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan/NotoSans-BoldItalic.ufont",
+  "family": "Noto Sans",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.04",
+  "full": "Noto Sans Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan/NotoSans-Italic.ufont",
+  "family": "Noto Sans",
+  "subfamily": "Italic",
+  "version": "Version 1.04",
+  "full": "Noto Sans Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan/NotoSans-Regular.ufont",
+  "family": "Noto Sans",
+  "subfamily": "Regular",
+  "version": "Version 1.04",
+  "full": "Noto Sans",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Japanese/NotoSansJP-Black.ufont",
+  "family": "Noto Sans JP Black",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans JP Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Japanese/NotoSansJP-Bold.ufont",
+  "family": "Noto Sans JP",
+  "subfamily": "Bold",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans JP Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Japanese/NotoSansJP-Light.ufont",
+  "family": "Noto Sans JP Light",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans JP Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Japanese/NotoSansJP-Medium.ufont",
+  "family": "Noto Sans JP Medium",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans JP Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Japanese/NotoSansJP-Regular.ufont",
+  "family": "Noto Sans JP",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans JP",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Japanese/NotoSansJP-Thin.ufont",
+  "family": "Noto Sans JP Thin",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans JP Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-Black.ufont",
+  "family": "Noto Serif KR Black",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-Bold.ufont",
+  "family": "Noto Serif KR",
+  "subfamily": "Bold",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-ExtraLight.ufont",
+  "family": "Noto Serif KR ExtraLight",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR ExtraLight",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-Light.ufont",
+  "family": "Noto Serif KR Light",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-Medium.ufont",
+  "family": "Noto Serif KR Medium",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-Regular.ufont",
+  "family": "Noto Serif KR",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_Korean/NotoSerifKR-SemiBold.ufont",
+  "family": "Noto Serif KR SemiBold",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590",
+  "full": "Noto Serif KR SemiBold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_SimplifiedChinese/NotoSansSC-Black.ufont",
+  "family": "Noto Sans SC Black",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans SC Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_SimplifiedChinese/NotoSansSC-Bold.ufont",
+  "family": "Noto Sans SC",
+  "subfamily": "Bold",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans SC Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_SimplifiedChinese/NotoSansSC-Light.ufont",
+  "family": "Noto Sans SC Light",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans SC Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_SimplifiedChinese/NotoSansSC-Medium.ufont",
+  "family": "Noto Sans SC Medium",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans SC Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_SimplifiedChinese/NotoSansSC-Regular.ufont",
+  "family": "Noto Sans SC",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans SC",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_SimplifiedChinese/NotoSansSC-Thin.ufont",
+  "family": "Noto Sans SC Thin",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans SC Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_TraditionalChinese/NotoSansTC-Black.ufont",
+  "family": "Noto Sans TC Black",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans TC Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_TraditionalChinese/NotoSansTC-Bold.ufont",
+  "family": "Noto Sans TC",
+  "subfamily": "Bold",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans TC Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_TraditionalChinese/NotoSansTC-Light.ufont",
+  "family": "Noto Sans TC Light",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans TC Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_TraditionalChinese/NotoSansTC-Medium.ufont",
+  "family": "Noto Sans TC Medium",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans TC Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_TraditionalChinese/NotoSansTC-Regular.ufont",
+  "family": "Noto Sans TC",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans TC",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/NotoSan_TraditionalChinese/NotoSansTC-Thin.ufont",
+  "family": "Noto Sans TC Thin",
+  "subfamily": "Regular",
+  "version": "Version 2.002;hotconv 1.0.116;makeotfexe 2.5.65601",
+  "full": "Noto Sans TC Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/Sansation_Bold.ufont",
+  "family": "Sansation",
+  "subfamily": "Bold",
+  "version": "Version 1.31",
+  "full": "Sansation Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/Sansation_Bold_Italic.ufont",
+  "family": "Sansation",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.31",
+  "full": "Sansation Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/Sansation_Italic.ufont",
+  "family": "Sansation",
+  "subfamily": "Italic",
+  "version": "Version 1.31",
+  "full": "Sansation Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/Sansation_Light.ufont",
+  "family": "Sansation Light",
+  "subfamily": "Regular",
+  "version": "Version 1.31",
+  "full": "Sansation Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/Sansation_Light_Italic.ufont",
+  "family": "Sansation Light",
+  "subfamily": "Italic",
+  "version": "Version 1.31",
+  "full": "Sansation Light Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/Sansation_Regular.ufont",
+  "family": "Sansation",
+  "subfamily": "Regular",
+  "version": "Version 1.31",
+  "full": "Sansation Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/VCR_OSD_MONO.ufont",
+  "family": "VCR OSD Mono",
+  "subfamily": "Regular",
+  "version": "Version 1.00 April 12, 2014, initial release",
+  "full": "VCR OSD Mono",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/robotoBackupFont/Marauders_RobotoBold.ufont",
+  "family": "Roboto",
+  "subfamily": "Bold",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/robotoBackupFont/Marauders_RobotoBoldItalic.ufont",
+  "family": "Roboto",
+  "subfamily": "Bold Italic",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/robotoBackupFont/Marauders_RobotoItalic.ufont",
+  "family": "Roboto",
+  "subfamily": "Italic",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/robotoBackupFont/Marauders_RobotoLight.ufont",
+  "family": "Roboto Light",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/robotoBackupFont/Marauders_RobotoRegular.ufont",
+  "family": "Roboto",
+  "subfamily": "Regular",
+  "version": "Version 1.00000; 2011",
+  "full": "Roboto Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Content/UI/Font/robotoBackupFont/Marauders_RobotoTiny.ufont",
+  "family": "Roboto Light",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-Black.ufont",
+  "family": "Noto Sans CJK SC Black",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-Bold.ufont",
+  "family": "Noto Sans CJK SC Bold",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-DemiLight.ufont",
+  "family": "Noto Sans CJK SC DemiLight",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC DemiLight",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-Light.ufont",
+  "family": "Noto Sans CJK SC Light",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-Medium.ufont",
+  "family": "Noto Sans CJK SC Medium",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-Regular.ufont",
+  "family": "Noto Sans CJK SC Regular",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Noto/NotoSansCJKsc-Thin.ufont",
+  "family": "Noto Sans CJK SC Thin",
+  "subfamily": "Regular",
+  "version": "Version 1.001;PS 1.001;hotconv 1.0.78;makeotf.lib2.5.61930",
+  "full": "Noto Sans CJK SC Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Black.ufont",
+  "family": "Roboto Black",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Black",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-BlackItalic.ufont",
+  "family": "Roboto Black",
+  "subfamily": "Italic",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Black Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Bold.ufont",
+  "family": "Roboto",
+  "subfamily": "Bold",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-BoldItalic.ufont",
+  "family": "Roboto",
+  "subfamily": "Bold Italic",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Bold Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Italic.ufont",
+  "family": "Roboto",
+  "subfamily": "Italic",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Light.ufont",
+  "family": "Roboto Light",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Light",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-LightItalic.ufont",
+  "family": "Roboto Light",
+  "subfamily": "Italic",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Light Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Medium.ufont",
+  "family": "Roboto Medium",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-MediumItalic.ufont",
+  "family": "Roboto Medium",
+  "subfamily": "Italic",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Medium Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Regular.ufont",
+  "family": "Roboto",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-Thin.ufont",
+  "family": "Roboto Thin",
+  "subfamily": "Regular",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Thin",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/PgosOverlay/Content/Styles/Font/Roboto/Roboto-ThinItalic.ufont",
+  "family": "Roboto Thin",
+  "subfamily": "Italic",
+  "version": "Version 2.137; 2017",
+  "full": "Roboto Thin Italic",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/EXO-BOLD.ufont",
+  "family": "Exo",
+  "subfamily": "Bold",
+  "version": "Version 1.00 ",
+  "full": "Exo Bold",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/EXO-MEDIUM.ufont",
+  "family": "Exo",
+  "subfamily": "Medium",
+  "version": "Version 1.00 ",
+  "full": "Exo Medium",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/EXO-REGULAR.ufont",
+  "family": "Exo",
+  "subfamily": "Regular",
+  "version": "Version 1 ",
+  "full": "Exo Regular",
+  "ok": true
+ },
+ {
+  "path": "./RaidGame/Plugins/SIGISPlugin/Content/ExampleBlueprints/EXO-THIN.ufont",
+  "family": "Exo",
+  "subfamily": "Thin",
+  "version": "Version 1.00 ",
+  "full": "Exo Thin",
+  "ok": true
+ }
+]

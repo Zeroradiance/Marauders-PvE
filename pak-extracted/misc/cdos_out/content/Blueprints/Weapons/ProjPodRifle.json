@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Weapons/ProjPodRifle.uasset","cdos":[{"name":"Default__ProjPodRifle_C","class":"ProjPodRifle_C","index":5,"outer":0,"size":280,"complete":true,"consumed":280,"properties":[["UberGraphFrame",null],["HitDamage",10],["MovementComp",10],["ParticleComp",9],["ExplosionTemplate",-4],["CollisionComp",16],["RemoteRole",140],["RootComponent",16]]}]}

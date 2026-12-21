@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/SIGIS_WeaponAttachmentWindow.uasset","cdos":[{"name":"Default__SIGIS_WeaponAttachmentWindow_C","class":"SIGIS_WeaponAttachmentWindow_C","index":4,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

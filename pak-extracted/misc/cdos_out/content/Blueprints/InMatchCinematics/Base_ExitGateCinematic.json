@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/InMatchCinematics/Base_ExitGateCinematic.uasset","cdos":[{"name":"Default__Base_ExitGateCinematic_C","class":"Base_ExitGateCinematic_C","index":6,"outer":0,"size":177,"complete":true,"consumed":177,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}],["NetUpdateFrequency",10]]}]}

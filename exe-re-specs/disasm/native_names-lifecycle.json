@@ -1,0 +1,19 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "ARaidGameMode", "va": "0x1445ec360", "rva": "0x45ec360", "file_offset": 73314144, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "RaidGameMode", "va": "0x1445ec362", "rva": "0x45ec362", "file_offset": 73314146, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "ARaidGameState", "va": "0x1445f3390", "rva": "0x45f3390", "file_offset": 73342864, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "ARaidGameSession", "va": "0x1445f2eb8", "rva": "0x45f2eb8", "file_offset": 73341624, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "StartMatch", "va": "0x1440b8744", "rva": "0x40b8744", "file_offset": 67859268, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "StartMatch", "va": "0x1440c7e26", "rva": "0x40c7e26", "file_offset": 67922470, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "StartMatch", "va": "0x1440dd000", "rva": "0x40dd000", "file_offset": 68008960, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartMatch", "va": "0x1440deada", "rva": "0x40deada", "file_offset": 68015834, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "StartMatch", "va": "0x14411eb90", "rva": "0x411eb90", "file_offset": 68278160, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartMatch", "va": "0x14411ebd0", "rva": "0x411ebd0", "file_offset": 68278224, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartMatch", "va": "0x14413a270", "rva": "0x413a270", "file_offset": 68390512, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartMatch", "va": "0x14414a2b8", "rva": "0x414a2b8", "file_offset": 68456120, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "InitGame", "va": "0x144042610", "rva": "0x4042610", "file_offset": 67375632, "section": ".xtext", "encoding": "ascii", "exact": true }
+  ]
+}

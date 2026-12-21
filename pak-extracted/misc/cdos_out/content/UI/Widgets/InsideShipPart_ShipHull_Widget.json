@@ -1,0 +1,1 @@
+{"package":"None","source":"UI/Widgets/InsideShipPart_ShipHull_Widget.uasset","cdos":[{"name":"Default__InsideShipPart_ShipHull_Widget_C","class":"InsideShipPart_ShipHull_Widget_C","index":3,"outer":0,"size":60,"complete":true,"consumed":60,"properties":[["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

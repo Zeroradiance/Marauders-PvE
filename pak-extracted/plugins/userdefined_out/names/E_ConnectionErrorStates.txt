@@ -1,0 +1,48 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1334 (file=1334)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 30
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1214
+  import_count        = 3
+  import_offset       = 1130
+  tail_offset         = 73
+== names (30) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /SIGISPlugin/Widgets/MainMenu/E_ConnectionErrorStates
+  [  3] Class
+  [  4] Default__UserDefinedEnum
+  [  5] DisplayNameMap
+  [  6] E_ConnectionErrorStates
+  [  7] E_ConnectionErrorStates::E_MAX
+  [  8] E_ConnectionErrorStates::NewEnumerator0
+  [  9] E_ConnectionErrorStates::NewEnumerator1
+  [ 10] E_ConnectionErrorStates::NewEnumerator2
+  [ 11] E_ConnectionErrorStates::NewEnumerator3
+  [ 12] E_ConnectionErrorStates::NewEnumerator4
+  [ 13] E_ConnectionErrorStates::NewEnumerator5
+  [ 14] E_ConnectionErrorStates::NewEnumerator6
+  [ 15] E_ConnectionErrorStates::NewEnumerator7
+  [ 16] MapProperty
+  [ 17] NameProperty
+  [ 18] NewEnumerator0
+  [ 19] NewEnumerator1
+  [ 20] NewEnumerator2
+  [ 21] NewEnumerator3
+  [ 22] NewEnumerator4
+  [ 23] NewEnumerator5
+  [ 24] NewEnumerator6
+  [ 25] NewEnumerator7
+  [ 26] None
+  [ 27] Package
+  [ 28] TextProperty
+  [ 29] UserDefinedEnum

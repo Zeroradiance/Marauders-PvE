@@ -1,0 +1,104 @@
+{
+ "crew_party": [
+  "AwsN_AttemptedToJoinCrew",
+  "AwsN_CreateCrew",
+  "AwsN_CreateCrewRpc",
+  "AwsN_CreateCrewRpcReceaved",
+  "AwsN_CreateParty",
+  "AwsN_CrewSearchbyName",
+  "AwsN_CrewSearchbySteamID",
+  "AwsN_CrewSearchbyUser",
+  "AwsN_CrewSearchFriend",
+  "AwsN_CrewSearchFriendHasCrew",
+  "AwsN_CrewSearchMyGroups",
+  "AwsN_DestroyCrew",
+  "AwsN_GetCrewMeta",
+  "AwsN_GetCrewMetaReturn",
+  "AwsN_JoinCrew",
+  "AwsN_JoingCrewChat",
+  "AwsN_KickCrewMember",
+  "AwsN_LeaveCrew",
+  "AwsN_LeaveCrewChat",
+  "AwsN_LeaveParty",
+  "AwsN_PollCrewInfo",
+  "AwsN_SendCrewChat",
+  "AwsN_SetCrewMyLook",
+  "AwsN_StartPollCrewInfo",
+  "AwsN_StopPollCrewInfo",
+  "AwsN_UpdateCrew",
+  "AwsN_UpdateCrewMeta",
+  "AwsN_UpdateCrewMetaArray",
+  "AwsN_UpdateCrewMetaArrayTravelToMatch"
+ ],
+ "matchmaking": [
+  "AwsN_CancelMM",
+  "AwsN_NakStartMM",
+  "AwsN_NakStartSoloMM",
+  "AwsN_RaiderMatchmade",
+  "AwsN_SetActiveMMRegion"
+ ],
+ "friends_groups": [
+  "AwsN_AddFriendToGroup",
+  "AwsN_GetAllFriendsGroups",
+  "AwsN_GetGroupInfo",
+  "AwsN_ListFriends"
+ ],
+ "notifications_mailbox": [
+  "AwsN_GetMailBoxItems",
+  "AwsN_GetNotifications",
+  "AwsN_MailboxReturned",
+  "AwsN_removeMailboxitem"
+ ],
+ "leaderboards": [
+  "AwsN_ListLeaderBoard",
+  "AwsN_ListLeaderBoardAroundUser",
+  "AwsN_WriteLeaderBoard"
+ ],
+ "tournaments": [
+  "AwsN_GetTournamentAdminItems",
+  "AwsN_JoinTournament",
+  "AwsN_listTournamentRecords",
+  "AwsN_listTournamentRecordsAroundOwner",
+  "AwsN_ListTournaments",
+  "AwsN_WriteTournament"
+ ],
+ "player_meta": [
+  "AwsN_GetMetaStats",
+  "AwsN_GetplayerCampaign",
+  "AwsN_GetplayerGifts",
+  "AwsN_GetplayerGiftsMega",
+  "AwsN_GetplayerNotice",
+  "AwsN_IncrementMetaStat",
+  "AwsN_IncrementMetaStatArray",
+  "AwsN_IsTwichCampaignActive",
+  "AwsN_SetMetaStat",
+  "AwsN_SetMetaStatString"
+ ],
+ "shop_entitlements": [
+  "AwsN_CheckClaimEntitlements",
+  "AwsN_GetServerTimeShop",
+  "AwsN_TestCheckEntitlements"
+ ],
+ "twitch": [
+  "AwsN_CheckTwitchToken",
+  "AwsN_DisconnectTwitchFromGame",
+  "AwsN_GetTwitchPairedDisplayName",
+  "AwsN_HasTwitchPaired"
+ ],
+ "account_version_status": [
+  "AwsN_BeenKicked",
+  "AwsN_DeleteNofifications",
+  "AwsN_GetAccount",
+  "AwsN_GetVersion",
+  "AwsN_SetStatus"
+ ],
+ "rpc_json_plumbing": [
+  "AwsN_GetJsonPropFromString",
+  "AwsN_NakRPC",
+  "AwsN_SetJsonPropArrayMakeString",
+  "AwsN_SetJsonPropMakeString"
+ ],
+ "reporting": [
+  "AwsN_ReportCheater"
+ ]
+}

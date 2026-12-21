@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Widgets/Buttons/Content/WB_Frame03.uasset","cdos":[{"name":"Default__WB_Frame03_C","class":"WB_Frame03_C","index":2,"outer":0,"size":101,"complete":true,"consumed":101,"properties":[["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false],["Visibility","ESlateVisibility::HitTestInvisible"]]}]}

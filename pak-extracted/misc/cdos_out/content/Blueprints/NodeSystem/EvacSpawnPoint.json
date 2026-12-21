@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/EvacSpawnPoint.uasset","cdos":[{"name":"Default__EvacSpawnPoint_C","class":"EvacSpawnPoint_C","index":1,"outer":0,"size":91,"complete":true,"consumed":91,"properties":[["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

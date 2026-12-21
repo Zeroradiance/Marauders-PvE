@@ -1,0 +1,119 @@
+{
+ "format": "count_prefixed",
+ "source_file": "pak-test/unpacked/Engine/Plugins/Online/OnlineSubsystem/Content/Localization/OnlineSubsystem/it/OnlineSubsystem.locres",
+ "file_size": 280,
+ "header": {
+  "hex": "0e147475674a03fc4a15909dc3377f1b01c300000000000000020000000c0000004f6e6c696e654572726f7200000000000f",
+  "u32": [
+   "0x7574140e",
+   "0xfc034a67",
+   "0x9d90154a",
+   "0x1b7f37c3",
+   "0xc301",
+   "0x0",
+   "0x200",
+   "0xc00",
+   "0x6c6e4f00",
+   "0x45656e69",
+   "0x726f7272",
+   "0x0"
+  ]
+ },
+ "key_table": {
+  "start": 29,
+  "end": 195,
+  "record_count": 6,
+  "translatable": 6,
+  "namespace_headers": 2,
+  "guid_keys": 0,
+  "bare_keys": 6
+ },
+ "value_table": {
+  "start": 199,
+  "end": 280,
+  "value_count": 6,
+  "encoding_counts": {
+   "ansi": 6,
+   "utf16": 0
+  },
+  "flag_counts": {}
+ },
+ "validation": {
+  "eof_reached": true,
+  "all_translatable_vidx_in_range": true,
+  "translatable_covers_all_values": true,
+  "distinct_value_idx": 6
+ },
+ "entries": [
+  {
+   "key": "Away",
+   "section": "OnlinePresence",
+   "value_idx": 0,
+   "value": "Assente",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "Chat",
+   "section": "OnlinePresence",
+   "value_idx": 1,
+   "value": "Chat",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "DoNotDisturb",
+   "section": "OnlinePresence",
+   "value_idx": 2,
+   "value": "Do Not Disturb",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "ExtendedAway",
+   "section": "OnlinePresence",
+   "value_idx": 3,
+   "value": "Extended Away",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "Offline",
+   "section": "OnlinePresence",
+   "value_idx": 4,
+   "value": "Offline",
+   "enc": "ansi",
+   "flag": null
+  },
+  {
+   "key": "Online",
+   "section": "OnlinePresence",
+   "value_idx": 5,
+   "value": "Online",
+   "enc": "ansi",
+   "flag": null
+  }
+ ],
+ "sections": [
+  {
+   "name": "OnlineError",
+   "count": 0,
+   "keys": []
+  },
+  {
+   "name": "OnlinePresence",
+   "count": 6,
+   "keys": [
+    "Away",
+    "Chat",
+    "DoNotDisturb",
+    "ExtendedAway",
+    "Offline",
+    "Online"
+   ]
+  }
+ ],
+ "namespace_headers": [],
+ "domain": "OnlineSubsystem",
+ "culture": "it"
+}

@@ -1,0 +1,899 @@
+{
+ "file": "pak-test/unpacked/Engine/Config/BaseGame.ini",
+ "bytes": 6440,
+ "sections": [
+  {
+   "name": "Internationalization",
+   "entries": [
+    {
+     "lineno": 3,
+     "op": "+",
+     "key": "LocalizationPaths",
+     "value": "%GAMEDIR%Content/Localization/Game"
+    }
+   ]
+  },
+  {
+   "name": "DefaultPlayer",
+   "entries": [
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "Name",
+     "value": "Player"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.GameNetworkManager",
+   "entries": [
+    {
+     "lineno": 9,
+     "op": "",
+     "key": "TotalNetBandwidth",
+     "value": "32000"
+    },
+    {
+     "lineno": 10,
+     "op": "",
+     "key": "MaxDynamicBandwidth",
+     "value": "7000"
+    },
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "MinDynamicBandwidth",
+     "value": "4000"
+    },
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "MoveRepSize",
+     "value": "42.0f"
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "MAXPOSITIONERRORSQUARED",
+     "value": "3.0f"
+    },
+    {
+     "lineno": 14,
+     "op": "",
+     "key": "MAXNEARZEROVELOCITYSQUARED",
+     "value": "9.0f"
+    },
+    {
+     "lineno": 15,
+     "op": "",
+     "key": "CLIENTADJUSTUPDATECOST",
+     "value": "180.0f"
+    },
+    {
+     "lineno": 16,
+     "op": "",
+     "key": "MAXCLIENTUPDATEINTERVAL",
+     "value": "0.25f"
+    },
+    {
+     "lineno": 17,
+     "op": "",
+     "key": "MaxClientForcedUpdateDuration",
+     "value": "1.0f"
+    },
+    {
+     "lineno": 18,
+     "op": "",
+     "key": "ServerForcedUpdateHitchThreshold",
+     "value": "0.150f"
+    },
+    {
+     "lineno": 19,
+     "op": "",
+     "key": "ServerForcedUpdateHitchCooldown",
+     "value": "0.100f"
+    },
+    {
+     "lineno": 20,
+     "op": "",
+     "key": "MaxMoveDeltaTime",
+     "value": "0.125f"
+    },
+    {
+     "lineno": 21,
+     "op": "",
+     "key": "MaxClientSmoothingDeltaTime",
+     "value": "0.50f"
+    },
+    {
+     "lineno": 22,
+     "op": "",
+     "key": "ClientNetSendMoveDeltaTime",
+     "value": "0.0166"
+    },
+    {
+     "lineno": 23,
+     "op": "",
+     "key": "ClientNetSendMoveDeltaTimeThrottled",
+     "value": "0.0222"
+    },
+    {
+     "lineno": 24,
+     "op": "",
+     "key": "ClientNetSendMoveDeltaTimeStationary",
+     "value": "0.0166"
+    },
+    {
+     "lineno": 25,
+     "op": "",
+     "key": "ClientNetSendMoveThrottleAtNetSpeed",
+     "value": "10000"
+    },
+    {
+     "lineno": 26,
+     "op": "",
+     "key": "ClientNetSendMoveThrottleOverPlayerCount",
+     "value": "10"
+    },
+    {
+     "lineno": 27,
+     "op": "",
+     "key": "ClientAuthorativePosition",
+     "value": "false"
+    },
+    {
+     "lineno": 28,
+     "op": "",
+     "key": "ClientErrorUpdateRateLimit",
+     "value": "0.0f"
+    },
+    {
+     "lineno": 29,
+     "op": "",
+     "key": "bMovementTimeDiscrepancyDetection",
+     "value": "false"
+    },
+    {
+     "lineno": 30,
+     "op": "",
+     "key": "bMovementTimeDiscrepancyResolution",
+     "value": "false"
+    },
+    {
+     "lineno": 31,
+     "op": "",
+     "key": "MovementTimeDiscrepancyMaxTimeMargin",
+     "value": "0.25f"
+    },
+    {
+     "lineno": 32,
+     "op": "",
+     "key": "MovementTimeDiscrepancyMinTimeMargin",
+     "value": "-0.25f"
+    },
+    {
+     "lineno": 33,
+     "op": "",
+     "key": "MovementTimeDiscrepancyResolutionRate",
+     "value": "1.0f"
+    },
+    {
+     "lineno": 34,
+     "op": "",
+     "key": "MovementTimeDiscrepancyDriftAllowance",
+     "value": "0.0f"
+    },
+    {
+     "lineno": 35,
+     "op": "",
+     "key": "bMovementTimeDiscrepancyForceCorrectionsDuringResolution",
+     "value": "false"
+    },
+    {
+     "lineno": 36,
+     "op": "",
+     "key": "bUseDistanceBasedRelevancy",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Party.Party",
+   "entries": [
+    {
+     "lineno": 39,
+     "op": "",
+     "key": "DefaultMaxPartySize",
+     "value": "5"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Party.SocialSettings",
+   "entries": [
+    {
+     "lineno": 42,
+     "op": "!",
+     "key": "SocialPlatformDescriptions",
+     "value": "ClearArray"
+    },
+    {
+     "lineno": 43,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"MOBILE\", SocialPlatformName=\"AND\")"
+    },
+    {
+     "lineno": 44,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"MOBILE\", SocialPlatformName=\"IOS\")"
+    },
+    {
+     "lineno": 45,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"DESKTOP\", SocialPlatformName=\"LNX\")"
+    },
+    {
+     "lineno": 46,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"DESKTOP\", SocialPlatformName=\"MAC\")"
+    },
+    {
+     "lineno": 47,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"DESKTOP\", SocialPlatformName=\"WIN\")"
+    },
+    {
+     "lineno": 48,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"CONSOLE\", SocialPlatformName=\"PSN\")"
+    },
+    {
+     "lineno": 49,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"CONSOLE\", SocialPlatformName=\"SWT\")"
+    },
+    {
+     "lineno": 50,
+     "op": "+",
+     "key": "SocialPlatformDescriptions",
+     "value": "(SocialPlatformTypeName=\"CONSOLE\", SocialPlatformName=\"XBL\")"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Lobby.LobbyBeaconState",
+   "entries": [
+    {
+     "lineno": 53,
+     "op": "",
+     "key": "WaitForPlayersTimeRemaining",
+     "value": "20.0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.GameSession",
+   "entries": [
+    {
+     "lineno": 56,
+     "op": "",
+     "key": "MaxPlayers",
+     "value": "16"
+    },
+    {
+     "lineno": 57,
+     "op": "",
+     "key": "MaxSpectators",
+     "value": "2"
+    },
+    {
+     "lineno": 58,
+     "op": "",
+     "key": "MaxSplitscreensPerConnection",
+     "value": "4"
+    },
+    {
+     "lineno": 59,
+     "op": "",
+     "key": "bRequiresPushToTalk",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/EngineSettings.GeneralProjectSettings",
+   "entries": [
+    {
+     "lineno": 62,
+     "op": "",
+     "key": "CompanyName",
+     "value": ""
+    },
+    {
+     "lineno": 63,
+     "op": "",
+     "key": "CompanyDistinguishedName",
+     "value": ""
+    },
+    {
+     "lineno": 64,
+     "op": "",
+     "key": "CopyrightNotice",
+     "value": "Fill out your copyright notice in the Description page of Project Settings."
+    },
+    {
+     "lineno": 65,
+     "op": "",
+     "key": "Description",
+     "value": ""
+    },
+    {
+     "lineno": 66,
+     "op": "",
+     "key": "LicensingTerms",
+     "value": ""
+    },
+    {
+     "lineno": 67,
+     "op": "",
+     "key": "PrivacyPolicy",
+     "value": ""
+    },
+    {
+     "lineno": 68,
+     "op": "",
+     "key": "ProjectName",
+     "value": ""
+    },
+    {
+     "lineno": 69,
+     "op": "",
+     "key": "ProjectVersion",
+     "value": "1.0.0.0"
+    },
+    {
+     "lineno": 70,
+     "op": "",
+     "key": "Homepage",
+     "value": ""
+    },
+    {
+     "lineno": 71,
+     "op": "",
+     "key": "SupportContact",
+     "value": ""
+    },
+    {
+     "lineno": 72,
+     "op": "",
+     "key": "MinWindowWidth",
+     "value": "16"
+    },
+    {
+     "lineno": 73,
+     "op": "",
+     "key": "MinWindowHeight",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "/Script/UnrealEd.ProjectPackagingSettings",
+   "entries": [
+    {
+     "lineno": 76,
+     "op": "",
+     "key": "BuildConfiguration",
+     "value": "PPBC_Development"
+    },
+    {
+     "lineno": 77,
+     "op": "",
+     "key": "FullRebuild",
+     "value": "False"
+    },
+    {
+     "lineno": 78,
+     "op": "",
+     "key": "UsePakFile",
+     "value": "True"
+    },
+    {
+     "lineno": 79,
+     "op": "",
+     "key": "bGenerateChunks",
+     "value": "False"
+    },
+    {
+     "lineno": 80,
+     "op": "",
+     "key": "bChunkHardReferencesOnly",
+     "value": "False"
+    },
+    {
+     "lineno": 81,
+     "op": "",
+     "key": "IncludePrerequisites",
+     "value": "True"
+    },
+    {
+     "lineno": 82,
+     "op": "",
+     "key": "IncludeCrashReporter",
+     "value": "False"
+    },
+    {
+     "lineno": 83,
+     "op": "",
+     "key": "InternationalizationPreset",
+     "value": "English"
+    },
+    {
+     "lineno": 84,
+     "op": "+",
+     "key": "CulturesToStage",
+     "value": "en"
+    },
+    {
+     "lineno": 85,
+     "op": "",
+     "key": "DefaultCulture",
+     "value": "en"
+    },
+    {
+     "lineno": 86,
+     "op": "",
+     "key": "bSkipEditorContent",
+     "value": "false"
+    },
+    {
+     "lineno": 87,
+     "op": "",
+     "key": "bSharedMaterialNativeLibraries",
+     "value": "True"
+    },
+    {
+     "lineno": 88,
+     "op": "",
+     "key": "bShareMaterialShaderCode",
+     "value": "True"
+    },
+    {
+     "lineno": 89,
+     "op": "",
+     "key": "bSkipMovies",
+     "value": "False"
+    },
+    {
+     "lineno": 90,
+     "op": "",
+     "key": "bPakUsesSecondaryOrder",
+     "value": "True"
+    },
+    {
+     "lineno": 92,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Internationalization\\...\\*.icu"
+    },
+    {
+     "lineno": 93,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Internationalization\\...\\*.brk"
+    },
+    {
+     "lineno": 94,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Internationalization\\...\\*.res"
+    },
+    {
+     "lineno": 95,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Internationalization\\...\\*.nrm"
+    },
+    {
+     "lineno": 96,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Internationalization\\...\\*.cfu"
+    },
+    {
+     "lineno": 97,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Localization\\...\\*.*"
+    },
+    {
+     "lineno": 98,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Localization\\*.*"
+    },
+    {
+     "lineno": 99,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Certificates\\...\\*.*"
+    },
+    {
+     "lineno": 100,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Certificates\\*.*"
+    },
+    {
+     "lineno": 101,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "-...\\Content\\Localization\\Game\\...\\*.*"
+    },
+    {
+     "lineno": 102,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "-...\\Content\\Localization\\Game\\*.*"
+    },
+    {
+     "lineno": 103,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Config\\...\\*.ini"
+    },
+    {
+     "lineno": 104,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Config\\*.ini"
+    },
+    {
+     "lineno": 105,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Engine\\GlobalShaderCache*.bin"
+    },
+    {
+     "lineno": 106,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\ShaderArchive-Global*.ushaderbytecode"
+    },
+    {
+     "lineno": 107,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Slate\\*.*"
+    },
+    {
+     "lineno": 108,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\Content\\Slate\\...\\*.*"
+    },
+    {
+     "lineno": 109,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\*.upluginmanifest"
+    },
+    {
+     "lineno": 110,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\*.uproject"
+    },
+    {
+     "lineno": 111,
+     "op": "+",
+     "key": "EarlyDownloaderPakFileFiles",
+     "value": "...\\global_sf*.metalmap"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.HUD",
+   "entries": [
+    {
+     "lineno": 115,
+     "op": "",
+     "key": "DebugDisplay",
+     "value": "AI"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.PlayerController",
+   "entries": [
+    {
+     "lineno": 118,
+     "op": "",
+     "key": "InputYawScale",
+     "value": "2.5"
+    },
+    {
+     "lineno": 119,
+     "op": "",
+     "key": "InputPitchScale",
+     "value": "-2.5"
+    },
+    {
+     "lineno": 120,
+     "op": "",
+     "key": "InputRollScale",
+     "value": "1.0"
+    },
+    {
+     "lineno": 121,
+     "op": "",
+     "key": "ForceFeedbackScale",
+     "value": "1.0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.DebugCameraController",
+   "entries": [
+    {
+     "lineno": 124,
+     "op": "",
+     "key": "bShowSelectedInfo",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.WorldSettings",
+   "entries": [
+    {
+     "lineno": 127,
+     "op": "",
+     "key": "ChanceOfPhysicsChunkOverride",
+     "value": "1.0"
+    },
+    {
+     "lineno": 128,
+     "op": "",
+     "key": "bEnableChanceOfPhysicsChunkOverride",
+     "value": "false"
+    },
+    {
+     "lineno": 129,
+     "op": "",
+     "key": "DefaultAmbientZoneSettings",
+     "value": "(bIsWorldSettings=true)"
+    },
+    {
+     "lineno": 130,
+     "op": "",
+     "key": "MinUndilatedFrameTime",
+     "value": "0.0005\t\t; 2000 fps"
+    },
+    {
+     "lineno": 131,
+     "op": "",
+     "key": "MaxUndilatedFrameTime",
+     "value": "0.4\t\t\t; 2.5 fps"
+    },
+    {
+     "lineno": 132,
+     "op": "",
+     "key": "MinGlobalTimeDilation",
+     "value": "0.0001"
+    },
+    {
+     "lineno": 133,
+     "op": "",
+     "key": "MaxGlobalTimeDilation",
+     "value": "20.0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AIPerceptionComponent",
+   "entries": [
+    {
+     "lineno": 136,
+     "op": "",
+     "key": "HearingRange",
+     "value": "768"
+    },
+    {
+     "lineno": 137,
+     "op": "",
+     "key": "SightRadius",
+     "value": "3000"
+    },
+    {
+     "lineno": 138,
+     "op": "",
+     "key": "LoseSightRadius",
+     "value": "3500"
+    },
+    {
+     "lineno": 139,
+     "op": "",
+     "key": "LoSHearingRange",
+     "value": "1500"
+    },
+    {
+     "lineno": 140,
+     "op": "",
+     "key": "PeripheralVisionAngle",
+     "value": "90"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISense_Hearing",
+   "entries": [
+    {
+     "lineno": 143,
+     "op": "",
+     "key": "SpeedOfSoundSq",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISenseConfig_Hearing",
+   "entries": [
+    {
+     "lineno": 146,
+     "op": "",
+     "key": "Implementation",
+     "value": "Class'/Script/AIModule.AISense_Hearing'"
+    },
+    {
+     "lineno": 147,
+     "op": "",
+     "key": "HearingRange",
+     "value": "768"
+    },
+    {
+     "lineno": 148,
+     "op": "",
+     "key": "LoSHearingRange",
+     "value": "1500"
+    },
+    {
+     "lineno": 149,
+     "op": "",
+     "key": "DetectionByAffiliation",
+     "value": "(bDetectEnemies=true)"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISenseConfig_Sight",
+   "entries": [
+    {
+     "lineno": 152,
+     "op": "",
+     "key": "Implementation",
+     "value": "Class'/Script/AIModule.AISense_Sight'"
+    },
+    {
+     "lineno": 153,
+     "op": "",
+     "key": "SightRadius",
+     "value": "3000"
+    },
+    {
+     "lineno": 154,
+     "op": "",
+     "key": "LoseSightRadius",
+     "value": "3500"
+    },
+    {
+     "lineno": 155,
+     "op": "",
+     "key": "PeripheralVisionAngleDegrees",
+     "value": "90"
+    },
+    {
+     "lineno": 156,
+     "op": "",
+     "key": "DetectionByAffiliation",
+     "value": "(bDetectEnemies=true)"
+    },
+    {
+     "lineno": 157,
+     "op": "",
+     "key": "AutoSuccessRangeFromLastSeenLocation",
+     "value": "-1.f"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.AISenseConfig_Damage",
+   "entries": [
+    {
+     "lineno": 160,
+     "op": "",
+     "key": "Implementation",
+     "value": "Class'/Script/AIModule.AISense_Damage'"
+    }
+   ]
+  },
+  {
+   "name": "/Script/AIModule.EnvQueryManager",
+   "entries": [
+    {
+     "lineno": 163,
+     "op": "",
+     "key": "MaxAllowedTestingTime",
+     "value": "0.01"
+    },
+    {
+     "lineno": 164,
+     "op": "",
+     "key": "bTestQueriesUsingBreadth",
+     "value": "true"
+    },
+    {
+     "lineno": 165,
+     "op": "",
+     "key": "QueryCountWarningThreshold",
+     "value": "0"
+    },
+    {
+     "lineno": 166,
+     "op": "",
+     "key": "QueryCountWarningInterval",
+     "value": "30.0"
+    }
+   ]
+  },
+  {
+   "name": "/Script/LiveLink.LiveLinkSettings",
+   "entries": [
+    {
+     "lineno": 169,
+     "op": "",
+     "key": "FrameInterpolationProcessor",
+     "value": "Class'/Script/LiveLink.LiveLinkBasicFrameInterpolationProcessor'"
+    },
+    {
+     "lineno": 170,
+     "op": "+",
+     "key": "DefaultRoleSettings",
+     "value": "(Role=Class'/Script/LiveLink.LiveLinkAnimationRole', FrameInterpolationProcessor=Class'/Script/LiveLink.LiveLinkAnimationFrameInterpolationProcessor')"
+    }
+   ]
+  },
+  {
+   "name": "/Script/Engine.AssetManagerSettings",
+   "entries": [
+    {
+     "lineno": 173,
+     "op": "+",
+     "key": "PrimaryAssetTypesToScan",
+     "value": "(PrimaryAssetType=\"Map\",AssetBaseClass=/Script/Engine.World,bHasBlueprintClasses=False,bIsEditorOnly=True,Directories=((Path=\"/Game/Maps\")))"
+    },
+    {
+     "lineno": 174,
+     "op": "+",
+     "key": "PrimaryAssetTypesToScan",
+     "value": "(PrimaryAssetType=\"PrimaryAssetLabel\",AssetBaseClass=/Script/Engine.PrimaryAssetLabel,bHasBlueprintClasses=False,bIsEditorOnly=True,Directories=((Path=\"/Game\")))"
+    }
+   ]
+  },
+  {
+   "name": "ShaderPipelineCache.CacheFile",
+   "entries": []
+  },
+  {
+   "name": "Staging",
+   "entries": []
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+file:            level_payloads/Capital_Frigate_01_Interior.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Ships/Capital_Frigate_01_Interior.umap
+uexp_len:        9475293
+payload_len:     9475289  size_sum=9475289
+exports:         9922
+complete:        1  partial: 9921
+property bytes:  consumed=6231358 / size=9475289 (65.8%)
+transforms:      RelativeLocation=4869, RelativeRotation=4849, RelativeScale3D=3696
+
+top 25 classes:
+     4581  StaticMeshComponent
+     4556  StaticMeshActor
+      120  PointLightComponent
+      117  PointLight
+       93  DecalActor
+       93  DecalComponent
+       53  SplineMeshComponent
+       50  ParticleSystemComponent
+       43  SceneComponent
+       30  SpotLightComponent
+       28  Emitter
+       27  BodySetup
+       25  BillboardComponent
+       22  SpotLight
+       10  ShipInside_DamageSteam_C
+        9  SplineComponent
+        7  ShipInside_DamageExplosion_C
+        6  spline_pipebig_plastic_black_C
+        5  AudioComponent
+        4  MA_Small_Fan01_Child_C
+        4  Model
+        4  ShipInsideCritical_SpinLight_C
+        4  SIGIS_ExamplePickUP_C
+        4  TimelineComponent
+        3  BoxComponent
+
+server-relevant keyword hits (class+name):
+       36  Container
+       34  Door
+        4  Pickup
+        3  Volume
+        3  Nav
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     9190  Mesh
+     9137  StaticMesh
+      419  Light
+      186  Decal
+       25  Billboard
+        2  PostProcess
+
+transform examples (RelativeLocation decode):
+  BrushComponent0  [BrushComponent]  loc={'X': -8201.3935546875, 'Y': -128.6423797607422, 'Z': -1219.42529296875}
+  BrushComponent0  [BrushComponent]  loc={'X': -4522.02392578125, 'Y': -46.774169921875, 'Z': -581.1728515625}
+  BrushComponent0  [BrushComponent]  loc={'X': -3499.89111328125, 'Y': -112.22834014892578, 'Z': -279.1463317871094}
+  NewDecalComponent  [DecalComponent]  loc={'X': -550.956787109375, 'Y': 1577.72412109375, 'Z': -845.04541015625}
+  NewDecalComponent  [DecalComponent]  loc={'X': -550.954345703125, 'Y': -1828.25, 'Z': -837.04541015625}

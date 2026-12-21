@@ -1,0 +1,1 @@
+{"package":"None","source":"Raid_Source/Fluorescence/blueprints/splines/SM_cable_dual.uasset","cdos":[{"name":"Default__SM_cable_dual_C","class":"SM_cable_dual_C","index":2,"outer":0,"size":146,"complete":true,"consumed":146,"properties":[["PrimaryActorTick",{"bStartWithTickEnabled":false,"bAllowTickOnDedicatedServer":false}],["NetUpdateFrequency",1]]}]}

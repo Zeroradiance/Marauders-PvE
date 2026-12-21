@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Fire.uasset","cdos":[{"name":"Default__A_Fire_C","class":"A_Fire_C","index":8,"outer":0,"size":126,"complete":true,"consumed":126,"properties":[["UberGraphFrame",null],["Boned Aimed At",["spine_02","thigh_r","thigh_l"]]]}]}

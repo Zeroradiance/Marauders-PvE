@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/ShootingRange/ShootingRange_ScoreBoard.uasset","cdos":[{"name":"Default__ShootingRange_ScoreBoard_C","class":"ShootingRange_ScoreBoard_C","index":8,"outer":0,"size":117,"complete":true,"consumed":117,"properties":[["UberGraphFrame",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

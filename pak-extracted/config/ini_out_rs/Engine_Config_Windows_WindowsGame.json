@@ -1,0 +1,1 @@
+{"file":"pak-test/unpacked/Engine/Config/Windows/WindowsGame.ini","bytes":91,"sections":[{"name":"Staging","entries":[{"lineno":2,"op":"+","key":"RemapDirectories","value":"(From=\"Engine/Plugins/Lumin\", To=\"Engine/Plugins/MagicLeap\")"}]}]}

@@ -1,0 +1,35 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1014 (file=1014)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 17
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 886
+  import_count        = 6
+  import_offset       = 718
+  tail_offset         = 73
+== names (17) ==
+  [  0] /Game/Blueprints/NodeSystem/NodeActors/S_EntranceVolume_GoToLocation
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] /Script/RaidGame
+  [  4] ArrowComponent
+  [  5] Class
+  [  6] Default__UserDefinedStruct
+  [  7] Guid
+  [  8] MoveToLocation_5_5123CFCD4351CAF14B5D49A861F538E4
+  [  9] None
+  [ 10] ObjectProperty
+  [ 11] Package
+  [ 12] RaidDockingComponent
+  [ 13] RaidDockingVolume_4_47FF6D9E4487AC922DE87F8E23EE41E5
+  [ 14] S_EntranceVolume_GoToLocation
+  [ 15] StructProperty
+  [ 16] UserDefinedStruct

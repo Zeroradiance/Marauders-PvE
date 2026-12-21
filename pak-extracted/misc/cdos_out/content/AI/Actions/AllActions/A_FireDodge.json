@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_FireDodge.uasset","cdos":[{"name":"Default__A_FireDodge_C","class":"A_FireDodge_C","index":10,"outer":0,"size":524,"complete":true,"consumed":524,"properties":[["UberGraphFrame",null],["Boned Aimed At",["spine_02","thigh_r","thigh_l"]],["name","Fire Dodge"],["MaxSecondsForAction",2],["OrderPriority",0],["effects",null]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Destructibles/Single_Window_Destructible.uasset","cdos":[{"name":"Default__Single_Window_Destructible_C","class":"Single_Window_Destructible_C","index":1,"outer":0,"size":66,"complete":true,"consumed":66,"properties":[["DestructibleComponent",3],["RootComponent",3]]}]}

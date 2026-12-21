@@ -1,0 +1,59 @@
+{
+ "config_dir": "/home/zeroradiance/.qwen/scratch-workspaces/scratch-usJBkM/pak-test/unpacked/RaidGame/Config",
+ "files": [
+  {
+   "file": "DefaultDeviceProfiles.ini",
+   "bytes": 129,
+   "sections": 2,
+   "entries": 2
+  },
+  {
+   "file": "DefaultEngine.ini",
+   "bytes": 30910,
+   "sections": 49,
+   "entries": 372
+  },
+  {
+   "file": "DefaultGame.ini",
+   "bytes": 36940,
+   "sections": 20,
+   "entries": 282
+  },
+  {
+   "file": "DefaultGameplayTags.ini",
+   "bytes": 523,
+   "sections": 1,
+   "entries": 11
+  },
+  {
+   "file": "DefaultInput.ini",
+   "bytes": 23032,
+   "sections": 3,
+   "entries": 205
+  },
+  {
+   "file": "Windows/WindowsEngine.ini",
+   "bytes": 78,
+   "sections": 2,
+   "entries": 1
+  }
+ ],
+ "uproject": {
+  "file": "/home/zeroradiance/.qwen/scratch-workspaces/scratch-usJBkM/pak-test/unpacked/RaidGame/RaidGame.uproject",
+  "modules": [
+   "RaidGame",
+   "RaidGameLoadingScreen"
+  ],
+  "plugins_enabled": 42,
+  "target_platforms": [
+   "WindowsNoEditor",
+   "WinGDK"
+  ],
+  "engine_association": "{0B00F548-4C38-EA5A-C599-17A006103D67}"
+ },
+ "totals": {
+  "ini_files": 6,
+  "sections": 77,
+  "entries": 873
+ }
+}

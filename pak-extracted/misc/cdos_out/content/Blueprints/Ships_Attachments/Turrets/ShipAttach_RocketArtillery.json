@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Ships_Attachments/Turrets/ShipAttach_RocketArtillery.uasset","cdos":[{"name":"Default__ShipAttach_RocketArtillery_C","class":"ShipAttach_RocketArtillery_C","index":1,"outer":0,"size":107,"complete":true,"consumed":107,"properties":[["MenuDisplayMesh",-29],["FrigateModType","EShipModuleType::Turrent"],["InGameFrigateSpawnedActor",-3]]}]}

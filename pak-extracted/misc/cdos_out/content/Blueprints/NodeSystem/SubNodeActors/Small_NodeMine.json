@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/SubNodeActors/Small_NodeMine.uasset","cdos":[{"name":"Default__Small_NodeMine_C","class":"Small_NodeMine_C","index":1,"outer":0,"size":53,"complete":true,"consumed":53,"properties":[["Tags",["SpaceMine"]]]}]}

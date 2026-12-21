@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/MainMenu/MM_GuildBanner.uasset","cdos":[{"name":"Default__MM_GuildBanner_C","class":"MM_GuildBanner_C","index":9,"outer":0,"size":148,"complete":true,"consumed":148,"properties":[["UberGraphFrame",null],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

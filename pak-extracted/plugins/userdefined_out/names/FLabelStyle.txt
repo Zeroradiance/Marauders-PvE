@@ -1,0 +1,34 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 933 (file=933)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 16
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 813
+  import_count        = 5
+  import_offset       = 673
+  tail_offset         = 73
+== names (16) ==
+  [  0] /Game/UI/Widgets/ExampleButton/Structs/FLabelStyle
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] FLabelStyle
+  [  6] Guid
+  [  7] HoverColor_12_4AD40C934637D45CC2500FB85B6BCF63
+  [  8] LinearColor
+  [  9] None
+  [ 10] NormalColor_11_2BD3FD93478F17608D493F826981A756
+  [ 11] Package
+  [ 12] ScriptStruct
+  [ 13] SelectedColor_13_C10FF1D74C6C734388AE17A0B8AEC66D
+  [ 14] StructProperty
+  [ 15] UserDefinedStruct

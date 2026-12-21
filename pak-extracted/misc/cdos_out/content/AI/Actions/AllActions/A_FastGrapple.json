@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_FastGrapple.uasset","cdos":[{"name":"Default__A_FastGrapple_C","class":"A_FastGrapple_C","index":7,"outer":0,"size":366,"complete":true,"consumed":366,"properties":[["UberGraphFrame",null],["name","FastGrapple"],["MaxSecondsForAction",1.5],["effects",null]]}]}

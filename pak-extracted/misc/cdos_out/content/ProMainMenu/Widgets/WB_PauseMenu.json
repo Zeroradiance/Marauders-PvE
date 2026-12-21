@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Widgets/WB_PauseMenu.uasset","cdos":[{"name":"Default__WB_PauseMenu_C","class":"WB_PauseMenu_C","index":31,"outer":0,"size":143,"complete":true,"consumed":143,"properties":[["UberGraphFrame",null],["bIsFocusable",true],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

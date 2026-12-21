@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/Patrolling/PatrollingRunning.uasset","cdos":[{"name":"Default__PatrollingRunning_C","class":"PatrollingRunning_C","index":6,"outer":0,"size":458,"complete":true,"consumed":458,"properties":[["UberGraphFrame",null],["name","T_PatrolSprint"],["MaxSecondsForAction",8],["preconditions",null],["effects",null]]}]}

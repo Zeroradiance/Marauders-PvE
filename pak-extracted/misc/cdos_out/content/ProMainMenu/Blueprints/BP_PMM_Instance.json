@@ -1,0 +1,1 @@
+{"package":"None","source":"ProMainMenu/Blueprints/BP_PMM_Instance.uasset","cdos":[{"name":"Default__BP_PMM_Instance_C","class":"BP_PMM_Instance_C","index":13,"outer":0,"size":156,"complete":true,"consumed":156,"properties":[["UberGraphFrame",null],["bUseBaseColor",true],["BaseColor",{"R":1,"G":0.44999998807907104,"B":0,"A":1}]]}]}

@@ -1,0 +1,1 @@
+{"package":"None","source":"DmgType_Instant.uasset","cdos":[{"name":"Default__DmgType_Instant_C","class":"DmgType_Instant_C","index":1,"outer":0,"size":63,"complete":true,"consumed":63,"properties":[["Gib?",true],["DamageImpulse",0]]}]}

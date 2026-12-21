@@ -1,0 +1,125 @@
+{
+  "revision": 18,
+  "brief": null,
+  "plan": [],
+  "hypotheses": [],
+  "findings": [
+    {
+      "id": "fnd_1",
+      "statement": "The online backend is Nakama Cloud: hosts marauders.eu-west1-a.nakamacloud.io, marauderea2.us-east1.nakamacloud.io, marauderthon.us-east1.nakamacloud.io, referenced from sub_1408ee0e0. This is the service a self-hosted nakama-lite would replace.",
+      "evidence_ids": [
+        "ev_171823a7846c626fd0056d63f55664be50ac86ae6f0e6a0a6a81d0ff767f3107",
+        "ev_1eaaaa13960d401f4d1b483c7cc6b7ebca76204b9a1fc6a597a0157da3caec29"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_2",
+      "statement": "Primary HTTP API base is https://1lv5atybp2.execute-api.eu-central-1.amazonaws.com/prod/ (AWS API Gateway, eu-central-1, /prod/ stage), referenced from sub_1408c08e0 and sub_1409e09a0.",
+      "evidence_ids": [
+        "ev_12ab280b99cad3d4dd539e1d846e8eec6a9f0cafac9e7cccb1706fef1bc8673c"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_3",
+      "statement": "Matchmaking runs over an AwsWs (AWS WebSocket) transport with named entry points AwsWs_StartMatchMaking, AwsWs_StartSoloMatchMaking, AwsWs_QueryMMTicket, AwsWs_CancelMatchMaking; AwsWs_StartMatchMaking at 0x1440c7e20 in .xtext has 6 cross-references.",
+      "evidence_ids": [
+        "ev_6a70fb96ed3169368ffec20383b348e2ec01466943654748685589567225dd80"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_4",
+      "statement": "Internal codename t17os / t17service with a QA auth endpoint https://2-0-0.play.qa.t17os.t17service.com/auth/get-token (referenced from sub_1408ffad0) and a Currentt17osToken field; likely the launcher/auth token path.",
+      "evidence_ids": [
+        "ev_0cdf810ce56888788896aee118934f7723ecfd6355f16b27e56d0e5deb4f66fa"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_5",
+      "statement": "Client embeds the nakama-cpp NClient protocol surface: NakamaRPCResponse plus storage-object types (Read/Write/Delete/Ack) and account/group/friend/chat/presence/guild/gift/leaderboard types. This RPC+storage API is what a replacement backend must serve.",
+      "evidence_ids": [
+        "ev_850252c36b1bda740f4408eb24ebb534d41d0834b3ffefd02130cbcc433b0bc4"
+      ],
+      "confidence": "derived"
+    },
+    {
+      "id": "fnd_6",
+      "statement": "AWS GameLift is the dedicated-session backend: MyGameLiftSessionID and GameliftSessionPlayerID fields present (GameliftSessionPlayerID referenced from sub_1405ce3d0); matchmaking resolves to a GameLift session plus player id.",
+      "evidence_ids": [
+        "ev_5a537c0099e62da2477dfd4070844dc0a5179d84d8902ef917977f47cb05a1b5"
+      ],
+      "confidence": "derived"
+    },
+    {
+      "id": "fnd_7",
+      "statement": "The backend is multi-service, not Nakama-only: Nakama (nakama-cpp, light surface - social/presence/RPC), AWS DynamoDB (heavy game-state CRUD - PutItem/GetItem/Query/TransactWrite request types, ~757 string lines), the execute-api API Gateway (ApiUrl), and GameLift (sessions). A replacement backend must cover Nakama RPC/storage AND the DynamoDB-backed API.",
+      "evidence_ids": [
+        "ev_44af57ae5f00a6f5aad8554411bd45c2aa55f58873ed44e8ecf8237ea970847d",
+        "ev_850252c36b1bda740f4408eb24ebb534d41d0834b3ffefd02130cbcc433b0bc4",
+        "ev_12ab280b99cad3d4dd539e1d846e8eec6a9f0cafac9e7cccb1706fef1bc8673c"
+      ],
+      "confidence": "derived"
+    },
+    {
+      "id": "fnd_8",
+      "statement": "The client's Nakama usage is the standard Nakama protocol surface: account/auth (GetMyNakamaID, NakamaAccountResponse), storage objects (Read/Write/Delete + Ack), RPC (NakamaRPCResponse), and extensive social (friends, groups/guilds, chat, presence, notifications, leaderboards, tournaments, gifts) - 43 Nakama strings total. Because this is nakama-cpp, a self-hosted Nakama/nakama-lite already implements most of it. The game-specific RPC names and storage collection/record keys are NOT literal strings - that is the remaining Slice-2 work.",
+      "evidence_ids": [
+        "ev_850252c36b1bda740f4408eb24ebb534d41d0834b3ffefd02130cbcc433b0bc4"
+      ],
+      "confidence": "derived"
+    },
+    {
+      "id": "fnd_9",
+      "statement": "The game's custom Nakama-backed backend surface is 78 'AwsN_*' operations in the exe (native C++ - 0 matches in the pak functions.jsonl, so not script). They span: crew/party (CreateCrew/JoinCrew/LeaveCrew/DestroyCrew/CrewSearchby*/CrewChat/CrewMeta/SetCrewMyLook/CreateParty/LeaveParty), matchmaking (NakStartMM/NakStartSoloMM/CancelMM/SetActiveMMRegion/RaiderMatchmade), friends/groups (ListFriends/AddFriendToGroup/GetGroupInfo/GetAllFriendsGroups), notifications/mailbox (GetNotifications/DeleteNofications/GetMailBoxItems/removeMailboxitem), leaderboards (List/Write/AroundUser), tournaments (List/Join/Records/Write/AdminItems), player meta-stats/campaign/gifts/notices (GetMetaStats/SetMetaStat/IncrementMetaStat/GetplayerCampaign/GetplayerGifts/GetplayerNotice), shop/entitlements (CheckClaimEntitlements/GetServerTimeShop), Twitch (CheckTwitchToken/HasTwitchPaired/DisconnectTwitchFromGame), account/version/status (GetAccount/GetVersion/SetStatus), and RPC/JSON plumbing (NakRPC/GetJsonPropFromString/SetJsonPropMakeString). A replacement Nakama/Rust backend must implement these, matching the game's own typos exactly (DeleteNofications, CreateCrewRpcReceaved, IsTwichCampaignActive).",
+      "evidence_ids": [
+        "ev_27b4473ea7dab290d7b86c54c23892f32e7acdb482ce89f554f13805adc242fa"
+      ],
+      "confidence": "derived"
+    },
+    {
+      "id": "fnd_10",
+      "statement": "The 78 AwsN_* backend operations are 100% native C++ in the exe: 0 of 78 appear in the pak's 5,484 script function names (functions.jsonl). A replacement backend talks to the exe's native RPC layer, not to any pak Blueprint/script. Deliverable: exe-re-specs/slice2-nakama-backend-spec.md + rust-types (78-op enum, typos preserved, cargo test 5/5).",
+      "evidence_ids": [
+        "ev_27b4473ea7dab290d7b86c54c23892f32e7acdb482ce89f554f13805adc242fa"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_11",
+      "statement": "Pak and exe interlock by name: 327 pak Blueprint function names appear verbatim as exe strings (the script<->native bridge, e.g. DrivingTurret, OnClientFiredTurret, CancelMatchmaking, BackEndConnected). Sounds interact with the exe via SoundCue/SoundGroup meta names + asset registry (e.g. exe BulletDropSound_Shotgun -> pak Content/Sounds/Bullets/BulletDrops), NOT raw .uasset names (0/9842 pak sound exports match exe strings). Deliverable: exe-re-specs/pak-exe-cross-reference.md.",
+      "evidence_ids": [
+        "ev_27b4473ea7dab290d7b86c54c23892f32e7acdb482ce89f554f13805adc242fa"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_12",
+      "statement": "Matchmaking has three state machines (exe enums): EMatchMakingStatus (GameLift ticket: NOT_SET/QUEUED/SEARCHING/REQUIRES_ACCEPTANCE/PLACING/COMPLETED/CANCELLED/FAILED/TIMED_OUT), EMMatchmakingStatus (session: Inactive/WaitingForMatchmakingService/WaitingForPlayers/WaitingForServer/MatchFound/InMatch), EClientMatchmakingStatus (lobby UI: 12 states). Two modes EMatchmakingMode::{_Normal,_Raider}. Three transports: AwsWs custom WS, Nakama MM RPC (NakStartMM/NakStartSoloMM/CancelMM/RaiderMatchmade), and aws-cpp-sdk GameLift MM. Deliverable: exe-re-specs/slice3-matchmaking-flow-spec.md + rust-types.",
+      "evidence_ids": [
+        "ev_6a70fb96ed3169368ffec20383b348e2ec01466943654748685589567225dd80"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_13",
+      "statement": "Turret system splits exe-native (MYTurret replicated actor: OnRep_TurretDestroyed, ServerReloadTurret, ClientFiredTurret/OnClientFiredTurret, aim props TurretLocalRot/MinYaw/MaxYaw/PitchSpeed) vs pak Blueprint assets (InGame_Turret_* x10, A_Turret AI action, SubNodeActorTurret with FiredTurrentEvent [sic]). DrivingTurret + OnClientFiredTurret appear on BOTH sides = confirmed pak<->exe bind points. ~980 Server/Client/NetMulticast/OnRep replication tokens total. Deliverable: exe-re-specs/slice5-gamelogic-replication-spec.md.",
+      "evidence_ids": [
+        "ev_6a70fb96ed3169368ffec20383b348e2ec01466943654748685589567225dd80"
+      ],
+      "confidence": "observed"
+    },
+    {
+      "id": "fnd_14",
+      "statement": "Join-bounce (~3s native close of joiners) has 3 static candidates: (A) EOS/EAC anti-cheat session+integrity — full EOS_AntiCheatClient/Server surface, EOS_AntiCheat_ProtectMessageSessionKeyRequired, plus DenuvoAntiCheat strings; (B) GameLift AcceptPlayerSession/DescribePlayerSessions validation against a missing fleet (server SDK statically linked, not IAT-hookable); (C) engine replication failure during world-load actor burst. EEOSEConnectionClosedReason taxonomy (EOS_CCR_ClosedByPeer/TimedOut/NegotiationFailed) is what a bounce reports. RUNTIME STEP PARKED for user consent + EAC ground rules. Deliverable: exe-re-specs/slice4-join-bounce-static.md.",
+      "evidence_ids": [
+        "ev_5a537c0099e62da2477dfd4070844dc0a5179d84d8902ef917977f47cb05a1b5"
+      ],
+      "confidence": "derived"
+    }
+  ],
+  "handoff": "AUTONOMOUS SLICE RUN: strings-backed deliverables COMPLETE, disassembly enrichment IN FLIGHT. All 5 slices + pak-exe cross-ref + README index + tested Rust crate delivered to ~/Projects/marauders/exe-re-specs/ (slice2 nakama/78 AwsN ops, slice3 matchmaking, slice5 MYTurret/replication, slice4 join-bounce STATIC-only runtime PARKED for consent, pak-exe-cross-reference, README, rust-types cargo-test 5/5). Findings fnd_1..fnd_14 recorded. IMPORTANT HONEST STATE: specs are STRINGS-BACKED ONLY — NOT yet disassembly-verified (assessment §9 wants disassembly-backed). A Ghidra deep analysis of the 246MB exe is STILL RUNNING (Craft Anything --deep, Ghidra 12.1.4, 31G heap; ~17min wall/21min CPU at last check, no hard ETA; builtin engine caps 50k funcs and misses this code). User decided to LET IT RUN. Monitor: 'ps aux | grep AnalyzeHeadless | grep /java' (empty=done); progress = /proc/<pid>/stat ticks 14/15 rising (log goes quiet during heavy passes = normal, NOT a stall). WHEN GHIDRA LANDS: enrich each spec via craft-anything-cli --deep ... native_function_pseudocode at: AwsWs_StartMatchMaking @0x1440c7e20 (+6 xrefs); AwsN_NakRPC @0x1440d3e28 refs 0x1440cd858/0x1440d7150; MYTurret/ServerReloadTurret/ClientFiredTurret; EOS_AntiCheatClient_BeginSession/AcceptPlayerSession/ServerAcceptPlayer. THEN resolve 4 unknowns: unk_aef62d8e (Nakama RPC names), unk_9d89ae21 (DynamoDB direct-vs-gateway via PutItemRequest callers sub_1405eb770/sub_1405ec140), unk_b218ffd1 (GraphQL-vs-REST), unk_01ab9c25 (AwsWs URL build). TRAPS: (a) native-strings-find FRAGMENTS strings - corroborate with shell strings, regex mode, 0-match is NOT absence. (b) NEVER write to game install folder; runtime steps need explicit consent (EAC/EOS+Denuvo) - if join-bounce is AC/Denuvo challenge, document and STOP. (c) nakama-cpp detail lives in nakama-cpp.dll not stripped exe. (d) .xtext VMA 0x144000000 <-> file off 0x3ffec00. (e) all tooling Rust. Offline/solo play already works (NM_Standalone+PvE mod); join-bounce only gates friends-joining-server-hosted-raid.",
+  "updated": "2026-12-17T16:56:33Z"
+}

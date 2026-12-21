@@ -1,0 +1,32 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 801 (file=801)
+  package_name        = "None"
+  package_flags       = 0x80040000 (filter_editor_only=true)
+  name_count          = 14
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 681
+  import_count        = 3
+  import_offset       = 597
+  tail_offset         = 73
+== names (14) ==
+  [  0] /Game/UI/DataTables/S_ClothingSetsInfo
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] ClothingSetDesc_4_8E09AF6E465EC1C3E291999217FEEC70
+  [  5] ClothingSetName_2_5D6AD83A40A10999BEE33DA6FB2B6A33
+  [  6] Default__UserDefinedStruct
+  [  7] Guid
+  [  8] None
+  [  9] Package
+  [ 10] S_ClothingSetsInfo
+  [ 11] StructProperty
+  [ 12] TextProperty
+  [ 13] UserDefinedStruct

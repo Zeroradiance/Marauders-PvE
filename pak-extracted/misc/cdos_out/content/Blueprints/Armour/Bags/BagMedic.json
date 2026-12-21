@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Armour/Bags/BagMedic.uasset","cdos":[{"name":"Default__BagMedic_C","class":"BagMedic_C","index":1,"outer":0,"size":120,"complete":true,"consumed":120,"properties":[["ArmourMesh",6],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

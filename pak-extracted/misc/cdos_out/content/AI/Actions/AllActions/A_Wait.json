@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Wait.uasset","cdos":[{"name":"Default__A_Wait_C","class":"A_Wait_C","index":5,"outer":0,"size":477,"complete":true,"consumed":477,"properties":[["UberGraphFrame",null],["name","T_Wait"],["MaxSecondsForAction",4],["OrderPriority",0],["preconditions",null],["effects",null]]}]}

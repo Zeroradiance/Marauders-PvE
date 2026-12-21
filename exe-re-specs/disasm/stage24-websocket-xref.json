@@ -1,0 +1,1 @@
+{"program":"target-eae97d2fc03d","results":[{"query":"0x1440908e8","address":"1440908e8","kind":"data","data_type":"string","string_value":"WebSockets","data_value":"WebSockets","xrefs_to":[{"from":"1409a252c","type":"DATA","from_function":"FUN_1409a2520"},{"from":"1409a255a","type":"DATA","from_function":"FUN_1409a2520"}],"xref_count":2}]}

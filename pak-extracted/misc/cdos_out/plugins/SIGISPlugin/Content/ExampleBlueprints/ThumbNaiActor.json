@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/ExampleBlueprints/ThumbNaiActor.uasset","cdos":[{"name":"Default__ThumbNaiActor_C","class":"ThumbNaiActor_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["RootScenceComp",5],["Mesh",12],["SkelMesh",11],["RootComponent",5]]}]}

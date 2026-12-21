@@ -1,0 +1,1 @@
+{"package":"None","source":"AI/Actions/AllActions/A_Whisper.uasset","cdos":[{"name":"Default__A_Whisper_C","class":"A_Whisper_C","index":6,"outer":0,"size":391,"complete":true,"consumed":391,"properties":[["UberGraphFrame",null],["name","Whisper"],["MaxSecondsForAction",1],["OrderPriority",0],["effects",null]]}]}

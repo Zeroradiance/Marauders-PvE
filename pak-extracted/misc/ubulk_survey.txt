@@ -1,0 +1,100 @@
+=== .ubulk count + total ===
+2267
+total: 4.78 GB
+=== top 45 largest ===
+   272.7 MB  Maps/Ships/Merchant_Frigate_01_Interior_BuiltData.ubulk
+    22.4 MB  Weapons/35_DP28/Materials/dp28_Normal.ubulk
+    22.3 MB  Effects/Textures/Spark/T_SparkCore_2X2.ubulk
+    11.2 MB  Weapons/35_DP28/Materials/dp28_R.ubulk
+    11.2 MB  Weapons/35_DP28/Materials/dp28_BaseColor.ubulk
+    11.2 MB  Weapons/29_EM2/Materials/EM2Gun_BaseColor.ubulk
+    11.2 MB  UI/Materials/CRT_VCR_Material/animated_crt_textures/CRT_Filter_by_Cem_TEZCAN_Random_offset_map.ubulk
+    11.2 MB  Ships/Frigate01/Materials/Large_Ship_01_D.ubulk
+    11.2 MB  Raid_Source/MoonBase/Textures/Rocks_ORM.ubulk
+    11.2 MB  Raid_Source/MoonBase/Textures/Rocks_D.ubulk
+    11.2 MB  Raid_Source/AsteroidMine/Textures/Rock_Inserts_ORM.ubulk
+    11.2 MB  Raid_Source/AsteroidMine/Textures/Rock_Inserts_D.ubulk
+    11.2 MB  Raid_Source/AsteroidMine/Textures/Rockface_Reg_ORM.ubulk
+    11.2 MB  Raid_Source/AsteroidMine/Textures/Rockface_Reg_D.ubulk
+    11.2 MB  Effects/ExplosionsMegaPack/Textures/Smoke/T_SmokeMedium_Var02_D__16x8.ubulk
+    11.2 MB  Effects/ExplosionsMegaPack/Textures/Fireballs/T_FireballMediumSide_Var01_DE__16x8.ubulk
+    11.2 MB  Effects/ExplosionsMegaPack/Textures/Fireballs/T_FireballLargeSide_Var01_DE__16x8.ubulk
+    11.2 MB  Effects/ExplosionsMegaPack/Textures/Fireballs/T_FireballLargeRadial_Var03_DE__16x8.ubulk
+    11.2 MB  Effects/ExplosionsMegaPack/Textures/Fireballs/T_FireballLargeRadial_Var01_DE__16x8.ubulk
+    11.1 MB  CC_Shaders/EyeShader/Source/Textures/IrisDisplacement.ubulk
+     5.6 MB  Weapons/MaterialLayers/T_Rubber.ubulk
+     5.6 MB  Weapons/MaterialLayers/T_Metal_Metal02_D.ubulk
+     5.6 MB  Weapons/76_AC14/Materials/AC-14_N.ubulk
+     5.6 MB  Weapons/75_SterlingMk4/Materials/Sterling_MK4_Variants_N.ubulk
+     5.6 MB  Weapons/75_SterlingMk4/Materials/Sterling_MK4_Variants_D.ubulk
+     5.6 MB  Weapons/75_SterlingMk4/Materials/Sterling_MK4_N.ubulk
+     5.6 MB  Weapons/75_SterlingMk4/Materials/Sterling_MK4_D.ubulk
+     5.6 MB  Weapons/71_SVU_Special/Materials/SVU_Special_01_N.ubulk
+     5.6 MB  Weapons/71_SVU_Special/Materials/SVU_Special_01_D.ubulk
+     5.6 MB  Weapons/70_APS_Rifle/Materials/APS_Rifle_N.ubulk
+     5.6 MB  Weapons/67_Stoner63A/Materials/Stoner63A_N.ubulk
+     5.6 MB  Weapons/64_FAL/Materials/L2A1_N.ubulk
+     5.6 MB  Weapons/58_Scorpion/Materials/VZ61_N.ubulk
+     5.6 MB  Weapons/56_FireExtinguisher/Materials/Extinguisher_01_N.ubulk
+     5.6 MB  Weapons/53_TrenchShotgun/Materials/Trench_Shotgun_N.ubulk
+     5.6 MB  Weapons/52_Jackhammer/Materials/JackHammer_Shotgun_N.ubulk
+     5.6 MB  Weapons/51_SawedOff/Materials/Sawed_Off_Shotgun_N.ubulk
+     5.6 MB  Weapons/51_SawedOff/Materials/Double_Barrel_Long_N.ubulk
+     5.6 MB  Weapons/45_FlarePistol/Materials/LP42_FlarePistol_N.ubulk
+     5.6 MB  Weapons/44_Flamethrower/Materials/LPO_Flamethrower_N.ubulk
+     5.6 MB  Weapons/43_Terminator/Materials/Terminator_N.ubulk
+     5.6 MB  Weapons/43_Terminator/Materials/Terminator_D.ubulk
+     5.6 MB  Weapons/42_Liberator/Materials/Liberator_N.ubulk
+     5.6 MB  Weapons/41_Krasa/Materials/Krasa_N.ubulk
+     5.6 MB  Weapons/39_M50Reising/Materials/M50_Resing_Low_Reciever_Normal.ubulk
+=== size range ===
+min 4.1 KB  max 272.7 MB
+=== by top-level content dir ===
+   1057 Raid_Source
+    392 Characters
+    303 Weapons
+    168 VFX
+     76 UI
+     56 Ships
+     45 Effects
+     30 BallisticsVFX
+     29 Ships_Extras
+     25 CC_Shaders
+     19 Materials
+     14 Meshes
+     11 BlockingStarterPack
+     10 SimpleGore
+     10 MPS_V2
+      6 Meds
+      6 Asteroids
+      5 Asteroids_Planet
+      3 Maps
+      2 Blueprints
+=== Maps/ + Blueprints/ .ubulk (ambiguous dirs) ===
+Blueprints/UniqueActors/SlotMachine/Slot_Machine_Wheel_D.ubulk
+Blueprints/Weapons/Grenade_Flashbang/Effects/T_ScorchMark_M.ubulk
+Maps/Raids/MoonBase_01.ubulk
+Maps/Raids/Rebel_Base_01.ubulk
+Maps/Ships/Merchant_Frigate_01_Interior_BuiltData.ubulk
+=== built/nav/collision-named .ubulk ===
+Raid_Source/FutureMine/Textures/Navy_Documents_D.ubulk
+Raid_Source/EnviroSpace/Textures/Naval_Mine_D.ubulk
+Raid_Source/EnviroSpace/Textures/Naval_Mine_N.ubulk
+Raid_Source/EnviroSpace/Textures/Naval_Mine_R.ubulk
+Raid_Source/EnviroSpace/Textures/Nuclear_Naval_Mine_D.ubulk
+Raid_Source/EnviroSpace/Textures/Nuclear_Naval_Mine_N.ubulk
+Raid_Source/EnviroSpace/Textures/Nuclear_Naval_Mine_R.ubulk
+Raid_Source/NavyOutpost/Textures/AirlockStandClear_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/B4_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/C4_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/Chipboard_D.ubulk
+Raid_Source/NavyOutpost/Textures/Chipboard_N.ubulk
+Raid_Source/NavyOutpost/Textures/Chipboard_R.ubulk
+Raid_Source/NavyOutpost/Textures/Navy_VehicleDecals_D.ubulk
+Raid_Source/NavyOutpost/Textures/StandClear_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/Stripe_Floor_Light_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/Stripe_Single_Yellow_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/Training_Bay_Bravo_Decal.ubulk
+Raid_Source/NavyOutpost/Textures/X_Decal_M.ubulk
+Raid_Source/NavyOutpost/Textures/X_Decal_M_02.ubulk
+Maps/Ships/Merchant_Frigate_01_Interior_BuiltData.ubulk

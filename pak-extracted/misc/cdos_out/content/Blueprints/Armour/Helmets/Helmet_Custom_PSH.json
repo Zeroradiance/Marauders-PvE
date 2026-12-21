@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/Armour/Helmets/Helmet_Custom_PSH.uasset","cdos":[{"name":"Default__Helmet_Custom_PSH_C","class":"Helmet_Custom_PSH_C","index":1,"outer":0,"size":149,"complete":true,"consumed":149,"properties":[["ArmourMesh",6],["ArmourDamageMitagation",13],["PrimaryActorTick",{"bStartWithTickEnabled":false}]]}]}

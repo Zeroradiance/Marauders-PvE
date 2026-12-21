@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/BlastTest/LevelBlueprints/MetalCup_Destructible_Child.uasset","cdos":[{"name":"Default__MetalCup_Destructible_Child_C","class":"MetalCup_Destructible_Child_C","index":1,"outer":0,"size":124,"complete":true,"consumed":124,"properties":[["ApexMeshToSpawn",-3],["DamageToImpluseMultiplier",1],["StaticMeshComponent",6],["RootComponent",6]]}]}

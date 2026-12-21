@@ -1,0 +1,3021 @@
+{
+ "file": "pak-test/unpacked/Engine/Config/BaseCompat.ini",
+ "bytes": 16057,
+ "sections": [
+  {
+   "name": "AppCompat",
+   "entries": [
+    {
+     "lineno": 2,
+     "op": "",
+     "key": "CPUScore1",
+     "value": "1000"
+    },
+    {
+     "lineno": 3,
+     "op": "",
+     "key": "CPUScore2",
+     "value": "720"
+    },
+    {
+     "lineno": 4,
+     "op": "",
+     "key": "CPUScore3",
+     "value": "630"
+    },
+    {
+     "lineno": 5,
+     "op": "",
+     "key": "CPUScore4",
+     "value": "500"
+    },
+    {
+     "lineno": 6,
+     "op": "",
+     "key": "CPUScore5",
+     "value": "275"
+    },
+    {
+     "lineno": 7,
+     "op": "",
+     "key": "CPUSpeed1",
+     "value": "1.8"
+    },
+    {
+     "lineno": 8,
+     "op": "",
+     "key": "CPUSpeed2",
+     "value": "2.4"
+    },
+    {
+     "lineno": 9,
+     "op": "",
+     "key": "CPUSpeed3",
+     "value": "3.0"
+    },
+    {
+     "lineno": 10,
+     "op": "",
+     "key": "CPUSpeed4",
+     "value": "3.5"
+    },
+    {
+     "lineno": 11,
+     "op": "",
+     "key": "CPUSpeed5",
+     "value": "4.0"
+    },
+    {
+     "lineno": 12,
+     "op": "",
+     "key": "CPUMultiCoreMult",
+     "value": "1.75"
+    },
+    {
+     "lineno": 13,
+     "op": "",
+     "key": "CPUHyperThreadMult",
+     "value": "1.15"
+    },
+    {
+     "lineno": 14,
+     "op": "",
+     "key": "CPUMemory1",
+     "value": "0.5"
+    },
+    {
+     "lineno": 15,
+     "op": "",
+     "key": "CPUMemory2",
+     "value": "1.0"
+    },
+    {
+     "lineno": 16,
+     "op": "",
+     "key": "CPUMemory3",
+     "value": "1.0"
+    },
+    {
+     "lineno": 17,
+     "op": "",
+     "key": "CPUMemory4",
+     "value": "2.0"
+    },
+    {
+     "lineno": 18,
+     "op": "",
+     "key": "CPUMemory5",
+     "value": "3.0"
+    },
+    {
+     "lineno": 19,
+     "op": "",
+     "key": "GPUmemory1",
+     "value": "128"
+    },
+    {
+     "lineno": 20,
+     "op": "",
+     "key": "GPUmemory2",
+     "value": "128"
+    },
+    {
+     "lineno": 21,
+     "op": "",
+     "key": "GPUmemory3",
+     "value": "256"
+    },
+    {
+     "lineno": 22,
+     "op": "",
+     "key": "GPUmemory4",
+     "value": "512"
+    },
+    {
+     "lineno": 23,
+     "op": "",
+     "key": "GPUmemory5",
+     "value": "768"
+    },
+    {
+     "lineno": 24,
+     "op": "",
+     "key": "GPUShader1",
+     "value": "2"
+    },
+    {
+     "lineno": 25,
+     "op": "",
+     "key": "GPUShader2",
+     "value": "2"
+    },
+    {
+     "lineno": 26,
+     "op": "",
+     "key": "GPUShader3",
+     "value": "2"
+    },
+    {
+     "lineno": 27,
+     "op": "",
+     "key": "GPUShader4",
+     "value": "3"
+    },
+    {
+     "lineno": 28,
+     "op": "",
+     "key": "GPUShader5",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "name": "AppCompatGPU-0x10DE",
+   "entries": [
+    {
+     "lineno": 31,
+     "op": "",
+     "key": "VendorName",
+     "value": "NVIDIA"
+    },
+    {
+     "lineno": 32,
+     "op": "",
+     "key": "VendorMobileTag",
+     "value": "Go"
+    },
+    {
+     "lineno": 33,
+     "op": "",
+     "key": "0x014F",
+     "value": "1,GeForce 6200"
+    },
+    {
+     "lineno": 34,
+     "op": "",
+     "key": "0x00F3",
+     "value": "1,GeForce 6200"
+    },
+    {
+     "lineno": 35,
+     "op": "",
+     "key": "0x0221",
+     "value": "1,GeForce 6200"
+    },
+    {
+     "lineno": 36,
+     "op": "",
+     "key": "0x0163",
+     "value": "1,GeForce 6200 LE"
+    },
+    {
+     "lineno": 37,
+     "op": "",
+     "key": "0x0162",
+     "value": "1,GeForce 6200SE TurboCache(TM)"
+    },
+    {
+     "lineno": 38,
+     "op": "",
+     "key": "0x0161",
+     "value": "1,GeForce 6200 TurboCache(TM)"
+    },
+    {
+     "lineno": 39,
+     "op": "",
+     "key": "0x0162",
+     "value": "1,GeForce 6200SE TurboCache(TM)"
+    },
+    {
+     "lineno": 40,
+     "op": "",
+     "key": "0x0160",
+     "value": "1,GeForce 6500"
+    },
+    {
+     "lineno": 41,
+     "op": "",
+     "key": "0x0141",
+     "value": "2,GeForce 6600"
+    },
+    {
+     "lineno": 42,
+     "op": "",
+     "key": "0x00F2",
+     "value": "2,GeForce 6600"
+    },
+    {
+     "lineno": 43,
+     "op": "",
+     "key": "0x0140",
+     "value": "2,GeForce 6600 GT"
+    },
+    {
+     "lineno": 44,
+     "op": "",
+     "key": "0x00F1",
+     "value": "2,GeForce 6600 GT"
+    },
+    {
+     "lineno": 45,
+     "op": "",
+     "key": "0x0142",
+     "value": "2,GeForce 6600 LE"
+    },
+    {
+     "lineno": 46,
+     "op": "",
+     "key": "0x00F4",
+     "value": "2,GeForce 6600 LE"
+    },
+    {
+     "lineno": 47,
+     "op": "",
+     "key": "0x0143",
+     "value": "2,GeForce 6600 VE"
+    },
+    {
+     "lineno": 48,
+     "op": "",
+     "key": "0x0147",
+     "value": "2,GeForce 6700 XL"
+    },
+    {
+     "lineno": 49,
+     "op": "",
+     "key": "0x0041",
+     "value": "2,GeForce 6800"
+    },
+    {
+     "lineno": 50,
+     "op": "",
+     "key": "0x00C1",
+     "value": "2,GeForce 6800"
+    },
+    {
+     "lineno": 51,
+     "op": "",
+     "key": "0x0047",
+     "value": "2,GeForce 6800 GS"
+    },
+    {
+     "lineno": 52,
+     "op": "",
+     "key": "0x00F6",
+     "value": "2,GeForce 6800 GS"
+    },
+    {
+     "lineno": 53,
+     "op": "",
+     "key": "0x00C0",
+     "value": "2,GeForce 6800 GS"
+    },
+    {
+     "lineno": 54,
+     "op": "",
+     "key": "0x0045",
+     "value": "2,GeForce 6800 GT"
+    },
+    {
+     "lineno": 55,
+     "op": "",
+     "key": "0x00F9",
+     "value": "2,GeForce 6800 Series GPU"
+    },
+    {
+     "lineno": 56,
+     "op": "",
+     "key": "0x00C2",
+     "value": "2,GeForce 6800 LE"
+    },
+    {
+     "lineno": 57,
+     "op": "",
+     "key": "0x0040",
+     "value": "2,GeForce 6800 Ultra"
+    },
+    {
+     "lineno": 58,
+     "op": "",
+     "key": "0x00F9",
+     "value": "2,GeForce 6800 Series GPU"
+    },
+    {
+     "lineno": 59,
+     "op": "",
+     "key": "0x0043",
+     "value": "2,GeForce 6800 XE"
+    },
+    {
+     "lineno": 60,
+     "op": "",
+     "key": "0x0048",
+     "value": "2,GeForce 6800 XT"
+    },
+    {
+     "lineno": 61,
+     "op": "",
+     "key": "0x0218",
+     "value": "2,GeForce 6800 XT"
+    },
+    {
+     "lineno": 62,
+     "op": "",
+     "key": "0x00C3",
+     "value": "2,GeForce 6800 XT"
+    },
+    {
+     "lineno": 63,
+     "op": "",
+     "key": "0x01DF",
+     "value": "2,GeForce 7300 GS"
+    },
+    {
+     "lineno": 64,
+     "op": "",
+     "key": "0x0393",
+     "value": "2,GeForce 7300 GT"
+    },
+    {
+     "lineno": 65,
+     "op": "",
+     "key": "0x01D1",
+     "value": "2,GeForce 7300 LE"
+    },
+    {
+     "lineno": 66,
+     "op": "",
+     "key": "0x01D3",
+     "value": "2,GeForce 7300 SE"
+    },
+    {
+     "lineno": 67,
+     "op": "",
+     "key": "0x01DD",
+     "value": "2,GeForce 7500 LE"
+    },
+    {
+     "lineno": 68,
+     "op": "",
+     "key": "0x0392",
+     "value": "3,GeForce 7600 GS"
+    },
+    {
+     "lineno": 69,
+     "op": "",
+     "key": "0x0392",
+     "value": "3,GeForce 7600 GS"
+    },
+    {
+     "lineno": 70,
+     "op": "",
+     "key": "0x02E1",
+     "value": "3,GeForce 7600 GS"
+    },
+    {
+     "lineno": 71,
+     "op": "",
+     "key": "0x0391",
+     "value": "3,GeForce 7600 GT"
+    },
+    {
+     "lineno": 72,
+     "op": "",
+     "key": "0x0394",
+     "value": "3,GeForce 7600 LE"
+    },
+    {
+     "lineno": 73,
+     "op": "",
+     "key": "0x00F5",
+     "value": "4,GeForce 7800 GS"
+    },
+    {
+     "lineno": 74,
+     "op": "",
+     "key": "0x0092",
+     "value": "4,GeForce 7800 GT"
+    },
+    {
+     "lineno": 75,
+     "op": "",
+     "key": "0x0091",
+     "value": "4,GeForce 7800 GTX"
+    },
+    {
+     "lineno": 76,
+     "op": "",
+     "key": "0x0291",
+     "value": "4,GeForce 7900 GT/GTO"
+    },
+    {
+     "lineno": 77,
+     "op": "",
+     "key": "0x0292",
+     "value": "4,GeForce 7900 GS"
+    },
+    {
+     "lineno": 78,
+     "op": "",
+     "key": "0x0290",
+     "value": "4,GeForce 7900 GTX"
+    },
+    {
+     "lineno": 79,
+     "op": "",
+     "key": "0x0293",
+     "value": "4,GeForce 7900 GX2"
+    },
+    {
+     "lineno": 80,
+     "op": "",
+     "key": "0x0294",
+     "value": "4,GeForce 7950 GX2"
+    },
+    {
+     "lineno": 81,
+     "op": "",
+     "key": "0x0322",
+     "value": "0,GeForce FX 5200"
+    },
+    {
+     "lineno": 82,
+     "op": "",
+     "key": "0x0321",
+     "value": "0,GeForce FX 5200 Ultra"
+    },
+    {
+     "lineno": 83,
+     "op": "",
+     "key": "0x0323",
+     "value": "0,GeForce FX 5200LE"
+    },
+    {
+     "lineno": 84,
+     "op": "",
+     "key": "0x0326",
+     "value": "1,GeForce FX 5500"
+    },
+    {
+     "lineno": 85,
+     "op": "",
+     "key": "0x0326",
+     "value": "1,GeForce FX 5500"
+    },
+    {
+     "lineno": 86,
+     "op": "",
+     "key": "0x0312",
+     "value": "1,GeForce FX 5600"
+    },
+    {
+     "lineno": 87,
+     "op": "",
+     "key": "0x0311",
+     "value": "1,GeForce FX 5600 Ultra"
+    },
+    {
+     "lineno": 88,
+     "op": "",
+     "key": "0x0314",
+     "value": "1,GeForce FX 5600XT"
+    },
+    {
+     "lineno": 89,
+     "op": "",
+     "key": "0x0342",
+     "value": "1,GeForce FX 5700"
+    },
+    {
+     "lineno": 90,
+     "op": "",
+     "key": "0x0341",
+     "value": "1,GeForce FX 5700 Ultra"
+    },
+    {
+     "lineno": 91,
+     "op": "",
+     "key": "0x0343",
+     "value": "1,GeForce FX 5700LE"
+    },
+    {
+     "lineno": 92,
+     "op": "",
+     "key": "0x0344",
+     "value": "1,GeForce FX 5700VE"
+    },
+    {
+     "lineno": 93,
+     "op": "",
+     "key": "0x0302",
+     "value": "1,GeForce FX 5800"
+    },
+    {
+     "lineno": 94,
+     "op": "",
+     "key": "0x0301",
+     "value": "1,GeForce FX 5800 Ultra"
+    },
+    {
+     "lineno": 95,
+     "op": "",
+     "key": "0x0331",
+     "value": "1,GeForce FX 5900"
+    },
+    {
+     "lineno": 96,
+     "op": "",
+     "key": "0x0330",
+     "value": "1,GeForce FX 5900 Ultra"
+    },
+    {
+     "lineno": 97,
+     "op": "",
+     "key": "0x0333",
+     "value": "1,GeForce FX 5950 Ultra"
+    },
+    {
+     "lineno": 98,
+     "op": "",
+     "key": "0x0324",
+     "value": "1,GeForce FX Go5200 64M"
+    },
+    {
+     "lineno": 99,
+     "op": "",
+     "key": "0x031A",
+     "value": "1,GeForce FX Go5600"
+    },
+    {
+     "lineno": 100,
+     "op": "",
+     "key": "0x0347",
+     "value": "1,GeForce FX Go5700"
+    },
+    {
+     "lineno": 102,
+     "op": "",
+     "key": "0x0167",
+     "value": "1,GeForce Go 6200/6400"
+    },
+    {
+     "lineno": 103,
+     "op": "",
+     "key": "0x0168",
+     "value": "1,GeForce Go 6200/6400"
+    },
+    {
+     "lineno": 104,
+     "op": "",
+     "key": "0x0148",
+     "value": "1,GeForce Go 6600"
+    },
+    {
+     "lineno": 105,
+     "op": "",
+     "key": "0x00c8",
+     "value": "2,GeForce Go 6800"
+    },
+    {
+     "lineno": 106,
+     "op": "",
+     "key": "0x00c9",
+     "value": "2,GeForce Go 6800 Ultra"
+    },
+    {
+     "lineno": 107,
+     "op": "",
+     "key": "0x0098",
+     "value": "3,GeForce Go 7800"
+    },
+    {
+     "lineno": 108,
+     "op": "",
+     "key": "0x0099",
+     "value": "3,GeForce Go 7800 GTX"
+    },
+    {
+     "lineno": 109,
+     "op": "",
+     "key": "0x0298",
+     "value": "3,GeForce Go 7900 GS"
+    },
+    {
+     "lineno": 110,
+     "op": "",
+     "key": "0x0299",
+     "value": "3,GeForce Go 7900 GTX"
+    },
+    {
+     "lineno": 112,
+     "op": "",
+     "key": "0x0185",
+     "value": "0,GeForce MX 4000"
+    },
+    {
+     "lineno": 113,
+     "op": "",
+     "key": "0x00FA",
+     "value": "0,GeForce PCX 5750"
+    },
+    {
+     "lineno": 114,
+     "op": "",
+     "key": "0x00FB",
+     "value": "0,GeForce PCX 5900"
+    },
+    {
+     "lineno": 115,
+     "op": "",
+     "key": "0x0110",
+     "value": "0,GeForce2 MX/MX 400"
+    },
+    {
+     "lineno": 116,
+     "op": "",
+     "key": "0x0111",
+     "value": "0,GeForce2 MX200"
+    },
+    {
+     "lineno": 117,
+     "op": "",
+     "key": "0x0110",
+     "value": "0,GeForce2 MX/MX 400"
+    },
+    {
+     "lineno": 118,
+     "op": "",
+     "key": "0x0200",
+     "value": "0,GeForce3"
+    },
+    {
+     "lineno": 119,
+     "op": "",
+     "key": "0x0201",
+     "value": "0,GeForce3 Ti200"
+    },
+    {
+     "lineno": 120,
+     "op": "",
+     "key": "0x0202",
+     "value": "0,GeForce3 Ti500"
+    },
+    {
+     "lineno": 121,
+     "op": "",
+     "key": "0x0172",
+     "value": "0,GeForce4 MX 420"
+    },
+    {
+     "lineno": 122,
+     "op": "",
+     "key": "0x0171",
+     "value": "0,GeForce4 MX 440"
+    },
+    {
+     "lineno": 123,
+     "op": "",
+     "key": "0x0181",
+     "value": "0,GeForce4 MX 440 with AGP8X"
+    },
+    {
+     "lineno": 124,
+     "op": "",
+     "key": "0x0173",
+     "value": "0,GeForce4 MX 440-SE"
+    },
+    {
+     "lineno": 125,
+     "op": "",
+     "key": "0x0170",
+     "value": "0,GeForce4 MX 460"
+    },
+    {
+     "lineno": 126,
+     "op": "",
+     "key": "0x0253",
+     "value": "0,GeForce4 Ti 4200"
+    },
+    {
+     "lineno": 127,
+     "op": "",
+     "key": "0x0281",
+     "value": "0,GeForce4 Ti 4200 with AGP8X"
+    },
+    {
+     "lineno": 128,
+     "op": "",
+     "key": "0x0251",
+     "value": "0,GeForce4 Ti 4400"
+    },
+    {
+     "lineno": 129,
+     "op": "",
+     "key": "0x0250",
+     "value": "0,GeForce4 Ti 4600"
+    },
+    {
+     "lineno": 130,
+     "op": "",
+     "key": "0x0280",
+     "value": "0,GeForce4 Ti 4800"
+    },
+    {
+     "lineno": 131,
+     "op": "",
+     "key": "0x0282",
+     "value": "0,GeForce4 Ti 4800SE"
+    },
+    {
+     "lineno": 132,
+     "op": "",
+     "key": "0x0203",
+     "value": "0,Quadro DCC"
+    },
+    {
+     "lineno": 133,
+     "op": "",
+     "key": "0x0309",
+     "value": "1,Quadro FX 1000"
+    },
+    {
+     "lineno": 134,
+     "op": "",
+     "key": "0x034E",
+     "value": "1,Quadro FX 1100"
+    },
+    {
+     "lineno": 135,
+     "op": "",
+     "key": "0x00FE",
+     "value": "1,Quadro FX 1300"
+    },
+    {
+     "lineno": 136,
+     "op": "",
+     "key": "0x00CE",
+     "value": "1,Quadro FX 1400"
+    },
+    {
+     "lineno": 137,
+     "op": "",
+     "key": "0x0308",
+     "value": "1,Quadro FX 2000"
+    },
+    {
+     "lineno": 138,
+     "op": "",
+     "key": "0x0338",
+     "value": "1,Quadro FX 3000"
+    },
+    {
+     "lineno": 139,
+     "op": "",
+     "key": "0x00FD",
+     "value": "1,Quadro PCI-E Series"
+    },
+    {
+     "lineno": 140,
+     "op": "",
+     "key": "0x00F8",
+     "value": "1,Quadro FX 3400/224400"
+    },
+    {
+     "lineno": 141,
+     "op": "",
+     "key": "0x00CD",
+     "value": "1,Quadro FX 3450/4000 SDI"
+    },
+    {
+     "lineno": 142,
+     "op": "",
+     "key": "0x004E",
+     "value": "1,Quadro FX 4000"
+    },
+    {
+     "lineno": 143,
+     "op": "",
+     "key": "0x00CD",
+     "value": "1,Quadro FX 3450/4000 SDI"
+    },
+    {
+     "lineno": 144,
+     "op": "",
+     "key": "0x00F8",
+     "value": "1,Quadro FX 3400/4400"
+    },
+    {
+     "lineno": 145,
+     "op": "",
+     "key": "0x009D",
+     "value": "1,Quadro FX 4500"
+    },
+    {
+     "lineno": 146,
+     "op": "",
+     "key": "0x029F",
+     "value": "1,Quadro FX 4500 X2"
+    },
+    {
+     "lineno": 147,
+     "op": "",
+     "key": "0x032B",
+     "value": "1,Quadro FX 500/FX 600"
+    },
+    {
+     "lineno": 148,
+     "op": "",
+     "key": "0x014E",
+     "value": "1,Quadro FX 540"
+    },
+    {
+     "lineno": 149,
+     "op": "",
+     "key": "0x014C",
+     "value": "1,Quadro FX 540 MXM"
+    },
+    {
+     "lineno": 150,
+     "op": "",
+     "key": "0x032B",
+     "value": "1,Quadro FX 500/FX 600"
+    },
+    {
+     "lineno": 151,
+     "op": "",
+     "key": "0X033F",
+     "value": "1,Quadro FX 700"
+    },
+    {
+     "lineno": 152,
+     "op": "",
+     "key": "0x034C",
+     "value": "1,Quadro FX Go1000"
+    },
+    {
+     "lineno": 153,
+     "op": "",
+     "key": "0x00CC",
+     "value": "1,Quadro FX Go1400"
+    },
+    {
+     "lineno": 154,
+     "op": "",
+     "key": "0x031C",
+     "value": "1,Quadro FX Go700"
+    },
+    {
+     "lineno": 155,
+     "op": "",
+     "key": "0x018A",
+     "value": "1,Quadro NVS with AGP8X"
+    },
+    {
+     "lineno": 156,
+     "op": "",
+     "key": "0x032A",
+     "value": "1,Quadro NVS 280 PCI"
+    },
+    {
+     "lineno": 157,
+     "op": "",
+     "key": "0x00FD",
+     "value": "1,Quadro PCI-E Series"
+    },
+    {
+     "lineno": 158,
+     "op": "",
+     "key": "0x0165",
+     "value": "1,Quadro NVS 285"
+    },
+    {
+     "lineno": 159,
+     "op": "",
+     "key": "0x017A",
+     "value": "1,Quadro NVS"
+    },
+    {
+     "lineno": 160,
+     "op": "",
+     "key": "0x018A",
+     "value": "1,Quadro NVS with AGP8X"
+    },
+    {
+     "lineno": 161,
+     "op": "",
+     "key": "0x0113",
+     "value": "1,Quadro2 MXR/EX"
+    },
+    {
+     "lineno": 162,
+     "op": "",
+     "key": "0x017A",
+     "value": "1,Quadro NVS"
+    },
+    {
+     "lineno": 163,
+     "op": "",
+     "key": "0x018B",
+     "value": "1,Quadro4 380 XGL"
+    },
+    {
+     "lineno": 164,
+     "op": "",
+     "key": "0x0178",
+     "value": "1,Quadro4 550 XGL"
+    },
+    {
+     "lineno": 165,
+     "op": "",
+     "key": "0x0188",
+     "value": "1,Quadro4 580 XGL"
+    },
+    {
+     "lineno": 166,
+     "op": "",
+     "key": "0x025B",
+     "value": "1,Quadro4 700 XGL"
+    },
+    {
+     "lineno": 167,
+     "op": "",
+     "key": "0x0259",
+     "value": "1,Quadro4 750 XGL"
+    },
+    {
+     "lineno": 168,
+     "op": "",
+     "key": "0x0258",
+     "value": "1,Quadro4 900 XGL"
+    },
+    {
+     "lineno": 169,
+     "op": "",
+     "key": "0x0288",
+     "value": "1,Quadro4 980 XGL"
+    },
+    {
+     "lineno": 170,
+     "op": "",
+     "key": "0x028C",
+     "value": "1,Quadro4 Go700"
+    },
+    {
+     "lineno": 172,
+     "op": "",
+     "key": "0x0295",
+     "value": "4,NVIDIA GeForce 7950 GT"
+    },
+    {
+     "lineno": 173,
+     "op": "",
+     "key": "0x03D0",
+     "value": "1,NVIDIA GeForce 6100 nForce 430"
+    },
+    {
+     "lineno": 174,
+     "op": "",
+     "key": "0x03D1",
+     "value": "1,NVIDIA GeForce 6100 nForce 405"
+    },
+    {
+     "lineno": 175,
+     "op": "",
+     "key": "0x03D2",
+     "value": "1,NVIDIA GeForce 6100 nForce 400"
+    },
+    {
+     "lineno": 176,
+     "op": "",
+     "key": "0x0241",
+     "value": "1,NVIDIA GeForce 6150 LE"
+    },
+    {
+     "lineno": 177,
+     "op": "",
+     "key": "0x0242",
+     "value": "1,NVIDIA GeForce 6100"
+    },
+    {
+     "lineno": 178,
+     "op": "",
+     "key": "0x0245",
+     "value": "1,NVIDIA Quadro NVS 210S / NVIDIA GeForce 6150LE"
+    },
+    {
+     "lineno": 179,
+     "op": "",
+     "key": "0x029C",
+     "value": "1,NVIDIA Quadro FX 5500"
+    },
+    {
+     "lineno": 180,
+     "op": "",
+     "key": "0x0191",
+     "value": "5,NVIDIA GeForce 8800 GTX"
+    },
+    {
+     "lineno": 181,
+     "op": "",
+     "key": "0x0193",
+     "value": "5,NVIDIA GeForce 8800 GTS"
+    },
+    {
+     "lineno": 182,
+     "op": "",
+     "key": "0x0400",
+     "value": "4,NVIDIA GeForce 8600 GTS"
+    },
+    {
+     "lineno": 183,
+     "op": "",
+     "key": "0x0402",
+     "value": "4,NVIDIA GeForce 8600 GT"
+    },
+    {
+     "lineno": 184,
+     "op": "",
+     "key": "0x0421",
+     "value": "4,NVIDIA GeForce 8500 GT"
+    },
+    {
+     "lineno": 185,
+     "op": "",
+     "key": "0x0422",
+     "value": "4,NVIDIA GeForce 8400 GS"
+    },
+    {
+     "lineno": 186,
+     "op": "",
+     "key": "0x0423",
+     "value": "4,NVIDIA GeForce 8300 GS"
+    }
+   ]
+  },
+  {
+   "name": "AppCompatGPU-0x1002",
+   "entries": [
+    {
+     "lineno": 189,
+     "op": "",
+     "key": "VendorName",
+     "value": "ATI"
+    },
+    {
+     "lineno": 190,
+     "op": "",
+     "key": "VendorMobileTag",
+     "value": "Mobility"
+    },
+    {
+     "lineno": 191,
+     "op": "",
+     "key": "0x5653",
+     "value": "1,ATI MOBILITY/RADEON X700"
+    },
+    {
+     "lineno": 192,
+     "op": "",
+     "key": "0x7248",
+     "value": "5,Radeon X1950 XTX Uber - Limited Edition"
+    },
+    {
+     "lineno": 193,
+     "op": "",
+     "key": "0x7268",
+     "value": "5,Radeon X1950 XTX Uber - Limited Edition Secondary"
+    },
+    {
+     "lineno": 194,
+     "op": "",
+     "key": "0x554D",
+     "value": "3,Radeon X800 CrossFire Edition"
+    },
+    {
+     "lineno": 195,
+     "op": "",
+     "key": "0x556D",
+     "value": "3,Radeon X800 CrossFire Edition Secondary"
+    },
+    {
+     "lineno": 196,
+     "op": "",
+     "key": "0x5D52",
+     "value": "3,Radeon X850 CrossFire Edition"
+    },
+    {
+     "lineno": 197,
+     "op": "",
+     "key": "0x5D72",
+     "value": "3,Radeon X850 CrossFire Edition Secondary"
+    },
+    {
+     "lineno": 198,
+     "op": "",
+     "key": "0x564F",
+     "value": "1,Radeon X550/X700 Series"
+    },
+    {
+     "lineno": 200,
+     "op": "",
+     "key": "0x4154",
+     "value": "1,ATI FireGL T2"
+    },
+    {
+     "lineno": 201,
+     "op": "",
+     "key": "0x4174",
+     "value": "1,ATI FireGL T2 Secondary"
+    },
+    {
+     "lineno": 202,
+     "op": "",
+     "key": "0x5B64",
+     "value": "1,ATI FireGL V3100"
+    },
+    {
+     "lineno": 203,
+     "op": "",
+     "key": "0x5B74",
+     "value": "1,ATI FireGL V3100 Secondary"
+    },
+    {
+     "lineno": 204,
+     "op": "",
+     "key": "0x3E54",
+     "value": "1,ATI FireGL V3200"
+    },
+    {
+     "lineno": 205,
+     "op": "",
+     "key": "0x3E74",
+     "value": "1,ATI FireGL V3200 Secondary"
+    },
+    {
+     "lineno": 206,
+     "op": "",
+     "key": "0x7152",
+     "value": "1,ATI FireGL V3300"
+    },
+    {
+     "lineno": 207,
+     "op": "",
+     "key": "0x7172",
+     "value": "1,ATI FireGL V3300 Secondary"
+    },
+    {
+     "lineno": 208,
+     "op": "",
+     "key": "0x7153",
+     "value": "1,ATI FireGL V3350"
+    },
+    {
+     "lineno": 209,
+     "op": "",
+     "key": "0x7173",
+     "value": "1,ATI FireGL V3350 Secondary"
+    },
+    {
+     "lineno": 210,
+     "op": "",
+     "key": "0x71D2",
+     "value": "1,ATI FireGL V3400"
+    },
+    {
+     "lineno": 211,
+     "op": "",
+     "key": "0x71F2",
+     "value": "1,ATI FireGL V3400 Secondary"
+    },
+    {
+     "lineno": 212,
+     "op": "",
+     "key": "0x5E48",
+     "value": "1,ATI FireGL V5000"
+    },
+    {
+     "lineno": 213,
+     "op": "",
+     "key": "0x5E68",
+     "value": "1,ATI FireGL V5000 Secondary"
+    },
+    {
+     "lineno": 214,
+     "op": "",
+     "key": "0x5551",
+     "value": "1,ATI FireGL V5100"
+    },
+    {
+     "lineno": 215,
+     "op": "",
+     "key": "0x5571",
+     "value": "1,ATI FireGL V5100  Secondary"
+    },
+    {
+     "lineno": 216,
+     "op": "",
+     "key": "0x71DA",
+     "value": "1,ATI FireGL V5200"
+    },
+    {
+     "lineno": 217,
+     "op": "",
+     "key": "0x71FA",
+     "value": "1,ATI FireGL V5200 Secondary"
+    },
+    {
+     "lineno": 218,
+     "op": "",
+     "key": "0x7105",
+     "value": "1,ATI FireGL V5300"
+    },
+    {
+     "lineno": 219,
+     "op": "",
+     "key": "0x7125",
+     "value": "1,ATI FireGL V5300 Secondary"
+    },
+    {
+     "lineno": 220,
+     "op": "",
+     "key": "0x5550",
+     "value": "1,ATI FireGL V7100"
+    },
+    {
+     "lineno": 221,
+     "op": "",
+     "key": "0x5570",
+     "value": "1,ATI FireGL V7100 Secondary"
+    },
+    {
+     "lineno": 222,
+     "op": "",
+     "key": "0x5D50",
+     "value": "1,ATI FireGL V7200"
+    },
+    {
+     "lineno": 223,
+     "op": "",
+     "key": "0x7104",
+     "value": "1,ATI FireGL V7200"
+    },
+    {
+     "lineno": 224,
+     "op": "",
+     "key": "0x5D70",
+     "value": "1,ATI FireGL V7200 Secondary"
+    },
+    {
+     "lineno": 225,
+     "op": "",
+     "key": "0x7124",
+     "value": "1,ATI FireGL V7200 Secondary"
+    },
+    {
+     "lineno": 226,
+     "op": "",
+     "key": "0x710E",
+     "value": "1,ATI FireGL V7300"
+    },
+    {
+     "lineno": 227,
+     "op": "",
+     "key": "0x712E",
+     "value": "1,ATI FireGL V7300 Secondary"
+    },
+    {
+     "lineno": 228,
+     "op": "",
+     "key": "0x710F",
+     "value": "1,ATI FireGL V7350"
+    },
+    {
+     "lineno": 229,
+     "op": "",
+     "key": "0x712F",
+     "value": "1,ATI FireGL V7350 Secondary"
+    },
+    {
+     "lineno": 230,
+     "op": "",
+     "key": "0x4E47",
+     "value": "1,ATI FireGL X1"
+    },
+    {
+     "lineno": 231,
+     "op": "",
+     "key": "0x4E67",
+     "value": "1,ATI FireGL X1 Secondary"
+    },
+    {
+     "lineno": 232,
+     "op": "",
+     "key": "0x4E4B",
+     "value": "1,ATI FireGL X2-256/X2-256t"
+    },
+    {
+     "lineno": 233,
+     "op": "",
+     "key": "0x4E6B",
+     "value": "1,ATI FireGL X2-256/X2-256t Secondary"
+    },
+    {
+     "lineno": 234,
+     "op": "",
+     "key": "0x4A4D",
+     "value": "1,ATI FireGL X3-256"
+    },
+    {
+     "lineno": 235,
+     "op": "",
+     "key": "0x4A6D",
+     "value": "1,ATI FireGL X3-256 Secondary"
+    },
+    {
+     "lineno": 236,
+     "op": "",
+     "key": "0x4147",
+     "value": "1,ATI FireGL Z1"
+    },
+    {
+     "lineno": 237,
+     "op": "",
+     "key": "0x4167",
+     "value": "1,ATI FireGL Z1 Secondary"
+    },
+    {
+     "lineno": 238,
+     "op": "",
+     "key": "0x5B65",
+     "value": "1,ATI FireMV 2200"
+    },
+    {
+     "lineno": 239,
+     "op": "",
+     "key": "0x5B75",
+     "value": "1,ATI FireMV 2200 Secondary"
+    },
+    {
+     "lineno": 240,
+     "op": "",
+     "key": "0x719B",
+     "value": "1,ATI FireMV 2250"
+    },
+    {
+     "lineno": 241,
+     "op": "",
+     "key": "0x71BB",
+     "value": "1,ATI FireMV 2250 Secondary"
+    },
+    {
+     "lineno": 242,
+     "op": "",
+     "key": "0x3151",
+     "value": "1,ATI FireMV 2400"
+    },
+    {
+     "lineno": 243,
+     "op": "",
+     "key": "0x3171",
+     "value": "1,ATI FireMV 2400 Secondary"
+    },
+    {
+     "lineno": 244,
+     "op": "",
+     "key": "0x724E",
+     "value": "1,ATI FireStream 2U"
+    },
+    {
+     "lineno": 245,
+     "op": "",
+     "key": "0x726E",
+     "value": "1,ATI FireStream 2U Secondary"
+    },
+    {
+     "lineno": 247,
+     "op": "",
+     "key": "0x4C58",
+     "value": "1,ATI MOBILITY FIRE GL 7800"
+    },
+    {
+     "lineno": 248,
+     "op": "",
+     "key": "0x4E54",
+     "value": "1,ATI MOBILITY FIRE GL T2/T2e"
+    },
+    {
+     "lineno": 249,
+     "op": "",
+     "key": "0x5464",
+     "value": "1,ATI MOBILITY FireGL V3100"
+    },
+    {
+     "lineno": 250,
+     "op": "",
+     "key": "0x3154",
+     "value": "1,ATI MOBILITY FireGL V3200"
+    },
+    {
+     "lineno": 251,
+     "op": "",
+     "key": "0x564A",
+     "value": "1,ATI MOBILITY FireGL V5000"
+    },
+    {
+     "lineno": 252,
+     "op": "",
+     "key": "0x564B",
+     "value": "1,ATI MOBILITY FireGL V5000"
+    },
+    {
+     "lineno": 253,
+     "op": "",
+     "key": "0x5D49",
+     "value": "1,ATI MOBILITY FireGL V5100"
+    },
+    {
+     "lineno": 254,
+     "op": "",
+     "key": "0x71C4",
+     "value": "1,ATI MOBILITY FireGL V5200"
+    },
+    {
+     "lineno": 255,
+     "op": "",
+     "key": "0x71D4",
+     "value": "1,ATI MOBILITY FireGL V5250"
+    },
+    {
+     "lineno": 256,
+     "op": "",
+     "key": "0x7106",
+     "value": "1,ATI MOBILITY FireGL V7100"
+    },
+    {
+     "lineno": 257,
+     "op": "",
+     "key": "0x7103",
+     "value": "1,ATI MOBILITY FireGL V7200"
+    },
+    {
+     "lineno": 258,
+     "op": "",
+     "key": "0x4C59",
+     "value": "1,ATI MOBILITY RADEON"
+    },
+    {
+     "lineno": 259,
+     "op": "",
+     "key": "0x4C57",
+     "value": "1,ATI MOBILITY RADEON 7500"
+    },
+    {
+     "lineno": 260,
+     "op": "",
+     "key": "0x4E52",
+     "value": "1,ATI MOBILITY RADEON 9500"
+    },
+    {
+     "lineno": 261,
+     "op": "",
+     "key": "0x4E56",
+     "value": "1,ATI MOBILITY RADEON 9550"
+    },
+    {
+     "lineno": 262,
+     "op": "",
+     "key": "0x4E50",
+     "value": "1,ATI MOBILITY RADEON 9600/9700 Series"
+    },
+    {
+     "lineno": 263,
+     "op": "",
+     "key": "0x4A4E",
+     "value": "1,ATI MOBILITY RADEON 9800"
+    },
+    {
+     "lineno": 264,
+     "op": "",
+     "key": "0x7210",
+     "value": "1,ATI Mobility Radeon HD 2300"
+    },
+    {
+     "lineno": 265,
+     "op": "",
+     "key": "0x7211",
+     "value": "1,ATI Mobility Radeon HD 2300"
+    },
+    {
+     "lineno": 266,
+     "op": "",
+     "key": "0x94C9",
+     "value": "1,ATI Mobility Radeon HD 2400"
+    },
+    {
+     "lineno": 267,
+     "op": "",
+     "key": "0x94C8",
+     "value": "1,ATI Mobility Radeon HD 2400 XT"
+    },
+    {
+     "lineno": 268,
+     "op": "",
+     "key": "0x9581",
+     "value": "1,ATI Mobility Radeon HD 2600"
+    },
+    {
+     "lineno": 269,
+     "op": "",
+     "key": "0x9583",
+     "value": "1,ATI Mobility Radeon HD 2600 XT"
+    },
+    {
+     "lineno": 270,
+     "op": "",
+     "key": "0x714A",
+     "value": "1,ATI Mobility Radeon X1300"
+    },
+    {
+     "lineno": 271,
+     "op": "",
+     "key": "0x7149",
+     "value": "1,ATI Mobility Radeon X1300"
+    },
+    {
+     "lineno": 272,
+     "op": "",
+     "key": "0x714B",
+     "value": "1,ATI Mobility Radeon X1300"
+    },
+    {
+     "lineno": 273,
+     "op": "",
+     "key": "0x714C",
+     "value": "1,ATI Mobility Radeon X1300"
+    },
+    {
+     "lineno": 274,
+     "op": "",
+     "key": "0x718B",
+     "value": "1,ATI Mobility Radeon X1350"
+    },
+    {
+     "lineno": 275,
+     "op": "",
+     "key": "0x718C",
+     "value": "1,ATI Mobility Radeon X1350"
+    },
+    {
+     "lineno": 276,
+     "op": "",
+     "key": "0x7196",
+     "value": "1,ATI Mobility Radeon X1350"
+    },
+    {
+     "lineno": 277,
+     "op": "",
+     "key": "0x7145",
+     "value": "1,ATI Mobility Radeon X1400"
+    },
+    {
+     "lineno": 278,
+     "op": "",
+     "key": "0x7186",
+     "value": "1,ATI Mobility Radeon X1450"
+    },
+    {
+     "lineno": 279,
+     "op": "",
+     "key": "0x718D",
+     "value": "1,ATI Mobility Radeon X1450"
+    },
+    {
+     "lineno": 280,
+     "op": "",
+     "key": "0x71C5",
+     "value": "1,ATI Mobility Radeon X1600"
+    },
+    {
+     "lineno": 281,
+     "op": "",
+     "key": "0x71D5",
+     "value": "1,ATI Mobility Radeon X1700"
+    },
+    {
+     "lineno": 282,
+     "op": "",
+     "key": "0x71DE",
+     "value": "1,ATI Mobility Radeon X1700"
+    },
+    {
+     "lineno": 283,
+     "op": "",
+     "key": "0x71D6",
+     "value": "1,ATI Mobility Radeon X1700 XT"
+    },
+    {
+     "lineno": 284,
+     "op": "",
+     "key": "0x7102",
+     "value": "1,ATI Mobility Radeon X1800"
+    },
+    {
+     "lineno": 285,
+     "op": "",
+     "key": "0x7101",
+     "value": "1,ATI Mobility Radeon X1800 XT"
+    },
+    {
+     "lineno": 286,
+     "op": "",
+     "key": "0x7284",
+     "value": "1,ATI Mobility Radeon X1900"
+    },
+    {
+     "lineno": 287,
+     "op": "",
+     "key": "0x718A",
+     "value": "1,ATI Mobility Radeon X2300"
+    },
+    {
+     "lineno": 288,
+     "op": "",
+     "key": "0x7188",
+     "value": "1,ATI Mobility Radeon X2300"
+    },
+    {
+     "lineno": 289,
+     "op": "",
+     "key": "0x5461",
+     "value": "1,ATI MOBILITY RADEON X300"
+    },
+    {
+     "lineno": 290,
+     "op": "",
+     "key": "0x5460",
+     "value": "1,ATI MOBILITY RADEON X300"
+    },
+    {
+     "lineno": 291,
+     "op": "",
+     "key": "0x3152",
+     "value": "1,ATI MOBILITY RADEON X300"
+    },
+    {
+     "lineno": 292,
+     "op": "",
+     "key": "0x3150",
+     "value": "1,ATI MOBILITY RADEON"
+    },
+    {
+     "lineno": 293,
+     "op": "",
+     "key": "0x5462",
+     "value": "1,ATI MOBILITY RADEON X600 SE"
+    },
+    {
+     "lineno": 294,
+     "op": "",
+     "key": "0x5652",
+     "value": "1,ATI MOBILITY RADEON X700"
+    },
+    {
+     "lineno": 295,
+     "op": "",
+     "key": "0x5653",
+     "value": "1,ATI MOBILITY RADEON X700"
+    },
+    {
+     "lineno": 296,
+     "op": "",
+     "key": "0x5673",
+     "value": "1,ATI MOBILITY RADEON X700 Secondary"
+    },
+    {
+     "lineno": 297,
+     "op": "",
+     "key": "0x5D4A",
+     "value": "1,ATI MOBILITY RADEON X800"
+    },
+    {
+     "lineno": 298,
+     "op": "",
+     "key": "0x5D48",
+     "value": "1,ATI MOBILITY RADEON X800  XT"
+    },
+    {
+     "lineno": 300,
+     "op": "",
+     "key": "0x4153",
+     "value": "1,ATI Radeon 9550/X1050 Series"
+    },
+    {
+     "lineno": 301,
+     "op": "",
+     "key": "0x4173",
+     "value": "1,ATI Radeon 9550/X1050 Series Secondary"
+    },
+    {
+     "lineno": 302,
+     "op": "",
+     "key": "0x4150",
+     "value": "1,ATI RADEON 9600 Series"
+    },
+    {
+     "lineno": 303,
+     "op": "",
+     "key": "0x4E51",
+     "value": "1,ATI RADEON 9600 Series"
+    },
+    {
+     "lineno": 304,
+     "op": "",
+     "key": "0x4151",
+     "value": "1,ATI RADEON 9600 Series"
+    },
+    {
+     "lineno": 305,
+     "op": "",
+     "key": "0x4155",
+     "value": "1,ATI RADEON 9600 Series"
+    },
+    {
+     "lineno": 306,
+     "op": "",
+     "key": "0x4152",
+     "value": "1,ATI RADEON 9600 Series"
+    },
+    {
+     "lineno": 307,
+     "op": "",
+     "key": "0x4E71",
+     "value": "1,ATI RADEON 9600 Series Secondary"
+    },
+    {
+     "lineno": 308,
+     "op": "",
+     "key": "0x4171",
+     "value": "1,ATI RADEON 9600 Series Secondary"
+    },
+    {
+     "lineno": 309,
+     "op": "",
+     "key": "0x4170",
+     "value": "1,ATI RADEON 9600 Series Secondary"
+    },
+    {
+     "lineno": 310,
+     "op": "",
+     "key": "0x4175",
+     "value": "1,ATI RADEON 9600 Series Secondary"
+    },
+    {
+     "lineno": 311,
+     "op": "",
+     "key": "0x4172",
+     "value": "1,ATI RADEON 9600 Series Secondary"
+    },
+    {
+     "lineno": 312,
+     "op": "",
+     "key": "0x9402",
+     "value": "5,ATI Radeon HD 2900 XT"
+    },
+    {
+     "lineno": 313,
+     "op": "",
+     "key": "0x9403",
+     "value": "5,ATI Radeon HD 2900 XT"
+    },
+    {
+     "lineno": 314,
+     "op": "",
+     "key": "0x9400",
+     "value": "5,ATI Radeon HD 2900 XT"
+    },
+    {
+     "lineno": 315,
+     "op": "",
+     "key": "0x9401",
+     "value": "5,ATI Radeon HD 2900 XT"
+    },
+    {
+     "lineno": 316,
+     "op": "",
+     "key": "0x791E",
+     "value": "1,ATI Radeon X1200 Series"
+    },
+    {
+     "lineno": 317,
+     "op": "",
+     "key": "0x791F",
+     "value": "1,ATI Radeon X1200 Series"
+    },
+    {
+     "lineno": 318,
+     "op": "",
+     "key": "0x7288",
+     "value": "5,ATI Radeon X1950 GT"
+    },
+    {
+     "lineno": 319,
+     "op": "",
+     "key": "0x72A8",
+     "value": "5,ATI Radeon X1950 GT Secondary"
+    },
+    {
+     "lineno": 320,
+     "op": "",
+     "key": "0x554E",
+     "value": "3,ATI RADEON X800 GT"
+    },
+    {
+     "lineno": 321,
+     "op": "",
+     "key": "0x556E",
+     "value": "3,ATI RADEON X800 GT Secondary"
+    },
+    {
+     "lineno": 322,
+     "op": "",
+     "key": "0x554D",
+     "value": "3,ATI RADEON X800 XL"
+    },
+    {
+     "lineno": 323,
+     "op": "",
+     "key": "0x556D",
+     "value": "3,ATI RADEON X800 XL Secondary"
+    },
+    {
+     "lineno": 324,
+     "op": "",
+     "key": "0x4B4B",
+     "value": "3,ATI RADEON X850 PRO"
+    },
+    {
+     "lineno": 325,
+     "op": "",
+     "key": "0x4B6B",
+     "value": "3,ATI RADEON X850 PRO Secondary"
+    },
+    {
+     "lineno": 326,
+     "op": "",
+     "key": "0x4B4A",
+     "value": "3,ATI RADEON X850 SE"
+    },
+    {
+     "lineno": 327,
+     "op": "",
+     "key": "0x4B6A",
+     "value": "3,ATI RADEON X850 SE Secondary"
+    },
+    {
+     "lineno": 328,
+     "op": "",
+     "key": "0x4B49",
+     "value": "3,ATI RADEON X850 XT"
+    },
+    {
+     "lineno": 329,
+     "op": "",
+     "key": "0x4B4C",
+     "value": "3,ATI RADEON X850 XT Platinum Edition"
+    },
+    {
+     "lineno": 330,
+     "op": "",
+     "key": "0x4B6C",
+     "value": "3,ATI RADEON X850 XT Platinum Edition Secondary"
+    },
+    {
+     "lineno": 331,
+     "op": "",
+     "key": "0x4B69",
+     "value": "3,ATI RADEON X850 XT Secondary"
+    },
+    {
+     "lineno": 332,
+     "op": "",
+     "key": "0x793F",
+     "value": "1,ATI Radeon Xpress 1200 Series"
+    },
+    {
+     "lineno": 333,
+     "op": "",
+     "key": "0x7941",
+     "value": "1,ATI Radeon Xpress 1200 Series"
+    },
+    {
+     "lineno": 334,
+     "op": "",
+     "key": "0x7942",
+     "value": "1,ATI Radeon Xpress 1200 Series"
+    },
+    {
+     "lineno": 335,
+     "op": "",
+     "key": "0x5A61",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 336,
+     "op": "",
+     "key": "0x5A63",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 337,
+     "op": "",
+     "key": "0x5A62",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 338,
+     "op": "",
+     "key": "0x5A41",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 339,
+     "op": "",
+     "key": "0x5A43",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 340,
+     "op": "",
+     "key": "0x5A42",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 341,
+     "op": "",
+     "key": "0x5954",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 342,
+     "op": "",
+     "key": "0x5854",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 343,
+     "op": "",
+     "key": "0x5955",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 344,
+     "op": "",
+     "key": "0x5974",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 345,
+     "op": "",
+     "key": "0x5874",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 346,
+     "op": "",
+     "key": "0x5975",
+     "value": "1,ATI Radeon Xpress Series"
+    },
+    {
+     "lineno": 347,
+     "op": "",
+     "key": "0x4144",
+     "value": "1,Radeon 9500"
+    },
+    {
+     "lineno": 348,
+     "op": "",
+     "key": "0x4149",
+     "value": "1,Radeon 9500"
+    },
+    {
+     "lineno": 349,
+     "op": "",
+     "key": "0x4E45",
+     "value": "1,Radeon 9500 PRO / 9700"
+    },
+    {
+     "lineno": 350,
+     "op": "",
+     "key": "0x4E65",
+     "value": "1,Radeon 9500 PRO / 9700 Secondary"
+    },
+    {
+     "lineno": 351,
+     "op": "",
+     "key": "0x4164",
+     "value": "1,Radeon 9500 Secondary"
+    },
+    {
+     "lineno": 352,
+     "op": "",
+     "key": "0x4169",
+     "value": "1,Radeon 9500 Secondary"
+    },
+    {
+     "lineno": 353,
+     "op": "",
+     "key": "0x4E46",
+     "value": "1,Radeon 9600 TX"
+    },
+    {
+     "lineno": 354,
+     "op": "",
+     "key": "0x4E66",
+     "value": "1,Radeon 9600 TX Secondary"
+    },
+    {
+     "lineno": 355,
+     "op": "",
+     "key": "0x4146",
+     "value": "1,Radeon 9600TX"
+    },
+    {
+     "lineno": 356,
+     "op": "",
+     "key": "0x4166",
+     "value": "1,Radeon 9600TX Secondary"
+    },
+    {
+     "lineno": 357,
+     "op": "",
+     "key": "0x4E44",
+     "value": "1,Radeon 9700 PRO"
+    },
+    {
+     "lineno": 358,
+     "op": "",
+     "key": "0x4E64",
+     "value": "1,Radeon 9700 PRO Secondary"
+    },
+    {
+     "lineno": 359,
+     "op": "",
+     "key": "0x4E49",
+     "value": "1,Radeon 9800"
+    },
+    {
+     "lineno": 360,
+     "op": "",
+     "key": "0x4E48",
+     "value": "1,Radeon 9800 PRO"
+    },
+    {
+     "lineno": 361,
+     "op": "",
+     "key": "0x4E68",
+     "value": "1,Radeon 9800 PRO Secondary"
+    },
+    {
+     "lineno": 362,
+     "op": "",
+     "key": "0x4148",
+     "value": "1,Radeon 9800 SE"
+    },
+    {
+     "lineno": 363,
+     "op": "",
+     "key": "0x4168",
+     "value": "1,Radeon 9800 SE Secondary"
+    },
+    {
+     "lineno": 364,
+     "op": "",
+     "key": "0x4E69",
+     "value": "1,Radeon 9800 Secondary"
+    },
+    {
+     "lineno": 365,
+     "op": "",
+     "key": "0x4E4A",
+     "value": "1,Radeon 9800 XT"
+    },
+    {
+     "lineno": 366,
+     "op": "",
+     "key": "0x4E6A",
+     "value": "1,Radeon 9800 XT Secondary"
+    },
+    {
+     "lineno": 368,
+     "op": "",
+     "key": "0x7146",
+     "value": "2,Radeon X1300 / X1550 Series"
+    },
+    {
+     "lineno": 369,
+     "op": "",
+     "key": "0x7166",
+     "value": "2,Radeon X1300 / X1550 Series Secondary"
+    },
+    {
+     "lineno": 370,
+     "op": "",
+     "key": "0x714E",
+     "value": "2,Radeon X1300 Series"
+    },
+    {
+     "lineno": 371,
+     "op": "",
+     "key": "0x715E",
+     "value": "2,Radeon X1300 Series"
+    },
+    {
+     "lineno": 372,
+     "op": "",
+     "key": "0x714D",
+     "value": "2,Radeon X1300 Series"
+    },
+    {
+     "lineno": 373,
+     "op": "",
+     "key": "0x71C3",
+     "value": "2,Radeon X1300 Series"
+    },
+    {
+     "lineno": 374,
+     "op": "",
+     "key": "0x718F",
+     "value": "2,Radeon X1300 Series"
+    },
+    {
+     "lineno": 375,
+     "op": "",
+     "key": "0x716E",
+     "value": "2,Radeon X1300 Series Secondary"
+    },
+    {
+     "lineno": 376,
+     "op": "",
+     "key": "0x717E",
+     "value": "2,Radeon X1300 Series Secondary"
+    },
+    {
+     "lineno": 377,
+     "op": "",
+     "key": "0x716D",
+     "value": "2,Radeon X1300 Series Secondary"
+    },
+    {
+     "lineno": 378,
+     "op": "",
+     "key": "0x71E3",
+     "value": "2,Radeon X1300 Series Secondary"
+    },
+    {
+     "lineno": 379,
+     "op": "",
+     "key": "0x71AF",
+     "value": "2,Radeon X1300 Series Secondary"
+    },
+    {
+     "lineno": 380,
+     "op": "",
+     "key": "0x7142",
+     "value": "2,Radeon X1300/X1550 Series"
+    },
+    {
+     "lineno": 381,
+     "op": "",
+     "key": "0x7180",
+     "value": "2,Radeon X1300/X1550 Series"
+    },
+    {
+     "lineno": 382,
+     "op": "",
+     "key": "0x7183",
+     "value": "2,Radeon X1300/X1550 Series"
+    },
+    {
+     "lineno": 383,
+     "op": "",
+     "key": "0x7187",
+     "value": "2,Radeon X1300/X1550 Series"
+    },
+    {
+     "lineno": 384,
+     "op": "",
+     "key": "0x7162",
+     "value": "2,Radeon X1300/X1550 Series Secondary"
+    },
+    {
+     "lineno": 385,
+     "op": "",
+     "key": "0x71A0",
+     "value": "2,Radeon X1300/X1550 Series Secondary"
+    },
+    {
+     "lineno": 386,
+     "op": "",
+     "key": "0x71A3",
+     "value": "2,Radeon X1300/X1550 Series Secondary"
+    },
+    {
+     "lineno": 387,
+     "op": "",
+     "key": "0x71A7",
+     "value": "2,Radeon X1300/X1550 Series Secondary"
+    },
+    {
+     "lineno": 388,
+     "op": "",
+     "key": "0x7147",
+     "value": "2,Radeon X1550 64-bit"
+    },
+    {
+     "lineno": 389,
+     "op": "",
+     "key": "0x715F",
+     "value": "2,Radeon X1550 64-bit"
+    },
+    {
+     "lineno": 390,
+     "op": "",
+     "key": "0x719F",
+     "value": "2,Radeon X1550 64-bit"
+    },
+    {
+     "lineno": 391,
+     "op": "",
+     "key": "0x7167",
+     "value": "2,Radeon X1550 64-bit Secondary"
+    },
+    {
+     "lineno": 392,
+     "op": "",
+     "key": "0x717F",
+     "value": "2,Radeon X1550 64-bit Secondary"
+    },
+    {
+     "lineno": 393,
+     "op": "",
+     "key": "0x7143",
+     "value": "2,Radeon X1550 Series"
+    },
+    {
+     "lineno": 394,
+     "op": "",
+     "key": "0x7193",
+     "value": "2,Radeon X1550 Series"
+    },
+    {
+     "lineno": 395,
+     "op": "",
+     "key": "0x7163",
+     "value": "2,Radeon X1550 Series Secondary"
+    },
+    {
+     "lineno": 396,
+     "op": "",
+     "key": "0x71B3",
+     "value": "2,Radeon X1550 Series Secondary"
+    },
+    {
+     "lineno": 397,
+     "op": "",
+     "key": "0x71CE",
+     "value": "3,Radeon X1600 Pro / Radeon X1300 XT"
+    },
+    {
+     "lineno": 398,
+     "op": "",
+     "key": "0x71EE",
+     "value": "3,Radeon X1600 Pro / Radeon X1300 XT Secondary"
+    },
+    {
+     "lineno": 399,
+     "op": "",
+     "key": "0x7140",
+     "value": "3,Radeon X1600 Series"
+    },
+    {
+     "lineno": 400,
+     "op": "",
+     "key": "0x71C0",
+     "value": "3,Radeon X1600 Series"
+    },
+    {
+     "lineno": 401,
+     "op": "",
+     "key": "0x71C2",
+     "value": "3,Radeon X1600 Series"
+    },
+    {
+     "lineno": 402,
+     "op": "",
+     "key": "0x71C6",
+     "value": "3,Radeon X1600 Series"
+    },
+    {
+     "lineno": 403,
+     "op": "",
+     "key": "0x7181",
+     "value": "3,Radeon X1600 Series"
+    },
+    {
+     "lineno": 404,
+     "op": "",
+     "key": "0x71CD",
+     "value": "3,Radeon X1600 Series"
+    },
+    {
+     "lineno": 405,
+     "op": "",
+     "key": "0x7160",
+     "value": "3,Radeon X1600 Series Secondary"
+    },
+    {
+     "lineno": 406,
+     "op": "",
+     "key": "0x71E2",
+     "value": "3,Radeon X1600 Series Secondary"
+    },
+    {
+     "lineno": 407,
+     "op": "",
+     "key": "0x71E6",
+     "value": "3,Radeon X1600 Series Secondary"
+    },
+    {
+     "lineno": 408,
+     "op": "",
+     "key": "0x71A1",
+     "value": "3,Radeon X1600 Series Secondary"
+    },
+    {
+     "lineno": 409,
+     "op": "",
+     "key": "0x71ED",
+     "value": "3,Radeon X1600 Series Secondary"
+    },
+    {
+     "lineno": 410,
+     "op": "",
+     "key": "0x71E0",
+     "value": "3,Radeon X1600 Series Secondary"
+    },
+    {
+     "lineno": 411,
+     "op": "",
+     "key": "0x71C1",
+     "value": "3,Radeon X1650 Series"
+    },
+    {
+     "lineno": 412,
+     "op": "",
+     "key": "0x7293",
+     "value": "3,Radeon X1650 Series"
+    },
+    {
+     "lineno": 413,
+     "op": "",
+     "key": "0x7291",
+     "value": "3,Radeon X1650 Series"
+    },
+    {
+     "lineno": 414,
+     "op": "",
+     "key": "0x71C7",
+     "value": "3,Radeon X1650 Series"
+    },
+    {
+     "lineno": 415,
+     "op": "",
+     "key": "0x71E1",
+     "value": "3,Radeon X1650 Series Secondary"
+    },
+    {
+     "lineno": 416,
+     "op": "",
+     "key": "0x72B3",
+     "value": "3,Radeon X1650 Series Secondary"
+    },
+    {
+     "lineno": 417,
+     "op": "",
+     "key": "0x72B1",
+     "value": "3,Radeon X1650 Series Secondary"
+    },
+    {
+     "lineno": 418,
+     "op": "",
+     "key": "0x71E7",
+     "value": "3,Radeon X1650 Series Secondary"
+    },
+    {
+     "lineno": 419,
+     "op": "",
+     "key": "0x7100",
+     "value": "4,Radeon X1800 Series"
+    },
+    {
+     "lineno": 420,
+     "op": "",
+     "key": "0x7108",
+     "value": "4,Radeon X1800 Series"
+    },
+    {
+     "lineno": 421,
+     "op": "",
+     "key": "0x7109",
+     "value": "4,Radeon X1800 Series"
+    },
+    {
+     "lineno": 422,
+     "op": "",
+     "key": "0x710A",
+     "value": "4,Radeon X1800 Series"
+    },
+    {
+     "lineno": 423,
+     "op": "",
+     "key": "0x710B",
+     "value": "4,Radeon X1800 Series"
+    },
+    {
+     "lineno": 424,
+     "op": "",
+     "key": "0x710C",
+     "value": "4,Radeon X1800 Series"
+    },
+    {
+     "lineno": 425,
+     "op": "",
+     "key": "0x7120",
+     "value": "4,Radeon X1800 Series Secondary"
+    },
+    {
+     "lineno": 426,
+     "op": "",
+     "key": "0x7128",
+     "value": "4,Radeon X1800 Series Secondary"
+    },
+    {
+     "lineno": 427,
+     "op": "",
+     "key": "0x7129",
+     "value": "4,Radeon X1800 Series Secondary"
+    },
+    {
+     "lineno": 428,
+     "op": "",
+     "key": "0x712A",
+     "value": "4,Radeon X1800 Series Secondary"
+    },
+    {
+     "lineno": 429,
+     "op": "",
+     "key": "0x712B",
+     "value": "4,Radeon X1800 Series Secondary"
+    },
+    {
+     "lineno": 430,
+     "op": "",
+     "key": "0x712C",
+     "value": "4,Radeon X1800 Series Secondary"
+    },
+    {
+     "lineno": 431,
+     "op": "",
+     "key": "0x7243",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 432,
+     "op": "",
+     "key": "0x7245",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 433,
+     "op": "",
+     "key": "0x7246",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 434,
+     "op": "",
+     "key": "0x7247",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 435,
+     "op": "",
+     "key": "0x7248",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 436,
+     "op": "",
+     "key": "0x7249",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 437,
+     "op": "",
+     "key": "0x724A",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 438,
+     "op": "",
+     "key": "0x724B",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 439,
+     "op": "",
+     "key": "0x724C",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 440,
+     "op": "",
+     "key": "0x724D",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 441,
+     "op": "",
+     "key": "0x724F",
+     "value": "5,Radeon X1900 Series"
+    },
+    {
+     "lineno": 442,
+     "op": "",
+     "key": "0x7263",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 443,
+     "op": "",
+     "key": "0x7265",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 444,
+     "op": "",
+     "key": "0x7266",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 445,
+     "op": "",
+     "key": "0x7267",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 446,
+     "op": "",
+     "key": "0x7268",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 447,
+     "op": "",
+     "key": "0x7269",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 448,
+     "op": "",
+     "key": "0x726A",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 449,
+     "op": "",
+     "key": "0x726B",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 450,
+     "op": "",
+     "key": "0x726C",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 451,
+     "op": "",
+     "key": "0x726D",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 452,
+     "op": "",
+     "key": "0x726F",
+     "value": "5,Radeon X1900 Series Secondary"
+    },
+    {
+     "lineno": 453,
+     "op": "",
+     "key": "0x7280",
+     "value": "5,Radeon X1950 Series"
+    },
+    {
+     "lineno": 454,
+     "op": "",
+     "key": "0x7240",
+     "value": "5,Radeon X1950 Series"
+    },
+    {
+     "lineno": 455,
+     "op": "",
+     "key": "0x7244",
+     "value": "5,Radeon X1950 Series"
+    },
+    {
+     "lineno": 456,
+     "op": "",
+     "key": "0x72A0",
+     "value": "5,Radeon X1950 Series Secondary"
+    },
+    {
+     "lineno": 457,
+     "op": "",
+     "key": "0x7260",
+     "value": "5,Radeon X1950 Series Secondary"
+    },
+    {
+     "lineno": 458,
+     "op": "",
+     "key": "0x7264",
+     "value": "5,Radeon X1950 Series Secondary"
+    },
+    {
+     "lineno": 459,
+     "op": "",
+     "key": "0x5B60",
+     "value": "1,Radeon X300/X550/X1050 Series"
+    },
+    {
+     "lineno": 460,
+     "op": "",
+     "key": "0x5B63",
+     "value": "1,Radeon X300/X550/X1050 Series"
+    },
+    {
+     "lineno": 461,
+     "op": "",
+     "key": "0x5B73",
+     "value": "1,Radeon X300/X550/X1050 Series Secondary"
+    },
+    {
+     "lineno": 462,
+     "op": "",
+     "key": "0x5B70",
+     "value": "1,Radeon X300/X550/X1050 Series Secondary"
+    },
+    {
+     "lineno": 463,
+     "op": "",
+     "key": "0x5657",
+     "value": "1,Radeon X550/X700 Series"
+    },
+    {
+     "lineno": 464,
+     "op": "",
+     "key": "0x5677",
+     "value": "1,Radeon X550/X700 Series Secondary"
+    },
+    {
+     "lineno": 465,
+     "op": "",
+     "key": "0x5B62",
+     "value": "1,Radeon X600 Series"
+    },
+    {
+     "lineno": 466,
+     "op": "",
+     "key": "0x5B72",
+     "value": "1,Radeon X600 Series Secondary"
+    },
+    {
+     "lineno": 467,
+     "op": "",
+     "key": "0x3E50",
+     "value": "1,Radeon X600/X550 Series"
+    },
+    {
+     "lineno": 468,
+     "op": "",
+     "key": "0x3E70",
+     "value": "1,Radeon X600/X550 Series Secondary"
+    },
+    {
+     "lineno": 469,
+     "op": "",
+     "key": "0x5E4D",
+     "value": "2,Radeon X700"
+    },
+    {
+     "lineno": 470,
+     "op": "",
+     "key": "0x5E4B",
+     "value": "2,Radeon X700 PRO"
+    },
+    {
+     "lineno": 471,
+     "op": "",
+     "key": "0x5E6B",
+     "value": "2,Radeon X700 PRO Secondary"
+    },
+    {
+     "lineno": 472,
+     "op": "",
+     "key": "0x5E4C",
+     "value": "2,Radeon X700 SE"
+    },
+    {
+     "lineno": 473,
+     "op": "",
+     "key": "0x5E6C",
+     "value": "2,Radeon X700 SE Secondary"
+    },
+    {
+     "lineno": 474,
+     "op": "",
+     "key": "0x5E6D",
+     "value": "2,Radeon X700 Secondary"
+    },
+    {
+     "lineno": 475,
+     "op": "",
+     "key": "0x5E4A",
+     "value": "2,Radeon X700 XT"
+    },
+    {
+     "lineno": 476,
+     "op": "",
+     "key": "0x5E6A",
+     "value": "2,Radeon X700 XT Secondary"
+    },
+    {
+     "lineno": 477,
+     "op": "",
+     "key": "0x5E4F",
+     "value": "2,Radeon X700/X550 Series"
+    },
+    {
+     "lineno": 478,
+     "op": "",
+     "key": "0x5E6F",
+     "value": "2,Radeon X700/X550 Series Secondary"
+    },
+    {
+     "lineno": 479,
+     "op": "",
+     "key": "0x554B",
+     "value": "3,Radeon X800 GT"
+    },
+    {
+     "lineno": 480,
+     "op": "",
+     "key": "0x556B",
+     "value": "3,Radeon X800 GT Secondary"
+    },
+    {
+     "lineno": 481,
+     "op": "",
+     "key": "0x5549",
+     "value": "3,Radeon X800 GTO"
+    },
+    {
+     "lineno": 482,
+     "op": "",
+     "key": "0x554F",
+     "value": "3,Radeon X800 GTO"
+    },
+    {
+     "lineno": 483,
+     "op": "",
+     "key": "0x5D4F",
+     "value": "3,Radeon X800 GTO"
+    },
+    {
+     "lineno": 484,
+     "op": "",
+     "key": "0x5569",
+     "value": "3,Radeon X800 GTO Secondary"
+    },
+    {
+     "lineno": 485,
+     "op": "",
+     "key": "0x556F",
+     "value": "3,Radeon X800 GTO Secondary"
+    },
+    {
+     "lineno": 486,
+     "op": "",
+     "key": "0x5D6F",
+     "value": "3,Radeon X800 GTO Secondary"
+    },
+    {
+     "lineno": 487,
+     "op": "",
+     "key": "0x4A49",
+     "value": "3,Radeon X800 PRO"
+    },
+    {
+     "lineno": 488,
+     "op": "",
+     "key": "0x4A69",
+     "value": "3,Radeon X800 PRO Secondary"
+    },
+    {
+     "lineno": 489,
+     "op": "",
+     "key": "0x4A4F",
+     "value": "3,Radeon X800 SE"
+    },
+    {
+     "lineno": 490,
+     "op": "",
+     "key": "0x4A6F",
+     "value": "3,Radeon X800 SE Secondary"
+    },
+    {
+     "lineno": 491,
+     "op": "",
+     "key": "0x4A48",
+     "value": "3,Radeon X800 Series"
+    },
+    {
+     "lineno": 492,
+     "op": "",
+     "key": "0x4A4A",
+     "value": "3,Radeon X800 Series"
+    },
+    {
+     "lineno": 493,
+     "op": "",
+     "key": "0x4A4C",
+     "value": "3,Radeon X800 Series"
+    },
+    {
+     "lineno": 494,
+     "op": "",
+     "key": "0x5548",
+     "value": "3,Radeon X800 Series"
+    },
+    {
+     "lineno": 495,
+     "op": "",
+     "key": "0x4A68",
+     "value": "3,Radeon X800 Series Secondary"
+    },
+    {
+     "lineno": 496,
+     "op": "",
+     "key": "0x4A6A",
+     "value": "3,Radeon X800 Series Secondary"
+    },
+    {
+     "lineno": 497,
+     "op": "",
+     "key": "0x4A6C",
+     "value": "3,Radeon X800 Series Secondary"
+    },
+    {
+     "lineno": 498,
+     "op": "",
+     "key": "0x5568",
+     "value": "3,Radeon X800 Series Secondary"
+    },
+    {
+     "lineno": 499,
+     "op": "",
+     "key": "0x4A54",
+     "value": "3,Radeon X800 VE"
+    },
+    {
+     "lineno": 500,
+     "op": "",
+     "key": "0x4A74",
+     "value": "3,Radeon X800 VE Secondary"
+    },
+    {
+     "lineno": 501,
+     "op": "",
+     "key": "0x4A4B",
+     "value": "3,Radeon X800 XT"
+    },
+    {
+     "lineno": 502,
+     "op": "",
+     "key": "0x5D57",
+     "value": "3,Radeon X800 XT"
+    },
+    {
+     "lineno": 503,
+     "op": "",
+     "key": "0x4A50",
+     "value": "3,Radeon X800 XT Platinum Edition"
+    },
+    {
+     "lineno": 504,
+     "op": "",
+     "key": "0x554A",
+     "value": "3,Radeon X800 XT Platinum Edition"
+    },
+    {
+     "lineno": 505,
+     "op": "",
+     "key": "0x4A70",
+     "value": "3,Radeon X800 XT Platinum Edition Secondary"
+    },
+    {
+     "lineno": 506,
+     "op": "",
+     "key": "0x556A",
+     "value": "3,Radeon X800 XT Platinum Edition Secondary"
+    },
+    {
+     "lineno": 507,
+     "op": "",
+     "key": "0x4A6B",
+     "value": "3,Radeon X800 XT Secondary"
+    },
+    {
+     "lineno": 508,
+     "op": "",
+     "key": "0x5D77",
+     "value": "3,Radeon X800 XT Secondary"
+    },
+    {
+     "lineno": 509,
+     "op": "",
+     "key": "0x5D52",
+     "value": "3,Radeon X850 XT"
+    },
+    {
+     "lineno": 510,
+     "op": "",
+     "key": "0x5D4D",
+     "value": "3,Radeon X850 XT Platinum Edition"
+    },
+    {
+     "lineno": 511,
+     "op": "",
+     "key": "0x5D6D",
+     "value": "3,Radeon X850 XT Platinum Edition Secondary"
+    },
+    {
+     "lineno": 512,
+     "op": "",
+     "key": "0x5D72",
+     "value": "3,Radeon X850 XT Secondary"
+    }
+   ]
+  }
+ ]
+}

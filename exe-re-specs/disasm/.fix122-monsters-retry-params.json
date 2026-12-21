@@ -1,0 +1,15 @@
+{
+  "queries": [
+    "0x141cedc70",
+    "0x141c65ac0",
+    "0x141b90620",
+    "0x141b48f70",
+    "0x141ae8d20"
+  ],
+  "out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/stage127-monsters-12.2-retry.json",
+  "recovery_out": "/home/zeroradiance/Projects/marauders/exe-re-specs/disasm/full-decomp/decomp-recovery-12.2-monsters-retry.jsonl",
+  "timeout_min": 60,
+  "fn_timeout_secs": 7200,
+  "process_timeout_secs": 7200,
+  "payload_mb": 1024
+}

@@ -1,0 +1,1 @@
+{"package":"None","source":"PgosOverlay/Content/BlueprintUI/Elements/PgosOverlay_TextEditor_WBP.uasset","cdos":[{"name":"Default__PgosOverlay_TextEditor_WBP_C","class":"PgosOverlay_TextEditor_WBP_C","index":1,"outer":0,"size":116,"complete":true,"consumed":116,"properties":[["TitleText",null],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

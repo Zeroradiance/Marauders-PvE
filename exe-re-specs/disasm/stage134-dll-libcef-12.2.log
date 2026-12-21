@@ -1,0 +1,78 @@
+openjdk version "27.0.1.1" 2026-11-17
+OpenJDK Runtime Environment (build 27.0.1.1)
+OpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode)
+INFO  Using log config file: jar:file:/home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/zeroradiance/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/zeroradiance/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Loading previous preferences: /home/zeroradiance/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1029 ms) (ClassSearcher)  
+WARNING: Final field name in class ghidra.util.charset.CharsetInfo has been mutated reflectively by class com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2 in unnamed module @35aea049 (file:/home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/gson-2.13.2.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 113 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 113 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 113 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1934 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/zeroradiance/Projects/marauders/ghidra-12.2-dlls-scratch/dlls-project (HeadlessAnalyzer)  
+INFO  Opening project: /home/zeroradiance/Projects/marauders/ghidra-12.2-dlls-scratch/dlls-project (HeadlessProject)  
+INFO  REPORT: Processing project file: /libcef.dll (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: Fix122.java  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share/Fix122.java (HeadlessAnalyzer)  
+INFO  Fix122.java> Fix122: program=libcef.dll language=x86/little/64/default queries=23 timeout_min=60 fn_timeout_secs=7200 process_timeout_secs=7200 payload_mb=1024 (GhidraScript)  
+INFO  Fix122.java> Fix122: recovery shard -> /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/libcef.dll/decomp-recovery-12.2.jsonl (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18007f4d0 (FUN_18007f4d0, 135094 chars, 428 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1800814d0 (FUN_1800814d0, 117301 chars, 246 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1800a3a3a (FUN_1800a3a3a, 112815 chars, 210 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1806b5350 (FUN_1806b5350, 142398 chars, 33974 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x180fad310 (FUN_180fad310, 3800 chars, 31 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1818b58b0 (FUN_1818b58b0, 62881 chars, 157 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1818b9530 (FUN_1818b9530, 13341 chars, 48 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18191eb2c (FUN_18191eb2c, 14968 chars, 93 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18191ee64 (FUN_18191ee64, 19332 chars, 85 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x181925160 (FUN_181925160, 21765 chars, 87 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x181925658 (FUN_181925658, 17775 chars, 89 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x181ba4b88 (FUN_181ba4b88, 289681 chars, 97689 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x181bbb9b8 (FUN_181bbb9b8, 217853 chars, 67271 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x183368b54 (FUN_183368b54, 106030 chars, 1587 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18340db5c (FUN_18340db5c, 59421 chars, 274 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18340e29c (FUN_18340e29c, 48887 chars, 140 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18340e99c (FUN_18340e99c, 59119 chars, 147 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18340f0c0 (FUN_18340f0c0, 47149 chars, 124 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18341008c (FUN_18341008c, 24171 chars, 95 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x1834104a0 (FUN_1834104a0, 21179 chars, 95 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x183410810 (FUN_183410810, 25367 chars, 138 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x183410cc0 (FUN_183410cc0, 22391 chars, 62 ms) (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18342d3c8 (thunk_FUN_183368b54, 106036 chars, 1391 ms) (GhidraScript)  
+INFO  Fix122.java> Fix122: recovery shard closed (23 records) (GhidraScript)  
+INFO  Fix122.java> Fix122: WROTE /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/libcef.dll/stage128-12.2-recovery.json  ok=23 fail=0 (GhidraScript)  
+INFO  REPORT: Save succeeded for processed file: /libcef.dll (HeadlessAnalyzer)  

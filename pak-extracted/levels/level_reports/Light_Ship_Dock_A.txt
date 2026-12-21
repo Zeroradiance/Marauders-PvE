@@ -1,0 +1,27 @@
+file:            level_payloads/Light_Ship_Dock_A.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/Ships/Light_Ship_Dock_A.umap
+uexp_len:        853
+payload_len:     849  size_sum=849
+exports:         8
+complete:        1  partial: 7
+property bytes:  consumed=467 / size=849 (55.0%)
+transforms:      
+
+top 25 classes:
+        2  export#0
+        1  BlueprintGeneratedClass
+        1  Level
+        1  Model
+        1  NavigationSystemModuleConfig
+        1  World
+        1  WorldSettings
+
+server-relevant keyword hits (class+name):
+        1  Nav
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+        4  Light
+
+transform examples (RelativeLocation decode):

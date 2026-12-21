@@ -1,0 +1,34 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 872 (file=872)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 16
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 748
+  import_count        = 4
+  import_offset       = 636
+  tail_offset         = 73
+== names (16) ==
+  [  0] /Game/Sounds/Music_InlevelAmbient/S_MusicInfo
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] Class
+  [  4] Default__UserDefinedStruct
+  [  5] Guid
+  [  6] None
+  [  7] Package
+  [  8] S_MusicInfo
+  [  9] SoftObjectProperty
+  [ 10] SoftRefMusic_9_9120998241CEDF61DF2855BA05C00EB1
+  [ 11] SongNiceName_6_DE4FEFDC4B197F92CB4785A6866B1C1D
+  [ 12] SoundBase
+  [ 13] StructProperty
+  [ 14] TextProperty
+  [ 15] UserDefinedStruct

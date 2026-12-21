@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/VendingMachines/Vendor_FirstAid.uasset","cdos":[{"name":"Default__Vendor_FirstAid_C","class":"Vendor_FirstAid_C","index":1,"outer":0,"size":99,"complete":true,"consumed":99,"properties":[["Reward Item","SmallFirstAid"],["WorldMesh",9],["RootComponent",5]]}]}

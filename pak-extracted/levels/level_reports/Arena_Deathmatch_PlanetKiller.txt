@@ -1,0 +1,58 @@
+file:            level_payloads/Arena_Deathmatch_PlanetKiller.json
+package:         None
+source:          pak-test/unpacked/RaidGame/Content/Maps/TestMaps/Arena_Deathmatch_PlanetKiller.umap
+uexp_len:        863909
+payload_len:     863905  size_sum=863905
+exports:         5569
+complete:        0  partial: 5569
+property bytes:  consumed=814923 / size=863905 (94.3%)
+transforms:      RelativeLocation=2797, RelativeRotation=1880, RelativeScale3D=1178
+
+top 25 classes:
+     2705  StaticMeshComponent
+     2599  StaticMeshActor
+       84  SceneComponent
+       72  SIGIS_ExamplePickUP_C
+       31  PointLight
+       31  PointLightComponent
+        8  LootableCon_DEV01_C
+        5  DecalActor
+        5  DecalComponent
+        4  CapsuleComponent
+        4  RaidTeamStart
+        3  Model
+        2  BodySetup
+        2  BrushComponent
+        2  RaidTextRenderComponent
+        2  ScoreBoard_C
+        2  SIGIS_Container_Vault_C
+        2  WidgetComponent
+        1  CullDistanceVolume
+        1  Level
+        1  NavigationSystemModuleConfig
+        1  PostProcessVolume
+        1  World
+        1  WorldSettings
+
+server-relevant keyword hits (class+name):
+       72  Pickup
+       20  Door
+       18  Loot
+        5  Container
+        2  Volume
+        1  Nav
+        1  WorldSettings
+
+client-only keyword hits (class+name):
+     5304  Mesh
+     5304  StaticMesh
+       62  Light
+       10  Decal
+        1  PostProcess
+
+transform examples (RelativeLocation decode):
+  BrushComponent0  [BrushComponent]  loc={'X': 899.584716796875, 'Y': 1483.286865234375, 'Z': 851.4442138671875}
+  BrushComponent0  [BrushComponent]  loc={'X': 3552.1201171875, 'Y': -256.152587890625, 'Z': -814.5848999023438}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 1310.1304931640625, 'Y': -5383.9853515625, 'Z': 924.1529541015625}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 1499.67626953125, 'Y': -1410.9765625, 'Z': 894.1529541015625}
+  CollisionCapsule  [CapsuleComponent]  loc={'X': 1545.1304931640625, 'Y': -5383.9853515625, 'Z': 924.1529541015625}

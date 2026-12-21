@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/UniqueActors/Traps/ElectricCable/UA_Trap_ElectricCable.uasset","cdos":[{"name":"Default__UA_Trap_ElectricCable_C","class":"UA_Trap_ElectricCable_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["PlayerHitParticle",-25],["WorldMesh",9],["RootComponent",5]]}]}

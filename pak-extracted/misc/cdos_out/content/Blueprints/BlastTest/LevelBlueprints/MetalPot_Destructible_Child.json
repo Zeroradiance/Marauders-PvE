@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/BlastTest/LevelBlueprints/MetalPot_Destructible_Child.uasset","cdos":[{"name":"Default__MetalPot_Destructible_Child_C","class":"MetalPot_Destructible_Child_C","index":1,"outer":0,"size":95,"complete":true,"consumed":95,"properties":[["ApexMeshToSpawn",-3],["StaticMeshComponent",6],["RootComponent",6]]}]}

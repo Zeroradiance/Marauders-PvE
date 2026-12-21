@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/LevelUp_Widget.uasset","cdos":[{"name":"Default__LevelUp_Widget_C","class":"LevelUp_Widget_C","index":5,"outer":0,"size":146,"complete":true,"consumed":146,"properties":[["UberGraphFrame",null],["SkillPoint_Curve",-39],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

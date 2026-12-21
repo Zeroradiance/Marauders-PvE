@@ -1,0 +1,31 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 704 (file=704)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 13
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 584
+  import_count        = 3
+  import_offset       = 500
+  tail_offset         = 73
+== names (13) ==
+  [  0] /Game/AI/S_AiNames
+  [  1] /Script/CoreUObject
+  [  2] /Script/Engine
+  [  3] AiName_3_6409E2BD43465FB457F098B192742287
+  [  4] Class
+  [  5] Default__UserDefinedStruct
+  [  6] Guid
+  [  7] None
+  [  8] Package
+  [  9] S_AiNames
+  [ 10] StructProperty
+  [ 11] TextProperty
+  [ 12] UserDefinedStruct

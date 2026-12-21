@@ -1,0 +1,1 @@
+{"package":"None","source":"SIGISPlugin/Content/Widgets/MainMenu/TwtichWebBrowser.uasset","cdos":[{"name":"Default__TwtichWebBrowser_C","class":"TwtichWebBrowser_C","index":17,"outer":0,"size":207,"complete":true,"consumed":207,"properties":[["UberGraphFrame",null],["TH_PairCheck",{"Handle":null}],["bHasScriptImplementedTick",false],["bHasScriptImplementedPaint",false]]}]}

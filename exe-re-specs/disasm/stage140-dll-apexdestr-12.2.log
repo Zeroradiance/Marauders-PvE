@@ -1,0 +1,56 @@
+openjdk version "27.0.1.1" 2026-11-17
+OpenJDK Runtime Environment (build 27.0.1.1)
+OpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode)
+INFO  Using log config file: jar:file:/home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/zeroradiance/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/zeroradiance/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Loading previous preferences: /home/zeroradiance/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1046 ms) (ClassSearcher)  
+WARNING: Final field name in class ghidra.util.charset.CharsetInfo has been mutated reflectively by class com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2 in unnamed module @35aea049 (file:/home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/gson-2.13.2.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 113 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 113 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 113 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1886 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/zeroradiance/Projects/marauders/ghidra-12.2-dl/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/zeroradiance/Projects/marauders/ghidra-12.2-dlls-scratch2/dlls-project (HeadlessAnalyzer)  
+INFO  Opening project: /home/zeroradiance/Projects/marauders/ghidra-12.2-dlls-scratch2/dlls-project (HeadlessProject)  
+INFO  REPORT: Processing project file: /APEX_Destructible_x64.dll (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: Fix122.java  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/zeroradiance/Projects/marauders/scripts/ghidra-query/share/Fix122.java (HeadlessAnalyzer)  
+INFO  Fix122.java> Fix122: program=APEX_Destructible_x64.dll language=x86/little/64/default queries=1 timeout_min=60 fn_timeout_secs=7200 process_timeout_secs=7200 payload_mb=1024 (GhidraScript)  
+INFO  Fix122.java> Fix122: recovery shard -> /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/APEX_Destructible_x64.dll/decomp-recovery-12.2.jsonl (GhidraScript)  
+INFO  Fix122.java>   -> OK  0x18009b8a0 (FUN_18009b8a0, 290537 chars, 55272 ms) (GhidraScript)  
+INFO  Fix122.java> Fix122: recovery shard closed (1 records) (GhidraScript)  
+INFO  Fix122.java> Fix122: WROTE /home/zeroradiance/Projects/marauders/exe-re-specs/disasm/dll-decomp/APEX_Destructible_x64.dll/stage140-12.2-recovery.json  ok=1 fail=0 (GhidraScript)  
+INFO  REPORT: Save succeeded for processed file: /APEX_Destructible_x64.dll (HeadlessAnalyzer)  

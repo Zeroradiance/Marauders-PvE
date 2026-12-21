@@ -1,0 +1,49 @@
+== summary ==
+  tag                 = 0x9E2A83C1
+  legacy_file_version = -7
+  ue3_version         = 0
+  ue4_version         = 0 (unversioned=true)
+  licensee_version    = 0
+  total_header_size   = 1473 (file=1473)
+  package_name        = "None"
+  package_flags       = 0x80000000 (filter_editor_only=true)
+  name_count          = 31
+  name_offset         = 193
+  gatherable_text     = (0, 0)
+  export_count        = 1
+  export_offset       = 1345
+  import_count        = 6
+  import_offset       = 1177
+  tail_offset         = 73
+== names (31) ==
+  [  0] /Script/CoreUObject
+  [  1] /Script/Engine
+  [  2] /Script/SIGISPlugin
+  [  3] /SIGISPlugin/ExampleBlueprints/ShopKeepers/S_ShopkeeperUI_Info
+  [  4] Backstory_5_9A585F3042FDAD1C471F2B90C6BD676A
+  [  5] BoolProperty
+  [  6] ByteProperty
+  [  7] Class
+  [  8] Default__UserDefinedStruct
+  [  9] EFactionType
+  [ 10] EFactionType::R
+  [ 11] Enum
+  [ 12] EnumProperty
+  [ 13] FactionIcon_11_0FAD7067469FCB9E3FA7DE9A377FD052
+  [ 14] FactionName_21_3E2E910F4859CB154CCB74A7B73D4590
+  [ 15] FactionType_8_1F881F704257B819135B809967C8C09A
+  [ 16] Guid
+  [ 17] IntProperty
+  [ 18] isOwnGuild_14_B4B359F94F8F041EEB808881874ACF34
+  [ 19] Name_3_5D3664FE43E6C30D9D6400BFC1A577DE
+  [ 20] None
+  [ 21] Package
+  [ 22] S_ShopkeeperUI_Info
+  [ 23] ShopID_17_5B58176349469C3FDC66C79AFECB29C8
+  [ 24] SoftObjectProperty
+  [ 25] StructProperty
+  [ 26] TextProperty
+  [ 27] Texture2D
+  [ 28] TraderUnlockLevel_25_145D9510491CD7CF717D68A8D36FD053
+  [ 29] UnderlyingType
+  [ 30] UserDefinedStruct

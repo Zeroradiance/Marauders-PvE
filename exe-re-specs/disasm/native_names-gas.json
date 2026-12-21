@@ -1,0 +1,25 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "RaidAbility", "va": "0x1445d8b32", "rva": "0x45d8b32", "file_offset": 73234226, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "GameplayAbility", "va": "0x144047e58", "rva": "0x4047e58", "file_offset": 67398232, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayAbility", "va": "0x1440491a1", "rva": "0x40491a1", "file_offset": 67403169, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayAbility", "va": "0x144049ec9", "rva": "0x4049ec9", "file_offset": 67406537, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayAbility", "va": "0x144070dc0", "rva": "0x4070dc0", "file_offset": 67566016, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "GameplayAbility", "va": "0x144070dd8", "rva": "0x4070dd8", "file_offset": 67566040, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "GameplayAbility", "va": "0x1440710b0", "rva": "0x40710b0", "file_offset": 67566768, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "GameplayEffect", "va": "0x144059aa1", "rva": "0x4059aa1", "file_offset": 67471009, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayEffect", "va": "0x144059ab9", "rva": "0x4059ab9", "file_offset": 67471033, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayEffect", "va": "0x144059dd9", "rva": "0x4059dd9", "file_offset": 67471833, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayEffect", "va": "0x144059e01", "rva": "0x4059e01", "file_offset": 67471873, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayEffect", "va": "0x144059e29", "rva": "0x4059e29", "file_offset": 67471913, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "GameplayEffect", "va": "0x144059e59", "rva": "0x4059e59", "file_offset": 67471961, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "AbilitySystemComponent", "va": "0x144059db3", "rva": "0x4059db3", "file_offset": 67471795, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "AbilitySystemComponent", "va": "0x144059ff1", "rva": "0x4059ff1", "file_offset": 67472369, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "AbilitySystemComponent", "va": "0x14405a01d", "rva": "0x405a01d", "file_offset": 67472413, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "AbilitySystemComponent", "va": "0x14405ca10", "rva": "0x405ca10", "file_offset": 67483152, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "AbilitySystemComponent", "va": "0x14405f35a", "rva": "0x405f35a", "file_offset": 67493722, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "AbilitySystemComponent", "va": "0x144071efb", "rva": "0x4071efb", "file_offset": 67570427, "section": ".xtext", "encoding": "ascii", "exact": false }
+  ]
+}

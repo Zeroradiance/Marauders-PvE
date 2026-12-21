@@ -1,0 +1,17 @@
+{
+  "exe": "/home/zeroradiance/mnt/nvme1n1p1/SteamLibrary/steamapps/common/PHtest/RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe",
+  "image_base": "0x140000000",
+  "hits": [
+    {"target": "intlgame", "va": "0x14451707a", "rva": "0x451707a", "file_offset": 72440954, "section": ".xtext", "encoding": "utf16", "exact": true },
+    {"target": "ws.", "va": "0x14408e193", "rva": "0x408e193", "file_offset": 67685779, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "ws.", "va": "0x14408efc8", "rva": "0x408efc8", "file_offset": 67689416, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "battle_session", "va": "0x14426e5d2", "rva": "0x426e5d2", "file_offset": 69652946, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "battle_session", "va": "0x14426e68a", "rva": "0x426e68a", "file_offset": 69653130, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "player_battle", "va": "0x144278934", "rva": "0x4278934", "file_offset": 69694772, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "player_battle", "va": "0x1442795e8", "rva": "0x42795e8", "file_offset": 69698024, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartMatchBackfill", "va": "0x14411eb90", "rva": "0x411eb90", "file_offset": 68278160, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "StartMatchBackfill", "va": "0x14413a270", "rva": "0x413a270", "file_offset": 68390512, "section": ".xtext", "encoding": "ascii", "exact": true },
+    {"target": "t17os", "va": "0x14408e78e", "rva": "0x408e78e", "file_offset": 67687310, "section": ".xtext", "encoding": "ascii", "exact": false },
+    {"target": "t17os", "va": "0x1440cbd47", "rva": "0x40cbd47", "file_offset": 67938631, "section": ".xtext", "encoding": "ascii", "exact": false }
+  ]
+}

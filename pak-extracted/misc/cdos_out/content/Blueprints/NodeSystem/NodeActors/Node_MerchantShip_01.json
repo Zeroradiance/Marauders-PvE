@@ -1,0 +1,1 @@
+{"package":"None","source":"Blueprints/NodeSystem/NodeActors/Node_MerchantShip_01.uasset","cdos":[{"name":"Default__Node_MerchantShip_01_C","class":"Node_MerchantShip_01_C","index":5,"outer":0,"size":157,"complete":true,"consumed":157,"properties":[["UberGraphFrame",null],["AreaDTname","merchantship01"],["IsNodeBreachable",true],["SequenceTypeID","Merchant_Ship"]]}]}
