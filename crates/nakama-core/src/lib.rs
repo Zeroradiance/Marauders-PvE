@@ -248,7 +248,8 @@ mod tests {
         c.send_channel("crew-1", "host", "assemble");
         assert_eq!(c.channel_messages("crew-1").len(), 1);
         let id = c.send_notification("host", "raid", "go");
-        assert!(id >= 0);
-        assert_eq!(c.list_notifications("host").len(), 1);
+        let id2 = c.send_notification("host", "raid", "go");
+        assert!(id2 > id); // ids increase
+        assert_eq!(c.list_notifications("host").len(), 2);
     }
 }

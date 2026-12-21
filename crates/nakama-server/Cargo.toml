@@ -5,5 +5,13 @@ edition = "2021"
 description = "Nakama Rust port — server binary (config/logger/metrics/shutdown wiring)"
 
 [dependencies]
-nakama-protocol = { path = "../nakama-protocol" }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+nakama-protocol = { path = "../nakama-protocol" }
+nakama-auth = { path = "../nakama-auth" }
+nakama-storage = { path = "../nakama-storage" }
+nakama-core = { path = "../nakama-core" }
+nakama-realtime = { path = "../nakama-realtime" }
+nakama-match = { path = "../nakama-match" }
+nakama-runtime = { path = "../nakama-runtime" }
+nakama-console = { path = "../nakama-console" }

@@ -74,7 +74,15 @@ dependencies = [
 name = "nakama-server"
 version = "0.1.0"
 dependencies = [
+ "nakama-auth",
+ "nakama-console",
+ "nakama-core",
+ "nakama-match",
  "nakama-protocol",
+ "nakama-realtime",
+ "nakama-runtime",
+ "nakama-storage",
+ "serde",
  "serde_json",
 ]
 

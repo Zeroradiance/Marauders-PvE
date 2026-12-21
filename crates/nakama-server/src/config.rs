@@ -1,0 +1,118 @@
+//! Server config. Every port and credential is a user-selectable setting —
+//! nothing is forced. Defaults match what the game's pvenet redirect expects
+//! (socket 7350) so a zero-config PC play session works out of the box, but
+//! every value can be overridden by config or `MARAUDERS_*` env vars.
+
+use serde::Deserialize;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Edition {
+    /// Single binary, embedded storage, no Docker/DB — "runs on my PC".
+    #[default]
+    Lite,
+    /// Same binary pointed at a real database + admin dashboard + NAT punching.
+    Full,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
+pub struct DatabaseConfig {
+    /// Connection string for the full edition (empty for lite/embedded).
+    pub dsn: String,
+}
+
+impl Default for DatabaseConfig {
+    fn default() -> Self {
+        Self { dsn: String::new() }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
+pub struct Config {
+    pub name: String,
+    pub log_level: String,
+    /// Realtime socket port (the game's pvenet redirect target). Selectable.
+    pub socket_port: u16,
+    /// HTTP API port. Selectable.
+    pub http_port: u16,
+    /// Console (admin) credentials — seeded at boot. Selectable.
+    pub console_user: String,
+    pub console_password: String,
+    pub edition: Edition,
+    pub database: DatabaseConfig,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            name: "marauders-nakama".to_string(),
+            log_level: "info".to_string(),
+            socket_port: 7350,
+            http_port: 7349,
+            console_user: "admin".to_string(),
+            console_password: String::new(),
+            edition: Edition::Lite,
+            database: DatabaseConfig::default(),
+        }
+    }
+}
+
+fn env_u16(key: &str, fallback: u16) -> u16 {
+    std::env::var(key)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(fallback)
+}
+
+fn env_str(key: &str, fallback: &str) -> String {
+    std::env::var(key).unwrap_or_else(|_| fallback.to_string())
+}
+
+impl Config {
+    /// Load defaults, then apply `MARAUDERS_*` env overrides.
+    pub fn from_env() -> Self {
+        let mut cfg = Self::default();
+        cfg.name = env_str("MARAUDERS_NAME", &cfg.name);
+        cfg.log_level = env_str("MARAUDERS_LOG_LEVEL", &cfg.log_level);
+        cfg.socket_port = env_u16("MARAUDERS_SOCKET_PORT", cfg.socket_port);
+        cfg.http_port = env_u16("MARAUDERS_HTTP_PORT", cfg.http_port);
+        cfg.console_user = env_str("MARAUDERS_CONSOLE_USER", &cfg.console_user);
+        cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
+        cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
+            "full" => Edition::Full,
+            _ => Edition::Lite,
+        };
+        cfg.database.dsn = env_str("MARAUDERS_DB_DSN", &cfg.database.dsn);
+        cfg
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_are_selectable_not_forced() {
+        let cfg = Config::default();
+        assert_eq!(cfg.socket_port, 7350);
+        assert_eq!(cfg.http_port, 7349);
+        assert!(matches!(cfg.edition, Edition::Lite));
+    }
+
+    #[test]
+    fn env_overrides_ports_and_edition() {
+        // single test touches process env to avoid cross-test races
+        std::env::set_var("MARAUDERS_SOCKET_PORT", "1234");
+        std::env::set_var("MARAUDERS_HTTP_PORT", "4321");
+        std::env::set_var("MARAUDERS_EDITION", "full");
+        let cfg = Config::from_env();
+        assert_eq!(cfg.socket_port, 1234);
+        assert_eq!(cfg.http_port, 4321);
+        assert!(matches!(cfg.edition, Edition::Full));
+        std::env::remove_var("MARAUDERS_SOCKET_PORT");
+        std::env::remove_var("MARAUDERS_HTTP_PORT");
+        std::env::remove_var("MARAUDERS_EDITION");
+    }
+}

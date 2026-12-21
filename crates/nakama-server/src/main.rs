@@ -1,22 +1,168 @@
 //! nakama-server — the server binary for the Nakama Rust port.
 //!
-//! Wiring (config/logger/metrics/shutdown) lands here phase by phase; the HTTP +
-//! websocket surface is added as the auth/storage/core/realtime crates fill in.
-//! See docs/PORT-PLAN.md.
+//! Boots every ported subsystem (auth, storage, core, realtime, match, runtime,
+//! console) into one `Server`, seeds the console admin from config, registers
+//! the builtin RPCs the client already calls, and runs until shutdown fires.
+//! The socket/HTTP listeners land on top of this wiring next. See docs/PORT-PLAN.md.
+
+mod config;
+mod logger;
+mod metrics;
+mod shutdown;
+
+use std::sync::Arc;
+
+use config::{Config, Edition};
+use logger::{Level, Logger};
+use metrics::Metrics;
+use nakama_auth::AuthService;
+use nakama_console::ConsoleService;
+use nakama_core::CoreService;
+use nakama_match::{Matchmaker, MatchRegistry};
+use nakama_realtime::MessageRouter;
+use nakama_runtime::Runtime;
+use nakama_storage::StorageService;
+use shutdown::Shutdown;
+
+/// Everything the server runs with, built once and shared by every surface.
+pub struct Server {
+    pub config: Config,
+    pub log: Logger,
+    pub metrics: Arc<Metrics>,
+    pub shutdown: Arc<Shutdown>,
+    pub auth: Arc<AuthService>,
+    pub storage: Arc<StorageService>,
+    pub core: Arc<CoreService>,
+    pub router: Arc<MessageRouter>,
+    pub matches: Arc<MatchRegistry>,
+    pub matchmaker: Arc<Matchmaker>,
+    pub runtime: Arc<Runtime>,
+    pub console: Arc<ConsoleService>,
+}
+
+impl Server {
+    /// Boot the whole server from a config (env-loaded in `main`).
+    pub fn boot(config: Config) -> Self {
+        let log = Logger::new(Level::parse(&config.log_level).unwrap_or(Level::Info));
+        let metrics = Arc::new(Metrics::default());
+        let shutdown = Arc::new(Shutdown::default());
+
+        let auth = Arc::new(AuthService::new());
+        let storage = Arc::new(StorageService::new());
+        let core = Arc::new(CoreService::new());
+        let router = Arc::new(MessageRouter::new());
+        let matches = Arc::new(MatchRegistry::new());
+        let matchmaker = Arc::new(Matchmaker::new(matches.clone()));
+        let runtime = Arc::new(Runtime::new());
+        let console = Arc::new(ConsoleService::new(auth.clone(), storage.clone(), core.clone()));
+
+        // console admin seeding (Nakama seeds console creds from config too)
+        if config.console_password.is_empty() {
+            log.warn(
+                "MARAUDERS_CONSOLE_PASSWORD not set — admin login disabled; set it to enable the console",
+            );
+        } else {
+            console.register_console_user(&config.console_user, &config.console_password);
+            log.info(&format!("console user '{}' seeded", config.console_user));
+        }
+
+        if matches!(config.edition, Edition::Full) && config.database.dsn.is_empty() {
+            log.warn("full edition selected but MARAUDERS_DB_DSN empty — set a database DSN");
+        }
+
+        let server = Server {
+            config,
+            log,
+            metrics: metrics.clone(),
+            shutdown: shutdown.clone(),
+            auth,
+            storage,
+            core,
+            router,
+            matches,
+            matchmaker,
+            runtime,
+            console,
+        };
+        server.register_builtin_rpcs();
+        metrics.inc("server_started");
+        let m = metrics.clone();
+        shutdown.on_shutdown(Arc::new(move || {
+            m.inc("server_stopped");
+        }));
+        server
+    }
+
+    /// The two literal RPCs the client calls verbatim; real handlers for the
+    /// game's 78 `AwsN_*` RPCs land with the game-integration phase.
+    fn register_builtin_rpcs(&self) {
+        self.runtime.register_rpc(
+            "healthcheck_rpc",
+            Arc::new(|_ctx, _payload| Ok(serde_json::json!({"status": "ok"}))),
+        );
+        self.runtime.register_rpc(
+            "masterstartfunction",
+            Arc::new(|_ctx, _payload| Ok(serde_json::json!({"started": true}))),
+        );
+    }
+}
 
 fn main() {
-    // Prove the workspace links: build a protocol type and echo it.
-    let session = nakama_protocol::Session {
-        token: "dev".into(),
-        refresh_token: "dev".into(),
-        created: true,
-        user_id: "0".into(),
-        username: "nakama-rs".into(),
-        email: None,
-    };
-    println!(
-        "nakama-server skeleton — protocol type ok: {}",
-        session.username
-    );
-    println!("See docs/PORT-PLAN.md for the full port plan.");
+    let config = Config::from_env();
+    let server = Server::boot(config);
+    server.log.info(&format!(
+        "{} booted ({} edition): socket port {} / http port {} — both selectable via MARAUDERS_SOCKET_PORT / MARAUDERS_HTTP_PORT",
+        server.config.name,
+        match server.config.edition {
+            Edition::Lite => "lite",
+            Edition::Full => "full",
+        },
+        server.config.socket_port,
+        server.config.http_port,
+    ));
+
+    // Run until shutdown fires. The socket listeners (next step) will also
+    // register handlers here so a listener thread unblocks on shutdown.
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    server.shutdown.on_shutdown(Arc::new(move || {
+        let _ = tx.send(());
+    }));
+    let _ = rx.recv();
+    server.log.info("shutdown complete");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boot_wires_services_and_seeds_console() {
+        let mut cfg = Config::default();
+        cfg.console_password = "pw".to_string();
+        let server = Server::boot(cfg);
+        assert!(server.console.login("admin", "pw").is_ok());
+        assert_eq!(server.metrics.get("server_started"), 1);
+    }
+
+    #[test]
+    fn builtin_rpcs_dispatch() {
+        let server = Server::boot(Config::default());
+        let out = server
+            .runtime
+            .execute_rpc(
+                &nakama_runtime::CallContext::anonymous(),
+                "healthcheck_rpc",
+                serde_json::json!(null),
+            )
+            .unwrap();
+        assert_eq!(out, serde_json::json!({"status": "ok"}));
+    }
+
+    #[test]
+    fn shutdown_fires_metrics_once() {
+        let server = Server::boot(Config::default());
+        assert!(server.shutdown.trigger());
+        assert!(!server.shutdown.trigger());
+        assert_eq!(server.metrics.get("server_stopped"), 1);
+    }
 }

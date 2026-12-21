@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MatchMode {
@@ -118,11 +118,11 @@ struct MatchmakerState {
 #[derive(Default)]
 pub struct Matchmaker {
     state: Mutex<MatchmakerState>,
-    registry: MatchRegistry,
+    registry: Arc<MatchRegistry>,
 }
 
 impl Matchmaker {
-    pub fn new(registry: MatchRegistry) -> Self {
+    pub fn new(registry: Arc<MatchRegistry>) -> Self {
         Self { state: Mutex::new(MatchmakerState::default()), registry }
     }
 
@@ -161,6 +161,11 @@ impl Matchmaker {
     pub fn queue_len(&self) -> usize {
         self.state.lock().unwrap().queue.len()
     }
+
+    /// The registry this matchmaker pairs into (the server shares it).
+    pub fn registry(&self) -> &MatchRegistry {
+        &self.registry
+    }
 }
 
 #[cfg(test)]
@@ -192,7 +197,7 @@ mod tests {
 
     #[test]
     fn matchmaker_forms_match_at_threshold() {
-        let reg = MatchRegistry::new();
+        let reg = Arc::new(MatchRegistry::new());
         let mm = Matchmaker::new(reg);
         mm.enqueue("a", MatchMode::PvP);
         assert!(mm.try_match(2).is_none()); // too small
