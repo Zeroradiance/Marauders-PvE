@@ -17,6 +17,20 @@ impl AtomTable {
         Self { names: BRAIN_ATOMS.iter().map(|s| s.to_string()).collect() }
     }
 
+    /// The `Brain_*` vocabulary plus extra world-state keys (the `K_*`
+    /// condition keys the pak catalog's `GoalFinishingConditions` carry), in
+    /// stable order — brain atoms first, extras deduped after. The bridge feeds
+    /// either vocabulary by name.
+    pub fn with_extras(extra: &[String]) -> Self {
+        let mut names: Vec<String> = BRAIN_ATOMS.iter().map(|s| s.to_string()).collect();
+        for key in extra {
+            if !names.contains(key) {
+                names.push(key.clone());
+            }
+        }
+        Self { names }
+    }
+
     pub fn id(&self, name: &str) -> Option<u16> {
         self.names.iter().position(|n| n == name).map(|i| i as u16)
     }

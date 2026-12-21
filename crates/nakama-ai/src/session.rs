@@ -19,11 +19,56 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 
-use crate::atoms::{GoapEvent, BRAIN_ATOMS};
+use crate::atoms::GoapEvent;
 use crate::catalog::{AiCatalog, LoadoutRow};
-use crate::planner::{Planner, Step};
+use crate::planner::{Goal, Planner, Step};
+use crate::world::AtomTable;
 
 use super::AiBrain;
+
+/// The world-state table the session's brains run on: the `Brain_*` vocabulary
+/// plus the catalog's `K_*` condition keys, so the bridge can feed either by
+/// name.
+fn session_atoms(catalog: &AiCatalog) -> AtomTable {
+    AtomTable::with_extras(&catalog.condition_keys())
+}
+
+/// The planner built from the catalog's real goal rows: each goal's
+/// finishing conditions become its required/cleared desired atoms (the
+/// `Value` polarity). Actions stay empty until the action rule data
+/// (effects/priority/tier) is RE'd — brains then select real goals (phase A)
+/// but cannot start actions yet.
+fn brain_planner(catalog: &AiCatalog, atoms: &AtomTable) -> Planner {
+    let goals = catalog
+        .goals
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, row)| {
+            let mut required = Vec::new();
+            let mut negated = Vec::new();
+            for condition in &row.conditions {
+                if let Some(id) = atoms.id(&condition.key) {
+                    if condition.satisfied {
+                        required.push(id);
+                    } else {
+                        negated.push(id);
+                    }
+                }
+            }
+            if required.is_empty() {
+                return None;
+            }
+            Some(Goal {
+                id: idx as u32,
+                name: row.name.clone(),
+                priority: 0,
+                atoms: required,
+                negated,
+            })
+        })
+        .collect();
+    Planner { goals, actions: Vec::new() }
+}
 
 /// One bot in a raid: its catalog loadout, its brain, and lifecycle state.
 pub struct RaidBot {
@@ -87,6 +132,7 @@ fn bot_snapshot(bot: &RaidBot) -> Value {
         "respawn_at": bot.respawn_at,
         "last_step": step_name(&bot.last_step),
         "last_event": event_name(&bot.last_event),
+        "last_goal": bot.brain.last_goal,
     })
 }
 
@@ -114,16 +160,17 @@ impl RaidAiManager {
     }
 
     /// Open a raid session, spawning one bot per named loadout row. Unknown
-    /// names are rejected, never silently dropped. Brains start with an empty
-    /// planner: the catalog's goal-condition / action-struct atom data is
-    /// still RE-pending (the pak export carried nulls), so until that rule
-    /// data lands the brains idle honestly — roster and lifecycle work either
-    /// way, and the planner plugs in the moment rules arrive.
+    /// names are rejected, never silently dropped. Brains ride the catalog's
+    /// real goal rows (condition atoms with polarity); action execution stays
+    /// idle until the action rule data (effects/priority/tier) is RE'd — the
+    /// goal selection and lifecycle work either way.
     pub fn open(&self, match_id: &str, loadout_names: &[String]) -> Result<usize, String> {
         let mut guard = self.sessions.lock().unwrap();
         if guard.contains_key(match_id) {
             return Err(format!("raid ai session {match_id} already open"));
         }
+        let atoms = session_atoms(&self.catalog);
+        let planner = brain_planner(&self.catalog, &atoms);
         let mut bots = Vec::new();
         for (slot, name) in loadout_names.iter().enumerate() {
             let row = self
@@ -135,7 +182,7 @@ impl RaidAiManager {
             bots.push(RaidBot {
                 slot: slot as u32,
                 loadout: row.clone(),
-                brain: AiBrain::new(Planner::default(), BRAIN_ATOMS.len()),
+                brain: AiBrain::new(planner.clone(), atoms.clone()),
                 alive: true,
                 respawn_at: 0,
                 last_step: Step::Idle,
@@ -251,6 +298,7 @@ impl RaidAiManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::catalog::{ArchetypeRow, Condition, GoalRow};
 
     fn row(name: &str, team: i64, captain: bool, respawn: u32) -> LoadoutRow {
         LoadoutRow {
@@ -268,8 +316,18 @@ mod tests {
 
     fn catalog() -> AiCatalog {
         AiCatalog {
-            goals: vec!["G_Rush".to_string()],
-            archetypes: vec![("Rifleman".to_string(), 1)],
+            goals: vec![GoalRow {
+                name: "G_Rush".to_string(),
+                conditions: vec![
+                    Condition { key: "Brain_ImIMoving".to_string(), satisfied: true },
+                    Condition { key: "K_Quiet".to_string(), satisfied: false },
+                ],
+            }],
+            archetypes: vec![ArchetypeRow {
+                name: "Rifleman".to_string(),
+                brain: 1,
+                actions: vec!["A_Shoot_C".to_string()],
+            }],
             loadouts: vec![
                 row("Bandit_Rifle", 1, false, 30),
                 row("Bandit_Boss", 2, true, 60),
@@ -326,5 +384,25 @@ mod tests {
         assert_eq!(snap["bots"][0]["last_step"], "idle");
         assert_eq!(snap["bots"][1]["last_event"], "SeenPlayer");
         assert!(m.tick("raid-9", 10).is_err(), "unknown session errors");
+    }
+
+    #[test]
+    fn brains_select_real_goals_with_polarity() {
+        let m = RaidAiManager::new(catalog());
+        m.open("raid-1", &["Bandit_Rifle".to_string()]).unwrap();
+        // nothing desired yet -> no goal selected
+        let snap = m.tick("raid-1", 1).unwrap();
+        assert!(snap["bots"][0]["last_goal"].is_null());
+        // the negated key wanted -> the goal is disqualified
+        m.set_atom("raid-1", 0, "K_Quiet", true, false).unwrap();
+        let snap = m.tick("raid-1", 2).unwrap();
+        assert!(snap["bots"][0]["last_goal"].is_null());
+        // required key wanted + negated key cleared -> the real goal matches
+        m.set_atom("raid-1", 0, "Brain_ImIMoving", true, false).unwrap();
+        m.set_atom("raid-1", 0, "K_Quiet", false, false).unwrap();
+        let snap = m.tick("raid-1", 3).unwrap();
+        assert_eq!(snap["bots"][0]["last_goal"], "G_Rush");
+        // no action rule data yet -> execution stays idle
+        assert_eq!(snap["bots"][0]["last_step"], "idle");
     }
 }

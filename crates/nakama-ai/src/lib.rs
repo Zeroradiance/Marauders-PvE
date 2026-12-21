@@ -32,18 +32,24 @@ pub struct AiBrain {
     pub desired: WorldState,
     pub planner: Planner,
     pub executor: Executor,
+    /// The goal the last replan's phase A selected (the exe picks the goal
+    /// first, then hunts covering actions) — observable before action rule
+    /// data lands.
+    pub last_goal: Option<String>,
     plan: Plan,
     planned_at: u64,
 }
 
 impl AiBrain {
-    pub fn new(planner: Planner, atom_count: usize) -> Self {
+    pub fn new(planner: Planner, atoms: AtomTable) -> Self {
+        let atom_count = atoms.len();
         Self {
-            atoms: AtomTable::with_brain_atoms(),
+            atoms,
             current: WorldState::new(atom_count),
             desired: WorldState::new(atom_count),
             planner,
             executor: Executor::default(),
+            last_goal: None,
             plan: Plan::default(),
             planned_at: 0,
         }
@@ -79,6 +85,7 @@ impl AiBrain {
         self.current.reset();
         self.desired.reset();
         self.executor = Executor::default();
+        self.last_goal = None;
         self.plan = Plan::default();
         self.planned_at = 0;
     }
@@ -87,6 +94,10 @@ impl AiBrain {
     /// last plan (the exe's version dirty check), then step the executor.
     pub fn tick(&mut self) -> Step {
         if self.desired.version() != self.planned_at {
+            self.last_goal = self
+                .planner
+                .select_goal(&self.current, &self.desired)
+                .map(|goal| goal.name.clone());
             if let Some(plan) = self.planner.generate_plan(&self.current, &self.desired) {
                 self.plan = plan;
             }
@@ -104,8 +115,8 @@ mod tests {
     fn fixture_planner() -> Planner {
         Planner {
             goals: vec![
-                Goal { id: 1, name: "G_Attack".into(), priority: 5, atoms: vec![0, 1] },
-                Goal { id: 2, name: "G_Cover".into(), priority: 1, atoms: vec![2] },
+                Goal { id: 1, name: "G_Attack".into(), priority: 5, atoms: vec![0, 1], negated: vec![] },
+                Goal { id: 2, name: "G_Cover".into(), priority: 1, atoms: vec![2], negated: vec![] },
             ],
             actions: vec![
                 Action { id: 10, name: "ShootAimedAtCurrentEnemy".into(), priority: 1, tier: 0, effects: vec![0, 1] },
@@ -177,8 +188,30 @@ mod tests {
     }
 
     #[test]
+    fn negated_atom_disqualifies_the_goal() {
+        let planner = Planner {
+            goals: vec![Goal {
+                id: 1,
+                name: "G_JustLoot".into(),
+                priority: 0,
+                atoms: vec![0],
+                negated: vec![1],
+            }],
+            actions: vec![],
+        };
+        let current = WorldState::new(4);
+        let mut desired = WorldState::new(4);
+        desired.set(0);
+        // atom 1 wanted => the negated goal is disqualified, no selection
+        desired.set(1);
+        assert!(planner.select_goal(&current, &desired).is_none());
+        desired.clear(1);
+        assert_eq!(planner.select_goal(&current, &desired).unwrap().name, "G_JustLoot");
+    }
+
+    #[test]
     fn brain_tick_replans_on_dirty_and_steps() {
-        let mut brain = AiBrain::new(fixture_planner(), 13);
+        let mut brain = AiBrain::new(fixture_planner(), AtomTable::with_brain_atoms());
         // fixture goals/actions reference atom ids 0/1 — which the brain's
         // `Brain_*` table names HasToReload/ImIMoving; the planner works on
         // ids, names are just the vocabulary the bridge feeds it

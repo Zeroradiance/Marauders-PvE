@@ -12,15 +12,18 @@
 
 use crate::world::WorldState;
 
-/// A goal: the desired-state atoms it wants, with the priority the planner
-/// dedupes by. The exe's goal table entries are 0x10 bytes with an atom id at
-/// +8; the 55 `AIGoals` rows are the names.
+/// A goal: the desired-state atoms it wants and the atoms it must NOT be
+/// wanted with (the `GoalFinishingConditions` polarity — a `Value=false`
+/// condition demands its key cleared), with the priority the planner dedupes
+/// by. The exe's goal table entries are 0x10 bytes with an atom id at +8; the
+/// 55 `AIGoals` rows are the names.
 #[derive(Debug, Clone)]
 pub struct Goal {
     pub id: u32,
     pub name: String,
     pub priority: u16,
     pub atoms: Vec<u16>,
+    pub negated: Vec<u16>,
 }
 
 /// A bot action: the atoms its effect set covers, its priority, and its tier
@@ -54,6 +57,33 @@ pub struct Planner {
 }
 
 impl Planner {
+    /// Phase A alone — the goal-regression head (priority-deduped), or None
+    /// when no goal matches. A goal is disqualified when any of its negated
+    /// atoms is already in the desired state. This is the selection the brain
+    /// exposes even before action coverage exists (the exe's executeGOAP also
+    /// picks the goal first, then hunts covering actions).
+    pub fn select_goal(&self, current: &WorldState, desired: &WorldState) -> Option<&Goal> {
+        self.matched_goals(current, desired).into_iter().next()
+    }
+
+    /// Phase A — goal regression: goals matching an unsatisfied desired atom,
+    /// deduped by priority (equal priorities collapse), negation-disqualified
+    /// goals skipped.
+    fn matched_goals(&self, current: &WorldState, desired: &WorldState) -> Vec<&Goal> {
+        let unsat = current.unsatisfied(desired);
+        let mut matched: Vec<&Goal> = Vec::new();
+        for goal in &self.goals {
+            let disqualified = goal.negated.iter().any(|a| desired.contains(*a));
+            if !disqualified
+                && goal.atoms.iter().any(|a| unsat.contains(a))
+                && !matched.iter().any(|m| m.priority == goal.priority)
+            {
+                matched.push(goal);
+            }
+        }
+        matched
+    }
+
     /// The goal-regression plan for `current`/`desired`, or None when the
     /// desired state is already satisfied or no action covers the required
     /// atoms.
@@ -62,16 +92,7 @@ impl Planner {
         if unsat.is_empty() {
             return None;
         }
-        // Phase A — goal regression: goals matching an unsatisfied atom,
-        // deduped by priority (equal priorities collapse).
-        let mut matched: Vec<&Goal> = Vec::new();
-        for goal in &self.goals {
-            if goal.atoms.iter().any(|a| unsat.contains(a))
-                && !matched.iter().any(|m| m.priority == goal.priority)
-            {
-                matched.push(goal);
-            }
-        }
+        let matched = self.matched_goals(current, desired);
         let mut required: Vec<u16> = Vec::new();
         for goal in matched {
             for atom in &goal.atoms {

@@ -79,8 +79,11 @@ priority-gated execution, the 13 `Brain_*` atoms), a catalog loader for the game
 DataTables via `MARAUDERS_AI_DATA_DIR`, a per-raid bot session layer (roster from
 loadout rows, respawn lifecycle, perception feeds, JSON snapshots), and a key-guarded
 raid-AI host API (`/raid-ai/*`, `MARAUDERS_HOST_API_KEY`, fail-closed) a raid host /
-PvEBridge drives — verified live over HTTP against the real pak tables; the bridge side +
-goal/action rule data come next.
+PvEBridge drives — verified live over HTTP against the real pak tables. The catalog now
+carries the decoded `GoalFinishingConditions` (the `K_*` world-state keys with each goal's
+polarity) and the archetypes' action-blueprint lists, and brains select real goals from
+them (polarity-aware; live-verified). Action rule data (effects/priority/tier, from the
+action blueprints) and the bridge side come next.
 Voice stays on the Vivox SDK client-side (decision
 documented in `PORT-PLAN.md`). Editions phase complete.
 See `PORT-PLAN.md` §Status.
