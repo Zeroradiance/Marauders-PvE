@@ -44,6 +44,7 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
 - **Landed:** workspace scaffold; `nakama-protocol`; `nakama-auth` (session); `nakama-storage`
   (stash/inventories/profile); `nakama-core` (friends/guilds/leaderboards/notifications/chat);
   `nakama-realtime` (router/presence/streams); `nakama-match` (match lifecycle + matchmaker);
+  `nakama-runtime` (RPC dispatch + 76 Before/After hooks ported 1:1 from `server/runtime.go`);
   `nakama-server` skeleton. All compiling, tests green.
-- **In progress:** nakama-runtime (RPC dispatch spine + module hooks; VM backends plug in).
-- **Next:** nakama-console (admin API/UI), then server wiring, then game integration.
+- **In progress:** nakama-console (admin API/UI = the dashboard).
+- **Next:** server wiring (config/logger/metrics/shutdown), then game integration.
