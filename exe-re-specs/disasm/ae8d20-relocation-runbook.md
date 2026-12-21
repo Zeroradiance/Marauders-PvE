@@ -50,6 +50,18 @@ The exe's sha256 maps to Ghidra program name **`target-eae97d2fc03d`** (first 12
 DB is self-contained (program bytes live inside `.rep/idata/`), so **#1 alone is sufficient** to
 decompile; #5 is only to confirm you grabbed the right binary.
 
+### 2.1 Where these artifacts live — read this first if you came from the GitHub fork
+
+| Artifact | On the fork? | How to get it |
+|---|---|---|
+| This runbook, `Fix122.java`, param files, all slices + tracker | **Yes** — clone the `reverse-engineering` branch | already in hand |
+| Ghidra 12.2 distro (#2) | No (public software) | download the identical public release; verify sha256 |
+| **Analyzed DB (#1, 4.4 GB)** | **No** | **direct transfer from the repo owner** (this PC → your server, scp/rsync, while the DB is idle). Not on GitHub (too big/churny for git) and not on Proton Drive (free 5 GB tier is already ~1.4 GB used). Fallback: re-import the exe per §3.1 (costs hours) |
+| Target exe (#5) | **No** — copyrighted game file (team rules keep game files out of repos) | the owner's copy matches sha256 `eae97d2f…`; if you own Marauders on Steam, pull the identical binary from your own install and verify the checksum |
+
+In short: **everything runnable is on the fork; the two big binaries (#1 DB, #5 exe) come from the
+owner directly.** The DB transfer is a one-time copy while the lock is free — no cloud upgrade needed.
+
 ---
 
 ## 3. Set up the target machine
@@ -59,8 +71,9 @@ decompile; #5 is only to confirm you grabbed the right binary.
 The DB (`ghidra-12.2-scratch/marauders122`) is a Ghidra project repository. **Do not copy it while
 a Ghidra job holds it** — a torn copy is inconsistent and may fail to open.
 
-- **Right now it is locked by the local `stage135` run.** Copy it **after stage135 exits** (check:
-  `pgrep -af analyzeHeadless` returns nothing, and no `decompile` child is running).
+- **As of 2026-12-21 the lock is FREE** (stage135 was halted and killed 2026-12-20; no Ghidra job
+  holds the DB). Still verify before copying: `pgrep -af analyzeHeadless` returns nothing and no
+  `decompile` child process is running.
 - Copy the **whole project**: `marauders122.gpr` **and** the `marauders122.rep/` directory. Do
   **NOT** copy `marauders122.lock` / `.lock~` (lock files — the VPS makes its own).
 - After copying, **compute `sha256sum` of the `.rep` tree on the VPS** and record it (this is the
