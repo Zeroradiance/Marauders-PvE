@@ -1341,6 +1341,79 @@ binary compression dictionaries. **The pak's server-relevant readable surface is
 
 ---
 
+## 19. ORBIT + SAIN reference, and the nakama / headless-client clarifications (2026-12-21)
+
+> The self-contained working guide for the backend branch is **`docs/BACKEND-REFERENCE.md`** on the
+> **`rust-backend`** branch (commit `2444c74`). This section is the durable-record entry; the full ORBIT clone
+> is at `references/orbit/` (gitignored).
+
+### 19.1 ORBIT — the MIT-licensed precedent, read in full
+
+**Chazut/ORBIT v3.6.0** (github.com/Chazut/ORBIT), **MIT-licensed** (c) 2026 Chazu + Phobos MIT notice — unlike
+Fika's CC BY-NC-SA, code *and* patterns are reusable with attribution. An EFT/SPT 4.1.x bot mod (solo & Fika):
+bots pursue objectives, loot, upgrade gear and extract; **Ghost Mode** keeps distant bots cheap for high FPS.
+Built on Phobos advection-field routing (Janky, MIT, explicit permission); the looting layer was rebuilt from
+scratch after a permissions mishap (Looting Bots code removed, not reused). Read in full 2026-12-21 (1,102 files,
+9.3 MB); cloned at `references/orbit/`.
+
+**Stack (mirrors §13):** (1) a client BepInEx plugin — hard deps BigBrain + Waypoints + **SAIN**, soft Fika —
+registering `OrbitBrainLayer` (BigBrain custom layer, **priority 19: below SAIN Combat 20, above PatrolAssault
+0**; enemy contact preempts to SAIN, ORBIT owns idle/loot/quest); (2) an **SPT server mod** (`Orbit.Server`,
+runs inside SPT.Server via DI/IOnLoad) with a **Blazor/Razor web dashboard at `/orbit`** (17 pages — Ghost Mode,
+zone editor 1,106 lines, personalities, factions, looting, extraction…) and `ConfigRouter` serving the active
+preset at boot + raid start; (3) an **embedded Fika bridge** (resource DLL, reflection-loaded only when Fika is
+present) syncing ghost gunfire, doors/switches, scope views, car extraction and final bot pose; (4) shared
+config types. `OrbitManager` is the per-frame orchestrator (ECS agents/squads, utility-scored actions
+GotoObjective/Loot/Extract/Guard/Surgery + squad strategies).
+
+**What it validates:** server-side config mirror + browser dashboard + thin client (§13-4/§14); telemetry
+drain-queues + diagnostic storage (§16 — `OrbitTelemetry` stable DTO surface, capped queues, Raid Review as the
+consumer); and the Fika sync surface our co-op netcode needs. **What it does not do:** ORBIT's AI runs *in the
+game process*, not on a separate machine — so our Rust-brain-on-server (§11/§13) goes beyond ORBIT, as beyond
+Fika. Testing: 83 .NET + 47 Python harnesses, source-linked (they test production code, not copies), portable
+runner needs no SPT install; 3.5.0 baseline 83/83 + 47/47.
+
+### 19.2 SAIN — already adapted in our ai.lua
+
+SAIN (Solarint, MIT, maintained at ArchangelWTF/SAIN) is ORBIT's hard-dep **combat** layer. `CREDITS.md`
+confirms our `mods/PvEDirector/Scripts/ai.lua` **adapts SAIN's default values** — bot personalities (names +
+chance, gear-power window, hold-ground/search values), gear-power scores, per-type difficulty modifiers and the
+hearing-dispersion rule. No SAIN *code* is included; our bot AI is written from scratch in Lua. So the "AI
+improvements using SAIN" are already shipped as value adaptations; the next step (§15.7) is moving the decision
+maths off the Lua game thread into the Rust brain via PvEBridge. ORBIT reads SAIN's per-bot personality by
+reflection and maps it to 5 archetypes (Timmy/Cautious/Average/Aggressive/VeryAggressive), each a full behaviour
+tuning block — a clean model for our brain's personality layer.
+
+### 19.3 Ghost Mode — the third AI placement
+
+ORBIT's **Ghost Mode** puts distant bots to sleep (body deactivated) while still driving supported activity
+(ghost movement/looting/gunfire investigation), simulated off-screen fights, and hearing-based wakes, with
+min/max awake-bot limits. It is an in-process FPS lever — the same goal as Fika-Headless (§4/§12) but without a
+second machine. It is a *third* AI placement alongside in-client and server-machine-brain, not a replacement
+for the dedicated-server plan.
+
+### 19.4 Nakama is open source; what the decomp holds
+
+**Verified 2026-12-21:** the Nakama server is open source — `heroiclabs/nakama`, **Apache-2.0**, Go, ~14k stars
+(active); the client SDK `nakama-cpp` is also Apache-2.0. Already §10's "the real find". The exe decomp captured
+the **client-side calling surface** (incl. the 78 `AwsN_*` native C++ RPCs, slice2) — not `nakama-cpp.dll`'s
+internals (the exe shows only NClient *usage*), and never the Nakama server logic (Go, AWS-side). But the engine
+is open source anyway and the 78 RPCs are fully spec'd, so nothing is missing. **§13 still locks nakama-lite**
+(Rust, single binary, no Docker); real-Nakama-Docker remains the §8/§10 fallback (Steam-auth caveat: the client
+does not verify JWTs, so a small auth-handler patch covers a private deployment).
+
+### 19.5 Headless client — in the plan, sequenced
+
+§13 decision 3 includes the server-hosted raid via **headless client** + server AI — not skipped, sequenced after
+backend → brain → launcher. Marauders has **no UE server build**, so the server-machine raid host is a headless
+client (full game files, rendering off — Fika-style, ~25–50% FPS off-load); the official dedicated path was
+**AWS GameLift** (slice2), which a self-host replaces with our own raid hosting. **Join-bounce gate CLEARED
+2026-12-21** (loopback join PASSED, no kick — the bounce was the official online/anti-cheat layer, which a
+self-host backend does not run). The three AI placements: in-client (single-player, works today) /
+headless-client + server-brain (dedicated) / ORBIT-style in-process dormancy (FPS lever).
+
+---
+
 ## Evidence index
 
 - Repo cloned at `./Marauders-PvE` (commit `444756c`, 2026-12-08): `NOTES.md` §"Online backend", §"Backend
