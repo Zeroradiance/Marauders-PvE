@@ -50,6 +50,7 @@ work lands as real fixes to things players report broken or missing.
 | `crates/nakama-runtime/` | RPC dispatch + module lifecycle hooks (VM backends plug in) |
 | `crates/nakama-console/` | admin API: console login, user/group/storage admin, settings, audit |
 | `crates/nakama-punch/` | NAT hole-punch rendezvous (full edition): friends behind NAT connect peer-to-peer |
+| `crates/nakama-ai/` | server-side raid-AI brain — the exe's data-driven GOAP planner (goal regression over a bitset world) + bot catalog from the game's AI DataTables |
 | `crates/nakama-server/src/console_http.rs` | the admin dashboard (single-file HTML) + console API on the console port |
 | `crates/nakama-server/` | the server binary: config/logger/metrics/shutdown, HTTP API + websocket gateway, the 78-RPC game registry |
 
@@ -57,7 +58,7 @@ work lands as real fixes to things players report broken or missing.
 
 Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakama-auth`,
 `nakama-storage`, `nakama-core`, `nakama-realtime`, `nakama-match`, `nakama-runtime`,
-`nakama-console`, `nakama-server` (boots every service + config/logger/metrics/shutdown, HTTP API + realtime
+`nakama-console`, `nakama-ai`, `nakama-server` (boots every service + config/logger/metrics/shutdown, HTTP API + realtime
 websocket on the client port). The game RPC registry landed: all 78 `AwsN_*` ops with the exe's exact
 names, 61 wired to ported services and verified live over HTTP — including the party/raid
 backend (party registry, MM ticket lifecycle, unified MM entry points returning live-style
@@ -72,7 +73,11 @@ token-guarded + audited), the lite edition now persists (embedded JSON storage u
 rendezvous, selectable port), and the full edition's database driver landed
 (`nakama-storage` `SqlBackend`: postgres wire protocol, boot switch on `MARAUDERS_DB_DSN`,
 fatal if the DB is unreachable so volatile storage can never eat friends' data; verified
-against a real Postgres container). Voice stays on the Vivox SDK client-side (decision
+against a real Postgres container). The server-side AI brain landed (`nakama-ai`): the exe's
+data-driven GOAP raid-AI planner ported (goal regression over a bitset world state,
+priority-gated execution, the 13 `Brain_*` atoms) with a catalog loader for the game's AI
+DataTables via `MARAUDERS_AI_DATA_DIR`; brain execution rides the raid host / PvEBridge next.
+Voice stays on the Vivox SDK client-side (decision
 documented in `PORT-PLAN.md`). Editions phase complete.
 See `PORT-PLAN.md` §Status.
 

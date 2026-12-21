@@ -43,6 +43,10 @@ pub struct Server {
     pub parties: Arc<PartyRegistry>,
     /// Raid-host pool MM allocates matches onto (GameLift-shim allocator).
     pub raid_hosts: Arc<RaidHostRegistry>,
+    /// Server-side AI brain catalog (pak AI tables), loaded from
+    /// `MARAUDERS_AI_DATA_DIR` when set. The brain itself (nakama-ai) rides on
+    /// a raid host / PvEBridge; the server carries the catalog.
+    pub ai_catalog: Option<nakama_ai::catalog::AiCatalog>,
     pub runtime: Arc<Runtime>,
     pub console: Arc<ConsoleService>,
 }
@@ -115,6 +119,26 @@ impl Server {
         if seeded > 0 {
             log.info(&format!("raid host pool: {} host(s) seeded from MARAUDERS_RAID_HOSTS", seeded));
         }
+        let ai_catalog = if config.ai_data_dir.is_empty() {
+            None
+        } else {
+            match nakama_ai::catalog::load(std::path::Path::new(&config.ai_data_dir)) {
+                Ok(catalog) => {
+                    log.info(&format!(
+                        "AI catalog: {} goals / {} archetypes / {} loadouts from {}",
+                        catalog.goals.len(),
+                        catalog.archetypes.len(),
+                        catalog.loadouts.len(),
+                        config.ai_data_dir
+                    ));
+                    Some(catalog)
+                }
+                Err(e) => {
+                    log.warn(&format!("AI catalog not loaded from {} ({e})", config.ai_data_dir));
+                    None
+                }
+            }
+        };
         let runtime = Arc::new(Runtime::new());
         let console = Arc::new(ConsoleService::new(auth.clone(), storage.clone(), core.clone()));
 
@@ -145,6 +169,7 @@ impl Server {
             matchmaker,
             parties,
             raid_hosts,
+            ai_catalog,
             runtime,
             console,
         };

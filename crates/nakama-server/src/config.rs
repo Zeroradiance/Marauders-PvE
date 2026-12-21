@@ -62,6 +62,10 @@ pub struct Config {
     /// Data directory for the lite edition's embedded storage (and future
     /// on-disk state). Selectable.
     pub data_dir: String,
+    /// Extracted-pak datatables dir for the server-side AI brain catalog
+    /// (AIGoals / AIActionsTable / MasterAILoadouts). Empty = AI catalog not
+    /// loaded. Selectable.
+    pub ai_data_dir: String,
     pub edition: Edition,
     pub database: DatabaseConfig,
 }
@@ -82,6 +86,7 @@ impl Default for Config {
             steam_app_id: 0,
             steam_publisher_key: String::new(),
             data_dir: "data".to_string(),
+            ai_data_dir: String::new(),
             edition: Edition::Lite,
             database: DatabaseConfig::default(),
         }
@@ -138,6 +143,7 @@ impl Config {
         cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
         cfg.steam_publisher_key = env_str("MARAUDERS_STEAM_PUBLISHER_KEY", &cfg.steam_publisher_key);
         cfg.data_dir = env_str("MARAUDERS_DATA_DIR", &cfg.data_dir);
+        cfg.ai_data_dir = env_str("MARAUDERS_AI_DATA_DIR", &cfg.ai_data_dir);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
             "full" => Edition::Full,
             _ => Edition::Lite,
@@ -172,6 +178,7 @@ mod tests {
         std::env::set_var("MARAUDERS_STEAM_APP_ID", "730");
         std::env::set_var("MARAUDERS_STEAM_PUBLISHER_KEY", "KEY");
         std::env::set_var("MARAUDERS_DATA_DIR", "/tmp/marauders-data");
+        std::env::set_var("MARAUDERS_AI_DATA_DIR", "/tmp/marauders-ai-data");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
@@ -183,6 +190,7 @@ mod tests {
         assert_eq!(cfg.steam_app_id, 730);
         assert_eq!(cfg.steam_publisher_key, "KEY");
         assert_eq!(cfg.data_dir, "/tmp/marauders-data");
+        assert_eq!(cfg.ai_data_dir, "/tmp/marauders-ai-data");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_PUNCH_PORT");
@@ -193,5 +201,6 @@ mod tests {
         std::env::remove_var("MARAUDERS_STEAM_APP_ID");
         std::env::remove_var("MARAUDERS_STEAM_PUBLISHER_KEY");
         std::env::remove_var("MARAUDERS_DATA_DIR");
+        std::env::remove_var("MARAUDERS_AI_DATA_DIR");
     }
 }

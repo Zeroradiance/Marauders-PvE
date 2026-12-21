@@ -471,6 +471,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nakama-ai"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "nakama-auth"
 version = "0.1.0"
 dependencies = [
@@ -540,6 +547,7 @@ dependencies = [
 name = "nakama-server"
 version = "0.1.0"
 dependencies = [
+ "nakama-ai",
  "nakama-auth",
  "nakama-console",
  "nakama-core",

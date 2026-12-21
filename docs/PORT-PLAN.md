@@ -140,6 +140,26 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   Proton, watch it initialize as a host) — parked as a runtime task, not a backend blocker;
   the allocator design is host-agnostic (a listen-server client host and a dedicated process
   register the same way).
+- **Server-side AI brain landed (`nakama-ai`)** (AI workstream, first increment): a port of
+  the exe's data-driven GOAP raid AI (slice10/23). The game's bots are player-character
+  subclasses whose brain is a priority-ordered goal-regression planner over a bitset world
+  state — collect goals matching unsatisfied desired atoms, dedupe by priority, keep only
+  actions whose effects cover every required atom, sort by effect score, chain dedupe by
+  priority (stored goal-first); execution is a priority-gated action switch with a hold
+  counter (anti-flapping, tier-aware). Ported surface: the 13 `Brain_*` blackboard atoms +
+  the `ERaidGOAPEvent` set (`atoms.rs`), a bitset `WorldState` with the game's run
+  serializer and version-gated dirty replanning (`world.rs`), `Planner`/`Executor`
+  (`planner.rs`), and a lenient `AiCatalog` loader over the game's AI DataTables —
+  `AI/AIGoals.json` (55 goals), `AI/AIActionsTable.json` (17 archetypes),
+  `Blueprints/NodeSystem/MasterAILoadouts.json` (137 rows: hardness, team, captain, boss
+  group, max health, respawn) — read from `MARAUDERS_AI_DATA_DIR` at boot (extracted game
+  data; stays out of this repo). Honest depth note: exported rows carry goal/action names
+  but `GoalFinishingConditions` and action-struct bodies exported null — their contents
+  need a deeper uasset export to be fully data-faithful; the planner/executor mechanics are
+  grounded in the disassembly (slice23 §3-5). Next: brain execution rides the raid host /
+  PvEBridge — the server brain ticks bots and drives them through the game's own
+  perception/combat surfaces (ORBIT/SAIN pattern: server-side decisions, thin client
+  execution; our brain-on-server goes beyond both).
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
   third-party cloud service requiring credentials we don't hold, and its traffic never
   transits Nakama, so a self-hosted server has nothing to port here. The server exposes no
