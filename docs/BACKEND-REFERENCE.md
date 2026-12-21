@@ -1,5 +1,9 @@
 # Self-host backend — reference
 
+> **Superseded (2026-12-21).** This is the earlier pre-port reference (the "nakama-lite / stand-in"
+> era). The current, authoritative plan is **[`docs/PORT-PLAN.md`](PORT-PLAN.md)** — a full port of
+> Nakama to Rust. This file is kept for history only.
+
 The working guide for the `rust-backend` branch: what we are building, what it replaces, the locked
 architecture, and the references that prove each piece. The full research record (reasoning, dead ends,
 evidence index) is `Marauders_Network_RE_Assessment.md` (~1,700 lines) on the **`reverse-engineering`**

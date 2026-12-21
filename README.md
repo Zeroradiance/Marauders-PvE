@@ -1,47 +1,64 @@
-# Marauders self-host backend — nakama-lite (Rust)
+# Marauders self-host backend — full Nakama → Rust port
 
-The Rust backend for the **Marauders** self-host / PvE project: a drop-in replacement for the
-game's Nakama online backend, so you and your friends can play together on **your own server** —
-no official servers, no third-party matchmaking.
+The backend for the **Marauders** self-host project: a **complete port of Nakama to Rust** (the
+online backend the game ships with), so you and your friends can play **PvP and PvE on your own
+server** — no official servers, no third-party matchmaking. One codebase, two editions:
 
-This branch is **backend-only**. For the rest of the project:
+- **Lite** — a single program with storage built in. Double-click and play on your PC. No Docker,
+  no database to install.
+- **Full** — the same program pointed at a real database, plus the admin dashboard, NAT punching,
+  and every port selectable. For a dedicated / self-host server.
 
-- **Game mod** (the thing that makes Marauders playable offline / PvE) → `linux-launcher` branch.
-- **Reverse-engineering research** (Ghidra decomp, network map, the 78 `AwsN_*` RPC specs) →
+This branch is **backend-only**. The rest of the project lives on other branches:
+
+- **Game mod** (makes Marauders playable offline / PvE) → `linux-launcher` branch.
+- **Reverse-engineering** (Ghidra decomp, network map, the 78 `AwsN_*` RPC specs) →
   `reverse-engineering` branch.
 
-## Read this first
+## The plan (authoritative)
 
-**[`docs/BACKEND-REFERENCE.md`](docs/BACKEND-REFERENCE.md)** is the full working guide: the locked
-architecture, exactly what nakama-lite replaces (the Nakama/AWS surface + the 78 `AwsN_*` RPCs),
-where the AI runs (three placements, incl. the ORBIT / SAIN reference), dashboard + telemetry,
-deployment, and the order of work.
+**[`docs/PORT-PLAN.md`](docs/PORT-PLAN.md)** is the working plan: the complete Nakama subsystem menu
+(everything is in scope — no trimming), the crate that mirrors each subsystem, the phase order, and a
+rolling status section. `docs/BACKEND-REFERENCE.md` is the earlier pre-port reference, kept for
+history.
+
+## What rides alongside the port
+
+- **Server-side AI** — read the game's real AI from the decomp and run it on the server (AI brain,
+  ORBIT/SAIN bot pattern), so a hosted raid has real AI.
+- **Proper party / raid** — invite / guild / group-party through the backend, then join a raid a
+  **server hosts** (headless UE raid), replacing the current "both clients launch their own raid"
+  hack.
+- **PvP** — players join different parties and fight player-vs-player, not just co-op vs bots.
+- **Mod audit** — compare the current mod's Lua/patches against the decompiled exe + pak truth, so
+  fixes come from the game's own code instead of guesses.
+
+Improvements are checked against the **upstream issue tracker** (`HaywireHayley/Marauders-PvE`) so the
+work lands as real fixes to things players report broken or missing.
 
 ## Layout
 
 | path | what it is |
 |---|---|
-| `docs/BACKEND-REFERENCE.md` | the full backend plan — start here |
-| `src/` | the nakama-lite server (Rust) — currently a skeleton |
-| `Cargo.toml` | the nakama-lite crate |
+| `docs/PORT-PLAN.md` | the plan + rolling status — start here |
+| `crates/nakama-protocol/` | shared API request/response + realtime types |
+| `crates/nakama-auth/` | authenticate providers → session → lookup/logout |
+| `crates/nakama-storage/` | keyed object storage (stash / inventories / profile) |
+| `crates/nakama-server/` | the server binary (wiring lands per phase) |
 
 ## Status
 
-**Planning complete; the Rust server has not been built yet.** Order of work:
-
-1. **nakama-lite** (this crate) — the Rust backend. REST half first (no TLS needed on a LAN),
-   then the websocket / RPC surface.
-2. **Rust AI brain** — bot decisions computed off the game thread, delivered via `PvEBridge`.
-3. **Launcher + dashboard** (Tauri) — join/play + the server / AI dashboard.
+Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakama-auth`,
+`nakama-storage`, `nakama-server` skeleton. Next: `nakama-core` (chat / friends / guilds /
+leaderboards / tournaments), then realtime, match, runtime, console. See `PORT-PLAN.md` §Status.
 
 ## Building
-
-Once code lands, this is a normal Rust project:
 
 ```bash
 cargo build              # debug
 cargo build --release    # optimized
+cargo test               # all crate tests
 ```
 
-nakama-lite is a single static binary — runs on Windows and Linux, no Docker or database server
-required.
+Runs on Windows and Linux. The **lite** edition is a single static binary (no Docker / DB); the
+**full** edition adds a database + dashboard.
