@@ -162,10 +162,15 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   opaque `ERaidGOAPEvent` recording (the event→atom mapping table is perception-side data
   pending RE), kill → loadout-driven respawn with a `ResetWorldState` brain reset, and JSON
   snapshots for host/admin consumers. Brains carry an empty planner until the rule data
-  lands, so they idle honestly. Next: the wire surface to a raid host / PvEBridge (realtime
-  channel) + brain execution through the game's own perception/combat surfaces (ORBIT/SAIN
-  pattern: server-side decisions, thin client execution; our brain-on-server goes beyond
-  both).
+  lands, so they idle honestly. The wire surface landed too (`raid_ai_http.rs`): a
+  key-guarded `/raid-ai/*` host API (open/tick/kill/event/atom/list/close on the client
+  port; `MARAUDERS_HOST_API_KEY`, fail-closed — disabled with no key, 503 with no catalog)
+  that a raid host / PvEBridge drives; verified live over HTTP against the real pak tables
+  (3 real loadouts opened, snapshot/kill/event/atom round-tripped, wrong key 401). Next:
+  the PvEBridge side (the mod component that speaks this API) + goal/action rule data
+  (deeper uasset export) so brains plan instead of idle; brain execution through the game's
+  own perception/combat surfaces (ORBIT/SAIN pattern: server-side decisions, thin client
+  execution; our brain-on-server goes beyond both).
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
   third-party cloud service requiring credentials we don't hold, and its traffic never
   transits Nakama, so a self-hosted server has nothing to port here. The server exposes no

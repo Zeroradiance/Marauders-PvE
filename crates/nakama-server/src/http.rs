@@ -109,6 +109,7 @@ fn respond_with(stream: &mut TcpStream, status: u16, content_type: &str, body: &
         200 => "OK",
         400 => "Bad Request",
         401 => "Unauthorized",
+        503 => "Service Unavailable",
         _ => "Not Found",
     };
     let resp = format!(
@@ -221,6 +222,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
                 &format!(r#"{{"error":"{}","code":{}}}"#, e.message, e.code),
             ),
         };
+        return Ok(());
+    }
+
+    // raid-AI host API (raid host / PvEBridge wire surface, key-guarded)
+    if crate::raid_ai_http::handle(&req, &server, &mut stream) {
         return Ok(());
     }
 

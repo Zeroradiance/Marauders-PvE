@@ -11,6 +11,7 @@ mod game_rpc;
 mod http;
 mod logger;
 mod metrics;
+mod raid_ai_http;
 mod shutdown;
 mod ws;
 
