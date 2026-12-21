@@ -45,3 +45,6 @@ exe-re-specs/disasm/dll-decomp/EOSSDK-Win64-Shipping.dll/decomp-all-000.jsonl
 # --- Nested repos with their own homes (mod fork; ue4parse -> selouslabs/ue4parse) ---
 Marauders-PvE/
 ue4parse/
+
+# --- Cloned reference repos (third-party tools kept for reading; not our work) ---
+references/fika/
