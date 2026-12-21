@@ -59,6 +59,9 @@ New disassembly beyond these: follow the standard chain in `AGENTS.md`
 - 12.2 recovery runs use a **copy** (`ghidra-12.2-scratch/marauders122`, DLL side
   `ghidra-12.2-dlls-scratch`) and need `JAVA_HOME` = JDK 25+ (Ghidra 12.2 ships NO JDK; on the build
   machine that is the system `java-27-openjdk`).
+- The 12.2 Exe DB (4.4 GB) is on **Proton Drive** (`protondrive:Marauders-RE/ghidra-12.2-scratch/`,
+  lock files excluded) for the monster-5 hand-off — pull it with rclone (folder `README.md` §5); it no
+  longer has to come from the build machine.
 - **One job per DB directory.** Never copy a DB while a job holds it. Never run two sweeps against the
   same DB.
 - **Ghidra DBs are scratch; consolidation is at the output-file level.** Different Ghidra builds

@@ -23,7 +23,7 @@ Two paths:
 | Rust | `cargo` (all tooling is Rust — build per §A.4) |
 | JDK | JDK 21 for Ghidra 12.1.4 (bundled at `~/.config/craft-anything/engines/jdk/jdk-21.0.12.1+1`); **JDK 25+ (system `java-27-openjdk`) for Ghidra 12.2 — it ships NO JDK** |
 | Game | Marauders (Steam 1789480) install — **read-only; never modify or patch it** |
-| Out-of-band artifacts | Ghidra DB(s), the pak AES key, the unpacked pak tree (21 GB) — live on Proton Drive / the build machine, **never in git** |
+| Out-of-band artifacts | Six over-limit saved-C shards + the 4.4 GB 12.2 Ghidra DB — on **Proton Drive** (`protondrive:Marauders-RE/`); the pak AES key + 21 GB unpacked pak tree — build machine only, **never in git or Drive** |
 
 **Verify the exe first — everything is keyed to it:**
 
@@ -42,14 +42,17 @@ the sha256).
 
 ### A.1 Get the repo
 
-`git clone` the workspace (local git; no remote yet). The tracked tree carries all findings
-(`exe-re-specs/`), docs (`docs/`), tooling (`scripts/`), and the pak-side outputs (`pak-extracted/`).
+`git clone -b reverse-engineering https://github.com/Zeroradiance/Marauders-PvE.git` — the fork's RE
+branch. The tracked tree carries all findings (`exe-re-specs/`), docs (`docs/`), tooling (`scripts/`),
+and the pak-side outputs (`pak-extracted/`).
 
 ### A.2 Get the DB (three options — `10-DEV-HANDOFF.md` §B is the detail)
 
-1. **Receive the copy (fastest):** rsync/tar the analyzed project directory and drop it at
+1. **Pull from Proton Drive (fastest):** the six over-limit shards + the 4.4 GB 12.2 DB are on
+   `protondrive:Marauders-RE/` — ask the repo owner for access, then `rclone copy` (folder `README.md`
+   has the steps). The 2.2 GB 12.1.4 DB is build-machine only: rsync/tar it to
    `~/Projects/marauders/.ghidra-cache/eae97d2fc03db25e-f2dfab6faedc84f0/` (the `ghidra-db` symlink
-   points there; or pass `--db <path>` explicitly). ≈2.2 GB.
+   points there; or pass `--db <path>` explicitly).
 2. **Rebuild from the exe (last resort):** re-run the Ghidra 12.1.4 analysis — expect **hours**; Deep
    runs cannot be paused/resumed (a kill = full redo) and are nearly single-threaded (slow ≠ hung).
    Run `scripts/ghidra-cache-persist watch` (detached) so the finished project is auto-copied off
@@ -57,9 +60,10 @@ the sha256).
 3. **Don't touch Ghidra:** all existing findings are written up and committed; the raw evidence JSONs
    are in `exe-re-specs/disasm/`. Only *new* disassembly needs the DB.
 
-For the 12.2 recovery copies (`ghidra-12.2-scratch/marauders122`, `ghidra-12.2-dlls-scratch`): copy
-them the same way **only when no job holds them** (check `pgrep -af analyzeHeadless`), copying the
-`.gpr` + `.rep/` but NOT the `.lock` files.
+For the 12.2 recovery copies: the **exe DB** (`ghidra-12.2-scratch/marauders122`) is on **Proton Drive**
+now — pull it with rclone (lock files already excluded). The **DLL-side copy**
+(`ghidra-12.2-dlls-scratch`) is build-machine only: copy it **only when no job holds it** (check
+`pgrep -af analyzeHeadless`), taking the `.gpr` + `.rep/` but NOT the `.lock` files.
 
 ### A.3 Verify + smoke-test
 

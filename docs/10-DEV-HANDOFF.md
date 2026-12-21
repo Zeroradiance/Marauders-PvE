@@ -35,18 +35,37 @@ resume instantly — the analysis is already done; you only *query* it.
 - It was originally created on **tmpfs** (`/run/user/1000/.../ghidra-cache/...`), which a reboot wipes. The
   `scripts/ghidra-cache-persist` Rust watcher moved it to disk and symlinked back, so it now survives reboots.
 
+### The 12.2 copy is on Proton Drive (hand-off ready)
+
+The **12.2 analysed copy** (`ghidra-12.2-scratch/marauders122`, 4.4 GB — the DB the monster-5 / ae8d20
+recovery run uses) is uploaded to **Proton Drive**: `protondrive:Marauders-RE/ghidra-12.2-scratch/`.
+Stale `.lock*` files are excluded (Ghidra recreates them on first open). Ask the repo owner for Drive
+access, then `rclone copy` it — the folder's `README.md` and
+`exe-re-specs/disasm/ae8d20-relocation-runbook.md` §2.1 carry the steps. The 2.2 GB 12.1.4 DB above
+stays build-machine only.
+
 ---
 
 ## B. Getting the DB onto your machine (three options)
 
-### Option 1 — receive the copy (fastest, recommended)
-Ask whoever has the build machine for the project directory and drop it at the same path:
+### Option 1 — pull a copy (fastest, recommended)
+**12.2 DB (4.4 GB — what the monster-5 recovery run needs):** it is on **Proton Drive**. Ask the repo
+owner for access to `Marauders-RE`, then:
+
+```
+rclone copy protondrive:Marauders-RE/ghidra-12.2-scratch/ ./ghidra-12.2-scratch/
+```
+
+(Stale `.lock*` files are excluded; Ghidra recreates them on first open. Steps: the folder's `README.md`.)
+
+**12.1.4 DB (2.2 GB):** build-machine only — ask whoever has the build machine for the project directory
+and drop it at the same path:
 
 ```
 ~/Projects/marauders/.ghidra-cache/eae97d2fc03db25e-f2dfab6faedc84f0/
 ```
 
-A simple `rsync -a`/`tar` of that one directory (≈2.2 GB) is enough. Then verify the pairing (section C) and
+A simple `rsync -a`/`tar` of that one directory is enough. Then verify the pairing (section C) and
 run a smoke query (section D). No analysis needed — the DB is already fully analysed.
 
 > The repo's `ghidra-db` symlink points at that path. If your layout differs, pass `--db <path>` explicitly
@@ -145,7 +164,7 @@ The three Ghidra Java executors in `scripts/ghidra-query/share/` are the sanctio
 | **Pillar 4** — AI deep (behaviour/perception/pathing, GOAP) | **Complete** (slice23) | Done |
 | Docs layer | **Complete** (`20-METHODOLOGY`, `30-PAK-OUTPUTS`, `40-TOOLING` + this handoff + index) | Done |
 | Join-bounce runtime | **Parked** | Needs explicit user consent + anti-cheat ground rules. Do NOT run the game or attach a debugger without live consent. |
-| Ghidra DB packaging / repo push | **Deferred (user)** | Package the final DB once + hosting/push decisions, all at the same end-point. |
+| Ghidra DB packaging / repo push | **Done for the 12.2 DB** | The 4.4 GB analysed 12.2 DB is on Proton Drive (`Marauders-RE/ghidra-12.2-scratch/`, 2026-12-21, byte-verified) — the monster-5 hand-off is self-service. The 21 GB pak tree + AES key stay build-machine only. |
 
 See `RE-STEP-TRACKER.md` for the live, itemised version.
 

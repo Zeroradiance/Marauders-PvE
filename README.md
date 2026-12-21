@@ -94,8 +94,11 @@ decision is pending. Before pushing, three things to decide:
 - **Saved-C evidence shards** — `exe-re-specs/disasm/full-decomp/` (~423 MiB) and `dll-decomp/` (~874 MiB)
   are in git as work-product evidence; `doc-check` re-verifies their per-file sizes against the 100 MiB limit.
 
-Large out-of-band data (the Ghidra DBs, the 21 GB unpacked pak tree, the pak AES key) lives on Proton
-Drive, never in git — see [`docs/50-REPRODUCING.md`](docs/50-REPRODUCING.md).
+Large out-of-band data lives on **Proton Drive** (`protondrive:Marauders-RE/`): the six saved-C shards
+too big for GitHub, plus the 4.4 GB analysed Ghidra DB the monster-5 run needs — see
+`PROTON-DRIVE-MANIFEST.md` and the folder's `README.md` for exactly what is there and how to pull it.
+The 21 GB unpacked pak tree and the pak AES key stay on the build machine, never in git — see
+[`docs/50-REPRODUCING.md`](docs/50-REPRODUCING.md).
 
 ## Continuing the work (for new devs)
 

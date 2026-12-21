@@ -75,6 +75,10 @@ Nothing deep here works without them. None are in git (too large); they ship out
 | Exe 12.2 copy | `ghidra-12.2-scratch/marauders122` | Ghidra 12.2, 4.4 GB | Monster / failure recovery (Fix122) |
 | DLL DB | `ghidra-db-dlls` | Ghidra 12.1.4, 3.6 GB | Phase 6 DLL sweep; 12.2 copy = `ghidra-12.2-dlls-scratch` |
 
+- The **Exe 12.2 copy (4.4 GB)** is also on **Proton Drive** (`protondrive:Marauders-RE/ghidra-12.2-scratch/`,
+  stale `.lock*` files excluded) — the monster-5 hand-off pulls it from there
+  (`PROTON-DRIVE-README.md` §5 + `exe-re-specs/disasm/ae8d20-relocation-runbook.md` §2.1). The 12.1.4 DBs
+  stay build-machine only.
 - The DB is keyed to the exe by sha256 **`eae97d2fc03db25e…`** — verify the pairing before trusting any
   query (`docs/10-DEV-HANDOFF.md` §C), then smoke-test with `0x140b30420` (§D).
 - Ghidra 12.2 ships **no JDK** — supply `JAVA_HOME` (system `java-27-openjdk`). The bundled JDK 21 is

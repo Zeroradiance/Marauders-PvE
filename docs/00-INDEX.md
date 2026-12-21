@@ -193,6 +193,10 @@ The pak side and exe side are tied together (see `exe-re-specs/pak-exe-cross-ref
   `full-decomp/decomp-all-001.jsonl` (98 MiB).
 - **Saved-C evidence shards:** `disasm/full-decomp/` (~423 MiB) + `disasm/dll-decomp/` (~874 MiB) are
   work-product evidence (in git) — `doc-check` re-verifies their per-file sizes against the 100 MiB limit.
-- **The analysed Ghidra DB (2.2 GB) is NOT in git** (git-ignored, too large). It ships out-of-band; see
-  **`docs/10-DEV-HANDOFF.md`** for how a new dev resumes deep Ghidra work from it without re-analysing.
-- No remote configured; nothing pushed.
+- **The analysed Ghidra DBs are NOT in git** (git-ignored, too large). The **12.2 copy (4.4 GB)** ships on
+  **Proton Drive** (`protondrive:Marauders-RE/ghidra-12.2-scratch/` — see `PROTON-DRIVE-README.md` §5);
+  the 2.2 GB 12.1.4 DB is build-machine only. See **`docs/10-DEV-HANDOFF.md`** for how a new dev resumes
+  deep Ghidra work from them without re-analysing.
+- The RE work lives on the fork's **`reverse-engineering` branch**
+  (`github.com/Zeroradiance/Marauders-PvE`); oversized artifacts go to Proton Drive per
+  `PROTON-DRIVE-MANIFEST.md`.
