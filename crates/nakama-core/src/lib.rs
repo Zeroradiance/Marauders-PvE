@@ -1,0 +1,251 @@
+//! nakama-core — the social layer for the Nakama Rust port.
+//!
+//! Mirrors Nakama's `core_channel.go` (chat), `core_friend.go`, `core_group.go`
+//! (guilds), `core_leaderboard.go`, and `core_notification.go`. This is the
+//! plumbing the PvP / party / guild workstreams build on.
+//!
+//! In-memory state for now; persistent backing lands with the storage/edition phases.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChannelMessage {
+    pub sender: String,
+    pub content: String,
+    pub ts: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Group {
+    pub id: String,
+    pub name: String,
+    pub members: HashSet<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LeaderboardRecord {
+    pub user_id: String,
+    pub score: i64,
+    pub metadata: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Notification {
+    pub id: u64,
+    pub subject: String,
+    pub content: String,
+    pub read: bool,
+}
+
+#[derive(Default)]
+struct CoreState {
+    friends: HashMap<String, HashSet<String>>,
+    groups: HashMap<String, Group>,
+    leaderboards: HashMap<String, HashMap<String, LeaderboardRecord>>,
+    notifications: HashMap<String, Vec<Notification>>,
+    channels: HashMap<String, Vec<ChannelMessage>>,
+    notif_counter: AtomicU64,
+    clock: AtomicU64,
+}
+
+#[derive(Default)]
+pub struct CoreService {
+    state: Mutex<CoreState>,
+}
+
+impl CoreService {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn now(&self) -> u64 {
+        self.state.lock().unwrap().clock.fetch_add(1, Ordering::SeqCst)
+    }
+
+    // --- friends ---
+    pub fn add_friend(&self, a: &str, b: &str) {
+        let mut s = self.state.lock().unwrap();
+        s.friends.entry(a.to_string()).or_default().insert(b.to_string());
+        s.friends.entry(b.to_string()).or_default().insert(a.to_string());
+    }
+    pub fn remove_friend(&self, a: &str, b: &str) {
+        let mut s = self.state.lock().unwrap();
+        if let Some(set) = s.friends.get_mut(a) {
+            set.remove(b);
+        }
+        if let Some(set) = s.friends.get_mut(b) {
+            set.remove(a);
+        }
+    }
+    pub fn list_friends(&self, user: &str) -> Vec<String> {
+        self.state
+            .lock()
+            .unwrap()
+            .friends
+            .get(user)
+            .map(|s| s.iter().cloned().collect())
+            .unwrap_or_default()
+    }
+
+    // --- groups (guilds) ---
+    pub fn create_group(&self, name: &str, creator: &str) -> String {
+        let mut s = self.state.lock().unwrap();
+        let id = format!("grp-{}", s.clock.fetch_add(1, Ordering::SeqCst));
+        let mut members = HashSet::new();
+        members.insert(creator.to_string());
+        s.groups.insert(
+            id.clone(),
+            Group { id: id.clone(), name: name.to_string(), members },
+        );
+        id
+    }
+    pub fn join_group(&self, group: &str, user: &str) -> bool {
+        match self.state.lock().unwrap().groups.get_mut(group) {
+            Some(g) => {
+                g.members.insert(user.to_string());
+                true
+            }
+            None => false,
+        }
+    }
+    pub fn leave_group(&self, group: &str, user: &str) -> bool {
+        match self.state.lock().unwrap().groups.get_mut(group) {
+            Some(g) => g.members.remove(user),
+            None => false,
+        }
+    }
+    pub fn group_members(&self, group: &str) -> Vec<String> {
+        self.state
+            .lock()
+            .unwrap()
+            .groups
+            .get(group)
+            .map(|g| g.members.iter().cloned().collect())
+            .unwrap_or_default()
+    }
+
+    // --- leaderboards (best score per user) ---
+    pub fn submit_score(
+        &self,
+        board: &str,
+        user: &str,
+        score: i64,
+        metadata: serde_json::Value,
+    ) -> LeaderboardRecord {
+        let mut s = self.state.lock().unwrap();
+        let table = s.leaderboards.entry(board.to_string()).or_default();
+        let rec = table.entry(user.to_string()).or_insert_with(|| LeaderboardRecord {
+            user_id: user.to_string(),
+            score,
+            metadata: metadata.clone(),
+        });
+        if score > rec.score {
+            rec.score = score;
+            rec.metadata = metadata;
+        }
+        rec.clone()
+    }
+    pub fn leaderboard_top(&self, board: &str, n: usize) -> Vec<LeaderboardRecord> {
+        let s = self.state.lock().unwrap();
+        let mut recs: Vec<LeaderboardRecord> = s
+            .leaderboards
+            .get(board)
+            .map(|t| t.values().cloned().collect())
+            .unwrap_or_default();
+        recs.sort_by(|a, b| b.score.cmp(&a.score));
+        recs.truncate(n);
+        recs
+    }
+
+    // --- notifications ---
+    pub fn send_notification(&self, user: &str, subject: &str, content: &str) -> u64 {
+        let mut s = self.state.lock().unwrap();
+        let id = s.notif_counter.fetch_add(1, Ordering::SeqCst);
+        s.notifications
+            .entry(user.to_string())
+            .or_default()
+            .push(Notification { id, subject: subject.to_string(), content: content.to_string(), read: false });
+        id
+    }
+    pub fn list_notifications(&self, user: &str) -> Vec<Notification> {
+        self.state
+            .lock()
+            .unwrap()
+            .notifications
+            .get(user)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    // --- channels (chat) ---
+    pub fn send_channel(&self, channel: &str, sender: &str, content: &str) {
+        let ts = self.now();
+        self.state
+            .lock()
+            .unwrap()
+            .channels
+            .entry(channel.to_string())
+            .or_default()
+            .push(ChannelMessage { sender: sender.to_string(), content: content.to_string(), ts });
+    }
+    pub fn channel_messages(&self, channel: &str) -> Vec<ChannelMessage> {
+        self.state
+            .lock()
+            .unwrap()
+            .channels
+            .get(channel)
+            .cloned()
+            .unwrap_or_default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn friends_bidirectional() {
+        let c = CoreService::new();
+        c.add_friend("a", "b");
+        assert_eq!(c.list_friends("a"), vec!["b".to_string()]);
+        assert_eq!(c.list_friends("b"), vec!["a".to_string()]);
+        c.remove_friend("a", "b");
+        assert!(c.list_friends("a").is_empty());
+    }
+
+    #[test]
+    fn group_join_leave() {
+        let c = CoreService::new();
+        let g = c.create_group("crew", "host");
+        assert!(c.join_group(&g, "joiner"));
+        assert_eq!(c.group_members(&g).len(), 2);
+        assert!(c.leave_group(&g, "joiner"));
+        assert_eq!(c.group_members(&g).len(), 1);
+    }
+
+    #[test]
+    fn leaderboard_keeps_best_and_sorts() {
+        let c = CoreService::new();
+        c.submit_score("lb", "a", 10, serde_json::json!({}));
+        c.submit_score("lb", "a", 5, serde_json::json!({}));
+        c.submit_score("lb", "b", 20, serde_json::json!({}));
+        let top = c.leaderboard_top("lb", 5);
+        assert_eq!(top[0].user_id, "b");
+        assert_eq!(top[0].score, 20);
+        assert_eq!(top[1].score, 10); // best of a kept
+    }
+
+    #[test]
+    fn channel_and_notification() {
+        let c = CoreService::new();
+        c.send_channel("crew-1", "host", "assemble");
+        assert_eq!(c.channel_messages("crew-1").len(), 1);
+        let id = c.send_notification("host", "raid", "go");
+        assert!(id >= 0);
+        assert_eq!(c.list_notifications("host").len(), 1);
+    }
+}
