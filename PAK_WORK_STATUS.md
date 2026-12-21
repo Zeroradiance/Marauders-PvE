@@ -65,7 +65,7 @@ name tables extracted (bones/node-names/RigUnit types recovered).
 | `kismet_disasm.txt` | 10,174 function sections, **0 DESYNC** ✓ |
 | `misc_surface_out/` manifests | 3,463 + 144 + 290 = 3,897 lines ✓ |
 | `bulk_out/ubulk_types.jsonl` | 2,314 lines ✓ |
-| `ue4parse` git | clean, pushed — `c773c36` on `origin/master` (private: selouslabs/ue4parse) ✓ |
+| `ue4parse` git | clean, pushed — `eeeb92c` on `origin/master` (private: Zeroradiance/ue4parse, moved from selouslabs 2026-12-22) ✓ |
 | DroidSansFallback `.ufont`/`.ttf` byte-identity | md5 `8e6cfe94…` both ✓ |
 | `names_out/names_census.jsonl` (audit) | 177,051 lines = unique names; 27,100 pkgs, 0 errors ✓ |
 | `payloads_engine_out/` (audit) | 398 pkgs / 602 exports / 0 file errors ✓ |

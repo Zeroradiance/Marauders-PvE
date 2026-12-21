@@ -42,4 +42,4 @@ trees (`ghidra-db`, `ghidra-db-dlls`, `ghidra_12.3_DEV`, `.ghidra-cache/`,
 
 **Related repos:**
 - Mod/launcher code: `github.com/Zeroradiance/Marauders-PvE` (branch `linux-launcher`)
-- UE4 parser source: `github.com/selouslabs/ue4parse` (private)
+- UE4 parser source: `github.com/Zeroradiance/ue4parse` (private; moved from selouslabs 2026-12-22)
