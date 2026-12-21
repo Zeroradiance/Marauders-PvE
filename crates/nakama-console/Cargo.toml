@@ -1,0 +1,14 @@
+[package]
+name = "nakama-console"
+version = "0.1.0"
+edition = "2021"
+description = "Admin API spine for the Nakama Rust port (console auth, user/group/storage admin, settings, audit)"
+
+[dependencies]
+nakama-protocol = { path = "../nakama-protocol" }
+nakama-auth = { path = "../nakama-auth" }
+nakama-storage = { path = "../nakama-storage" }
+nakama-core = { path = "../nakama-core" }
+
+[dev-dependencies]
+serde_json = "1"

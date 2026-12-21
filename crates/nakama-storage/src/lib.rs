@@ -108,6 +108,21 @@ impl StorageService {
         self.backend.delete(&object_key(user, collection, key))
     }
 
+    /// Admin listing across all users (console). Returns `(owner, object)` pairs
+    /// whose full key starts with `prefix`. Owner is the part before the first dot.
+    pub fn list_all(&self, prefix: &str) -> Vec<(String, StorageObject)> {
+        self.backend
+            .keys_with_prefix(prefix)
+            .iter()
+            .filter_map(|k| {
+                let owner = k.split('.').next()?.to_string();
+                let raw = self.backend.get(k)?;
+                let obj = serde_json::from_str::<StorageObject>(&raw).ok()?;
+                Some((owner, obj))
+            })
+            .collect()
+    }
+
     /// List all objects in a user's collection.
     pub fn list(&self, user: &str, collection: &str) -> Vec<StorageObject> {
         self.backend

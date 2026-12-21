@@ -24,6 +24,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "nakama-console"
+version = "0.1.0"
+dependencies = [
+ "nakama-auth",
+ "nakama-core",
+ "nakama-protocol",
+ "nakama-storage",
+ "serde_json",
+]
+
+[[package]]
 name = "nakama-core"
 version = "0.1.0"
 dependencies = [
@@ -56,7 +67,6 @@ dependencies = [
 name = "nakama-runtime"
 version = "0.1.0"
 dependencies = [
- "serde",
  "serde_json",
 ]
 

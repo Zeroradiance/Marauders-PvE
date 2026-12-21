@@ -48,14 +48,15 @@ work lands as real fixes to things players report broken or missing.
 | `crates/nakama-realtime/` | message router, presence, stream manager (channels) |
 | `crates/nakama-match/` | match lifecycle + matchmaker (raids, PvP sessions) |
 | `crates/nakama-runtime/` | RPC dispatch + module lifecycle hooks (VM backends plug in) |
+| `crates/nakama-console/` | admin API: console login, user/group/storage admin, settings, audit |
 | `crates/nakama-server/` | the server binary (wiring lands per phase) |
 
 ## Status
 
 Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakama-auth`,
 `nakama-storage`, `nakama-core`, `nakama-realtime`, `nakama-match`, `nakama-runtime`,
-`nakama-server` skeleton. Next: console (admin API/UI), then server wiring, then game
-integration. See `PORT-PLAN.md` §Status.
+`nakama-console`, `nakama-server` skeleton. Next: server wiring, then game integration,
+then the console UI + editions. See `PORT-PLAN.md` §Status.
 
 ## Building
 

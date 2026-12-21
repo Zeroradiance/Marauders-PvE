@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use nakama_protocol::Session;
+use nakama_protocol::{Account, Session};
 
 /// Authentication provider (mirrors Nakama's provider registry).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +40,8 @@ pub enum AuthError {
     UnsupportedProvider(Provider),
     /// Token not found / logged out.
     SessionNotFound,
+    /// No account with that id.
+    AccountNotFound,
 }
 
 impl std::fmt::Display for AuthError {
@@ -47,6 +49,7 @@ impl std::fmt::Display for AuthError {
         match self {
             AuthError::UnsupportedProvider(p) => write!(f, "provider {} not supported yet", p.as_str()),
             AuthError::SessionNotFound => write!(f, "session not found"),
+            AuthError::AccountNotFound => write!(f, "account not found"),
         }
     }
 }
@@ -57,6 +60,7 @@ impl std::error::Error for AuthError {}
 #[derive(Default)]
 pub struct AuthService {
     sessions: Mutex<HashMap<String, Session>>,
+    accounts: Mutex<HashMap<String, Account>>,
     counter: AtomicU64,
 }
 
@@ -76,9 +80,18 @@ impl AuthService {
             Provider::Custom | Provider::Device | Provider::Steam | Provider::Email => {}
         }
         let user_id = format!("{}-{}", provider.as_str(), id);
-        let username = username
-            .map(|s| s.to_string())
-            .unwrap_or_else(|| format!("user-{}", &user_id));
+        // Nakama creates the account on first authenticate and keeps it after.
+        let mut accounts = self.accounts.lock().unwrap();
+        let account = accounts.entry(user_id.clone()).or_insert_with(|| Account {
+            user_id: user_id.clone(),
+            username: username
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| format!("user-{}", &user_id)),
+            email: None,
+            wallet: vec![],
+        });
+        let username = account.username.clone();
+        drop(accounts);
         let token = self.new_token(provider, &user_id);
         let session = Session {
             token: token.clone(),
@@ -105,6 +118,54 @@ impl AuthService {
     /// Logout: drop the session.
     pub fn logout(&self, token: &str) -> Result<(), AuthError> {
         self.sessions.lock().unwrap().remove(token).map(|_| ()).ok_or(AuthError::SessionNotFound)
+    }
+
+    // --- accounts (core_account parity; the console admin rides on these) ---
+
+    pub fn get_user(&self, user_id: &str) -> Result<Account, AuthError> {
+        self.accounts
+            .lock()
+            .unwrap()
+            .get(user_id)
+            .cloned()
+            .ok_or(AuthError::AccountNotFound)
+    }
+
+    pub fn list_users(&self) -> Vec<Account> {
+        self.accounts.lock().unwrap().values().cloned().collect()
+    }
+
+    pub fn update_user(
+        &self,
+        user_id: &str,
+        username: Option<&str>,
+        email: Option<&str>,
+    ) -> Result<Account, AuthError> {
+        let mut accounts = self.accounts.lock().unwrap();
+        match accounts.get_mut(user_id) {
+            Some(acc) => {
+                if let Some(u) = username {
+                    acc.username = u.to_string();
+                }
+                if let Some(e) = email {
+                    acc.email = Some(e.to_string());
+                }
+                Ok(acc.clone())
+            }
+            None => Err(AuthError::AccountNotFound),
+        }
+    }
+
+    /// Delete the account and every session it holds.
+    pub fn delete_user(&self, user_id: &str) -> Result<(), AuthError> {
+        let mut accounts = self.accounts.lock().unwrap();
+        if accounts.remove(user_id).is_none() {
+            return Err(AuthError::AccountNotFound);
+        }
+        drop(accounts);
+        let mut sessions = self.sessions.lock().unwrap();
+        sessions.retain(|_, s| s.user_id != user_id);
+        Ok(())
     }
 
     fn new_token(&self, provider: Provider, user_id: &str) -> String {
@@ -142,5 +203,25 @@ mod tests {
     fn unknown_token_errors() {
         let auth = AuthService::new();
         assert!(matches!(auth.session("nope"), Err(AuthError::SessionNotFound)));
+    }
+
+    #[test]
+    fn first_authenticate_creates_account_and_keeps_it() {
+        let auth = AuthService::new();
+        let s = auth.authenticate(Provider::Steam, "7656", Some("Zero")).unwrap();
+        assert!(auth.get_user(&s.user_id).is_ok());
+        let s2 = auth.authenticate(Provider::Steam, "7656", None).unwrap();
+        assert_eq!(s2.username, "Zero");
+        assert_eq!(auth.list_users().len(), 1);
+    }
+
+    #[test]
+    fn delete_user_removes_account_and_sessions() {
+        let auth = AuthService::new();
+        let s = auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        auth.delete_user(&s.user_id).unwrap();
+        assert!(matches!(auth.get_user(&s.user_id), Err(AuthError::AccountNotFound)));
+        assert!(auth.session(&s.token).is_err());
+        assert!(auth.delete_user(&s.user_id).is_err());
     }
 }

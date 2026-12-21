@@ -103,6 +103,9 @@ impl CoreService {
         );
         id
     }
+    pub fn list_groups(&self) -> Vec<Group> {
+        self.state.lock().unwrap().groups.values().cloned().collect()
+    }
     pub fn join_group(&self, group: &str, user: &str) -> bool {
         match self.state.lock().unwrap().groups.get_mut(group) {
             Some(g) => {
