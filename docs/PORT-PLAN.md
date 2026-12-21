@@ -66,6 +66,16 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   auth → create crew → search by name/steam-id round trip, leaderboard write/read, NakRPC
   passthrough, blocked-op miss. `nakama-auth` now prefixes provider ids idempotently so the
   `steam-<steamid>` convention used by crew lookups holds for both raw and pre-prefixed ids.
-- **In progress:** game integration remainder — real Steam ticket verification on
-  `/v2/account/steam`, pvenet redirect confirmation, configurable-port sweep.
-- **Next:** console UI + editions.
+- **Steam auth ported** (nakama-auth, mirrors oracle `AuthenticateSteam` in
+  `server/core_authenticate.go` + `social.Client.GetSteamProfile`): real ticket verification
+  against `partner.steam-api.com/ISteamUserAuth/AuthenticateUserTicket/v1` over HTTPS (ureq),
+  account keyed by steam id; configured via `MARAUDERS_STEAM_APP_ID` /
+  `MARAUDERS_STEAM_PUBLISHER_KEY`. Unconfigured = offline mode (client-presented ids trusted,
+  warned at boot). `/v2/account/steam` takes `token` (ticket) or `id` (offline/dev). Errors
+  redact the publisher key. Live-tested: offline token path → not-configured; id path → session;
+  configured path with a fake key → real HTTPS call → Steam 403 → redacted error, zero key
+  occurrences in logs.
+- **Game integration complete:** pvenet redirect confirmed (slice17/18 IAT rewrite sends
+  `*.nakamacloud.io` → 127.0.0.1:7350, our default socket_port) and every port selectable via
+  `MARAUDERS_*` env (config tests cover overrides).
+- **Next:** console UI + editions (lite embedded / full DB + dashboard + NAT punching + voice).

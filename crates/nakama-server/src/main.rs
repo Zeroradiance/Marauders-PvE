@@ -18,7 +18,7 @@ use std::sync::Arc;
 use config::{Config, Edition};
 use logger::{Level, Logger};
 use metrics::Metrics;
-use nakama_auth::AuthService;
+use nakama_auth::{AuthService, SteamConfig};
 use nakama_console::ConsoleService;
 use nakama_core::CoreService;
 use nakama_match::{Matchmaker, MatchRegistry};
@@ -50,7 +50,22 @@ impl Server {
         let metrics = Arc::new(Metrics::default());
         let shutdown = Arc::new(Shutdown::default());
 
-        let auth = Arc::new(AuthService::new());
+        let steam = SteamConfig {
+            app_id: config.steam_app_id,
+            publisher_key: config.steam_publisher_key.clone(),
+        };
+        let auth = if steam.configured() {
+            log.info(&format!(
+                "steam auth: real ticket verification enabled (app id {})",
+                steam.app_id
+            ));
+            Arc::new(AuthService::with_steam(steam))
+        } else {
+            log.warn(
+                "steam auth in offline mode (client-presented ids trusted); set MARAUDERS_STEAM_APP_ID + MARAUDERS_STEAM_PUBLISHER_KEY for real ticket verification",
+            );
+            Arc::new(AuthService::new())
+        };
         let storage = Arc::new(StorageService::new());
         let core = Arc::new(CoreService::new());
         let router = Arc::new(MessageRouter::new());

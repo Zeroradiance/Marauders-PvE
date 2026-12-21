@@ -59,7 +59,9 @@ Landed (compiling, tests passing): workspace scaffold, `nakama-protocol`, `nakam
 websocket on the client port). The game RPC registry landed: all 78 `AwsN_*` ops with the exe's exact
 names, 51 wired to ported services and verified live over HTTP, 27 deliberately unregistered with
 documented blockers (truthful code-5 misses until party/raid, tournaments, twitch, and kick/ban
-workstreams land). In progress: Steam ticket verification, pvenet redirect confirmation.
+workstreams land). Game integration is complete: Steam ticket verification ported from the oracle
+(real `partner.steam-api.com` call, offline fallback, keys never leaked), pvenet redirect target
+(127.0.0.1:7350) matches the default socket port, and every port is selectable.
 Next: console UI + editions. See `PORT-PLAN.md` §Status.
 
 ## Building

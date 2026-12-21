@@ -42,6 +42,10 @@ pub enum AuthError {
     SessionNotFound,
     /// No account with that id.
     AccountNotFound,
+    /// Steam ticket verification was requested but no partner key/app id configured.
+    SteamNotConfigured,
+    /// Steam rejected the ticket (or the request failed).
+    SteamVerification(String),
 }
 
 impl std::fmt::Display for AuthError {
@@ -50,10 +54,29 @@ impl std::fmt::Display for AuthError {
             AuthError::UnsupportedProvider(p) => write!(f, "provider {} not supported yet", p.as_str()),
             AuthError::SessionNotFound => write!(f, "session not found"),
             AuthError::AccountNotFound => write!(f, "account not found"),
+            AuthError::SteamNotConfigured => {
+                write!(f, "steam authentication is not configured")
+            }
+            AuthError::SteamVerification(m) => write!(f, "steam verification failed: {}", m),
         }
     }
 }
 impl std::error::Error for AuthError {}
+
+/// Steam partner credentials for real ticket verification (mirrors Nakama's
+/// `SocialConfig.Steam`: AppID + PublisherKey). Empty = offline mode, where
+/// steam auth trusts the id the client presents.
+#[derive(Debug, Clone, Default)]
+pub struct SteamConfig {
+    pub app_id: u32,
+    pub publisher_key: String,
+}
+
+impl SteamConfig {
+    pub fn configured(&self) -> bool {
+        self.app_id != 0 && !self.publisher_key.is_empty()
+    }
+}
 
 /// In-memory session registry (mirrors session_registry.go). Persistent backing
 /// (storage crate) lands in a later phase; this is the working spine for now.
@@ -62,11 +85,37 @@ pub struct AuthService {
     sessions: Mutex<HashMap<String, Session>>,
     accounts: Mutex<HashMap<String, Account>>,
     counter: AtomicU64,
+    steam: SteamConfig,
 }
 
 impl AuthService {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn with_steam(steam: SteamConfig) -> Self {
+        Self { steam, ..Self::default() }
+    }
+
+    pub fn steam_configured(&self) -> bool {
+        self.steam.configured()
+    }
+
+    /// Mirrors the oracle's `AuthenticateSteam` (server/core_authenticate.go):
+    /// verify the Steam auth ticket against partner.steam-api.com, then key the
+    /// account by steam id. The provider-prefixed id convention used across the
+    /// port is exactly `steam-<steamid>`, so the verified id flows through the
+    /// standard account path.
+    pub fn authenticate_steam(
+        &self,
+        ticket: &str,
+        username: Option<&str>,
+    ) -> Result<Session, AuthError> {
+        if !self.steam.configured() {
+            return Err(AuthError::SteamNotConfigured);
+        }
+        let steamid = verify_steam_ticket(&self.steam, ticket)?;
+        self.authenticate(Provider::Steam, &steamid, username)
     }
 
     /// Authenticate an id under a provider and issue a session.
@@ -186,6 +235,66 @@ impl AuthService {
     }
 }
 
+/// Verifies a Steam auth ticket exactly like the oracle's social client:
+/// GET partner.steam-api.com/ISteamUserAuth/AuthenticateUserTicket/v1.
+fn verify_steam_ticket(steam: &SteamConfig, ticket: &str) -> Result<String, AuthError> {
+    let url = format!(
+        "https://partner.steam-api.com/ISteamUserAuth/AuthenticateUserTicket/v1/?format=json&key={}&appid={}&ticket={}",
+        q(&steam.publisher_key),
+        steam.app_id,
+        q(ticket),
+    );
+    let body = ureq::get(&url)
+        .call()
+        // Never surface the URL: it carries the publisher key.
+        .map_err(|e| match e {
+            ureq::Error::Status(code, _) => {
+                AuthError::SteamVerification(format!("steam API responded {}", code))
+            }
+            ureq::Error::Transport(_) => {
+                AuthError::SteamVerification("steam request failed".to_string())
+            }
+        })?
+        .into_string()
+        .map_err(|e| AuthError::SteamVerification(format!("steam response unreadable: {}", e)))?;
+    parse_steam_ticket_response(&body)
+}
+
+/// Percent-encodes everything outside [A-Za-z0-9-_.] — url.QueryEscape for the
+/// purposes of partner keys and ticket blobs.
+fn q(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.' {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{:02X}", b));
+        }
+    }
+    out
+}
+
+/// Parses the AuthenticateUserTicket response shape from the oracle's social.go:
+/// `response.params.steamid` on success, `response.error.{errorCode,errorDesc}`
+/// on rejection.
+fn parse_steam_ticket_response(body: &str) -> Result<String, AuthError> {
+    let value: serde_json::Value = serde_json::from_str(body)
+        .map_err(|e| AuthError::SteamVerification(format!("bad response: {}", e)))?;
+    if let Some(err) = value.pointer("/response/error") {
+        let desc = err.get("errorDesc").and_then(|d| d.as_str()).unwrap_or("steam error");
+        let code = err.get("errorCode").and_then(|c| c.as_i64()).unwrap_or(0);
+        return Err(AuthError::SteamVerification(format!("{} (code {})", desc, code)));
+    }
+    value
+        .pointer("/response/params/steamid")
+        .and_then(|id| {
+            id.as_str()
+                .map(str::to_string)
+                .or_else(|| id.as_u64().map(|n| n.to_string()))
+        })
+        .ok_or_else(|| AuthError::SteamVerification("no steam profile".to_string()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -221,6 +330,33 @@ mod tests {
         let s2 = auth.authenticate(Provider::Steam, "7656", None).unwrap();
         assert_eq!(s2.username, "Zero");
         assert_eq!(auth.list_users().len(), 1);
+    }
+
+    #[test]
+    fn steam_not_configured_errors() {
+        let auth = AuthService::new();
+        assert!(matches!(
+            auth.authenticate_steam("ticket", None),
+            Err(AuthError::SteamNotConfigured)
+        ));
+    }
+
+    #[test]
+    fn steam_ticket_response_parses() {
+        let ok = r#"{"response":{"params":{"steamid":"76561198000000000","success":true}}}"#;
+        assert_eq!(parse_steam_ticket_response(ok).unwrap(), "76561198000000000");
+        let bad = r#"{"response":{"error":{"errorCode":7,"errorDesc":"Ticket not valid"}}}"#;
+        match parse_steam_ticket_response(bad) {
+            Err(AuthError::SteamVerification(m)) => assert!(m.contains("Ticket not valid")),
+            other => panic!("unexpected: {:?}", other),
+        }
+        assert!(parse_steam_ticket_response(r#"{"response":{}}"#).is_err());
+    }
+
+    #[test]
+    fn q_percent_encodes() {
+        assert_eq!(q("a b/c&d"), "a%20b%2Fc%26d");
+        assert_eq!(q("abc-123_XY.z"), "abc-123_XY.z");
     }
 
     #[test]

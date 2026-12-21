@@ -41,6 +41,10 @@ pub struct Config {
     /// Console (admin) credentials — seeded at boot. Selectable.
     pub console_user: String,
     pub console_password: String,
+    /// Steam partner credentials for real ticket verification (mirrors Nakama's
+    /// social.steam config). Empty = offline steam auth (ids trusted).
+    pub steam_app_id: u32,
+    pub steam_publisher_key: String,
     pub edition: Edition,
     pub database: DatabaseConfig,
 }
@@ -54,6 +58,8 @@ impl Default for Config {
             console_port: 7351,
             console_user: "admin".to_string(),
             console_password: String::new(),
+            steam_app_id: 0,
+            steam_publisher_key: String::new(),
             edition: Edition::Lite,
             database: DatabaseConfig::default(),
         }
@@ -61,6 +67,13 @@ impl Default for Config {
 }
 
 fn env_u16(key: &str, fallback: u16) -> u16 {
+    std::env::var(key)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(fallback)
+}
+
+fn env_u32(key: &str, fallback: u32) -> u32 {
     std::env::var(key)
         .ok()
         .and_then(|v| v.parse().ok())
@@ -81,6 +94,8 @@ impl Config {
         cfg.console_port = env_u16("MARAUDERS_CONSOLE_PORT", cfg.console_port);
         cfg.console_user = env_str("MARAUDERS_CONSOLE_USER", &cfg.console_user);
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
+        cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
+        cfg.steam_publisher_key = env_str("MARAUDERS_STEAM_PUBLISHER_KEY", &cfg.steam_publisher_key);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
             "full" => Edition::Full,
             _ => Edition::Lite,
@@ -108,12 +123,18 @@ mod tests {
         std::env::set_var("MARAUDERS_SOCKET_PORT", "1234");
         std::env::set_var("MARAUDERS_CONSOLE_PORT", "4321");
         std::env::set_var("MARAUDERS_EDITION", "full");
+        std::env::set_var("MARAUDERS_STEAM_APP_ID", "730");
+        std::env::set_var("MARAUDERS_STEAM_PUBLISHER_KEY", "KEY");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
         assert!(matches!(cfg.edition, Edition::Full));
+        assert_eq!(cfg.steam_app_id, 730);
+        assert_eq!(cfg.steam_publisher_key, "KEY");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_EDITION");
+        std::env::remove_var("MARAUDERS_STEAM_APP_ID");
+        std::env::remove_var("MARAUDERS_STEAM_PUBLISHER_KEY");
     }
 }
