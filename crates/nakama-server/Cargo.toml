@@ -15,3 +15,4 @@ nakama-realtime = { path = "../nakama-realtime" }
 nakama-match = { path = "../nakama-match" }
 nakama-runtime = { path = "../nakama-runtime" }
 nakama-console = { path = "../nakama-console" }
+nakama-punch = { path = "../nakama-punch" }

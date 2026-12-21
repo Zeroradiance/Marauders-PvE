@@ -49,6 +49,7 @@ work lands as real fixes to things players report broken or missing.
 | `crates/nakama-match/` | match lifecycle + matchmaker (raids, PvP sessions) |
 | `crates/nakama-runtime/` | RPC dispatch + module lifecycle hooks (VM backends plug in) |
 | `crates/nakama-console/` | admin API: console login, user/group/storage admin, settings, audit |
+| `crates/nakama-punch/` | NAT hole-punch rendezvous (full edition): friends behind NAT connect peer-to-peer |
 | `crates/nakama-server/src/console_http.rs` | the admin dashboard (single-file HTML) + console API on the console port |
 | `crates/nakama-server/` | the server binary: config/logger/metrics/shutdown, HTTP API + websocket gateway, the 78-RPC game registry |
 
@@ -64,8 +65,10 @@ workstreams land). Game integration is complete: Steam ticket verification porte
 (real `partner.steam-api.com` call, offline fallback, keys never leaked), pvenet redirect target
 (127.0.0.1:7350) matches the default socket port, and every port is selectable.
 The admin dashboard landed on the console port (players / crews / storage / settings / audit,
-token-guarded + audited), and the lite edition now persists (embedded JSON storage under
-`MARAUDERS_DATA_DIR`, survives restarts). In progress: NAT punching, then voice.
+token-guarded + audited), the lite edition now persists (embedded JSON storage under
+`MARAUDERS_DATA_DIR`, survives restarts), and NAT punching landed (`nakama-punch` UDP
+rendezvous, selectable port). Voice stays on the Vivox SDK client-side (decision documented
+in `PORT-PLAN.md`). In progress: the full edition's database driver.
 See `PORT-PLAN.md` §Status.
 
 ## Building

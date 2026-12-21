@@ -38,6 +38,8 @@ pub struct Config {
     pub socket_port: u16,
     /// Embedded console (admin) port (mirrors Nakama's console port, default 7351). Selectable.
     pub console_port: u16,
+    /// NAT-punch rendezvous port (full edition). Selectable.
+    pub punch_port: u16,
     /// Console (admin) credentials — seeded at boot. Selectable.
     pub console_user: String,
     pub console_password: String,
@@ -59,6 +61,7 @@ impl Default for Config {
             log_level: "info".to_string(),
             socket_port: 7350,
             console_port: 7351,
+            punch_port: 7352,
             console_user: "admin".to_string(),
             console_password: String::new(),
             steam_app_id: 0,
@@ -111,6 +114,7 @@ impl Config {
         cfg.log_level = env_str("MARAUDERS_LOG_LEVEL", &cfg.log_level);
         cfg.socket_port = env_u16("MARAUDERS_SOCKET_PORT", cfg.socket_port);
         cfg.console_port = env_u16("MARAUDERS_CONSOLE_PORT", cfg.console_port);
+        cfg.punch_port = env_u16("MARAUDERS_PUNCH_PORT", cfg.punch_port);
         cfg.console_user = env_str("MARAUDERS_CONSOLE_USER", &cfg.console_user);
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
         cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
@@ -142,6 +146,7 @@ mod tests {
         // single test touches process env to avoid cross-test races
         std::env::set_var("MARAUDERS_SOCKET_PORT", "1234");
         std::env::set_var("MARAUDERS_CONSOLE_PORT", "4321");
+        std::env::set_var("MARAUDERS_PUNCH_PORT", "5678");
         std::env::set_var("MARAUDERS_EDITION", "full");
         std::env::set_var("MARAUDERS_STEAM_APP_ID", "730");
         std::env::set_var("MARAUDERS_STEAM_PUBLISHER_KEY", "KEY");
@@ -149,12 +154,14 @@ mod tests {
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
+        assert_eq!(cfg.punch_port, 5678);
         assert!(matches!(cfg.edition, Edition::Full));
         assert_eq!(cfg.steam_app_id, 730);
         assert_eq!(cfg.steam_publisher_key, "KEY");
         assert_eq!(cfg.data_dir, "/tmp/marauders-data");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
+        std::env::remove_var("MARAUDERS_PUNCH_PORT");
         std::env::remove_var("MARAUDERS_EDITION");
         std::env::remove_var("MARAUDERS_STEAM_APP_ID");
         std::env::remove_var("MARAUDERS_STEAM_PUBLISHER_KEY");

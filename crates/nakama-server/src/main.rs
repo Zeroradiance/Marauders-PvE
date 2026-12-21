@@ -178,6 +178,17 @@ fn main() {
             e
         ));
     }
+    // NAT-punch rendezvous (full edition play between NATted friends).
+    match nakama_punch::PunchService::new(server.config.punch_port) {
+        Ok(_) => server.log.info(&format!(
+            "NAT-punch rendezvous on port {}",
+            server.config.punch_port
+        )),
+        Err(e) => server.log.error(&format!(
+            "cannot bind NAT-punch port: {} (set MARAUDERS_PUNCH_PORT)",
+            e
+        )),
+    }
 
     // Run until shutdown fires. The socket listeners (next step) will also
     // register handlers here so a listener thread unblocks on shutdown.

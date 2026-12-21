@@ -20,6 +20,7 @@ workspace. Crates fill in over successive phases; the skeleton exists so the who
 | `nakama-match` | `matchmaker.go`, `matchmaker_process.go`, match lifecycle |
 | `nakama-runtime` | `runtime.go`, `runtime_go*.go`, `runtime_javascript*.go`, `runtime_lua*.go`, `runtime_event.go`, `runtime_config.go`, `internal/gopher-lua` |
 | `nakama-console` | `console*.go`, `console/` (proto + UI), `console_audit.go`, `console_satori.go`, `internal/satori` |
+| `nakama-punch` | NAT hole-punch rendezvous (full edition): observed-addr registry + simultaneous punch signals; not a Nakama subsystem — the self-host addition that lets NATted friends connect peer-to-peer |
 | `nakama-server` | `config.go`, `logger.go`, `metrics*.go`, `tracker.go`, `shutdown.go`, `encryption.go`, `flags/`, `main.go`, `api.go` |
 | `nakama-internal` | `internal/cronexpr`, `internal/ctxkeys`, `internal/skiplist` |
 
@@ -89,4 +90,16 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   `Backend` trait so the full edition's DB driver plugs in later. Proven live: write a meta stat,
   restart the server on the same data dir, read it back. Test boots use unique temp data dirs so
   `cargo test` never touches the repo.
-- **In progress:** editions phase — NAT punching next, then the voice decision.
+- **NAT punching landed** (`nakama-punch`): UDP rendezvous on `MARAUDERS_PUNCH_PORT`
+  (default 7352) — peers `register` (server records the observed mapping address), `who`
+  learns the other's observed address, `punch` signals both sides to send UDP at the same
+  moment so the NAT pinhole opens; after that the server is out of the data path. Tested
+  end-to-end on localhost (register/who/punch + direct bidirectional UDP) and wired into
+  boot. Tie-in with match assignment lands with the party/raid workstream.
+- **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
+  third-party cloud service requiring credentials we don't hold, and its traffic never
+  transits Nakama, so a self-hosted server has nothing to port here. The server exposes no
+  voice surface; when the user obtains Vivox credentials (or we swap in a self-hosted voice
+  stack later), that's a client-config matter, recoverable without touching this port.
+  Documented so it's a decision, not a trim.
+- **In progress:** editions phase — full edition DB driver is the remaining pillar.

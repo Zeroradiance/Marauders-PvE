@@ -274,6 +274,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nakama-punch"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "nakama-realtime"
 version = "0.1.0"
 dependencies = [
@@ -298,6 +306,7 @@ dependencies = [
  "nakama-core",
  "nakama-match",
  "nakama-protocol",
+ "nakama-punch",
  "nakama-realtime",
  "nakama-runtime",
  "nakama-storage",
