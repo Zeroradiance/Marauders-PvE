@@ -92,8 +92,16 @@ local function showLobby()
         if name and name:find("Transient", 1, true) then
             pcall(function() w:SetVisibility(0) end)
             pcall(function() w:AddToViewport(0) end)
+            -- the instance was never natively constructed (enter-menu skipped), so its brushes and
+            -- textures were never set up: run Construct so the lobby art gets built, not a white box
+            local ok, err = pcall(function() w:NativeConstruct() end)
             P.ovShown = true
-            X.log("splash: lobby overlay shown by mod (native enter-menu did not run)")
+            X.log("splash: lobby overlay shown by mod (construct " .. (ok and "ok" or tostring(err)) .. ")")
+            local tab = StaticFindObject(name .. ".WidgetTree.MM_CoreMM_TabBtns_1")
+            local pg = FindFirstOf("PgosOverlay_BP_C")
+            X.log(("splash: diag tab=%s pgosVis=%s"):format(
+                (tab and tab:IsValid()) and "ok" or "missing",
+                pg and tostring(pg:GetVisibility()) or "none"))
             return
         end
     end
@@ -129,7 +137,7 @@ function S.clickPlay()
     P.down = down
     if not click or not offlineFlag() then return end
     P.loginPath = login:GetFullName():gsub("^%S+ ", "")
-    P.dropUntil = now + 8
+    P.dropUntil = now + 30 -- long: the title and the social overlay both re-show themselves after a little while
     X.log("splash: PLAY pressed -- offline, title dropped, lobby exposed")
 end
 
