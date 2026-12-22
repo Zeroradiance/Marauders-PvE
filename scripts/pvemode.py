@@ -264,21 +264,30 @@ class Folder:
         female = os.path.join(ROOT, "assets", "female", "pak", "RaidGame", "Content")
         if os.path.isdir(female):
             shutil.copytree(female, os.path.join(self.game, "RaidGame", "Content"), dirs_exist_ok=True)
-        # PGOS -> dead address, exactly as the upstream launcher's offline mode does it
-        # (scripts/mode.ps1: wss://127.0.0.1:1 + https://127.0.0.1:1). No live PGOS service
-        # exists and our backend does not speak the PGOS protocol; the mods take over crews/
-        # matchmaking. The nakama HTTP leg is redirected by pvenet via bridge/backend.txt,
-        # not by this ini — pointing pgos at the backend (2026-12-22) left it half-connected
-        # and did not help the splash either way.
+        # PGOS -> the local backend over plain ws/http on the client port (port follows
+        # bridge/backend.txt). Not a dead address: a half-connected PGOS is what makes the
+        # client run its own enter-menu step (spawn the lobby character, show the main
+        # overlay); a dead port skips that step and a title click leaves an empty spinning
+        # hangar. The social-failure panel left over afterwards is PgosOverlay's, which
+        # splash.lua's clickPlay hides. The nakama HTTP leg is redirected by pvenet via
+        # bridge/backend.txt, not by this ini.
+        host, port = "127.0.0.1", 7350
+        try:
+            with open(os.path.join(ROOT, "bridge", "backend.txt"), encoding="utf-8") as f:
+                bh, _, bp = f.read().strip().rpartition(":")
+            if bh and bp.isdigit():
+                host, port = bh, int(bp)
+        except OSError:
+            pass
         with open(self.ini_backup, encoding="utf-8", errors="replace") as f:
             lines = f.read().splitlines()
         out = []
         for line in lines:
             key = line.split("=", 1)[0].strip()
             if key == "socket_base_url":
-                line = "socket_base_url = wss://127.0.0.1:1"
+                line = f"socket_base_url = ws://{host}:{port}"
             elif key == "http_base_url":
-                line = "http_base_url = https://127.0.0.1:1"
+                line = f"http_base_url = http://{host}:{port}"
             out.append(line)
         with open(self.ini, "w", encoding="ascii", errors="replace", newline="\r\n") as f:
             f.write("\n".join(out) + "\n")
