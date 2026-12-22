@@ -310,8 +310,8 @@ exe-side PGOS online-status enum (§3i), so the 7352 stall remains the critical 
 ### 3m. Iteration-8 verdict + route decision (2026-12-22 ~22:00)
 
 Iteration 8 (`valid_time` = 2147483647, unambiguously alive under a unix-expiry reading): the
-post-auth chain NEVER started — auth x2 then ~13 min of silence (worse than run B/7, which emitted
-kvdata mylook at +20s/+79s). Together with the 7200 runs (expired under a unix reading, also
+post-auth chain NEVER started — auth x2 then ~7 min of silence at verdict time (worse than run B/7,
+which emitted kvdata mylook at +20s/+79s). Together with the 7200 runs (expired under a unix reading, also
 stalled), `valid_time` semantics is NOT the gate under either reading. The ticket arm
 (`/auth/get_gme_ticket`, 91ad66b0) is committed for later iterations but stayed unused.
 
