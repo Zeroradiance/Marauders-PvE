@@ -49,6 +49,12 @@ pub enum AuthError {
     /// Username contains a control character (the oracle's
     /// `invalidUsernameRegex`: `[[:cntrl:]]` and the C0/VT/FF/CR set).
     InvalidUsername,
+    /// Logout presented a session token that is unknown or belongs to another
+    /// user (the oracle's `ErrSessionTokenInvalid`).
+    SessionTokenInvalid,
+    /// Logout presented a refresh token that is unknown or belongs to another
+    /// user (the oracle's `ErrRefreshTokenInvalid`).
+    RefreshTokenInvalid,
 }
 
 impl std::fmt::Display for AuthError {
@@ -64,6 +70,8 @@ impl std::fmt::Display for AuthError {
             AuthError::InvalidUsername => {
                 write!(f, "username invalid, no control characters allowed")
             }
+            AuthError::SessionTokenInvalid => write!(f, "session token invalid"),
+            AuthError::RefreshTokenInvalid => write!(f, "refresh token invalid"),
         }
     }
 }
@@ -182,6 +190,90 @@ impl AuthService {
         self.sessions.lock().unwrap().remove(token).map(|_| ()).ok_or(AuthError::SessionNotFound)
     }
 
+    /// Look up a live session by its refresh token (the oracle keys its session
+    /// cache by refresh token too).
+    pub fn session_by_refresh(&self, refresh_token: &str) -> Result<Session, AuthError> {
+        self.sessions
+            .lock()
+            .unwrap()
+            .values()
+            .find(|s| s.refresh_token == refresh_token)
+            .cloned()
+            .ok_or(AuthError::SessionNotFound)
+    }
+
+    /// The oracle's `SessionRefresh` core (core_session.go), adapted to the
+    /// house's opaque-token model: resolve the session a refresh token belongs
+    /// to, confirm the account still exists, then reissue a fresh token +
+    /// refresh token for the same user (`created = false`). The oracle keeps the
+    /// same token id and re-signs a JWT; the house's opaque tokens are
+    /// self-contained, so a reissue simply mints a new one and drops the old.
+    /// The oracle's disabled-account branch (`users.disable_time`) is inert here
+    /// — the house's auth store tracks no disable column.
+    pub fn refresh(&self, refresh_token: &str) -> Result<Session, AuthError> {
+        let old = self.session_by_refresh(refresh_token)?;
+        // The account must still exist (the oracle's users-table lookup; a
+        // missing row is NotFound "User account not found.").
+        let account = self.get_user(&old.user_id)?;
+        let provider = provider_from_token(&old.token);
+        let token = self.new_token(provider, &old.user_id);
+        let session = Session {
+            token: token.clone(),
+            refresh_token: format!("{}.refresh", token),
+            created: false,
+            user_id: old.user_id.clone(),
+            username: account.username,
+            email: account.email,
+        };
+        let mut sessions = self.sessions.lock().unwrap();
+        sessions.remove(&old.token);
+        sessions.insert(token, session.clone());
+        Ok(session)
+    }
+
+    /// The oracle's `SessionLogout` core (core_session.go), adapted to the
+    /// house's opaque-token model. `token`/`refresh_token` validate against the
+    /// caller's own sessions: a session token that is unknown or belongs to
+    /// another user is `SessionTokenInvalid`, likewise a refresh token is
+    /// `RefreshTokenInvalid`. When both are empty every session the user holds
+    /// is dropped (the oracle's `RemoveAll`); otherwise just the presented ones.
+    pub fn logout_session(
+        &self,
+        user_id: &str,
+        token: &str,
+        refresh_token: &str,
+    ) -> Result<(), AuthError> {
+        let mut sessions = self.sessions.lock().unwrap();
+        let mut token_key: Option<String> = None;
+        let mut refresh_key: Option<String> = None;
+        if !token.is_empty() {
+            match sessions.get(token) {
+                Some(s) if s.user_id == user_id => token_key = Some(token.to_string()),
+                _ => return Err(AuthError::SessionTokenInvalid),
+            }
+        }
+        if !refresh_token.is_empty() {
+            match sessions
+                .iter()
+                .find(|(_, s)| s.refresh_token == refresh_token && s.user_id == user_id)
+            {
+                Some((k, _)) => refresh_key = Some(k.clone()),
+                None => return Err(AuthError::RefreshTokenInvalid),
+            }
+        }
+        if token_key.is_none() && refresh_key.is_none() {
+            sessions.retain(|_, s| s.user_id != user_id);
+            return Ok(());
+        }
+        if let Some(k) = token_key {
+            sessions.remove(&k);
+        }
+        if let Some(k) = refresh_key {
+            sessions.remove(&k);
+        }
+        Ok(())
+    }
+
     // --- accounts (core_account parity; the console admin rides on these) ---
 
     pub fn get_user(&self, user_id: &str) -> Result<Account, AuthError> {
@@ -287,6 +379,19 @@ impl AuthService {
     }
 }
 
+/// Recovers the provider from an opaque token's first segment
+/// (`<provider>.<user_id>.<nanos>.<counter>`), so a refresh reissue mints a
+/// token that looks like the original. Unknown/absent providers fall back to
+/// custom.
+fn provider_from_token(token: &str) -> Provider {
+    match token.split('.').next() {
+        Some("steam") => Provider::Steam,
+        Some("device") => Provider::Device,
+        Some("email") => Provider::Email,
+        _ => Provider::Custom,
+    }
+}
+
 /// Verifies a Steam auth ticket exactly like the oracle's social client:
 /// GET partner.steam-api.com/ISteamUserAuth/AuthenticateUserTicket/v1.
 fn verify_steam_ticket(steam: &SteamConfig, ticket: &str) -> Result<String, AuthError> {
@@ -366,6 +471,68 @@ mod tests {
         let s = auth.authenticate(Provider::Custom, "abc", None).unwrap();
         auth.logout(&s.token).unwrap();
         assert!(auth.session(&s.token).is_err());
+    }
+
+    #[test]
+    fn refresh_reissues_session_and_drops_old() {
+        let auth = AuthService::new();
+        let s = auth.authenticate(Provider::Steam, "7656", Some("Zero")).unwrap();
+        let refreshed = auth.refresh(&s.refresh_token).unwrap();
+        assert!(!refreshed.created);
+        assert_eq!(refreshed.user_id, s.user_id);
+        assert_eq!(refreshed.username, "Zero");
+        // The new token works; the old one is gone.
+        assert_eq!(auth.session(&refreshed.token).unwrap().user_id, s.user_id);
+        assert!(auth.session(&s.token).is_err());
+        // The new refresh token resolves too.
+        assert!(auth.session_by_refresh(&refreshed.refresh_token).is_ok());
+    }
+
+    #[test]
+    fn refresh_unknown_token_errors() {
+        let auth = AuthService::new();
+        assert!(matches!(auth.refresh("nope.refresh"), Err(AuthError::SessionNotFound)));
+    }
+
+    #[test]
+    fn logout_session_by_token_refresh_and_all() {
+        let auth = AuthService::new();
+        let s = auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        // Logout by the session token.
+        auth.logout_session(&s.user_id, &s.token, "").unwrap();
+        assert!(auth.session(&s.token).is_err());
+        // A second session, logged out by its refresh token.
+        let s2 = auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        auth.logout_session(&s2.user_id, "", &s2.refresh_token).unwrap();
+        assert!(auth.session(&s2.token).is_err());
+        // A third session; empty token+refresh drops ALL of the user's sessions.
+        let s3 = auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        auth.logout_session(&s3.user_id, "", "").unwrap();
+        assert!(auth.session(&s3.token).is_err());
+    }
+
+    #[test]
+    fn logout_session_rejects_foreign_or_unknown_tokens() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "aaa", None).unwrap();
+        let b = auth.authenticate(Provider::Custom, "bbb", None).unwrap();
+        // A token belonging to another user is rejected.
+        assert!(matches!(
+            auth.logout_session(&a.user_id, &b.token, ""),
+            Err(AuthError::SessionTokenInvalid)
+        ));
+        // An unknown session token is rejected.
+        assert!(matches!(
+            auth.logout_session(&a.user_id, "nope", ""),
+            Err(AuthError::SessionTokenInvalid)
+        ));
+        // An unknown refresh token is rejected.
+        assert!(matches!(
+            auth.logout_session(&a.user_id, "", "nope.refresh"),
+            Err(AuthError::RefreshTokenInvalid)
+        ));
+        // The valid session survives the rejected attempts.
+        assert!(auth.session(&a.token).is_ok());
     }
 
     #[test]

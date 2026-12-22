@@ -169,28 +169,33 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
 
     // authenticate: POST /v2/account/{provider}
     if let Some(provider_name) = req.path.strip_prefix("/v2/account/") {
-        let provider = match provider_of(provider_name) {
-            Some(p) => p,
-            None => {
-                respond(&mut stream, 400, r#"{"error":"unknown provider"}"#);
-                return Ok(());
+        // Only single-segment provider paths are authenticate calls. Deeper
+        // /v2/account/... paths (account/session/refresh) belong to other
+        // surfaces, so they fall through to the native handlers below.
+        if !provider_name.contains('/') {
+            let provider = match provider_of(provider_name) {
+                Some(p) => p,
+                None => {
+                    respond(&mut stream, 400, r#"{"error":"unknown provider"}"#);
+                    return Ok(());
+                }
+            };
+            let body: serde_json::Value = serde_json::from_slice(&req.body).unwrap_or(serde_json::json!({}));
+            let id = body.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let username = body.get("username").and_then(|v| v.as_str());
+            let token = body.get("token").and_then(|v| v.as_str());
+            // The game client sends a Steam auth ticket in "token"; offline/dev
+            // clients present a plain id in "id".
+            let result = match (provider, token) {
+                (Provider::Steam, Some(t)) if !t.is_empty() => server.auth.authenticate_steam(t, username),
+                _ => server.auth.authenticate(provider, id, username),
+            };
+            match result {
+                Ok(session) => respond(&mut stream, 200, &serde_json::to_string(&session).unwrap_or_default()),
+                Err(e) => respond(&mut stream, 400, &format!(r#"{{"error":"{}"}}"#, e)),
             }
-        };
-        let body: serde_json::Value = serde_json::from_slice(&req.body).unwrap_or(serde_json::json!({}));
-        let id = body.get("id").and_then(|v| v.as_str()).unwrap_or("");
-        let username = body.get("username").and_then(|v| v.as_str());
-        let token = body.get("token").and_then(|v| v.as_str());
-        // The game client sends a Steam auth ticket in "token"; offline/dev
-        // clients present a plain id in "id".
-        let result = match (provider, token) {
-            (Provider::Steam, Some(t)) if !t.is_empty() => server.auth.authenticate_steam(t, username),
-            _ => server.auth.authenticate(provider, id, username),
-        };
-        match result {
-            Ok(session) => respond(&mut stream, 200, &serde_json::to_string(&session).unwrap_or_default()),
-            Err(e) => respond(&mut stream, 400, &format!(r#"{{"error":"{}"}}"#, e)),
+            return Ok(());
         }
-        return Ok(());
     }
 
     // RPC: GET/POST /v2/rpc/{id}
@@ -270,6 +275,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
 
     // native storage surface (oracle api_storage.go)
     if crate::storage_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
+    // native session surface (oracle api_session.go: refresh + logout)
+    if crate::session_http::handle(&req, &server, &mut stream) {
         return Ok(());
     }
 

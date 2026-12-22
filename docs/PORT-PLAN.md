@@ -606,3 +606,38 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   and the JSON-encoded-string value, read-permission filtering public/private/
   owner, the write guard gates, the list branches + cursor follow + limit guard +
   malformed cursor, and the OCC version + insert-only rejections).
+- **Native session surface landed (`nakama-auth` session core + `nakama-server`
+  `session_http.rs`)** — the port of the oracle's `api_session.go` handlers at
+  their two grpc-gateway paths, with the asymmetric routing the pb.gw.go mux
+  defines: `POST /v2/account/session/refresh` (`SessionRefresh`, the one session
+  route the interceptor whitelists — it needs no user session because the refresh
+  token authenticates it) and `POST /v2/session/logout` (`SessionLogout`,
+  session-gated like the oracle's other API methods). Because refresh lives under
+  `/v2/account/`, the client authenticate catch-all is now single-segment-only so
+  the deeper path falls through to the native handlers. `nakama-auth` gained the
+  session core first: `session_by_refresh` (resolve the session a refresh token
+  belongs to), `refresh` (the oracle's `SessionRefresh` core — resolve, confirm
+  the account, reissue a fresh token + refresh token with `created = false` and
+  drop the old), and `logout_session` (the oracle's `SessionLogout` core — a
+  session/refresh token that is unknown or foreign is `SessionTokenInvalid` /
+  `RefreshTokenInvalid`, both empty drops every session the user holds). The
+  routes mirror the oracle's order: the `BeforeSessionRefresh`/`BeforeSessionLogout`
+  hooks (reject on the first `Err`, `Ok(null)` → 404 "resource disabled", `Ok(...)`
+  replaces the body), the empty-refresh-token guard (400 "Refresh token is
+  required."), the auth core (refresh-token invalid → 401 "Refresh token invalid
+  or expired."; account missing → 404 "User account not found."; logout token
+  invalid → 400), the observation-only after hook, then the session / empty 200.
+  Divergences documented in the module headers: the house's opaque self-contained
+  tokens are not expiring JWTs and there is no separate refresh cache, so a
+  refresh mints a new token and drops the old rather than re-signing the same
+  token id; the auth store tracks no `disable_time` column so the oracle's
+  banned-account branch cannot fire; the request `vars` map is accepted but inert;
+  the refresh response is the house's full `Session` record (as the authenticate
+  route already returns) rather than the oracle's token/refresh_token/created-only
+  session; and the before/after hooks are the house runtime's hook-bus subscribers
+  (`Hook::BeforeSessionRefresh` etc., already present in the 78-hook port) rather
+  than the oracle's single last-registered function. 4 nakama-auth unit tests + 8
+  live-TCP tests green (refresh gates + empty-token + unknown-token + non-POST
+  fall-through, reissue with old-token-death, logout session gate + by-token +
+  by-refresh + all-sessions + foreign/unknown-token rejection, and the
+  before-hook reject/disable on both routes).

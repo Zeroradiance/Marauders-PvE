@@ -18,6 +18,7 @@ mod logger;
 mod metrics;
 mod notification_http;
 mod raid_ai_http;
+mod session_http;
 mod shutdown;
 mod storage_http;
 mod tournament_http;
