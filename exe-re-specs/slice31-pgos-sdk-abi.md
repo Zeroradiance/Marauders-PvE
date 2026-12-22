@@ -463,6 +463,33 @@ handshake, mod-rendered chrome deferred as a revisit.
   is a dead end; the missing ticket/WS trigger stays native (exe login manager / pgos_client.dll),
   which keeps native steering through the pvenet hook layer as the candidate vehicle for option 1.
 
+### 3r. Shim parked; host Steam is real; pvenet exonerated; stall isolated to post-auth (runs 25-28)
+
+- run25/26 (shim with ContextInit table-fill + nonzero ctx, fc6755a9/127459f2 built via CI
+  dispatch 51188082059): STILL the fatal box "Unable to initialize SteamAPI. Please make sure
+  Steam is running and you are logged into an account entitled to the game." Shim lane PARKED;
+  real steam_api64 restored at both paths.
+- A REAL Steam client IS RUNNING on the host (steam.sh 59044, steamrt64 59083/59292,
+  steamwebhelper 59349+). The "no Steam" premise behind the whole shim lane was wrong: Proton's
+  prefix steamclient64 bridges the wine game to the host Steam, so the real steam_api64 gets a
+  real identity. The Steam half of the PGOS+Steam hybrid gate is natively satisfiable; the shim
+  was never needed for that half. run27's auth request carries a real Steam auth ticket
+  (account_token blob) with account_open_id 76561190000000000 = the user's real SteamID.
+- run27 (pvenet REMOVED to /tmp/pvenet-stash-run27; real dlls; host Steam running): game boots to
+  the same lobby; wire = single /auth/authentication, no follow-up. pvenet EXONERATED as cause of
+  the PGOS stall and of the chrome gap; the stall is the game's own post-auth enablement,
+  invariant to pvenet +/-, shim +/-, and Steam state.
+- run24 probe re-read: the auth wire traffic proves the SDK WAS alive at boot; "zero live
+  instances at lobby" means the SDK was torn down after stalling (or is a native singleton the
+  UObject scan cannot see). Probe verdict downgraded from "not live" to "stalled after auth".
+- The user-visible lobby delay (spinner over REGION/mode) is the exe's internal timeout ladder
+  over the stalled chain; the stand-in answers auth in ms (wire timestamps). Delay and missing
+  chrome are one symptom pair of the same stall.
+- Next discriminator: run28 with PGOS_STANDIN_ECHO=1 (splices the request's account_open_id /
+  account_id / secret_id plus server_time into the auth rsp) to test the clock-sync hypothesis;
+  if still silent, a focused RE pass over the pgos_client.dll caller of FUN_18033ccf0 (the
+  post-auth state machine) is the next lane.
+
 ## 4. Repro
 
 ```sh
