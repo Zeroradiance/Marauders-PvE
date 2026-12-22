@@ -22,6 +22,89 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const READ_DEADLINE: Duration = Duration::from_millis(2500);
 
+// RFC6455 WebSocket handshake, hand-rolled (no sha1/base64 crates in the lock):
+// the SDK's PersistentConn::Impl::WsConnect (pgos_client.dll persistent_conn.cpp)
+// dials /wsproxy?player_id=..&player_session=..&websocket_ticket=.. after a
+// result==0 auth rsp; without a real 101 the persistent conn never comes up and
+// the social subsystem (group poll, rail, pings, friends) never initializes.
+const WS_GUID: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B119";
+
+fn sha1(input: &[u8]) -> [u8; 20] {
+    let mut h: [u32; 5] = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+    let bit_len = (input.len() as u64).wrapping_mul(8);
+    let mut msg = input.to_vec();
+    msg.push(0x80);
+    while msg.len() % 64 != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&bit_len.to_be_bytes());
+    for chunk in msg.chunks(64) {
+        let mut w = [0u32; 80];
+        for (i, wslot) in w.iter_mut().take(16).enumerate() {
+            *wslot = u32::from_be_bytes(chunk[i * 4..i * 4 + 4].try_into().unwrap());
+        }
+        for i in 16..80 {
+            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
+        }
+        let (mut a, mut b, mut c, mut d, mut e) = (h[0], h[1], h[2], h[3], h[4]);
+        for i in 0..80 {
+            let (f, k) = match i {
+                0..=19 => ((b & c) | ((!b) & d), 0x5A827999u32),
+                20..=39 => (b ^ c ^ d, 0x6ED9EBA1u32),
+                40..=59 => ((b & c) | (b & d) | (c & d), 0x8F1BBCDCu32),
+                _ => (b ^ c ^ d, 0xCA62C1D6u32),
+            };
+            let tmp = a
+                .rotate_left(5)
+                .wrapping_add(f)
+                .wrapping_add(e)
+                .wrapping_add(k)
+                .wrapping_add(w[i]);
+            e = d;
+            d = c;
+            c = b.rotate_left(30);
+            b = a;
+            a = tmp;
+        }
+        h[0] = h[0].wrapping_add(a);
+        h[1] = h[1].wrapping_add(b);
+        h[2] = h[2].wrapping_add(c);
+        h[3] = h[3].wrapping_add(d);
+        h[4] = h[4].wrapping_add(e);
+    }
+    let mut out = [0u8; 20];
+    for (i, word) in h.iter().enumerate() {
+        out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
+    }
+    out
+}
+
+fn b64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    for trip in data.chunks(3) {
+        let b = [
+            trip[0],
+            trip.get(1).copied().unwrap_or(0),
+            trip.get(2).copied().unwrap_or(0),
+        ];
+        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(if trip.len() > 1 { T[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if trip.len() > 2 { T[n as usize & 63] as char } else { '=' });
+    }
+    out
+}
+
+fn header_value(raw: &str, name: &str) -> Option<String> {
+    raw.lines().skip(1).find_map(|line| {
+        let (k, v) = line.split_once(':')?;
+        k.eq_ignore_ascii_case(name)
+            .then(|| v.trim().to_string())
+    })
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut port: u16 = 7352;
@@ -99,14 +182,21 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         path = it.next().unwrap_or("/").to_string();
     }
     let stamp = now_unix();
+    let raw_str = String::from_utf8_lossy(&buf[..got]).to_string();
+    let ws_key = header_value(&raw_str, "Sec-WebSocket-Key");
     {
         let mut out = log.lock().unwrap();
-        let _ = writeln!(out, "--- conn {n} unix {stamp} {method} {path} bytes {got}");
+        let kind = if ws_key.is_some() { "ws" } else { "conn" };
+        let _ = writeln!(out, "--- {kind} {n} unix {stamp} {method} {path} bytes {got}");
         let _ = out.write_all(&buf[..got]);
         if !buf[..got].ends_with(b"\n") {
             let _ = out.write_all(b"\n");
         }
         let _ = out.flush();
+    }
+    if let Some(key) = ws_key {
+        ws_handle(stream, &key, log, n);
+        return;
     }
     let body = body_for(&path.split('?').next().unwrap_or(&path));
     let resp = format!(
@@ -117,4 +207,111 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     stream.set_write_timeout(Some(Duration::from_millis(2000))).ok();
     let _ = stream.write_all(resp.as_bytes());
     let _ = stream.flush();
+}
+
+/// Complete the RFC6455 handshake, then log (and minimally answer) WS frames.
+/// Phase 1 goal is observation: the frame log is the client->server message bank
+/// the social RPCs will ride on. Pings are answered; text/binary frames are logged
+/// only for now, so the client's own timeouts/retries stay honest.
+fn ws_handle(mut stream: TcpStream, key: &str, log: &Arc<Mutex<File>>, n: u64) {
+    let mut mat = key.as_bytes().to_vec();
+    mat.extend_from_slice(WS_GUID.as_bytes());
+    let accept = b64(&sha1(&mat));
+    let resp = format!(
+        "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {}\r\n\r\n",
+        accept
+    );
+    let _ = stream.write_all(resp.as_bytes());
+    let _ = stream.flush();
+    let stamp = now_unix();
+    {
+        let mut out = log.lock().unwrap();
+        let _ = writeln!(out, "--- ws {n} unix {stamp} upgraded, accept {accept}");
+        let _ = out.flush();
+    }
+    stream.set_read_timeout(Some(Duration::from_secs(60))).ok();
+    loop {
+        let mut hdr = [0u8; 2];
+        match stream.read_exact(&mut hdr) {
+            Ok(()) => {}
+            Err(_) => break,
+        }
+        let op = hdr[0] & 0x0f;
+        let masked = hdr[1] & 0x80 != 0;
+        let mut len = (hdr[1] & 0x7f) as u64;
+        let mut len_ok = true;
+        if len == 126 {
+            let mut b = [0u8; 2];
+            len_ok = stream.read_exact(&mut b).is_ok();
+            len = u16::from_be_bytes(b) as u64;
+        } else if len == 127 {
+            let mut b = [0u8; 8];
+            len_ok = stream.read_exact(&mut b).is_ok();
+            len = u64::from_be_bytes(b);
+        }
+        if !len_ok || len > 1 << 20 {
+            break;
+        }
+        let mut mask = [0u8; 4];
+        if masked && stream.read_exact(&mut mask).is_err() {
+            break;
+        }
+        let mut payload = vec![0u8; len as usize];
+        if stream.read_exact(&mut payload).is_err() {
+            break;
+        }
+        if masked {
+            for (i, byte) in payload.iter_mut().enumerate() {
+                *byte ^= mask[i % 4];
+            }
+        }
+        let text = String::from_utf8_lossy(&payload);
+        {
+            let mut out = log.lock().unwrap();
+            let _ = writeln!(out, "--- ws-frame {n} op {op} len {len} :: {text}");
+            let _ = out.flush();
+        }
+        match op {
+            0x8 => break,
+            0x9 => {
+                let mut pong = vec![0x8Au8];
+                pong.push(payload.len() as u8);
+                pong.extend_from_slice(&payload);
+                let _ = stream.write_all(&pong);
+                let _ = stream.flush();
+            }
+            _ => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hex(b: &[u8]) -> String {
+        b.iter().map(|x| format!("{x:02x}")).collect()
+    }
+
+    #[test]
+    fn sha1_known_vectors() {
+        assert_eq!(
+            hex(&sha1(b"")),
+            "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+        );
+        assert_eq!(
+            hex(&sha1(b"abc")),
+            "a9993e364706816aba3e25717850c26c9cd0d89d"
+        );
+    }
+
+    #[test]
+    fn b64_and_ws_accept_canonical() {
+        assert_eq!(b64(b"foobar"), "Zm9vYmFy");
+        // RFC6455 section 1.3 canonical handshake key; expected value verified
+        // against `openssl sha1 -binary | openssl base64` (ground truth).
+        let mut mat = b"dGhlIHNhbXBsZSBub25jZQ==".to_vec();
+        mat.extend_from_slice(WS_GUID.as_bytes());
+        assert_eq!(b64(&sha1(&mat)), "4A4Yj7kHWfJyEhF08ePTbZI73Ng=");
+    }
 }

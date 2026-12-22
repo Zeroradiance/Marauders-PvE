@@ -996,3 +996,38 @@ happens once that subsystem comes up; the gate is the pgos_client.dll
 init/handshake (slice30 Route A). Next t8 step: RE the dll's social-subsystem
 init to learn what establishes it (WS handshake? ticket validation?), then the
 backend completes it and the whole family (poll, rail, pings, friends) follows.
+
+## Same night, continued: the persistent-conn gate (Route A RE results)
+
+slice30 Route A landed the shape of the social-subsystem gate in pgos_client.dll:
+
+- `PersistentConn::Impl::RealStart`'s auth callback (FUN_1807bfb20) calls
+  `WsConnect` (FUN_1807c9cc0, persistent_conn.cpp:482) on a result==0 auth rsp.
+  WsConnect dials `GET /wsproxy?player_id=..&player_session=..&websocket_ticket=..&title_region_id=..&os=..`
+  as an RFC6455 WebSocket (GUID string + Sec-WebSocket-* headers confirmed in the dll).
+- On WS success, `OnWsConnSuccess` (FUN_1807c3340) logs "websocket connect success"
+  and fires the game-side interop event `ConnectSuccess` / `sdk_persistent_conn_connect`
+  (FUN_1807c7870) — that event is the trigger the social UI (rail, invites, pings) waits on.
+- WS messages are JSON envelopes keyed on `MsgType` (incl. `gamecustom`, `kickout`
+  dispatch in OnWsMsgReceived FUN_1807c3490).
+
+The captures show the auth dials we answer are the BUSINESS layer's login-manager
+retry loop (~6 min cadence), NOT PersistentConn's own auth: `PersistentConn::Start`
+(FUN_1807c8af0) has no offline caller, so WsConnect never fires and the whole social
+family stays dead. That is the gate for REGION rows / "+" invites / left rail.
+
+Shipped this increment (pgos-standin + nakama-protocol):
+- Real RFC6455 handshake for any request carrying Sec-WebSocket-Key (hand-rolled
+  SHA1+base64; unit-tested against openssl ground truth incl. the RFC 6455 §1.3 key),
+  WS frame logging (op/len/payload) with ping->pong, so the client->server message
+  bank lands in capture/pgos-probe.log once anything dials.
+- `/dsm/` whitelisted; `/dsm/get_pingsvr_list` answered with a superset ping list
+  (interval / first_ping_pkg_cnt / normal_ping_pkg_cnt / items[] with every plausible
+  row key) — the region page's rows, ready for when the client asks.
+
+Live check after a fresh boot (glue fired, lobby exposed, probe called the game's own
+`RunMatchmakingAndRegionSelect(false)`): still no /wsproxy and no /dsm/ dial. Consistent
+with PersistentConn never starting. Next t8 step: find the GAME-side caller of
+PersistentConn::Start — prime suspect is conditioning on the game's own nakama realtime
+WS session, which stalls offline (pvenet.log floods `ws-slot-unmatched` from
+nakama-cpp.dll; see marauders-playtest-realtime-socket-stall).

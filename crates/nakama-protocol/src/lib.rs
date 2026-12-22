@@ -157,6 +157,7 @@ pub mod pgos {
             || path.starts_with("/friend/")
             || path.starts_with("/mail/")
             || path.starts_with("/presence/")
+            || path.starts_with("/dsm/")
     }
 
     /// Envelope body for a request path: the full typed AuthenticationRsp for
@@ -223,6 +224,38 @@ pub mod pgos {
                             "owner": true
                         }]
                     }]
+                }
+            })).unwrap_or_default(),
+            // Region pings for the matchmaking region page. The SDK's rsp parser
+            // (pgos_client.dll CRegionLatencyMgr) reads interval / *_ping_pkg_cnt /
+            // items[]; the per-item field parser reads via data pointers so the
+            // exact item keys were never recovered — same SUPERSET trick as the
+            // crew fill: every plausible key at once, the live page is the test.
+            "/dsm/get_pingsvr_list" => serde_json::to_string(&json!({
+                "result": 0,
+                "message": "success",
+                "data": {
+                    "interval": 30,
+                    "first_ping_pkg_cnt": 4,
+                    "normal_ping_pkg_cnt": 2,
+                    "items": [
+                        {"server_name": "us-east", "name": "US EAST", "region": "us-east",
+                         "region_id": "us-east", "region_name": "US EAST", "title_region_id": "nasv_5cxdjr_828",
+                         "ip": "127.0.0.1", "host": "127.0.0.1", "port": 7352,
+                         "ping": 24, "latency": 24, "ms": 24, "avg": 24},
+                        {"server_name": "us-west", "name": "US WEST", "region": "us-west",
+                         "region_id": "us-west", "region_name": "US WEST",
+                         "ip": "127.0.0.1", "host": "127.0.0.1", "port": 7352,
+                         "ping": 38, "latency": 38, "ms": 38, "avg": 38},
+                        {"server_name": "eu", "name": "EU", "region": "eu",
+                         "region_id": "eu", "region_name": "EU",
+                         "ip": "127.0.0.1", "host": "127.0.0.1", "port": 7352,
+                         "ping": 96, "latency": 96, "ms": 96, "avg": 96},
+                        {"server_name": "asia", "name": "ASIA", "region": "asia",
+                         "region_id": "asia", "region_name": "ASIA",
+                         "ip": "127.0.0.1", "host": "127.0.0.1", "port": 7352,
+                         "ping": 210, "latency": 210, "ms": 210, "avg": 210}
+                    ]
                 }
             })).unwrap_or_default(),
             _ if is_pgos_path(path) => {
