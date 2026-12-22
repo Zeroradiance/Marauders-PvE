@@ -6,9 +6,11 @@
 // dies ~15-20s in on NULL/empty answers. Milestone 1 answers each attached call with the recovered
 // success envelope, delivered through the cb object's vtable — the exe's own native chain — so its
 // login manager sees a healthy PGOS and (per §3i) the online-status enum / chrome may finally build.
-// Delivery convention is empirical: attempt 1 = cb vt[0](cb, json, len, 0), the FUN_140e507c0
-// handler family signature (cb, req, payload-ish, callObj-ish) seen at .rdata 0x14425D730. A crash
-// means wrong shape; the probe log names the enum + cb vptr so the next run refines it.
+// Delivery convention is empirical: attempt 1 = cb vt[0](cb, json, len, 0) — §3e decomp shows
+// e507c0 skips its whole body when p4=0 (run9's 25 clean deliveries were no-ops); attempt 2 =
+// p4 = createCall's third arg (the exe's callObj), which e507c0 forwards via
+// *(*p4+0x38)->vt[2](sub, json, &len) and tree-keys on p4. Whitelist: only vt0[0]==e507c0
+// (e509b0 derefs p3 as an object and faults on a string payload, run10 UE4CC-4AC62328).
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -35,7 +37,7 @@ static const char BODY[] = "{\"result\":0,\"message\":\"success\",\"data\":{}}";
 
 /* Per-call handle. The exe walks createCall(enum) -> handle vt[0] = attach(cb); each attach
    gets its own handle so concurrent per-API calls don't clobber each other's cb. */
-typedef struct Call { void *vt; int enum_v; void *cb; } Call;
+typedef struct Call { void *vt; int enum_v; void *cb; void *req; } Call;
 #define MAX_CALLS 64
 static Call g_calls[MAX_CALLS];
 static int g_call_n;
@@ -67,21 +69,23 @@ static void *h_attach(void *self, void *cb, void *unused)
         pvlog("skip delivery enum=%d vt0[0]=%p (not the e507c0 handler)", c->enum_v, (void *)fn);
         return 0;
     }
-    pvlog("deliver enum=%d vt0[0]=%p body=%s", c->enum_v, (void *)fn, BODY);
-    fn(cb, BODY, (int)strlen(BODY), 0);
+    void *p4 = ((uintptr_t)c->req > 0x10000) ? c->req : 0;
+    pvlog("deliver enum=%d vt0[0]=%p p4=%p body=%s", c->enum_v, (void *)fn, p4, BODY);
+    fn(cb, BODY, (int)strlen(BODY), p4);
     return 0;
 }
 
 /* instance vtable slot 4 (+0x20): create api-call(enum) -> handle */
-static void *inst_create_call(void *inst, int enum_v, void *unused)
+static void *inst_create_call(void *inst, int enum_v, void *req)
 {
-    (void)inst; (void)unused;
-    pvlog("createCall enum=%d (0x%x)", enum_v, enum_v);
+    (void)inst;
+    pvlog("createCall enum=%d (0x%x) req=%p", enum_v, enum_v, req);
     if (g_call_n >= MAX_CALLS) return 0;
     Call *c = &g_calls[g_call_n++];
     c->vt = g_handle_vt;
     c->enum_v = enum_v;
     c->cb = 0;
+    c->req = req;
     return c;
 }
 
