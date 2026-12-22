@@ -1118,3 +1118,23 @@ items read player_id / display_name / group_nickname / joined_time / remark
 (FUN_180595700). The crew envelope in nakama-protocol now carries the
 recovered keys (guessed superset keys kept as harmless extras). Stand-in
 rebuilt + restarted; the live lobby is the acceptance test for the rail.
+
+## Same night, part 4: the session is read; the ticket/start hop is the silent break (t8)
+
+Every client request carries `Connection: Upgrade, HTTP2-Settings` +
+`Upgrade: h2c` (the dll bundles nghttp2). The stand-in answers HTTP/1.1 200 and
+the client still reads the bodies (the auth response strings are present in the
+live process heap), so 1.1 responses are tolerated.
+
+Heap scan of the live process found our auth envelope strings
+(offline-session-1, offline-player-ticket-1) present — the response body is in
+memory — but NO websocket-ticket dial and NO /wsproxy dial ever fire.
+PersistentConn::Impl::RealStart (persistent_conn.cpp, FUN_1807bfb20) shows the
+sequence: session established -> HTTP "get websocket ticket" call -> only then
+the WS dial. That ticket call is the hop that never happens offline, so the
+social/region/WS chrome stays dead while the lobby itself works through the
+mod's own matchmaking hooks (launch.lua/mappick.lua).
+
+UE4SS.log timestamps are UTC (the "18:2x" lines were the 19:2x CET session).
+Shipped tonight: Seq echo, crew envelope on recovered keys, describe_battle
+branch with recovered battle-list keys. Watcher runs for any new dial.
