@@ -81,14 +81,35 @@ local function offlineFlag()
     return false
 end
 
--- The native enter-menu step (spawn the lobby character + show the main overlay) never runs when the social
--- handshake stalls or is skipped -- it is tied to the PGOS connection, not to the title click. The instance loaded
--- with the world was never natively constructed, so showing it draws a blank frame (docs/shot-lobby-white-panel-
--- 0731.png). The pattern crew.lua/missions.lua/guild.lua already use is the one that works:
--- WidgetBlueprintLibrary:Create builds a fully constructed widget, then AddToViewport.
+-- The native enter-menu step never runs offline (it is tied to the social handshake). The game's own
+-- post-login entry point is the main overlay's AfterLoginOpenMainMenu(), which the native MainHUD calls
+-- after login (GetInGameOverlay -> DynamicCast -> AfterLoginOpenMainMenu). Call that on the game's overlay
+-- and the menu opens the way the live flow opens it. Only if that fails, fall back to building a copy with
+-- WidgetBlueprintLibrary:Create (the crew.lua/missions.lua pattern).
 local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C"
 local function showLobby()
     if P.ovShown then return end
+    local ov = nil
+    local gi = FindFirstOf("SIGIS_ExampleGameInstance_C")
+    if X.valid(gi) then
+        local ok, o = pcall(function() return gi:GetInGameOverlay() end)
+        if ok and X.valid(o) then ov = o end
+    end
+    if not ov then
+        for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+            local name = X.valid(w) and w:GetFullName():gsub("^%S+ ", "")
+            if name and name:find("Transient", 1, true) then ov = w break end
+        end
+    end
+    if ov and X.valid(ov) then
+        local ok, err = pcall(function() return ov:AfterLoginOpenMainMenu() end)
+        if ok then
+            P.ovShown = true
+            X.log("splash: AfterLoginOpenMainMenu called -- the game's own menu-open")
+            return
+        end
+        X.log("splash: AfterLoginOpenMainMenu failed: " .. tostring(err) .. " -- building a copy instead")
+    end
     local pc = require("cache").menuPc()
     if not (pc and X.valid(pc)) then return end
     local wbl = X.lib("/Script/UMG.Default__WidgetBlueprintLibrary")
