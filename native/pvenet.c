@@ -652,19 +652,24 @@ static int patchModule(HMODULE m) {
    detour can still reach the original. */
 static void *trampCave;
 static DWORD trampUsed;
-static void *installInlineHook(void *target, void *detour) {
-    if (!target || !detour) return NULL;
+/* copyLen MUST be a whole-instruction boundary >= 12 (prologues verified against the on-disk
+ * ws2_32.dll with objdump: connect=12, WSAConnect=13 — a 12-byte window there splits the 5-byte
+ * lea at +8 and the cave replay died on the first WSAConnect call, 2026-12-22). Overwriting
+ * exactly copyLen bytes keeps the instruction at target+copyLen intact for the jmp-back. */
+static void *installInlineHook(void *target, void *detour, int copyLen) {
+    if (!target || !detour || copyLen < 12 || copyLen > 14) return NULL;
     unsigned char orig[16];
-    memcpy(orig, target, 12);
+    memcpy(orig, target, (size_t)copyLen);
     DWORD old = 0;
     if (!VirtualProtect(target, 16, PAGE_EXECUTE_READWRITE, &old)) return NULL;
     unsigned char *slot = (unsigned char *)trampCave + trampUsed;
     trampUsed += 32;
-    memcpy(slot, orig, 12);
-    int rel = (int)((size_t)((char *)target + 12) - (size_t)(slot + 17));
-    slot[12] = 0xE9; memcpy(slot + 13, &rel, 4);
+    memcpy(slot, orig, (size_t)copyLen);
+    int rel = (int)((size_t)((char *)target + copyLen) - (size_t)(slot + copyLen + 5));
+    slot[copyLen] = 0xE9; memcpy(slot + copyLen + 1, &rel, 4);
     unsigned char *p = (unsigned char *)target;
-    p[0] = 0x48; p[1] = 0xB8; memcpy(p + 2, &detour, 8); p[10] = 0xFF; p[11] = 0xE0; p[12] = 0x90; p[13] = 0x90;
+    p[0] = 0x48; p[1] = 0xB8; memcpy(p + 2, &detour, 8); p[10] = 0xFF; p[11] = 0xE0;
+    for (int i = 12; i < copyLen; i++) p[i] = 0x90;
     VirtualProtect(target, 16, old, &old);
     return slot;
 }
@@ -704,12 +709,12 @@ static DWORD WINAPI start(LPVOID p) {
     mapWsOrdinals(ws); /* after dbg is open so the ordinal map lands in pvenet.log */
     trampCave = VirtualAlloc(NULL, 256, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     if (trampCave && rSocketConnect) {
-        void *t = installInlineHook(rSocketConnect, hSocketConnect);
+        void *t = installInlineHook(rSocketConnect, hSocketConnect, 12);
         if (t) { rSocketConnect = (int (WSAAPI *)(int, const struct sockaddr *, int))t; logf_("trampoline connect installed\n"); }
         else logf_("trampoline connect FAILED\n");
     }
     if (trampCave && rWsaConnect) {
-        void *t = installInlineHook(rWsaConnect, hWsaConnect);
+        void *t = installInlineHook(rWsaConnect, hWsaConnect, 13);
         if (t) { rWsaConnect = (int (WSAAPI *)(int, const struct sockaddr *, int, void *, void *, void *, void *))t; logf_("trampoline WSAConnect installed\n"); }
         else logf_("trampoline WSAConnect FAILED\n");
     }
