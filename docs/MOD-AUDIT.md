@@ -171,3 +171,51 @@ increment ports them to Rust (backlog B6). Noted so the directive isn't read as 
 Increment 2 verdict: the gear/stash/loadout lane is the mod's best lane — every load-bearing claim (item tables,
 stack maxima, ammo enum order, loot rolls, extraction RPC) traces to the game's own code or data; the only gaps are a
 stale-snapshot risk (B5) and the tooling-language note (B6).
+
+## Increment 3 (2026-12-22): the executeGOAP execution surface — B1's static gate lifts, one audit claim corrected
+
+Evidence: `exe-re-specs/slice23-ai-detail.md` §2/§5/§6/§7; the raw `disasm/stage56-goap-planner.json` (executeGOAP =
+`FUN_1417f38b0`, 256 B — re-read at decompile level this increment, not just the slice prose); stage57 (action
+start/teardown); stage52/53/54 (registries); `stage64-goap-real-impls-3.json` (priority-list serializers); the
+`nakama-ai` mirror on `rust-backend` (`planner.rs` tier/hold gate).
+
+### Findings
+
+### 15. The execution surface is fully decompiled — B1's gate narrows from "RE" to "runtime verify"
+
+- **The state machine, verified raw:** `generatePlan()`; tail of the plan = next action; priority-gated switch with
+  an anti-flap hold counter (`comp+0x698`): same tier and tier < 2 → hold; same tier ≥ 2 → hold iff the priority
+  lists compare equal (`FUN_141944600`); different tier → hold iff `(tier + action_tier) == 1` (adjacent). On switch:
+  teardown `FUN_1417c9ec0` (cancels every async task the action owns) → start `FUN_1417ca2e0` → copy the priority
+  list → reset the hold counter. No plan, no switch.
+- **The dispatch vocabulary is in hand:** the §7.1 registry (~80 name→thunk entries: conditions, state getters,
+  shoot/movement setters, world-state mutators, squad AI) and the §7.4 `Brain_*` blackboard keys are UFunction
+  names / atom names. `PVE_STEPS.dispatch` can drive an adopted pawn by name through UE4SS with zero new RE — the
+  mod already holds UE4SS UFunction calling; the step lines carry `name=` (ec4af70).
+- **The port mirrors it:** `nakama-ai` `planner.rs` implements the same tier+hold gate (including the sentinel
+  start-the-first-action rule). The anti-flap semantics are therefore ported, not guessed.
+- **Verdict:** the B1 gate ("exe-side `executeGOAP` execution-surface RE") is statically satisfied. What remains is
+  only runtime verification — driving real pawns on the game machine (same class of gate as B2/B4).
+
+### 16. Correction: there is no "tier table" inside executeGOAP — tier is two data fields
+
+- Increment 1 finding 3 (and the `nakama-ai` `session.rs` comment) said the executor's tier table "lives in the
+  exe's `executeGOAP` switch". The raw decompile has **no switch**: tier is the controller field `+0x690` compared
+  against the per-action field `+0x30`, with list equality via `FUN_141944600` (the byte-rank comparator over
+  `DAT_144638b50`, slice23 §3.6). The per-action priority list (`action+0x28`, 16-bit priority words) is what the
+  stage64 serializers copy per action.
+- **Open (honest, low-value):** where the per-action tier *value* originates (blueprint config vs constructor
+  hardcode) is unresolved — it paces anti-flapping only, not behavior correctness. Backlog B7.
+- **Verdict:** the audit claim is corrected here; `nakama-ai`'s sentinel-tier start remains the correct mirror of
+  the exe's "tier starts unset" behavior.
+
+### Backlog (update + additions)
+
+| # | Fix | Gate |
+|---|---|---|
+| B1 | Real GOAP brain drives adopted pawns over the PvEBridge wire | **was "exe-side RE" — statically lifted; now: runtime verification on the game machine** |
+| B7 | Resolve per-action tier origin (`action+0x30`) so ported anti-flap pacing matches exactly | runtime dump or constructor trace; low value |
+
+Increment 3 verdict: the last static-RE gap on the AI lane is closed — planner, executor, lifecycle, registries,
+perception chain and the port's mirror all line up against raw decompiles. The AI lane now has one gate class left
+(runtime, game-machine) and the corrected tier story.
