@@ -7,6 +7,7 @@
 
 mod config;
 mod console_http;
+mod friend_http;
 mod game_rpc;
 mod http;
 mod iap_http;
@@ -27,7 +28,7 @@ use metrics::Metrics;
 use nakama_auth::{AuthService, SteamConfig};
 use nakama_console::ConsoleService;
 use nakama_core::{
-    CoreService, IapRegistryHandle, LeaderboardStore, NotificationStore, PurchaseStore,
+    CoreService, FriendStore, IapRegistryHandle, LeaderboardStore, NotificationStore, PurchaseStore,
     SubscriptionStore,
 };
 use nakama_match::{Matchmaker, MatchRegistry, PartyRegistry, RaidHostRegistry};
@@ -57,6 +58,10 @@ pub struct Server {
     /// api_notification.go surface (the older simple CoreService mailbox stays
     /// for the game-RPC handlers).
     pub notifications: Arc<NotificationStore>,
+    /// Oracle-faithful friend store behind the native api_friend.go surface
+    /// (the older simple CoreService friendship sets stay for the game-RPC
+    /// handlers).
+    pub friends: Arc<FriendStore>,
     pub router: Arc<MessageRouter>,
     pub matches: Arc<MatchRegistry>,
     pub matchmaker: Arc<Matchmaker>,
@@ -137,6 +142,7 @@ impl Server {
         let subscriptions = Arc::new(SubscriptionStore::with_registry(iap_registry.clone()));
         let leaderboards = Arc::new(LeaderboardStore::new());
         let notifications = Arc::new(NotificationStore::new());
+        let friends = Arc::new(FriendStore::new());
         let router = Arc::new(MessageRouter::new());
         let matches = Arc::new(MatchRegistry::new());
         let matchmaker = Arc::new(Matchmaker::new(matches.clone()));
@@ -216,6 +222,7 @@ impl Server {
             subscriptions,
             leaderboards,
             notifications,
+            friends,
             router,
             matches,
             matchmaker,

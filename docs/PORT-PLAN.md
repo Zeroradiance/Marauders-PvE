@@ -432,3 +432,39 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   realtime fan-out stays with the message router / game-RPC handlers). 4
   store tests + 2 live-TCP tests green (chronological paging + cursor echo,
   delete-by-ids incl. empty short-circuit, session gate, list/delete round-trip).
+- **Native friend surface landed (`nakama-core` `friend.rs` + `nakama-server`
+  `friend_http.rs`)** — the port of the oracle's `api_friend.go` over its
+  `core_friend.go` `user_edge` persistence layer: `GET /v2/friend`
+  (`ListFriends`: limit default 1000, 1..1000 guard, `state` 0..3 filter,
+  cursor with the cursor/filter-mismatch invalidation), `GET
+  /v2/friend/friends` (`ListFriendsOfFriends`: limit default 10, 1..100
+  guard, `{source_id, destination_id}` cursor, no cross-referrer dedup), `POST
+  /v2/friend` (`AddFriends`), `DELETE /v2/friend` (`DeleteFriends` — note the
+  oracle returns *success*, not a 400, when nothing resolves), `POST
+  /v2/friend/block` (`BlockFriends`), and the two social imports `POST
+  /v2/friend/steam` / `POST /v2/friend/facebook`. All session-gated. Store
+  fidelity highlights: the paired directed-edge model (states 0 friend / 1
+  outgoing request / 2 incoming request / 3 block), the accept branch (a
+  pending pair flips both edges to state 0 and merges the caller's metadata
+  into the caller's own edge), the insert branch's target-exists + target-not-
+  blocked guards (a non-existent or blocking target is a silent no-op with no
+  notification, the oracle's `sql.ErrNoRows` path), the delete row-count
+  switch (both edges going notifies the removed side; only the caller's edge
+  going is an unblock that does not), block's flip-then-drop-reverse-unless-
+  already-blocked, and the friend notification triples (FriendRequest -2 /
+  FriendAccept -3 / FriendRemove -9 with the oracle's subject templates) which
+  the surface persists through the notification store. Divergences documented
+  in the module headers: monotonic-seq `position` instead of wall-clock nanos,
+  base64url(JSON) cursors instead of gob, no `edge_count` column (console-only
+  in the oracle), no uuid format check on ids (house ids are seq strings — an
+  unknown id hits the store's silent-skip path exactly like the oracle's
+  valid-but-nonexistent uuid), lean snake_case user-object join (id/username/
+  display_name) with deleted-account edges dropped as the oracle's inner join
+  does, and the social imports answering the oracle's own offline failures
+  (steam → FailedPrecondition "Steam authentication is not configured." → 400;
+  facebook → token-required 400, else Unauthenticated "Could not authenticate
+  Facebook profile." → 401). 5 store tests + 4 live-TCP tests green (request/
+  accept/delete flow incl. notification codes + subjects, block-either-way
+  silence, unblock-vs-removal delete switch, state/position paging + cursor
+  mismatch, FoF exclusion + paging, session gate, all self/empty/no-valid
+  gates, limit/state guards, block + FoF interaction, blocked re-add silence).

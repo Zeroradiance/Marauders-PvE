@@ -12,6 +12,11 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
+pub mod friend;
+pub use friend::{
+    FriendEdge, FriendError, FriendListPage, FriendOfFriendPair, FriendsOfFriendsPage, FriendStore,
+    PendingFriendNotification,
+};
 pub mod leaderboard;
 // `LeaderboardRecord` stays at the module path (`leaderboard::LeaderboardRecord`):
 // the crate root already carries the older, simpler same-named type the
