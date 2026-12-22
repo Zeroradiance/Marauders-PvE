@@ -264,16 +264,26 @@ class Folder:
         female = os.path.join(ROOT, "assets", "female", "pak", "RaidGame", "Content")
         if os.path.isdir(female):
             shutil.copytree(female, os.path.join(self.game, "RaidGame", "Content"), dirs_exist_ok=True)
-        # Backend -> localhost port 1: every PGOS request fails locally instead of reaching the live service.
+        # PGOS -> the local backend, not the live service and not a dead address: the plain-WS scheme
+        # matches the client port's ws:// gateway (2026-12-22: wss+443 meant a TLS dial to a port
+        # nothing listens on; the game's realtime leg stalled on the splash). Port follows bridge/backend.txt.
+        host, port = "127.0.0.1", 7350
+        try:
+            with open(os.path.join(ROOT, "bridge", "backend.txt"), encoding="utf-8") as f:
+                bh, _, bp = f.read().strip().rpartition(":")
+            if bh and bp.isdigit():
+                host, port = bh, int(bp)
+        except OSError:
+            pass
         with open(self.ini_backup, encoding="utf-8", errors="replace") as f:
             lines = f.read().splitlines()
         out = []
         for line in lines:
             key = line.split("=", 1)[0].strip()
             if key == "socket_base_url":
-                line = "socket_base_url = wss://127.0.0.1:1"
+                line = f"socket_base_url = ws://{host}:{port}"
             elif key == "http_base_url":
-                line = "http_base_url = https://127.0.0.1:1"
+                line = f"http_base_url = http://{host}:{port}"
             out.append(line)
         with open(self.ini, "w", encoding="ascii", errors="replace", newline="\r\n") as f:
             f.write("\n".join(out) + "\n")
