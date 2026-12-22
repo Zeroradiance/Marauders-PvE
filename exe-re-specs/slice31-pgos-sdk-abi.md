@@ -78,6 +78,29 @@ vtables logged, then the game self-terminated (exit 5, wine 40010006) ~15-20 s a
 `vt[0](cbObj, data, len, key)` pushing into the FUN_140e507c0 queue); then the parser
 (FUN_140e309f0 family) gives each API's JSON schema. Real dll restored in the game folder.
 
+## 3c. Instance vtable, live (pvenet log-only probe, 2026-12-22 ~20:10)
+
+`*(RVA 0x13195f8)` = the SDK instance GetSDKInstance returns; its vtable slots (dll RVAs):
+
+```
+ 0:65d840  1:65e800  2:65eae0  3:65eca0  4:65ee60 (exe's createCall)  5:65f470
+ 6:65f6e0  7:65ef40  8:65efa0  9:103f278 10:66cd80 11:66c640 12:66b290
+13:58060  14:103f2f8 15:66cdb0
+```
+
+Slot 4's body is a wrapper over 0x65f950 with a hidden wider signature — the dll's internal object
+model does not map 1:1 onto the exe's 2-arg walk; milestone-1 delivery needs the handle-side vtable
+too (attach stores the cb; delivery later calls cb vt slots 0-3 = the FUN_140e507c0 queue push /
+FUN_140e509b0 pair seen at .rdata 0x14425d730).
+
+## 3d. Lua-side runtime probe (pgosapi.lua, same launch)
+
+- `FindAllOf("UClass"/"Class"/"ScriptClass")` return nil in this UE4SS build — no class enumeration
+  from Lua; use StaticFindObject CDO probes instead.
+- CDOs that resolve: `/Script/PgosSDKBp.Default__PgosSDKBp` and
+  `/Script/PgosSDKBp.Default__PgosClientAPI` — the game's own PGOS API classes exist in the runtime
+  SDK; the per-API UCLASSes (PgosClientAPIGetFriendList …) were not probed yet.
+
 ## 4. Repro
 
 ```sh

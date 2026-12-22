@@ -784,6 +784,16 @@ static void pgos_probe_tick(void) {
         memcpy(&s100, (char *)holder + 0x100, 8);
         logf_("pgos probe: inspect holder=%llx vt=%llx mtx=%llx flag=%u s100=%llx (log-only)\n",
               holder, vt, mtx, flg, s100);
+        /* The exe walks GetSDKInstance()'s result as an instance vtable (slot 4 = create api-call,
+           see slice31). Dump those slots as dll RVAs — read-only, for the pgosproxy milestone-1 RE. */
+        unsigned long long vtbase = *(unsigned long long *)sing;
+        logf_("pgos probe: inst vtbl=%llx slots:", vtbase);
+        for (int i = 0; i < 16; i++) {
+            unsigned long long q = 0;
+            memcpy(&q, (char *)vtbase + i * 8, 8);
+            logf_(" %llx", q ? q - (unsigned long long)base : 0);
+        }
+        logf_(" (RVAs)\n");
         logf_("pgos probe: done\n");
     }
 }
