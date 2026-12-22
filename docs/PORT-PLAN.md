@@ -641,3 +641,24 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   fall-through, reissue with old-token-death, logout session gate + by-token +
   by-refresh + all-sessions + foreign/unknown-token rejection, and the
   before-hook reject/disable on both routes).
+- **Native matchmaker stats surface landed (`nakama-match` stats + `nakama-server`
+  `matchmaker_http.rs`)** — the port of the oracle's `api_matchmaker.go`
+  `GetMatchmakerStats` RPC at its grpc-gateway path `GET /v2/matchmaker/stats`.
+  `nakama-match` gained the stats core first: a `create_time` on every `Ticket`
+  (set at open), and `Matchmaker::get_stats()` returning a `MatchmakerStats`
+  (ticket count + oldest ticket creation time). The route is session-gated like
+  the oracle's API methods (the RPC falls to the interceptor's default
+  full-user-auth branch, so no/unknown token → 401); the stats are server-wide,
+  so the caller's identity is only the gate, and the handler reads the matchmaker
+  state and returns `{ticket_count, oldest_ticket_create_time, completions}`.
+  Divergences documented in the module header: the oracle's `MatchmakerStats`
+  also carries a per-match `completions` list which the house does not track, so
+  `completions` is always an empty array (kept for wire-shape compatibility);
+  `ticket_count` counts the tickets currently in the queue (Searching) with the
+  oldest of their creation times as a unix-second integer (the house convention)
+  rather than the oracle's RFC3339 timestamp; the house runtime's 39-operation
+  hook set does not include the matchmaker-stats operation, so this surface runs
+  without the oracle's before/after hooks; and wire keys follow the house's
+  snake_case convention. 1 nakama-match unit test + 2 live-TCP tests green
+  (stats reflect the queue count/oldest-time as tickets open and resolve, session
+  gate + non-GET fall-through).

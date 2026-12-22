@@ -11,6 +11,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MatchMode {
@@ -233,6 +234,8 @@ pub struct Ticket {
     pub mode: MatchMode,
     pub status: TicketStatus,
     pub match_id: Option<String>,
+    /// Unix-second creation time, for the matchmaker stats' oldest-ticket time.
+    pub create_time: i64,
 }
 
 #[derive(Default)]
@@ -288,6 +291,7 @@ impl Matchmaker {
             mode,
             status: TicketStatus::Searching,
             match_id: None,
+            create_time: now_unix(),
         };
         s.tickets.insert(t.id.clone(), t.clone());
         t
@@ -428,6 +432,41 @@ impl Matchmaker {
     pub fn registry(&self) -> &MatchRegistry {
         &self.registry
     }
+
+    /// The oracle's `GetMatchmakerStats` (`matchmaker.GetStats`), adapted to the
+    /// house's ticket model: the count of tickets currently in the queue
+    /// (Searching) and the creation time of the oldest of them. The oracle also
+    /// reports per-match `completions`; the house tracks no completion stats, so
+    /// that dimension is omitted (a documented divergence).
+    pub fn get_stats(&self) -> MatchmakerStats {
+        let s = self.state.lock().unwrap();
+        let queued: Vec<&Ticket> = s
+            .tickets
+            .values()
+            .filter(|t| matches!(t.status, TicketStatus::Queued | TicketStatus::Searching))
+            .collect();
+        MatchmakerStats {
+            ticket_count: queued.len(),
+            oldest_ticket_create_time: queued.iter().map(|t| t.create_time).min(),
+        }
+    }
+}
+
+/// The matchmaker stats the oracle's `GetMatchmakerStats` returns (ticket
+/// count and oldest ticket creation time); the house omits the oracle's
+/// per-match `completions` dimension, which it does not track.
+#[derive(Debug, Clone, Default)]
+pub struct MatchmakerStats {
+    pub ticket_count: usize,
+    pub oldest_ticket_create_time: Option<i64>,
+}
+
+/// Current unix seconds (the house's timestamp convention).
+fn now_unix() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
 }
 
 /// A raid host in the allocator pool — the self-hosted "GameLift shim" session
@@ -593,6 +632,27 @@ mod tests {
         assert!(mm.cancel("c"));
         assert!(mm.ticket("c").is_none());
         let _ = t2;
+    }
+
+    #[test]
+    fn matchmaker_stats_counts_queued_tickets() {
+        let reg = Arc::new(MatchRegistry::new());
+        let mm = Matchmaker::new(reg.clone());
+        // Empty matchmaker: zero queued tickets, no oldest time.
+        let stats = mm.get_stats();
+        assert_eq!(stats.ticket_count, 0);
+        assert_eq!(stats.oldest_ticket_create_time, None);
+        // Two searching tickets are counted.
+        mm.open_ticket("a", None, MatchMode::PvE);
+        mm.open_ticket("b", None, MatchMode::PvE);
+        let stats = mm.get_stats();
+        assert_eq!(stats.ticket_count, 2);
+        assert!(stats.oldest_ticket_create_time.unwrap() > 0);
+        // Resolving one takes it out of the queue count.
+        let t = mm.ticket("a").unwrap();
+        mm.resolve_ticket(&t.id, &["a".to_string()]).unwrap();
+        let stats = mm.get_stats();
+        assert_eq!(stats.ticket_count, 1);
     }
 
     #[test]

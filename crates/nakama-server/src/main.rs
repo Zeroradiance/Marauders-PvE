@@ -15,6 +15,7 @@ mod http;
 mod iap_http;
 mod leaderboard_http;
 mod logger;
+mod matchmaker_http;
 mod metrics;
 mod notification_http;
 mod raid_ai_http;
