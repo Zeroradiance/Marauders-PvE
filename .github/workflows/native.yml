@@ -22,3 +22,9 @@ jobs:
         with:
           name: pvenet
           path: ${{ runner.temp }}/native/pvenet.dll
+      - name: Build pgosproxy.dll
+        run: x86_64-w64-mingw32-gcc -shared -O2 -Wall -Wextra -o "$RUNNER_TEMP/native/pgosproxy.dll" native/pgosproxy.c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pgosproxy
+          path: ${{ runner.temp }}/native/pgosproxy.dll

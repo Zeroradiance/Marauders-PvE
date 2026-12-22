@@ -1,13 +1,19 @@
-// pgosproxy.c: stand-in for pgos_client.dll (slice30 Route B1, slice31 ABI) — logging-stub phase.
+// pgosproxy.c: stand-in for pgos_client.dll (slice30 Route B1, slice31 ABI) — MILESTONE 1.
 // The exe resolves only GetSDKInstance/DestroyDefaultSDKInstance by name; every other game->dll
 // call goes through the SDK instance vtable (slot 4 = create api-call by enum) and the returned
-// handle's vtable (slot 0 = attach callback object). This stub logs exactly what the game asks
-// for and answers NULL/0 so the exe takes its own "no SDK" paths. Milestone 1 will forward the
-// handle calls to the Rust backend and deliver responses through the attached callbacks.
+// handle's vtable (slot 0 = attach callback object). The logging-stub phase (§3b) showed the exe
+// polls GetSDKInstance ~92x, fires createCall for ~15 enums and attaches per-API cb objects, then
+// dies ~15-20s in on NULL/empty answers. Milestone 1 answers each attached call with the recovered
+// success envelope, delivered through the cb object's vtable — the exe's own native chain — so its
+// login manager sees a healthy PGOS and (per §3i) the online-status enum / chrome may finally build.
+// Delivery convention is empirical: attempt 1 = cb vt[0](cb, json, len, 0), the FUN_140e507c0
+// handler family signature (cb, req, payload-ish, callObj-ish) seen at .rdata 0x14425D730. A crash
+// means wrong shape; the probe log names the enum + cb vptr so the next run refines it.
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>
+#include <string.h>
 
 #define LOG_PATH "Z:\\home\\zeroradiance\\Projects\\marauders\\Marauders-PvE\\bridge\\pgosproxy.log"
 
@@ -23,13 +29,45 @@ static void logf(const char *fmt, ...)
     fclose(f);
 }
 
-/* ---- the SDK instance + handle the exe walks ---- */
-typedef struct { void *vt; } Inst;
-typedef struct { void *vt; } Handle;
-static void *g_inst_vt[16];
+/* The success envelope the Rust backend answers the dll with on 7352 (nakama-protocol body_for):
+   result 0 = the SDK's success check. Empty-but-valid data settles solo/no-friends/no-guild. */
+static const char BODY[] = "{\"result\":0,\"message\":\"success\",\"data\":{}}";
+
+/* Per-call handle. The exe walks createCall(enum) -> handle vt[0] = attach(cb); each attach
+   gets its own handle so concurrent per-API calls don't clobber each other's cb. */
+typedef struct Call { void *vt; int enum_v; void *cb; } Call;
+#define MAX_CALLS 64
+static Call g_calls[MAX_CALLS];
+static int g_call_n;
 static void *g_handle_vt[4];
-static Inst g_inst = { g_inst_vt };
-static Handle g_handle = { g_handle_vt };
+
+static void *h_attach(void *self, void *cb, void *unused)
+{
+    (void)unused;
+    Call *c = (Call *)self;
+    c->cb = cb;
+    logf("attach enum=%d cb=%p vtbl=%p", c->enum_v, cb, cb ? *(void **)cb : 0);
+    if (!cb) return 0;
+    /* Delivery attempt 1: vt[0](cb, body, len, 0), synchronous on the game thread. */
+    void *vt0 = *(void **)cb;
+    void (*fn)(void *, const char *, int, void *) = (void (*)(void *, const char *, int, void *))vt0[0];
+    logf("deliver enum=%d vt0[0]=%p body=%s", c->enum_v, (void *)fn, BODY);
+    fn(cb, BODY, (int)strlen(BODY), 0);
+    return 0;
+}
+
+/* instance vtable slot 4 (+0x20): create api-call(enum) -> handle */
+static void *inst_create_call(void *inst, int enum_v, void *unused)
+{
+    (void)inst; (void)unused;
+    logf("createCall enum=%d (0x%x)", enum_v, enum_v);
+    if (g_call_n >= MAX_CALLS) return 0;
+    Call *c = &g_calls[g_call_n++];
+    c->vt = g_handle_vt;
+    c->enum_v = enum_v;
+    c->cb = 0;
+    return c;
+}
 
 /* generic slot: log the slot index and answer NULL (the exe treats NULL as "absent" and skips) */
 #define NULL_SLOT(n) \
@@ -52,21 +90,10 @@ NULL_SLOT(13) NULL_SLOT(14) NULL_SLOT(15)
     }
 HNULL_SLOT(1) HNULL_SLOT(2) HNULL_SLOT(3)
 
-/* instance vtable slot 4 (+0x20): create api-call(enum) -> handle */
-static void *inst_create_call(void *inst, int enum_v, void *unused)
-{
-    (void)inst; (void)unused;
-    logf("createCall enum=%d (0x%x)", enum_v, enum_v);
-    return &g_handle;
-}
-
-/* handle vtable slot 0: attach callback object (the exe's per-API proxy obj + 0x18) */
-static void *handle_attach(void *handle, void *cb, void *unused)
-{
-    (void)handle; (void)unused;
-    logf("attach cb=%p vtbl=%p", cb, cb ? *(void **)cb : 0);
-    return 0;
-}
+/* The SDK instance the exe polls: vtable filled in DllMain, slot 4 = createCall. */
+static void *g_inst_vt[16];
+typedef struct { void *vt; } Inst;
+static Inst g_inst = { g_inst_vt };
 
 __declspec(dllexport) void *GetSDKInstance(void)
 {
@@ -125,9 +152,9 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, void *reserved)
             slot_null_11, slot_null_12, slot_null_13, slot_null_14, slot_null_15,
         };
         for (int i = 0; i < 16; i++) g_inst_vt[i] = islot[i];
-        void *hslot[4] = { (void *)handle_attach, hslot_null_1, hslot_null_2, hslot_null_3 };
+        void *hslot[4] = { (void *)h_attach, hslot_null_1, hslot_null_2, hslot_null_3 };
         for (int i = 0; i < 4; i++) g_handle_vt[i] = hslot[i];
-        logf("loaded");
+        logf("loaded milestone-1");
     }
     return TRUE;
 }
