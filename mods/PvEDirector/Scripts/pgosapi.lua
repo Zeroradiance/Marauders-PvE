@@ -20,6 +20,14 @@ local FUNCS = {
     "UPgosClientAPIGetReceivedFriendRequests", "LoginPGOS", "GetFriendList", "DescribeMatchmaking",
 }
 local CLASSES = { "PgosSDKBp", "UPgosSDKBp", "PgosClientAPI", "UPgosClientAPI", "PgosWeaver", "UPgosWeaver" }
+-- the per-API async-operation UCLASSes (exe registers one UClass per endpoint, slice31): probe which
+-- CDOs resolve so the mod can later drive the game's own API objects
+local API_CLASSES = {
+    "PgosClientAPIGetFriendList", "PgosClientAPIGetReceivedFriendRequests",
+    "PgosClientAPIGetGroupInvitations", "PgosClientAPIGetMyGroupList", "PgosClientAPIGetMyPresence",
+    "PgosClientAPIDescribeMatchmaking", "PgosClientAPIGetCurrentMatchmakings",
+    "PgosClientAPILoginPGOS", "PgosClientAPIAutoLogin", "PgosClientAPIGetGmeTicket",
+}
 
 local scanOnce
 local ticks = 0
@@ -35,7 +43,10 @@ LoopAsync(1000, function()
     return false
 end)
 
+local scanned = false
 scanOnce = function()
+    if scanned then return end
+    scanned = true
     w("== pgosapi scan @" .. os.date("!%Y-%m-%d %H:%M:%S"))
     for _, ty in ipairs({ "UClass", "Class", "ScriptClass" }) do
         local ok, t = pcall(FindAllOf, ty)
@@ -61,6 +72,12 @@ scanOnce = function()
             local path = "/Script/PgosSDKBp." .. cls .. ":" .. fn
             local okf, of = pcall(StaticFindObject, path)
             if okf and of and of:IsValid() then w("FUNC " .. path) end
+        end
+    end
+    for _, cls in ipairs(API_CLASSES) do
+        local ok, o = pcall(StaticFindObject, "/Script/PgosSDKBp.Default__" .. cls)
+        if ok and o and o:IsValid() then
+            w("APICLASS /Script/PgosSDKBp.Default__" .. cls)
         end
     end
     w("== done")
