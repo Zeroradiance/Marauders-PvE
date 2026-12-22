@@ -1,0 +1,11 @@
+[package]
+name = "pgos-standin"
+version = "0.1.0"
+edition = "2021"
+
+# Stand-in for the Tencent PGOS service the client's pgos_client.dll talks to offline.
+# The launcher points the SDK at this port (bridge/pgos_port.txt -> pgos_config.ini),
+# plain HTTP/ws, no TLS. Phase 1: capture whatever the SDK sends (request shape bank).
+# Phase 2: answer the handshake subset so the client settles its matchmaking state.
+
+[dependencies]
