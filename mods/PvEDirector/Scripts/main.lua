@@ -132,6 +132,11 @@ local CFG = {
     AIM_UNDER_FIRE_SECONDS = 1.5, -- ...for this long
     AIM_RANGE_PER_10M = 0.04,-- added to the multiplier per 10 m of range
     AIM_MISS_MAX = 1.0,      -- the worst AIMissRate allowed (past ~0.9 the game's aim doesn't get any worse)
+    -- Pauses in shooting at you (#673): AIMissRate stops mattering past ~0.85, so below that floor accuracy comes from
+    -- shooting less. This share of the time held, plus half of how far the miss rate goes past 0.85 (AIM_MISS_MAX up to
+    -- 1.5 then still makes them worse); each pause lasts AIM_HOLD_SECONDS.
+    AIM_HOLD_FIRE = 0,
+    AIM_HOLD_SECONDS = { 0.4, 1.0 },
     -- Rival crews against the station's guards and soldiers only (not each other, you or your crew): they came in to
     -- raid the place and know their business; the guards are bored conscripts.
     EDGE_GUARD_MISS = 1.6,   -- a guard shooting at a rival misses this much more...
@@ -181,6 +186,7 @@ local CFG = {
     CHECKOUT_FILE = require("pvebackend") .. "checkout.txt",
     SHIP_LOST_FILE = require("pvebackend") .. "ship_lost.txt",
     SHIP_GATE_FILE = require("pvebackend") .. "ship_gate.txt",
+    SHIP_KEEP_FILE = require("pvebackend") .. "ship_keep.txt",
     EXTRACT_SECONDS = 3,     -- after extracting, back to the main menu this much later
     OFFLINE_BACKEND_FLAG = PROJECT .. "bridge/offline_backend",
     GIVE_GUN = true,         -- no gun in the loadout (or no stand-in): hand the player a soldier's gun...
@@ -250,6 +256,7 @@ local HelmAim = require("helmaim") -- helm shots aim at your view line, so they 
 local TurretDamage = require("turretdamage") -- ship turrets land impact + explosion damage, not just the explosion (turretdamage.lua)
 local Blowtorch = require("blowtorch") -- the blowtorch burns a vault door's three locks offline
 local Recoil = require("recoil") -- recoil as the weapon data says (aimed values, the hip kick)
+local Extinguisher = require("extinguisher") -- the fire extinguisher mends a ship's hull at the guide's rate, on a ship you took too
 local BulletHoles = require("bulletholes") -- bullet holes in walls and floors, which the offline game never makes
 local ImpactSound = require("impactsound") -- caps the impact sounds a shotgun makes, so they stop cutting its boom
 AI.init({ log = log, valid = valid, dist = dist })
@@ -709,7 +716,6 @@ local function onTick(ctx)
         pcall(Voice.step)
     end
     pcall(Splash.gatePlay) -- PLAY hidden until the backend login is done (splash.lua)
-    pcall(Splash.clickPlay) -- offline: a PLAY click drops the title overlay, exposing the loaded lobby (splash.lua)
     if Quit then pcall(Quit.tick) end -- Quit Game in the pause menu (quit.lua)
     if GameSettings then pcall(GameSettings.tick) end -- SETTINGS on the title screen and in the lobby (gamesettings.lua)
     if InvKeys then pcall(InvKeys.tick) end -- Esc / lean with the inventory open (invkeys.lua)
@@ -727,10 +733,12 @@ local function onTick(ctx)
         if not oksum and not tick.summaryErr then tick.summaryErr = true log("raid summary: " .. tostring(errsum)) end
         local okv, errv = pcall(Vendors.tick) -- the traders' extra stock (vendors.lua, #384)
         if not okv and not tick.vendorsErr then tick.vendorsErr = true log("vendors: " .. tostring(errv)) end
-        -- the rivals' heads and bodies, one every 0.5 s after 10 s in the lobby, not all at once in the first space raid
+        -- the rivals' heads and bodies, a few per call from 2 s into the lobby (rivalbodies.preload keeps each call
+        -- inside a small time budget), not all at once in the first space raid (#664: one per 0.5 s after 10 s took
+        -- ~55 s, so a player who launched quickly paid ~4.5 s of newMap:catalog in the first raid's load)
         local nowp = os.clock()
-        if not tick.looksDone and nowp - (tick.menuSince or nowp) >= 10 and nowp >= (tick.looksAt or 0) then
-            tick.looksAt = nowp + 0.5
+        if not tick.looksDone and nowp - (tick.menuSince or nowp) >= 2 and nowp >= (tick.looksAt or 0) then
+            tick.looksAt = nowp + 0.1
             local okp, donep = pcall(require("rivalbodies").preload)
             if not okp then tick.looksDone = true log("looks preload: " .. tostring(donep)) elseif donep then tick.looksDone = true end
         end
@@ -772,6 +780,8 @@ local function onTick(ctx)
         if not ok and not raid.magsFailed then raid.magsFailed = true log("bottomless mags failed: " .. tostring(err)) end
         ok, err = ppcall("blowtorch", Blowtorch.frame, ticker)
         if not ok and not raid.torchFailed then raid.torchFailed = true log("blowtorch failed: " .. tostring(err)) end
+        ok, err = ppcall("extinguisher", Extinguisher.frame, ticker)
+        if not ok and not raid.extFailed then raid.extFailed = true log("extinguisher failed: " .. tostring(err)) end
         ok, err = ppcall("bulletholes", BulletHoles.frame, ticker)
         if not ok and not raid.holesFailed then raid.holesFailed = true log("bullet holes failed: " .. tostring(err)) end
         ok, err = ppcall("impactsound", ImpactSound.frame, ticker)
@@ -786,6 +796,10 @@ local function onTick(ctx)
         if raid.space then
             ok, err = ppcall("shipboost", ShipSpeed.frame, ticker)
             if not ok and not raid.shipBoostFailed then raid.shipBoostFailed = true log("ship boost key failed: " .. tostring(err)) end
+            ok, err = ppcall("podguns", Space.podFrame, ticker)
+            if not ok and not raid.podGunsFailed then raid.podGunsFailed = true log("pod guns (per frame) failed: " .. tostring(err)) end
+            ok, err = ppcall("scoutcam", Space.cameraFrame, ticker)
+            if not ok and not raid.scoutCamFailed then raid.scoutCamFailed = true log("scout camera failed: " .. tostring(err)) end
         end
         ok, err = ppcall("deathscreen", DeathScreen.frame, ticker)
         if not ok and not raid.deathFailed then raid.deathFailed = true log("death screen failed: " .. tostring(err)) end
@@ -1020,7 +1034,7 @@ raid = { world = nil }
 -- The modules keep their own reference to the per-raid table: each is handed the new one whenever it's replaced.
 local function shareRaid()
     require("recoil").reset()
-    for _, m in ipairs({ PlayAreas, Bots, Loadout, Launch, Space, DebugActions, RaidTime, LevelProps, Blowtorch, Civilians, DeathScreen, Lobby, Census, require("raidsummary") }) do
+    for _, m in ipairs({ PlayAreas, Bots, Loadout, Launch, Space, DebugActions, RaidTime, LevelProps, Blowtorch, Extinguisher, Civilians, DeathScreen, Lobby, Census, require("raidsummary") }) do
         if m then m.setRaid(raid) end
     end
 end
@@ -1141,6 +1155,7 @@ SkyHide.init({ log = log, valid = valid })
 HelmAim.init({ log = log, valid = valid, lib = lib })
 Unstuck.init({ log = log, valid = valid, navLib = navLib, navMesh = navMesh, queryFilter = queryFilter })
 Blowtorch.init({ log = log, valid = valid, lib = lib })
+Extinguisher.init({ log = log, valid = valid, lib = lib, rivals = function() return Rivals end, spentAt = Blowtorch.spentAt })
 require("launchers").init({ log = log, valid = valid }) -- 40mm rounds ignore their gun and shooter (#360)
 BulletHoles.init({ log = log, valid = valid })
 ImpactSound.init({ log = log, valid = valid })
@@ -1199,6 +1214,8 @@ Conditions.init({ log = log, project = PROJECT, tuning = Tuning, tables = { Riva
 Rivals.conditions = Conditions
 Minefield = require("minefield")
 Minefield.init({ log = log, valid = valid, conditions = Conditions })
+-- How often the downed Capital Ship location is on the map (#612, nodeodds.lua): set as the map's node manager loads.
+require("nodeodds").init({ log = log, project = PROJECT, conditions = Conditions })
 -- Civilians (#81, civilians.lua): miners, prisoners and workers who run instead of fighting.
 Civilians = require("civilians")
 Civilians.init({ log = log, valid = valid, lib = lib, dist = dist, navLib = navLib, navMesh = navMesh,
@@ -1244,7 +1261,7 @@ update = function(pc)
     if not valid(pgosOverlay.w) and now >= pgosOverlay.findAt and not (space and raid.revealed)
         and not (inRaidMap and age > 60) then
         pgosOverlay.findAt = now + (age < 30 and 1 or 10)
-        pgosOverlay.w = FindFirstOf("PgosOverlay_BP_C")
+        pgosOverlay.w = require("census").any("PgosOverlay_BP_C") and FindFirstOf("PgosOverlay_BP_C") or nil -- (#664)
         if valid(pgosOverlay.w) then log(("social overlay found %.1fs into the map: kept collapsed"):format(age)) end
     end
     if valid(pgosOverlay.w) and pgosOverlay.w:GetVisibility() ~= 1 then pgosOverlay.w:SetVisibility(1) end
@@ -1334,6 +1351,12 @@ update = function(pc)
     if valid(ps) and ps.TeamNumber ~= PLAYER_TEAM then ps.TeamNumber = PLAYER_TEAM end
     local immune = DebugActions.godMode()
     if pawn.bCanBeDamaged == immune then pawn.bCanBeDamaged = not immune end
+    -- God mode sets this on whatever you control, a ship included: the one you left kept it and took no damage from anything
+    -- (the Rustbucket left behind for a taken Interceptor, 2026-12-09). It goes back on the pawn you leave, and when god mode ends.
+    local godPawn = raid.godPawn
+    local same = godPawn and valid(godPawn) and godPawn:GetAddress() == pawn:GetAddress()
+    if godPawn and (not immune or not same) and valid(godPawn) then pcall(function() godPawn.bCanBeDamaged = true end) end
+    if not immune then raid.godPawn = nil elseif not same then raid.godPawn = pawn end
     DebugActions.holdStamina(pawn) -- god mode: unlimited stamina
 
     if not raid.loadout and Loadout.ensureHud(pc) then raid.loadout = os.clock() Loadout.applyLoadout(pc) end
@@ -1550,7 +1573,7 @@ local function menuPc()
     local pc = Hire.lastPc()
     if not valid(pc) then return nil end
     -- the PGOS "social service unavailable" overlay draws over every viewport widget in the lobby
-    if pc:GetClass():GetFName():ToString() ~= "MainPlayerController_C" then
+    if pc:GetClass():GetFName():ToString() ~= "MainPlayerController_C" and require("census").any("PgosOverlay_BP_C") then
         for _, w in ipairs(FindAllOf("PgosOverlay_BP_C") or {}) do
             if valid(w) and w:GetVisibility() ~= 1 then w:SetVisibility(1) end
         end
@@ -1587,6 +1610,8 @@ RegisterKeyBind(Key.F9, function() table.insert(pending, toggleDebug) end)
 -- F7/F8 still play the game's voice line (the bind doesn't take the key); soldiers may take pity (#417).
 -- H: your crew holds where they are / follows you again (crew.lua, #391)
 RegisterKeyBind(Key.H, function() table.insert(pending, function() if Crew then pcall(Crew.toggleHold) end end) end)
+-- G: your crew goes to the point under your crosshair and holds there (crew.lua, #627). G is free in the game's keys.
+RegisterKeyBind(Key.G, function() table.insert(pending, function() if Crew then pcall(Crew.goTo) end end) end)
 for _, k in ipairs({ Key.F7, Key.F8 }) do
     RegisterKeyBind(k, function() table.insert(pending, function() pcall(Bots.pity) end) end)
 end

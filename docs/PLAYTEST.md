@@ -82,3 +82,29 @@ storage lists (inventory + public), `masterstartfunction` profile payload,
 `statChangeArray` accumulation, `getbuildinfo`, and leaderboard writes for
 `TotalSP`/`TotalXP`. Workspace suite green (100 nakama-server + 32 nakama-auth
 tests), new code clippy-clean.
+
+## Session 2, 2026-12-22 — launch-cluster fix verified, raid loaded, upstream sync
+
+- **6157e6b verified offline:** the launch cluster (MODE/REGION + party slots +
+  launch button) now shows; `matchmaking-area show attempt ok=true area=valid`
+  on both lobby paths. Evidence: `shot-offline-lobby-launch-cluster-visible.png`,
+  `shot-offline-launchbtn-ready-closeup.png`. Cosmetic follow-up: the shown button
+  renders "READY" while the relabel log fires on an instance the shown widget doesn't
+  use — relabel the shown instance next.
+- **Raid launched offline:** READY click → matchmaking → Space_Solo_01 → listen
+  server UDP 7777 → "LOADING THE SECTOR" → on foot inside the station. The historical
+  "start matchmaking crashed" bug did not fire on this route.
+- **New bug:** after leaving the raid the viewport renders pure black at full frame
+  rate while the mod keeps ticking and the backend idles — menu widgets rebuilt, so
+  it's the menu-reload-picks-up-a-dead-world family (issue #133 comments). Evidence:
+  `shot-offline-post-raid-black.png`, UE4SS.log 07:38:48–07:39:30 UTC.
+- **Upstream sync (build 68):** the fork's git history is unrelated to upstream (fresh
+  repo + copied files), so a git merge is impossible; the sync is file-level. Adopted
+  upstream master's `mods/PvEDirector/` wholesale (~27k lines we were missing: tuning,
+  bots, vendors, voicelines, unstuck, upscale...); kept our offline `splash.lua` (a
+  superset of upstream's 65-line version); upstream's `main.lua` replaces our stale
+  snapshot copy (our copy had zero unique lines). PvEBridge/PvEQuitProbe identical to
+  upstream. `luac -p` clean. Next launch installs the synced mod set.
+- Boot gotcha: the first PLAY looked dead for ~2.5 min (compat prefix rebuild on top of
+  a leftover game process from the Steam session — user diagnosis). `pgrep` can't see the
+  game under pressure-vessel; use `pstree -ap <pvemode pid>`.
