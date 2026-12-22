@@ -94,47 +94,28 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
 local function showMatchmakingArea(quiet)
-    -- The game's show call attaches the cluster and plays its fade-in, so it runs only until the
-    -- cluster is actually drawn (IsInViewport); calling it on every re-assert restarted the fade
-    -- every 2 s, which read as the UI flickering between the cluster and what sat behind it. Once
-    -- drawn, the chain walk below restores visibility without replaying the animation.
-    local drawn = false
-    for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
-        if X.valid(btn) then
-            pcall(function() drawn = btn:IsInViewport() end)
-            if drawn then break end
-        end
-    end
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-        if X.valid(mm) then
-            if not drawn then
+    -- One-shot, NOT a poll: the game's show call attaches the cluster and plays its fade-in, so it
+    -- runs exactly once, on the first lobby exposure. The old version re-ran it whenever
+    -- IsInViewport read false -- and the game's matchmaking state machine (whose PGOS state
+    -- callbacks time out offline) keeps flipping the cluster's visibility, so the 2 s re-assert
+    -- restarted the fade over and over and the bottom UI read as flashing. After the one-shot the
+    -- only thing left below is the visibility restore, which writes nothing when everything is
+    -- visible.
+    if not P.areaShown then
+        P.areaShown = true
+        for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+            if X.valid(mm) then
                 local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
                 if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok))) end
-            end
-            -- The game's matchmaking state machine (UpdateCurrentMatchmakingState / the PGOS
-            -- state callbacks) flips between the launch cluster and its own matchmaking-settings
-            -- view whenever the state changes; offline PGOS times out and fails on a cycle, so the
-            -- view kept alternating (SOLO 1 <-> USA WEST). Close the settings view through the
-            -- game's OWN close function, the same two the live flow uses, so the cluster stays
-            -- the single view.
-            if P.ovObj and X.valid(P.ovObj) then
-                local viewing = false
-                pcall(function() viewing = mm:IsMatchMakingView() end)
-                if viewing then
-                    pcall(function() return P.ovObj:CloseTheMatchmakingSettingsWidget() end)
-                    if not quiet or not P.viewClosedLogged or P.viewClosedLogged < 3 then
-                        P.viewClosedLogged = (P.viewClosedLogged or 0) + 1
-                        X.log("splash: matchmaking-settings view was open; closed it (the game's own close)")
-                    end
-                end
+                break
             end
         end
     end
-    -- NOTE: a 2 s re-assert that closed SIGIS_MatchMaking_C (the official region/matchmaking page)
-    -- whenever it was visible was removed (51123861): the user opening that page by clicking
-    -- REGION or MODE made the re-assert fight it, flashing the bottom UI. The boot-time self-open
-    -- of that page is already handled by the region-save one-shot in clickPlay; a page the user
-    -- opens on purpose is the game working as intended.
+    -- NOTE (2026-12-22, second removal): the IsMatchMakingView close-gate that used to run here was
+    -- the other half of the "bottom UI flashes after clicking REGION or MODE" complaint -- the 2 s
+    -- poll kept closing the official region/matchmaking page the user opens on purpose. The page
+    -- that opens by itself at boot is closed once by the region-save one-shot in clickPlay; a page
+    -- opened later is the game working as intended and is left alone.
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
         if X.valid(btn) then
             -- The game can hide the cluster under its area parent while the button's own flag
@@ -287,8 +268,10 @@ end
 function S.clickPlay()
     if P.done then
         -- The game's own state handler re-hides the launch cluster a few seconds after the one-shot
-        -- show (seen on build 68: area=valid at show time, hidden again ~50 s later). Re-assert it
-        -- quietly every 2 s while the lobby is up, the same poll pattern as the other lobby hooks.
+        -- show (seen on build 68: area=valid at show time, hidden again ~50 s later). The 2 s pass
+        -- is now write-when-hidden only: it restores visibility of links the game hid and otherwise
+        -- does nothing -- no fade replay, no view closing -- which is what stopped the bottom UI
+        -- flashing every cycle.
         local now0 = os.clock()
         -- One-shot, from the Kismet dump (examplebi_kismet_disasm.txt): the GameInstance init
         -- binds RaidHUD.RecommendedRegionReturn and then, with NO saved region, fires the PGOS
