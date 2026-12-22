@@ -130,6 +130,24 @@ local function showMatchmakingArea(quiet)
             end
         end
     end
+    -- The PGOS failure cycle can re-open the official REGION PREFERENCE page (SIGIS_MatchMaking_C)
+    -- after the boot one-shot closed it; that page sitting over the cluster is the other half of
+    -- the "ui switches between the mod lobby and the real game ui" alternation. While the lobby is
+    -- up, the 2 s re-assert closes it again through the game's own back-press (the same call the
+    -- boot one-shot uses), so the cluster stays the single view.
+    for _, mmw in ipairs(FindAllOf("SIGIS_MatchMaking_C") or {}) do
+        if X.valid(mmw) then
+            local vis = false
+            pcall(function() vis = mmw:IsVisible() end)
+            if vis then
+                pcall(function() mmw:FakeGoBackPress_Matchmaking() end)
+                if not quiet or not P.pageClosedLogged or P.pageClosedLogged < 3 then
+                    P.pageClosedLogged = (P.pageClosedLogged or 0) + 1
+                    X.log("splash: official region page was open; closed it (the game's own back)")
+                end
+            end
+        end
+    end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
         if X.valid(btn) then
             -- The game can hide the cluster under its area parent while the button's own flag
@@ -158,6 +176,34 @@ local function showMatchmakingArea(quiet)
                 X.log("splash: btn chain was hidden, unhidden under " .. name:sub(1, 100))
             end
         end
+    end
+end
+
+-- The live lobby carries the PGOS social rail on its left edge (profile/friends/chat/mail icons,
+-- cog+exit at the bottom: docs/shot-vanilla-friends-panel-rail.png). Offline the widget exists but
+-- stays down: the drop window below hides it and nothing ever shows it back. Restore it through the
+-- game's own visibility call; logs which of the three states it found so a bare run says what is
+-- missing (hidden widget, absent widget, or shown).
+local function showRailBack(quiet)
+    local pgos = FindFirstOf("PgosOverlay_BP_C")
+    if not X.valid(pgos) then
+        if not quiet and not P.railLogged then
+            P.railLogged = true
+            X.log("splash: PGOS social rail widget absent offline -- nothing to show back")
+        end
+        return
+    end
+    local vis = true
+    pcall(function() vis = pgos:IsVisible() end)
+    if not vis then
+        pcall(function() pgos:SetVisibility(0) end)
+        if not quiet and not P.railLogged then
+            P.railLogged = true
+            X.log("splash: PGOS social rail shown back (the live lobby's left icon bar)")
+        end
+    elseif not P.railLogged then
+        P.railLogged = true
+        X.log("splash: PGOS social rail already visible")
     end
 end
 
@@ -277,6 +323,7 @@ function S.clickPlay()
         if now0 >= (P.reAt or 0) then
             P.reAt = now0 + 2
             showMatchmakingArea(true)
+            showRailBack(true)
         end
         return
     end
@@ -293,9 +340,17 @@ function S.clickPlay()
     if P.dropUntil > 0 then
         -- the widget's own Tick may put the title back: keep dropping it for a few seconds after the click
         if now >= P.dropUntil then P.done = true return end
-        if login:IsVisible() then pcall(function() login:SetVisibility(HIDDEN) end) end
-        local pgos = FindFirstOf("PgosOverlay_BP_C")
-        if X.valid(pgos) then pcall(function() pgos:SetVisibility(HIDDEN) end) end
+        -- The social overlay (PgosOverlay_BP, the live lobby's left icon rail) is kept down only
+        -- while the title screen is still up; offline it never re-shows itself, so hiding it for
+        -- the whole drop window used to leave the rail missing for good. Once the title is gone
+        -- the rail belongs to the lobby: show it back through the game's own visibility call.
+        if login:IsVisible() then
+            pcall(function() login:SetVisibility(HIDDEN) end)
+            local pgos = FindFirstOf("PgosOverlay_BP_C")
+            if X.valid(pgos) then pcall(function() pgos:SetVisibility(HIDDEN) end) end
+        else
+            showRailBack()
+        end
         showLobby()
         return
     end
