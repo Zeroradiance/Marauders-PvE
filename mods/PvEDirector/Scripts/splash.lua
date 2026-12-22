@@ -130,24 +130,11 @@ local function showMatchmakingArea(quiet)
             end
         end
     end
-    -- The PGOS failure cycle can re-open the official REGION PREFERENCE page (SIGIS_MatchMaking_C)
-    -- after the boot one-shot closed it; that page sitting over the cluster is the other half of
-    -- the "ui switches between the mod lobby and the real game ui" alternation. While the lobby is
-    -- up, the 2 s re-assert closes it again through the game's own back-press (the same call the
-    -- boot one-shot uses), so the cluster stays the single view.
-    for _, mmw in ipairs(FindAllOf("SIGIS_MatchMaking_C") or {}) do
-        if X.valid(mmw) then
-            local vis = false
-            pcall(function() vis = mmw:IsVisible() end)
-            if vis then
-                pcall(function() mmw:FakeGoBackPress_Matchmaking() end)
-                if not quiet or not P.pageClosedLogged or P.pageClosedLogged < 3 then
-                    P.pageClosedLogged = (P.pageClosedLogged or 0) + 1
-                    X.log("splash: official region page was open; closed it (the game's own back)")
-                end
-            end
-        end
-    end
+    -- NOTE: a 2 s re-assert that closed SIGIS_MatchMaking_C (the official region/matchmaking page)
+    -- whenever it was visible was removed (51123861): the user opening that page by clicking
+    -- REGION or MODE made the re-assert fight it, flashing the bottom UI. The boot-time self-open
+    -- of that page is already handled by the region-save one-shot in clickPlay; a page the user
+    -- opens on purpose is the game working as intended.
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
         if X.valid(btn) then
             -- The game can hide the cluster under its area parent while the button's own flag
