@@ -27,6 +27,7 @@
  * offline run (backup kept), same pattern as the pgos_config.ini rewrite.
  */
 
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -140,10 +141,13 @@ EXPORT void *SteamInternal_ContextInit(void *ctx) { (void)ctx; return g_zero_ctx
 
 /* Debug sink: which callback IDs the exe registers in the live flow. Under
  * wine, C:\steamshim.log lands in the prefix's drive_c. */
-static void shim_log(const char *fmt, int id) {
+static void shim_log(const char *fmt, ...) {
     FILE *f = fopen("C:\\steamshim.log", "a");
     if (!f) return;
-    fprintf(f, fmt, id);
+    va_list ap;
+    va_start(ap, fmt);
+    vfprintf(f, fmt, ap);
+    va_end(ap);
     fclose(f);
 }
 
@@ -151,7 +155,7 @@ EXPORT int SteamAPI_Init(void) { return 1; }
 EXPORT int SteamAPI_InitSafe(void) { return 1; }
 EXPORT void SteamAPI_Shutdown(void) {}
 EXPORT int SteamAPI_RegisterCallback(void *cb, int slot) {
-    shim_log("register cb=%p id=%d\n", slot);
+    shim_log("register cb=%p id=%d\n", cb, slot);
     (void)cb;
     return 1;
 }
@@ -161,3 +165,23 @@ EXPORT HSteamUser SteamAPI_GetHSteamUser(void) { return 1; }
 EXPORT HSteamPipe SteamAPI_GetHSteamPipe(void) { return 1; }
 EXPORT int SteamAPI_RestartAppIfNecessary(uint32_t app_id) { (void)app_id; return 0; }
 EXPORT int SteamAPI_IsSteamRunning(void) { return 1; }
+
+/* Legacy call-result pair: the exe GetProcs these and shows an
+ * "Unable to find procedure SteamAPI_RegisterCallResult" error box when the
+ * shim does not export them (run18, 2026-12-22). Return 1 = "registered". */
+EXPORT int SteamAPI_RegisterCallResult(void *cb, void *call) {
+    shim_log("register callresult cb=%p call=%p\n", cb, call);
+    (void)cb;
+    (void)call;
+    return 1;
+}
+EXPORT int SteamAPI_UnregisterCallResult(void *handle, void *call) {
+    (void)handle;
+    (void)call;
+    return 1;
+}
+
+/* Unprefixed getters: the real steam_api64.dll exports both forms; cheap to
+ * carry so a GetProc on either spelling succeeds. */
+EXPORT HSteamUser GetHSteamUser(void) { return 1; }
+EXPORT HSteamPipe GetHSteamPipe(void) { return 1; }
