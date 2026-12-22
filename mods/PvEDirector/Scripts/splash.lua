@@ -236,16 +236,31 @@ function S.clickPlay()
         -- the same one -- so this is vanilla parity, not a workaround.
         if not P.regionSet then
             P.regionSet = true
-            pcall(function()
-                local mm = FindFirstOf("SIGIS_MenuMain_C")
-                if X.valid(mm) then
-                    local gi = mm:GetGameInstance()
-                    if X.valid(gi) then
-                        gi:SetAndSaveRegionSelect(0)
-                        X.log("splash: SetAndSaveRegionSelect(0) via game's own function -- official region page suppressed on next login")
-                    end
+            local mm = nil
+            local ok, err = pcall(function()
+                mm = FindFirstOf("SIGIS_MenuMain_C")
+                if not (mm and X.valid(mm)) then X.log("splash: region-save: no MenuMain"); return end
+                -- UUserWidget has no GetGameInstance; the controller does (AController::GetGameInstance)
+                local pc = mm:GetOwningPlayerController()
+                local gi = pc and X.valid(pc) and pc:GetGameInstance()
+                if not (gi and X.valid(gi)) then X.log("splash: region-save: no GameInstance"); return end
+                gi:SetAndSaveRegionSelect(0)
+                X.log("splash: SetAndSaveRegionSelect(0) ok -- init skips the PGOS region query next boot")
+            end)
+            if not ok then X.log("splash: region-save failed: " .. tostring(err)) end
+            -- and close the official region page if it opened while the title was being dropped
+            local ok2, err2 = pcall(function()
+                if mm and X.valid(mm) then
+                    mm:ForceCloseCrew_RegionSelect()
+                    X.log("splash: ForceCloseCrew_RegionSelect ok")
+                end
+                local mmw = FindFirstOf("SIGIS_MatchMaking_C")
+                if mmw and X.valid(mmw) and mmw:IsVisible() then
+                    mmw:FakeGoBackPress_Matchmaking()
+                    X.log("splash: region page was open; FakeGoBackPress_Matchmaking ok")
                 end
             end)
+            if not ok2 then X.log("splash: region-page close failed: " .. tostring(err2)) end
         end
         if now0 >= (P.reAt or 0) then
             P.reAt = now0 + 2
