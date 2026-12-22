@@ -264,19 +264,28 @@ class Folder:
         female = os.path.join(ROOT, "assets", "female", "pak", "RaidGame", "Content")
         if os.path.isdir(female):
             shutil.copytree(female, os.path.join(self.game, "RaidGame", "Content"), dirs_exist_ok=True)
-        # PGOS -> the local backend over plain ws/http on the client port (port follows
-        # bridge/backend.txt). Not a dead address: a half-connected PGOS is what makes the
-        # client run its own enter-menu step (spawn the lobby character, show the main
-        # overlay); a dead port skips that step and a title click leaves an empty spinning
-        # hangar. The social-failure panel left over afterwards is PgosOverlay's, which
-        # splash.lua's clickPlay hides. The nakama HTTP leg is redirected by pvenet via
-        # bridge/backend.txt, not by this ini.
-        host, port = "127.0.0.1", 7350
+        # PGOS -> the local backend, but on a port that REFUSES the websocket upgrade (default
+        # 7351, the console port). Probed 2026-12-22: 7350 answers the ws handshake with 101 and
+        # the client's PGOS layer then stalls waiting for its own protocol -- silent hang, no
+        # enter-menu, no failure panel; a dead port silently retries instead. A refusing port
+        # (7351 answers plain HTTP 200) gives the client a definitive failure, which is the state
+        # that ran its enter-menu step (lobby character + main overlay); the leftover social-failure
+        # panel is PgosOverlay's, which splash.lua's clickPlay hides. Port overridable with
+        # bridge/pgos_port.txt; host follows bridge/backend.txt. The nakama HTTP leg is redirected
+        # by pvenet via bridge/backend.txt, not by this ini.
+        host, port = "127.0.0.1", 7351
         try:
             with open(os.path.join(ROOT, "bridge", "backend.txt"), encoding="utf-8") as f:
-                bh, _, bp = f.read().strip().rpartition(":")
-            if bh and bp.isdigit():
-                host, port = bh, int(bp)
+                bh, _, _ = f.read().strip().rpartition(":")
+            if bh:
+                host = bh
+        except OSError:
+            pass
+        try:
+            with open(os.path.join(ROOT, "bridge", "pgos_port.txt"), encoding="utf-8") as f:
+                p = f.read().strip()
+            if p.isdigit():
+                port = int(p)
         except OSError:
             pass
         with open(self.ini_backup, encoding="utf-8", errors="replace") as f:

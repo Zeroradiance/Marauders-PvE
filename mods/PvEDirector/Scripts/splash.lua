@@ -81,6 +81,24 @@ local function offlineFlag()
     return false
 end
 
+-- The native enter-menu step (spawn the lobby character + show the main overlay) never runs when the social
+-- handshake stalls or is skipped -- it is tied to the PGOS connection, not to the title click. The overlay object
+-- itself exists from world load (gamesettings.lua and outfits.lua reach it the same way), so while the title is
+-- dropping, show it ourselves: the top bar and menus appear even when the native step did not run.
+local function showLobby()
+    if P.ovShown then return end
+    for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+        local name = X.valid(w) and w:GetFullName():gsub("^%S+ ", "")
+        if name and name:find("Transient", 1, true) then
+            pcall(function() w:SetVisibility(0) end)
+            pcall(function() w:AddToViewport(0) end)
+            P.ovShown = true
+            X.log("splash: lobby overlay shown by mod (native enter-menu did not run)")
+            return
+        end
+    end
+end
+
 function S.clickPlay()
     if P.done then return end
     local now = os.clock()
@@ -99,6 +117,7 @@ function S.clickPlay()
         if login:IsVisible() then pcall(function() login:SetVisibility(HIDDEN) end) end
         local pgos = FindFirstOf("PgosOverlay_BP_C")
         if X.valid(pgos) then pcall(function() pgos:SetVisibility(HIDDEN) end) end
+        showLobby()
         return
     end
     if not login:IsVisible() then return end
