@@ -279,6 +279,9 @@ class Folder:
             f.write("\n".join(out) + "\n")
         with open(DIRTY, "w", encoding="utf-8") as f:
             f.write(self.game + "\n")
+        p = chosen_prefix(self.game)
+        if p:
+            ac_off(p)
 
     def online(self):
         # UE4SS.log goes with the rest; keep it first, as the launcher does on Windows: it's the only record of why a
@@ -302,8 +305,35 @@ class Folder:
             shutil.copy2(self.ini_backup, self.ini)
         if os.path.exists(self.intro_backup):
             shutil.copy2(self.intro_backup, self.intro)
-        if os.path.exists(DIRTY):
-            os.remove(DIRTY)
+        p = chosen_prefix(self.game)
+        if p:
+            ac_on(p)
+
+
+# Anti-cheat off during offline play (the PvE editions don't run it at all): the shipping exe's Denuvo
+# logic checks for its services/folders and skips them when absent, and in the 2026-12-22 trampoline
+# playtests the AC runtime was the only thing that could scribble over the dial hooks or end the game
+# with a silent exit 5. Renamed for the session, restored when the folder goes back to stock.
+AC_DIRS = [
+    os.path.join("drive_c", "Program Files", "Denuvo Anti-Cheat"),
+    os.path.join("drive_c", "Program Files (x86)", "EasyAntiCheat_EOS"),
+]
+
+
+def ac_off(prefix):
+    for src in AC_DIRS:
+        src = os.path.join(prefix, src)
+        dst = src + ".pve-off"
+        if os.path.isdir(src) and not os.path.lexists(dst):
+            os.rename(src, dst)
+
+
+def ac_on(prefix):
+    for src in AC_DIRS:
+        src = os.path.join(prefix, src)
+        dst = src + ".pve-off"
+        if os.path.isdir(dst) and not os.path.lexists(src):
+            os.rename(dst, src)
 
 
 def setting(path, default=""):

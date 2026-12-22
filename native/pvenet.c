@@ -476,12 +476,16 @@ static int gateConnect(int s, const struct sockaddr *sa, int len, LPCSTR ret, st
 }
 static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
     struct sockaddr_in rw;
+    /* 2026-12-22: a dead run showed `call *rSocketConnect` jumping to a scribbled pointer; log the
+       value so the next trace says whether the global or the callee is the corrupt one. */
+    logf_("dial connect real=%p\n", (void *)rSocketConnect);
     if (gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw))
         return rSocketConnect(s, (struct sockaddr *)&rw, len);
     return rSocketConnect(s, sa, len);
 }
 static int WSAAPI hWsaConnect(int s, const struct sockaddr *sa, int len, void *cd, void *cd2, void *sq, void *gq) {
     struct sockaddr_in rw;
+    logf_("dial WSAConnect real=%p\n", (void *)rWsaConnect);
     if (gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw))
         return rWsaConnect(s, (struct sockaddr *)&rw, len, cd, cd2, sq, gq);
     return rWsaConnect(s, sa, len, cd, cd2, sq, gq);
@@ -703,6 +707,10 @@ static void *installInlineHook(void *target, void *detour, int copyLen) {
     p[0] = 0x48; p[1] = 0xB8; memcpy(p + 2, &detour, 8); p[10] = 0xFF; p[11] = 0xE0;
     for (int i = 12; i < copyLen; i++) p[i] = 0x90;
     VirtualProtect(target, 16, old, &old);
+    char hx[64] = "";
+    for (int i = 0; i < copyLen; i++) sprintf(hx + strlen(hx), "%02x", orig[i]);
+    logf_("tramp %s: target=%p detour=%p slot=%p copyLen=%d stolen=%s\n",
+          detour == (void *)hWsaConnect ? "wsa" : "conn", target, detour, slot, copyLen, hx);
     return slot;
 }
 
