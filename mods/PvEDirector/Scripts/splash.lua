@@ -93,14 +93,14 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- cluster stays hidden even though its widgets exist (lobbylabel finds and relabels the launch button).
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
-local function showMatchmakingArea()
+local function showMatchmakingArea(quiet)
     for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
         if X.valid(mm) then
             local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
             local area = nil
             pcall(function() area = mm.Anim_ShowMatchmakingArea end)
             if area and X.valid(area) then pcall(function() area:SetVisibility(0) end) end
-            X.log(("splash: matchmaking-area show attempt ok=%s area=%s"):format(ok, area and "valid" or "none"))
+            if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s area=%s"):format(ok, area and "valid" or "none")) end
         end
     end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
@@ -168,7 +168,17 @@ local function showLobby()
 end
 
 function S.clickPlay()
-    if P.done then return end
+    if P.done then
+        -- The game's own state handler re-hides the launch cluster a few seconds after the one-shot
+        -- show (seen on build 68: area=valid at show time, hidden again ~50 s later). Re-assert it
+        -- quietly every 2 s while the lobby is up, the same poll pattern as the other lobby hooks.
+        local now0 = os.clock()
+        if now0 >= (P.reAt or 0) then
+            P.reAt = now0 + 2
+            showMatchmakingArea(true)
+        end
+        return
+    end
     local now = os.clock()
     if now < P.at then return end
     P.at = now + 0.1
