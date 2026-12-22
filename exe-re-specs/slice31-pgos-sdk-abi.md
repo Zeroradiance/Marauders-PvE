@@ -265,6 +265,29 @@ Iteration 7 timing note: run7 (same build) reached kvdata mylook x2 at auth+79s 
 runs C/D: nothing within 4 min). The post-auth chain delay is wildly nondeterministic; verdicts
 on wire variants need multi-minute soak windows.
 
+### 3k. External trace (user-pasted 2026-12-22 night) + IP-side dial block
+
+A pasted `[HOOK]`-formatted trace shows a Marauders-family nakama client dialing
+`127.0.0.1:17350` first, then the live community host by name (`pve.nakama.ingest.sentry.io:443`),
+then resolving it to a number (`94.130.16.221`) and connecting by number. Provenance check: no
+software on this PC emits that format — grepped every source tree, the whole game install, the
+Proton prefix, `references/`, git history (`git log -S "blocked TCP connect"`), swept /tmp + other
+Projects dirs; no second game install (find for other pvenet.dll copies: none). So the trace is
+external, but it names two leak classes our stack must not have:
+
+1. **Numeric-IP bypass of the name block.** Our DNS hooks refuse live names, but a caller that
+   cached an address dials by number and walks past them; the inline trampoline (which would catch
+   cached connect pointers) is OFF by default (Denuvo integrity-scan risk). Hardened in `pvenet.c`:
+   `gateConnect` now returns -1 (refuse with `WSAECONNREFUSED`) for any offline AF_INET dial that
+   is not loopback and not the configured backend host, logging the caller module. CI-built DLL
+   deployed to `native/pvenet.dll` (source 52b33d8e, artifact commit c20b9938); active from the
+   next game launch (the running process keeps its old mapping).
+2. **Port preference 17350.** The traced client prefers a local Nakama on 17350 before any cloud
+   fallback. Our stand-ins listen on 7350 (nakama) / 7352 (pgos) and pvenet rewrites nakama dials
+   onto 7350, so a numeric local 17350 dial on THIS machine would still miss. Left as-is pending
+   confirmation the traced client family is the one we serve; if it is, adding a 17350 listener is
+   a small bind change in the nakama server crate.
+
 ## 4. Repro
 
 ```sh
