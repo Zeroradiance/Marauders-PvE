@@ -243,6 +243,28 @@ Next levers, ranked: (1) bounded ploge-decryption attempt (the only client-inter
 (2) valid_time-as-unix-expiry variant; (3) opaque-token ticket-format variant; (4) soak 5-10 min
 per variant before verdicts (client nondeterminism).
 
+## 3j. LogInSuccess dial experiment — crash anatomy (2026-12-22 ~21:25)
+
+The mod called SIGIS_MasterMenu:LogInSuccess() (the vanilla login-widget success handler; the
+account-layer social dial lives on that path, per Kismet ~69712). It returned ok=true, the rail
+stayed absent one tick later, then the game crashed (UE4CC-...2963C055). PCallStack, top-down:
+nakama-cpp +7c2fc <- nakama-cpp +81617 <- exe +92310f <- +8fafd1 <- +9d5d29 <- +a2ab9a <-
++1ae5cb9 <- +1c2ebc2 <- +1c3583f <- UE4SS (the lua call). Range-mapped into the exe decomp:
+FUN_140a2aae0 / FUN_1409d5c80 / FUN_1408faf80 / FUN_140922c50 (the last marshals args and calls
+into nakama-cpp). So the account-layer dial is NAKAMA-based, and it null-derefs against our
+stand-in — consistent with the standing note that the social graph must be supplied by our Rust
+backend's nakama side. Reverted same launch (commit bcf23e3b); game relaunched clean.
+
+Iteration 6 follow-up: moved Saved/SaveGames/RegionSetting.sav (SG_RegionSettings) aside so the
+vanilla boot's recommended-region query fires against the backend (our /dsm/get_pingsvr_list arm
+answers). VERDICT: the query never fires at this boot stage — no region/pingsvr request on the
+wire even with no saved region at launch (the mod re-saves the region at splash anyway). The
+region-query trigger is not the missing region save; parked.
+
+Iteration 7 timing note: run7 (same build) reached kvdata mylook x2 at auth+79s (run B: +20s;
+runs C/D: nothing within 4 min). The post-auth chain delay is wildly nondeterministic; verdicts
+on wire variants need multi-minute soak windows.
+
 ## 4. Repro
 
 ```sh
