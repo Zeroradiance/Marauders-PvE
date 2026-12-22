@@ -568,3 +568,41 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   (session gate + non-GET fall-through, the no-filters empty short-circuit, by-id
   + by-username + combined + dedup + unknown-id-omitted lookups with the lean
   object shape, and the inert facebook-ids branch).
+- **Native storage surface landed (`nakama-server` `storage_http.rs`)** — the port
+  of the oracle's `api_storage.go` handlers at their five grpc-gateway route
+  patterns: `PUT /v2/storage` (WriteStorageObjects), `POST /v2/storage`
+  (ReadStorageObjects), `PUT /v2/storage/delete` (DeleteStorageObjects — PUT, not
+  POST, per the pb.gw.go mux), and `GET /v2/storage/{collection}` +
+  `GET /v2/storage/{collection}/{user_id}` (ListStorageObjects). The surface rides
+  the house's `nakama-storage` `StorageService`, which already mirrors the oracle's
+  `storageWriteObjects` / `storageDeleteObjects` cores (deadlock-free batch order,
+  the three OCC version cases — `""` LWW upsert, `"*"` insert-only, else exact
+  match — and the write-permission check for non-authoritative ops); client
+  writes/deletes run non-authoritative so they respect the stored write permission.
+  All five routes are session-gated like the oracle's API methods (they fall to the
+  interceptor's default full-user-auth branch, so no/unknown token → 401). The
+  write route mirrors the oracle's guards (collection/key must be set; the value
+  must be a JSON object, accepted as either a JSON object or a JSON-encoded
+  string) before handing the batch to the store; a write rejection (OCC version
+  mismatch → FailedPrecondition, or write-permission denial → InvalidArgument) is a
+  400 "Storage write rejected.", and a delete rejection (not-found / version /
+  permission — the oracle's single InvalidArgument case) is a 400 "Storage delete
+  rejected.". Read filters each object by the read permission (public, or
+  owner-only for the caller — the oracle's `(read = 2 or (read = 1 and user_id =
+  caller))`); list runs the oracle's three branches (no owner → public objects
+  across all users, owner = caller → all of the caller's own, owner = someone else
+  → their public objects) plus the limit guard (default 1, 1..100) and keyset
+  cursor pagination over `(user_id, key)` order. Divergences documented in the
+  module header: the house models permissions as two-level booleans (true = public,
+  false = owner-only) rather than the oracle's ints, so `read = 0` ("no one may
+  read") collapses with `read = 1` and the oracle's int-range write guards do not
+  apply; the seq-string ids skip the oracle's uuid validation; responses inject
+  `user_id` (the house's `StorageObject` carries the owner only in the backend
+  key); the cross-user list branch scans every stored object (the house's KV
+  backend has no collection-scoped cross-user index); and the list cursor is a
+  base64url(JSON) `{user_id, key}` keyset rather than the oracle's gob-encoded
+  `(read, key, user_id)` cursor. 6 live-TCP tests green (session gate across all
+  five routes, the write→read→delete round-trip incl. the empty-ops short-circuits
+  and the JSON-encoded-string value, read-permission filtering public/private/
+  owner, the write guard gates, the list branches + cursor follow + limit guard +
+  malformed cursor, and the OCC version + insert-only rejections).
