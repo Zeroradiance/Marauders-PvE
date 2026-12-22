@@ -165,12 +165,16 @@ pub mod pgos {
     /// for anything else under a PGOS prefix.
     pub fn body_for(path: &str) -> String {
         match path {
+            // Iteration 4 2026-12-22: the client's own state (Saved/pgos cache dir 1536701,
+            // save-1 with an existing character, mylook kvdata writes) all say RETURNING player;
+            // a first-login story may branch the exe login manager into a character/region flow
+            // that cannot complete offline. Match the cached identity instead.
             "/auth/authentication" => serde_json::to_string(&json!({
                 "result": 0,
                 "message": "success",
                 "data": {
-                    "is_first_login": true,
-                    "player_id": 1000001,
+                    "is_first_login": false,
+                    "player_id": 1536701,
                     "player_ticket": "offline-player-ticket-1",
                     "valid_time": 7200,
                     "session_id": "offline-session-1",
@@ -336,8 +340,8 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(v["result"], 0);
         let d = &v["data"];
-        assert_eq!(d["is_first_login"], true);
-        assert_eq!(d["player_id"], 1000001);
+        assert_eq!(d["is_first_login"], false);
+        assert_eq!(d["player_id"], 1536701);
         assert_eq!(d["player_ticket"], "offline-player-ticket-1");
         assert_eq!(d["session_id"], "offline-session-1");
         assert_eq!(d["account_platform"], 5);
@@ -353,7 +357,10 @@ mod tests {
         }
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/group/get_group_list")).unwrap();
         assert_eq!(v["result"], 0);
-        assert_eq!(v["data"]["group_list"][0]["members"][0]["is_owner"], true);
+        // Iteration-2 verdict: empty-but-valid list (fill shape was not the stall poison).
+        assert_eq!(v["data"]["total_num"], 0);
+        assert!(v["data"]["group_list"].as_array().unwrap().is_empty());
+        assert!(v["data"]["recommend_group_list"].as_array().unwrap().is_empty());
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
         assert_eq!(v["result"], 0);
         assert!(!pgos::is_pgos_path("/v2/account/authenticate/steam"));

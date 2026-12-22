@@ -207,6 +207,42 @@ TitleId header (5cxdjr) is hardcoded elsewhere; (H-mismatch) `Saved/pgos/cache/n
 Next evidence: relaunch with game stdout redirected to a file — dll runs with
 `log_to_console_enable=1`, so its console lines (login flow, ticket err_code) land in stdout.
 
+## 3i. Iterations 3-4 verdicts, client module map, online-status gate (2026-12-22 ~20:25)
+
+Iteration 3 (rerun of the iteration-2 build): stalls AFTER AUTH — no kvdata at all this time.
+Iteration 4 (returning-player story: is_first_login=false, player_id=1536701 matching the
+Saved/pgos cache dir; splash completes fully in every run): also auth-only stall. Verdicts:
+(a) the first-login vs returning story is NOT the gate; (b) the client's post-auth chain is
+NONDETERMINISTIC between runs with an identical server — run B produced kvdata+group, runs C/D
+produced nothing — so single-field wire variants need soak windows before verdicts.
+
+Game stdout DOES carry the dll console leg: `direct-run` redirects the game's stdout to
+`backend/linux_launch.log`, where each dll line appears wrapped in a wine `warn:seh:
+dispatch_exception` trace. Content: only `base_sdk_config.cpp` ParseSecretKey warnings
+(secret_key not in ini — benign). Verbose tracing goes to the encrypted `.ploge` files; the
+extension literal is not recoverable from the decomp (writer is in a static log lib).
+
+Client module map (dll log source paths, refcount-ranked): friend_raw 357, personal_chat_db 322,
+matchmaking_raw 301, websocket 280, personal_chat_raw 252, group_raw 231, http_manager 203,
+http_client 182, group_chat_db 168, persistent_conn 161, http_lib 119, metric_reporter 105,
+lobby_raw 98, economy_raw 98, cloud_storage 84, timer_task_mgr 70, player_auth_raw 70,
+instant_chat_raw 70, battle_raw 70, hardware_info 56, extension_raw 56, region_latency_mgr 49,
+http_heartbeat 49, client_sdk 49, blocklist_raw 49.
+
+The chrome gate is the exe-side online-status enum: the exe exposes `/Script/PgosSDKCpp.
+EClientOnlineStatus` and `PgosSDKBp.PgosClientAPIGetGmeTicket` + `ClientGetGmeTicketResult`
+delegate (FUN_140f18b10 / FUN_140ea0630 / FUN_140ea31e0). The social chrome (rail/region/invites)
+waits on that enum; it never flips because the dll never reaches the ticket step, and the dll
+never gets there because nothing above it fires. The exe's GetGmeTicket binding exists but is
+never called — the trigger chain dies client-side before any further wire request.
+
+Upstream Marauders-PvE (origin/master, OFFLINE_AUDIT.md) never touched PGOS: no reference
+implementation exists; this work is first-to-solve.
+
+Next levers, ranked: (1) bounded ploge-decryption attempt (the only client-internal trace);
+(2) valid_time-as-unix-expiry variant; (3) opaque-token ticket-format variant; (4) soak 5-10 min
+per variant before verdicts (client nondeterminism).
+
 ## 4. Repro
 
 ```sh
