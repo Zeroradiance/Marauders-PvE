@@ -167,14 +167,26 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         return Ok(());
     }
 
+    // the oracle's load-balancer healthcheck (api.proto Healthcheck → Empty).
+    if req.method == "GET" && req.path == "/healthcheck" {
+        respond(&mut stream, 200, "{}");
+        return Ok(());
+    }
+
     // authenticate: POST /v2/account/{provider}
     if let Some(provider_name) = req.path.strip_prefix("/v2/account/") {
         // Only single-segment provider paths are authenticate calls. Deeper
         // /v2/account/... paths (account/session/refresh) belong to other
         // surfaces, so they fall through to the native handlers below. The
         // bare `link`/`unlink` segments are the generic link/unlink routes,
-        // not providers, so they fall through too.
-        if !provider_name.contains('/') && provider_name != "link" && provider_name != "unlink" {
+        // not providers, so they fall through too. The canonical
+        // `authenticate` segment (the game's real menu path) belongs to the
+        // account surface, so it falls through too.
+        if !provider_name.contains('/')
+            && provider_name != "link"
+            && provider_name != "unlink"
+            && provider_name != "authenticate"
+        {
             let provider = match provider_of(provider_name) {
                 Some(p) => p,
                 None => {
@@ -198,6 +210,12 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
             }
             return Ok(());
         }
+    }
+
+    // native account surface (oracle api_account.go / api_authenticate.go:
+    // the canonical /v2/account/authenticate/... routes + Get/Update/DeleteAccount)
+    if crate::account_http::handle(&req, &server, &mut stream) {
+        return Ok(());
     }
 
     // RPC: GET/POST /v2/rpc/{id}

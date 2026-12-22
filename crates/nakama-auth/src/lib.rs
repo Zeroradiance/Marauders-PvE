@@ -64,6 +64,12 @@ pub enum AuthError {
     /// pair is the faithful unit to hand the HTTP layer, which maps the code to
     /// a status and emits the message unchanged.
     LinkRejected(u16, String),
+    /// An authentication core rejected the request (NotFound "User account not
+    /// found.", Unauthenticated "Invalid credentials.", AlreadyExists "Username
+    /// is already in use.", ...). Same rationale as `LinkRejected`: the oracle's
+    /// auth cores (`core_authenticate.go`) return gRPC statuses directly, so the
+    /// code+message pair is the faithful unit for the HTTP layer.
+    AuthRejected(u16, String),
 }
 
 impl std::fmt::Display for AuthError {
@@ -82,6 +88,7 @@ impl std::fmt::Display for AuthError {
             AuthError::SessionTokenInvalid => write!(f, "session token invalid"),
             AuthError::RefreshTokenInvalid => write!(f, "refresh token invalid"),
             AuthError::LinkRejected(_, m) => write!(f, "{}", m),
+            AuthError::AuthRejected(_, m) => write!(f, "{}", m),
         }
     }
 }
@@ -157,19 +164,48 @@ impl AuthService {
         ticket: &str,
         username: Option<&str>,
     ) -> Result<Session, AuthError> {
+        self.authenticate_steam_with_create(ticket, username, true)
+    }
+
+    /// The oracle's `AuthenticateSteam` with the `create` flag (the canonical
+    /// route's `?create=` param, default true): a verified ticket against an
+    /// unknown steam id with `create=false` answers the oracle's NotFound
+    /// "User account not found." instead of minting a fresh account.
+    pub fn authenticate_steam_with_create(
+        &self,
+        ticket: &str,
+        username: Option<&str>,
+        create: bool,
+    ) -> Result<Session, AuthError> {
         if !self.steam.configured() {
             return Err(AuthError::SteamNotConfigured);
         }
         let steamid = verify_steam_ticket(&self.steam, ticket)?;
-        self.authenticate(Provider::Steam, &steamid, username)
+        self.authenticate_with_create(Provider::Steam, &steamid, username, create)
     }
 
-    /// Authenticate an id under a provider and issue a session.
+    /// Authenticate an id under a provider and issue a session, creating the
+    /// account on first authenticate (the oracle's default `create=true`).
     pub fn authenticate(
         &self,
         provider: Provider,
         id: &str,
         username: Option<&str>,
+    ) -> Result<Session, AuthError> {
+        self.authenticate_with_create(provider, id, username, true)
+    }
+
+    /// The oracle's provider-keyed authenticate cores with the `create` flag.
+    /// `created` reports whether this call inserted the account — the oracle's
+    /// cores return `created=false` for a pre-existing account (the house's
+    /// earlier always-`true` was a divergence, now corrected); with `create=false`
+    /// an unknown id answers NotFound "User account not found.".
+    pub fn authenticate_with_create(
+        &self,
+        provider: Provider,
+        id: &str,
+        username: Option<&str>,
+        create: bool,
     ) -> Result<Session, AuthError> {
         match provider {
             Provider::Custom | Provider::Device | Provider::Steam | Provider::Email => {}
@@ -185,6 +221,13 @@ impl AuthService {
         };
         // Nakama creates the account on first authenticate and keeps it after.
         let mut accounts = self.accounts.lock().unwrap();
+        let created = !accounts.contains_key(&user_id);
+        if created && !create {
+            return Err(AuthError::AuthRejected(
+                5,
+                "User account not found.".into(),
+            ));
+        }
         let account = accounts.entry(user_id.clone()).or_insert_with(|| Account {
             user_id: user_id.clone(),
             username: username
@@ -192,6 +235,14 @@ impl AuthService {
                 .unwrap_or_else(|| format!("user-{user_id}")),
             ..Default::default()
         });
+        // The oracle's AuthenticateSteam stores the verified steam id on the
+        // row (users.steam_id); mirror it so GetAccount's user.steam_id and
+        // providers carry the identity. The id is stored as presented — the raw
+        // steamid on the normal path (the oracle's prefix idempotence only
+        // matters for already-prefixed spellings).
+        if provider == Provider::Steam {
+            account.steam_id = Some(id.to_string());
+        }
         let username = account.username.clone();
         drop(accounts);
         // The oracle's AuthenticateDevice registers the device id in
@@ -209,17 +260,167 @@ impl AuthService {
                 });
             }
         }
-        let token = self.new_token(provider, &user_id);
+        Ok(self.issue_session(provider, &user_id, username, created))
+    }
+
+    /// The oracle's `AuthenticateEmail` core (server/core_authenticate.go):
+    /// look the account up by lowercased email, verify the salted password (the
+    /// house's stand-in for bcrypt), and create only under `create`. A known
+    /// email with a wrong password answers Unauthenticated "Invalid
+    /// credentials."; an unknown email with `create=false` answers NotFound
+    /// "User account not found."; the oracle's insert guards the username
+    /// unique constraint with AlreadyExists "Username is already in use.". The
+    /// oracle's disable check ("User account banned.") has no house counterpart
+    /// — the house holds no disable column.
+    pub fn authenticate_email(
+        &self,
+        email: &str,
+        password: &str,
+        username: Option<&str>,
+        create: bool,
+    ) -> Result<Session, AuthError> {
+        let clean = email.to_lowercase();
+        let found = {
+            let accounts = self.accounts.lock().unwrap();
+            accounts
+                .values()
+                .find(|a| a.email.as_deref() == Some(clean.as_str()))
+                .cloned()
+        };
+        match found {
+            Some(account) => {
+                let ok = account
+                    .password
+                    .as_deref()
+                    .map(|rec| verify_password(password, rec))
+                    .unwrap_or(false);
+                if !ok {
+                    return Err(AuthError::AuthRejected(
+                        16,
+                        "Invalid credentials.".into(),
+                    ));
+                }
+                Ok(self.issue_session(
+                    Provider::Email,
+                    &account.user_id,
+                    account.username,
+                    false,
+                ))
+            }
+            None => {
+                if !create {
+                    return Err(AuthError::AuthRejected(
+                        5,
+                        "User account not found.".into(),
+                    ));
+                }
+                // The oracle's insert hits users_username_key on a clash;
+                // mirror the guard before creating.
+                let taken = username.is_some_and(|u| {
+                    let accounts = self.accounts.lock().unwrap();
+                    accounts.values().any(|a| a.username == u)
+                });
+                if taken {
+                    return Err(AuthError::AuthRejected(
+                        6,
+                        "Username is already in use.".into(),
+                    ));
+                }
+                let session = self.authenticate_with_create(Provider::Email, &clean, username, true)?;
+                // Stamp the email + password onto the fresh row (the generic
+                // core only knows the id/username).
+                let hashed = hash_password(password);
+                let mut accounts = self.accounts.lock().unwrap();
+                if let Some(acc) = accounts.get_mut(&session.user_id) {
+                    acc.email = Some(clean);
+                    acc.password = Some(hashed);
+                }
+                Ok(session)
+            }
+        }
+    }
+
+    /// The oracle's `AuthenticateUsername` core (server/core_authenticate.go):
+    /// look the account up by username and verify the password; never creates.
+    /// An unknown username answers NotFound "User account not found."; an
+    /// account without a password and a wrong password both answer
+    /// Unauthenticated "Invalid credentials." (the oracle deliberately does not
+    /// disambiguate those two). The session is tagged `email` — the house's
+    /// only password-family provider (the oracle's JWT carries no provider).
+    /// The oracle's username lookup is unique (users_username_key); the house's
+    /// in-memory store has no such constraint, so this takes the first match —
+    /// a documented divergence.
+    pub fn authenticate_username(
+        &self,
+        username: &str,
+        password: &str,
+    ) -> Result<Session, AuthError> {
+        let found = {
+            let accounts = self.accounts.lock().unwrap();
+            accounts
+                .values()
+                .find(|a| a.username == username)
+                .cloned()
+        };
+        let account = match found {
+            Some(a) => a,
+            None => {
+                return Err(AuthError::AuthRejected(
+                    5,
+                    "User account not found.".into(),
+                ))
+            }
+        };
+        let ok = account
+            .password
+            .as_deref()
+            .map(|rec| verify_password(password, rec))
+            .unwrap_or(false);
+        if !ok {
+            return Err(AuthError::AuthRejected(
+                16,
+                "Invalid credentials.".into(),
+            ));
+        }
+        Ok(self.issue_session(
+            Provider::Email,
+            &account.user_id,
+            account.username,
+            false,
+        ))
+    }
+
+    /// The device ids registered for a user (the oracle's user_device rows,
+    /// presented by GetAccount's `devices` field).
+    pub fn user_devices(&self, user_id: &str) -> Vec<String> {
+        self.devices
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|d| d.user_id == user_id)
+            .map(|d| d.id.clone())
+            .collect()
+    }
+
+    /// Mint and register a session for an existing account row.
+    fn issue_session(
+        &self,
+        provider: Provider,
+        user_id: &str,
+        username: String,
+        created: bool,
+    ) -> Session {
+        let token = self.new_token(provider, user_id);
         let session = Session {
             token: token.clone(),
             refresh_token: format!("{}.refresh", token),
-            created: true,
-            user_id,
+            created,
+            user_id: user_id.to_string(),
             username,
             email: None,
         };
         self.sessions.lock().unwrap().insert(token, session.clone());
-        Ok(session)
+        session
     }
 
     /// Look up a live session by token.
@@ -787,6 +988,37 @@ fn hash_password(password: &str) -> String {
     format!("{}${}", hex(&salt), hex(&digest))
 }
 
+/// Verify a password against a `salt$hash` record produced by
+/// [`hash_password`] — the house's stand-in for the oracle's
+/// `bcrypt.CompareHashAndPassword`. A malformed record (or one with no stored
+/// password) never verifies.
+fn verify_password(password: &str, record: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    let Some((salt_hex, hash_hex)) = record.split_once('$') else {
+        return false;
+    };
+    let Some(mut salt) = unhex(salt_hex) else {
+        return false;
+    };
+    salt.extend_from_slice(password.as_bytes());
+    let digest = Sha256::digest(salt);
+    hex(&digest) == hash_hex
+}
+
+/// Parse a hex string (the inverse of [`hex`]); odd length or non-hex → None.
+fn unhex(s: &str) -> Option<Vec<u8>> {
+    if !s.len().is_multiple_of(2) {
+        return None;
+    }
+    let mut out = Vec::with_capacity(s.len() / 2);
+    for pair in s.as_bytes().chunks(2) {
+        let hi = (pair[0] as char).to_digit(16)?;
+        let lo = (pair[1] as char).to_digit(16)?;
+        out.push((hi * 16 + lo) as u8);
+    }
+    Some(out)
+}
+
 fn hex(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for b in bytes {
@@ -1294,5 +1526,126 @@ mod tests {
         assert!(has_invalid_chars("a\tb"));
         assert!(has_invalid_chars("a\u{7f}b"));
         assert!(!has_invalid_chars("clean-id_1"));
+    }
+
+    /// Assert an `AuthRejected(code, msg)` rejection (the auth cores' gRPC
+    /// status pairs), mirroring `rejected` for the link family.
+    fn auth_rejected(result: Result<Session, AuthError>, code: u16, msg: &str) {
+        match result {
+            Err(AuthError::AuthRejected(c, m)) => {
+                assert_eq!(c, code, "wrong code for {:?}", m);
+                assert_eq!(m, msg);
+            }
+            other => panic!("unexpected: {:?}", other.map(|_| ())),
+        }
+    }
+
+    #[test]
+    fn authenticate_with_create_tracks_inserted_flag() {
+        let auth = AuthService::new();
+        let first = auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        assert!(first.created);
+        let second = auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        assert!(!second.created);
+        assert_eq!(second.user_id, first.user_id);
+    }
+
+    #[test]
+    fn authenticate_with_create_false_unknown_is_not_found() {
+        let auth = AuthService::new();
+        auth_rejected(
+            auth.authenticate_with_create(Provider::Custom, "abc", None, false),
+            5,
+            "User account not found.",
+        );
+        // An existing account still authenticates with create=false.
+        auth.authenticate(Provider::Custom, "abc", None).unwrap();
+        assert!(!auth
+            .authenticate_with_create(Provider::Custom, "abc", None, false)
+            .unwrap()
+            .created);
+    }
+
+    #[test]
+    fn authenticate_email_creates_verifies_and_guards() {
+        let auth = AuthService::new();
+        // create + a fresh email mints an account with the password stamped.
+        let s = auth
+            .authenticate_email("User@Example.com", "password123", None, true)
+            .unwrap();
+        assert!(s.created);
+        // The address is lowercased for lookup; the correct password verifies.
+        let again = auth
+            .authenticate_email("user@example.com", "password123", None, true)
+            .unwrap();
+        assert!(!again.created);
+        assert_eq!(again.user_id, s.user_id);
+        // A wrong password is the oracle's Unauthenticated.
+        auth_rejected(
+            auth.authenticate_email("user@example.com", "wrongpass1", None, true),
+            16,
+            "Invalid credentials.",
+        );
+        // create=false against an unknown email is NotFound.
+        auth_rejected(
+            auth.authenticate_email("nobody@example.com", "password123", None, false),
+            5,
+            "User account not found.",
+        );
+    }
+
+    #[test]
+    fn authenticate_email_username_clash_is_already_exists() {
+        let auth = AuthService::new();
+        // An account holding the username blocks email creation with that name.
+        auth.authenticate(Provider::Custom, "holder", Some("taken-name")).unwrap();
+        auth_rejected(
+            auth.authenticate_email("fresh@example.com", "password123", Some("taken-name"), true),
+            6,
+            "Username is already in use.",
+        );
+    }
+
+    #[test]
+    fn authenticate_username_verifies_and_never_creates() {
+        let auth = AuthService::new();
+        // An account with a password (via email link) can log in by username.
+        let a = auth.authenticate(Provider::Custom, "user-a", Some("zero")).unwrap();
+        auth.link_email(&a.user_id, "zero@example.com", "password123").unwrap();
+        let s = auth.authenticate_username("zero", "password123").unwrap();
+        assert_eq!(s.user_id, a.user_id);
+        // A wrong password is Unauthenticated; an unknown username is NotFound.
+        auth_rejected(
+            auth.authenticate_username("zero", "wrongpass1"),
+            16,
+            "Invalid credentials.",
+        );
+        auth_rejected(
+            auth.authenticate_username("nobody", "password123"),
+            5,
+            "User account not found.",
+        );
+    }
+
+    #[test]
+    fn verify_password_roundtrip_and_malformed() {
+        let rec = hash_password("password123");
+        assert!(verify_password("password123", &rec));
+        assert!(!verify_password("wrongpass1", &rec));
+        // Malformed records never verify.
+        assert!(!verify_password("password123", "no-dollar-sign"));
+        assert!(!verify_password("password123", "zz$not-hex"));
+        assert!(!verify_password("password123", "abc$def"));
+    }
+
+    #[test]
+    fn user_devices_lists_registered_ids() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Device, "device-id-123456", None).unwrap();
+        assert_eq!(
+            auth.user_devices(&a.user_id),
+            vec!["device-id-123456".to_string()]
+        );
+        assert!(auth.user_devices("steam-user-none").is_empty());
     }
 }

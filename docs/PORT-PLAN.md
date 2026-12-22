@@ -767,3 +767,39 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   the history record, pagination/validation including the prev-page flip) + 5
   live-TCP tests (session gate, the full guard set, list + pagination + prev-page
   walk + backward listing + cursor mismatches, group permission, DM guard) green.
+- **Native account surface landed (`nakama-auth` auth cores + `nakama-server`
+  account_http) — the game's real menu path** — the port of the oracle's
+  canonical account routes (`api_account.go` + `api_authenticate.go` + the
+  `Account` CRUD): the coverage audit found the game client walks
+  `POST /v2/account/authenticate/steam?create=true&username=<steamid>` then
+  `GET /v2/account` (RE assessment line 660), paths the house's flat
+  `/v2/account/{provider}` dev convention never served. `nakama-auth` gains the
+  oracle's create-aware cores: `authenticate_with_create` (the `created` flag now
+  reports the insert, correcting the house's earlier always-`true`; `create=false`
+  against an unknown id is the oracle's NotFound "User account not found."),
+  `authenticate_steam_with_create`, `authenticate_email` (lowercased-email lookup,
+  salted-password verify, create guard, the users_username_key AlreadyExists
+  guard), `authenticate_username` (never creates; the oracle's deliberate
+  no-disambiguation of missing-vs-wrong password), `verify_password` (the
+  salted-SHA-256 stand-in for bcrypt), and `user_devices`. The Steam core now
+  stores the verified steam id on the row (users.steam_id), so GetAccount carries
+  it. `account_http` serves the canonical `POST /v2/account/authenticate`
+  (generic — always the oracle's NotFound "Authentication provider not found:
+  {lowered}" since the house registers no runtime providers), the
+  `{custom,device,email,steam}` provider routes with the oracle's exact API-layer
+  validation messages and order, the five external providers short-circuit to the
+  not-configured precondition, and the session-gated `GET`/`PUT`/`DELETE
+  /v2/account` (GetAccount in the oracle's field vocabulary — slim `user`, wallet
+  as a JSON string, `devices`, `custom_id`, steam-only `providers`; UpdateAccount
+  with the username 1-128 guard and the tri-state nullable columns; DeleteAccount)
+  plus `GET /healthcheck`. The flat house route coexists (the `http.rs` catch-all
+  excludes the `authenticate` segment). Divergences documented in the module
+  header: offline steam trusts the client-presented identity (RE-observed wire =
+  the query username, plus the house's body `id`); no disable column, so the
+  oracle's "User account banned." checks have no counterpart; an unparseable
+  `create` falls back to the default (house bool-query convention). 8 nakama-auth
+  unit tests (created flag, create=false NotFound, email create/verify/guards,
+  username-clash AlreadyExists, username login, verify_password, user_devices) + 9
+  live-TCP tests (custom create + GetAccount gate, custom/device/generic
+  validation, steam offline + providers, external not-configured, email
+  create/login/username-login, update+delete, healthcheck) green.
