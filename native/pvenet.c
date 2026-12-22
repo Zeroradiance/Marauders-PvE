@@ -440,6 +440,7 @@ static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
                                (LPCSTR)__builtin_return_address(0), &m))
             GetModuleFileNameA(m, mod, sizeof mod);
         int from_nakama = strstr(mod, "nakama-cpp") != NULL;
+        logf_("connect from %s %s:%u\n", mod[0] ? mod : "?", ip, want);
         /* Only the cloud's ports (443/80) or nakama-cpp itself get rewritten; pgos's own loopback
            probes on random ephemeral ports pass through untouched (2026-12-22: rewriting them
            sent them to the backend, which closed them with no bytes, breaking the probe). */
@@ -452,6 +453,11 @@ static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
     }
     return rSocketConnect(s, sa, len);
 }
+
+typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
+static Hook HOOKS[];
+#define WS_ORD_MAX 512
+static int wsOrdHook[WS_ORD_MAX]; /* ordinal -> HOOKS index + 1, 0 = none */
 
 /* nakama-cpp resolves connect/getaddrinfo at RUNTIME via GetProcAddress (the strings are in the DLL but
    the imports are not — objdump-proven 2026-12-22), so IAT hooks never see those calls. Hook
@@ -469,6 +475,14 @@ static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
         if (!_stricmp(name, "GetAddrInfoW") && rGetAddrInfoW) return (FARPROC)hGetAddrInfoW;
         if (!_stricmp(name, "GetAddrInfoExW") && rGetAddrInfoExW) return (FARPROC)hGetAddrInfoExW;
         if (!_stricmp(name, "gethostbyname") && rGetHostByName) return (FARPROC)hGetHostByName;
+    } else if (offline && name && (size_t)name < 0x10000) {
+        /* Ordinal request (MAKEINTRESOURCE cast to a pointer): a runtime ordinal GetProcAddress
+           would otherwise hand back the real connect and bypass every hook. */
+        size_t ord = (size_t)name;
+        if (ord < WS_ORD_MAX && wsOrdHook[ord] > 0) {
+            logf_("GetProcAddress(ord %u) -> hooked\n", (unsigned)ord);
+            return (FARPROC)HOOKS[wsOrdHook[ord] - 1].hook;
+        }
     }
     return rGetProcAddress ? rGetProcAddress(h, name) : NULL;
 }
@@ -477,10 +491,6 @@ static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
 /* nakama-cpp imports connect by ORDINAL (getaddrinfo by name), so the name-resolved address match
    below can't see it. Build ordinal->hook from ws2_32's own export dir at init so patchModule can
    patch ordinal slots too (crash-proof: only the hooked functions' ordinals are matched). */
-#define WS_ORD_MAX 512
-static int wsOrdHook[WS_ORD_MAX]; /* ordinal -> HOOKS index + 1, 0 = none */
-
-typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
 static Hook HOOKS[] = {
     { "winhttp.dll", "WinHttpConnect", hConnect, (void **)&rConnect },
     { "winhttp.dll", "WinHttpOpenRequest", hOpenRequest, (void **)&rOpenRequest },
@@ -516,8 +526,10 @@ static void mapWsOrdinals(HMODULE ws) {
         WORD ord = ((WORD *)(b + e->AddressOfNameOrdinals))[i];
         if (ord >= WS_ORD_MAX) continue;
         for (int h = 0; h < NHOOKS; h++)
-            if (!_stricmp(HOOKS[h].dll, "ws2_32.dll") && !_stricmp(name, HOOKS[h].name))
+            if (!_stricmp(HOOKS[h].dll, "ws2_32.dll") && !_stricmp(name, HOOKS[h].name)) {
                 wsOrdHook[ord] = h + 1;
+                logf_("ws ord %u = %s\n", (unsigned)ord, name);
+            }
     }
 }
 
@@ -546,6 +558,7 @@ static int patchModule(HMODULE m) {
                         iat->u1.Function = (ULONG_PTR)HOOKS[h].hook;
                         VirtualProtect(&iat->u1.Function, sizeof(void *), prot, &prot);
                         n++;
+                        logf_("ord-patched ord %u\n", (unsigned)(names->u1.AddressOfData & 0xffff));
                     }
                 }
                 continue;
@@ -573,7 +586,6 @@ static DWORD WINAPI start(LPVOID p) {
         else if (!_stricmp(HOOKS[i].dll, "kernel32.dll")) m = k32;
         *HOOKS[i].real = m ? (void *)GetProcAddress(m, HOOKS[i].name) : NULL;
     }
-    mapWsOrdinals(ws);
     if (wh) rQueryHeaders = (void *)GetProcAddress(wh, "WinHttpQueryHeaders");
     HMODULE self = NULL;
     /* Without UNCHANGED_REFCOUNT: the extra reference keeps this DLL loaded while its thread runs. */
@@ -595,6 +607,7 @@ static DWORD WINAPI start(LPVOID p) {
             out = fopen(name, "ab");
     }
     if (at(flag, sizeof flag, "capture\\pvenet.log")) dbg = fopen(flag, "a");
+    mapWsOrdinals(ws); /* after dbg is open so the ordinal map lands in pvenet.log */
     char bpath[MAX_PATH];
     if (at(bpath, sizeof bpath, "bridge\\backend.txt")) {
         FILE *bf = fopen(bpath, "r");
