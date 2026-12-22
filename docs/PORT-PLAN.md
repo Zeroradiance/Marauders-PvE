@@ -922,3 +922,41 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   state stays on the backend: answer the crew queries (get_group_list with a
   self-crew) so the game's own PGOS callback fires the refresh itself; that is
   the next backend item, contract now concrete from disasm ~101560-101700.
+
+### 2026-12-22 night — left cluster vanilla parity (READY bar, START RAID, bottom strip)
+
+User report: the left ready bar "looks different to the vanilla ready bar".
+Three deltas vs the vanilla reference (docs/cmp-vanilla-left.png): the row drew
+the READY look (checkbox + READY), the label read START RAID, and an extra
+orange strip sat under the cluster.
+
+- **Probe v40/v41:** the four state borders (`Border_StartMatchmaking` /
+  `_CancelMatchmaking` / `_isReady` / `_CrewisMatchmaking`) live on
+  `Crew_LaunchToMatchBtn_SubWidget_C`, and there are TWO transient copies
+  (Captain + Crewmember, siblings under `MainMenuOptions.WidgetTree`, NOT under
+  the MM_LaunchToMatchMain instances). v41 census: both transient copies drew
+  (`self=1`); the extra orange strip was the Crewmember copy. The solo MM twin
+  was already collapsed and was never the cause.
+- **Root cause (game's own Kismet, disasm 100599-100690):**
+  `SIGIS_MenuMain::PGOS_CrewOrCaptainView(isCaptain)` is the view switch —
+  captain: Captain copy + `Btn_ModeTypeSelect`/`Btn_RegionSelect` visible,
+  Crewmember copy collapsed; crewmember: the reverse. Offline it never runs (no
+  PGOS crew push), so both copies stack and the button parks in the ready look.
+  The Captain copy's own idle state is `ChangeMatchmakingState(0)` (disasm
+  11571): the START MATCHMAKING border.
+- **FIX (splash.lua one-shot glue, the game's own functions as triggers):**
+  `PGOS_CrewOrCaptainView(true)` on the live MenuMain +
+  `ChangeMatchmakingState(0)` on the transient Captain copy.
+- **Keep-alive regression (v41b):** `showMatchmakingArea`'s hidden-node walk
+  tracks `P.cbtn`; caching the FIRST transient copy (Crewmember) made the
+  keep-alive read it hidden after the view switch collapsed it and show it
+  back — the bottom strip returned. `P.cbtn` now prefers the Captain copy.
+- **Label:** lobbylabel.lua's `START RAID` relabel was a mod deviation;
+  removed — the button keeps vanilla's START MATCHMAKING (offline the raid
+  still loads through a searching beat, so the vanilla label is accurate). The
+  guide's dead-video texts that said "press START RAID" say START MATCHMAKING.
+- **Verify:** fresh boot, docs/cmp-ours-v42.png matches the vanilla crop —
+  orange top / START MATCHMAKING / dark gradient, no READY, no bottom strip.
+  Log lines: "crew-data refresh called" + "captain view + idle launch state
+  set". Backend crew-fill (get_group_list self-crew) remains the vanilla-parity
+  end state for the whole cluster; this glue is the offline bridge until then.

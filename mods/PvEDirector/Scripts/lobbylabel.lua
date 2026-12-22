@@ -1,16 +1,15 @@
--- The lobby's START MATCHMAKING button says START RAID offlfne: there's no search, ft loads a raid straight away
--- (main.lua onStartMatchmaking). The label is TextBlock_31 inside Crew_LaunchToMatchBtn_SubWidget_C (Captain and
--- Crewmember copies), a plain widget of its WidgetTree with no variable of its own.
--- The buttons are found once per lobby with a FindAllOf (about 50 ms), and kept as object paths, not objects: each
--- check looks them up again (StaticFindObject, a name lookup), so a lobby torn down by a raid is never touched.
+-- The lobby's launch button keeps its vanilla label (START MATCHMAKING): offline the raid still loads through a
+-- short searching beat (main.lua onStartMatchmaking), so the vanilla label is accurate and the cluster matches
+-- the vanilla reference (docs/shot-vanilla-play-tab-0755.png). An earlier build relabelled it START RAID -- a
+-- mod deviation, reverted 2026-12-22 for vanilla parity. What's left here: the REGION map picker, the offline
+-- guild page, the gear redress, and the new-player guide's dead video topics.
 local L = {}
 local PveMapPick = require("mappick") -- the REGION picker, ticked from here
 local PveGuild = require("guild") -- the guild page, ticked from here
 local X -- log, offline (function)
 
 local CHECK_SECONDS = 1
-local LABEL = "START RAID"
-local paths, nextCheck, nextFind = nil, 0, 0
+local nextCheck = 0
 -- The new-player Guide: a fresh account's first lobby opens it by itself (Guide_Widget_C:FreshAccount_RunGuide, a
 -- popup of its own on the game instance, not the lobby's embedded Guide_Widget), and its YouTube video can't load
 -- offline. For GUIDE_WATCH s after the session's first lobby, that popup is closed (ForceCloseTheGuideWidget). One
@@ -36,13 +35,13 @@ local SKIP_ANIMS = { "Anim_SwitchGearAppear", "Anim_RefreshOpenState" }
 local GUIDE_FILL = "/SIGISPlugin/Widgets/MainMenu/Guide/Guide_Widget.Guide_Widget_C:PressedARow"
 local GUIDE_TEXT = {
     ["Marauders Intro Guide Video"] = "The video guide needs the internet, so here it is in short. Gear up on LOADOUT "
-        .. "and press START RAID. Fly your ship to a station, dock, and go through the airlock. Take what you can, then "
+        .. "and press START MATCHMAKING. Fly your ship to a station, dock, and go through the airlock. Take what you can, then "
         .. "get back aboard and out through a space gate before the raid timer runs out. What you carry out is yours; "
         .. "die and it's lost. The other topics here cover each step.",
     ["Gear Up"] = "On the LOADOUT tab, drag gear from your stash onto your character: a weapon, ammo that fits it, "
         .. "armour, a backpack and something to heal with. Anything you take into a raid is lost if you die, so bring "
         .. "what you can afford to lose. Buy more on the TRADE screen.",
-    ["Ready To Launch"] = "Press START RAID in the lobby. Offline there's no matchmaking: the raid loads straight away, "
+    ["Ready To Launch"] = "Press START MATCHMAKING in the lobby. Offline there's no matchmaking: the raid loads straight away, "
         .. "on the map you picked. Your hired crew (F11) comes along if you can pay their wages; choose who comes there.",
     ["First Flight"] = "You start aboard your ship. Walk to the helm and press F to take the controls (F again to "
         .. "leave). Crewmates can man the turret periscopes, or fire from the helm when you fly solo. The minimap shows "
@@ -142,19 +141,6 @@ local function gearTick()
     gear.seen = now
 end
 
-local function find()
-    paths = {}
-    for _, w in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
-        local name = w:GetFullName():gsub("^%S+ ", "") -- (the class name comes first)
-        if name:find("Transient", 1, true) then
-            -- (UWidgetTree::FindWidget isn't callable from Lua; the label's path follows from the button's)
-            local path = name .. ".WidgetTree.TextBlock_31"
-            local t = StaticFindObject(path)
-            if t and t:IsValid() then paths[#paths + 1] = path end
-        end
-    end
-end
-
 -- Every frame from the director's tick (ticker: the object it ticks on, the lobby's MM_CoreMissions there); only does
 -- anything in the lobby with the offline backend.
 function L.tick(ticker)
@@ -167,7 +153,7 @@ function L.tick(ticker)
     nextCheck = now + CHECK_SECONDS
     local inLobby = ticker:IsValid() and ticker:GetClass():GetFName():ToString() == "MM_CoreMissions_C"
     if not (inLobby and X.offline()) then
-        paths, gear = nil, {}
+        gear = {}
         if PveMapPick then pcall(PveMapPick.reset) end -- (its widget paths died with this lobby)
         return
     end
@@ -207,20 +193,6 @@ function L.tick(ticker)
                 X.log("lobby: closed the new-player guide (its video needs the internet)")
                 guideUntil = now -- once
             end
-        end
-    end
-    if not paths or #paths == 0 then
-        if now < nextFind then return end
-        nextFind = now + 5 -- the lobby's widgets may not exist yet
-        find()
-        if #paths > 0 then X.log(("lobby: launch button relabelled %s (%d)"):format(LABEL, #paths)) end
-    end
-    for i = #paths, 1, -1 do
-        local t = StaticFindObject(paths[i])
-        if t and t:IsValid() then
-            if t:GetText():ToString() ~= LABEL then t:SetText(FText(LABEL)) end
-        else
-            table.remove(paths, i) -- gone: found again on the next pass
         end
     end
 end

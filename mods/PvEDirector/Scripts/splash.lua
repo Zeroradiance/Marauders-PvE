@@ -109,19 +109,22 @@ local function showMatchmakingArea(quiet)
         -- blueprint-template object's SetVisibility is a no-op on the live tree, and the earlier
         -- cache could pick the template -- the deep dump showed a fully-hidden chain that the
         -- fixups never changed.
-        local any = nil
+        -- Prefer the Captain copy: the hidden-node walk below tracks P.cbtn's chain, and the captain
+        -- view switch (below) collapses the Crewmember copy -- caching that one made the keep-alive
+        -- read it hidden and show it back, the extra orange strip under the cluster (probe v41b,
+        -- 2026-12-22). The Captain copy is the one that stays visible in the captain view.
+        local any, captain = nil, nil
         for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
             if X.valid(btn) then
                 local name = ""
                 pcall(function() name = btn:GetFullName() end)
                 if name:find("/Engine/Transient", 1, true) then
-                    P.cbtn = btn
-                    break
+                    if not captain and name:find("SubWidget_Captain", 1, true) then captain = btn end
+                    if not any then any = btn end
                 end
-                if not any then any = btn end
             end
         end
-        if not P.cbtn then P.cbtn = any end
+        P.cbtn = captain or any
     end
     if not (P.cbtn and X.valid(P.cbtn)) then return end
     -- The hide lives on a PARENT WIDGET in the tree, not on the button's UObject outer chain --
@@ -372,6 +375,37 @@ function S.clickPlay()
                             tostring(ok2) .. "," .. tostring(ok3) .. " " ..
                             tostring(e1 or e2 or e3))
                     end
+                end
+            end
+            -- Vanilla parity: the captain view. PGOS_CrewOrCaptainView is the game's own switch
+            -- (Kismet disasm 100599-100690): captain -> Captain launch copy + MODE/REGION visible,
+            -- crewmember copy collapsed; crewmember -> the reverse. Offline it never runs, so the
+            -- lobby draws BOTH launch-button copies stacked (the extra orange strip under the
+            -- cluster is the crewmember copy, probe v41) and the button parks in the ready look.
+            -- Pull the triggers once; the game's own logic does the work. ChangeMatchmakingState(0)
+            -- is the Captain copy's own idle state (disasm 11571): the START MATCHMAKING border.
+            if not P.viewSet then
+                local mmLive, captain = nil, nil
+                for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+                    local ok, n = pcall(function() return w:GetFullName() end)
+                    if ok and n:find("/Engine/Transient", 1, true) then mmLive = w break end
+                end
+                for _, w in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+                    local ok, n = pcall(function() return w:GetFullName() end)
+                    if ok and n:find("/Engine/Transient", 1, true) and n:find("SubWidget_Captain", 1, true) then
+                        captain = w break
+                    end
+                end
+                local okV = false
+                if mmLive then okV = pcall(function() return mmLive:PGOS_CrewOrCaptainView(true) end) end
+                local okS = false
+                if captain then okS = pcall(function() return captain:ChangeMatchmakingState(0) end) end
+                if okV and okS then
+                    P.viewSet = true
+                    X.log("splash: captain view + idle launch state set " ..
+                        "(the game's own PGOS_CrewOrCaptainView / ChangeMatchmakingState)")
+                else
+                    X.log("splash: view/state pending okView=" .. tostring(okV) .. " okState=" .. tostring(okS))
                 end
             end
             -- The one-shot UpdateCurrentMatchmakingState(0) call was REMOVED (2026-12-22 ~15:10):

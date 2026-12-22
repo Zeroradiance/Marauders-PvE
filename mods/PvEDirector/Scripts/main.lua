@@ -725,7 +725,7 @@ local function onTick(ctx)
         local oks, errs = ppcall("invsync", InvSync.tick, ctx:get())
         if not oks and not tick.invSyncErr then tick.invSyncErr = true log("inventory sync: " .. tostring(errs)) end
     end
-    if LobbyLabel then pcall(LobbyLabel.tick, ctx:get()) end -- START RAID label (lobbylabel.lua)
+    if LobbyLabel then pcall(LobbyLabel.tick, ctx:get()) end -- START MATCHMAKING label (lobbylabel.lua)
     pcall(KeyHelp.consoleKey) -- the console off F10, the AI settings key (keyhelp.lua)
     if tick.menu then
         -- The raid summary's panel is made for the lobby's player controller, never for whatever ticks here: in the lobby
@@ -1177,7 +1177,7 @@ PveMapPick = require("mappick") -- (lobbylabel.lua and launch.lua require it too
 PveMapPick.init({ log = log, valid = valid, project = PROJECT })
 PveGuild = require("guild") -- (lobbylabel.lua requires it too)
 PveGuild.init({ log = log, valid = valid, project = PROJECT })
-LobbyLabel = require("lobbylabel") -- the lobby's START RAID label (lobbylabel.lua)
+LobbyLabel = require("lobbylabel") -- the lobby's START MATCHMAKING label (lobbylabel.lua)
 InvQol = require("invqol") -- stash SORT / SELL JUNK / search / double-click to gear (invqol.lua)
 InvQol.init({ log = log, valid = valid, lib = lib, minimap = Minimap })
 LobbyLabel.init({ log = log, valid = valid, offline = function() return Launch.offlineBackend() end })

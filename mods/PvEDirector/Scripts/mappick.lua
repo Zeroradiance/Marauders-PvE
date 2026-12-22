@@ -1,7 +1,7 @@
--- Choose the raid map in the lobby (issue #54). Offline the REGION box next to START RAID means nothing, and its
+-- Choose the raid map in the lobby (issue #54). Offline the REGION box next to START MATCHMAKING means nothing, and its
 -- picker has six region buttons (SIGIS_MatchmakingRegion_Subwidget_C, region 0..5): one per space map. They're
 -- relabelled with map names, and a seventh, RANDOM, is added (the game ignores a click on the region already picked,
--- so "click it again for random" couldn't work); clicking one picks that map for START RAID. The pick is kept in
+-- so "click it again for random" couldn't work); clicking one picks that map for START MATCHMAKING. The pick is kept in
 -- config/raid_map.txt; bridge/map_pin (tests) still overrides it. The pick shows on the picker's own buttons
 -- (brackets), NOT in the REGION box: the box is the game's own region text (USA WEST offline, like live), and the
 -- mod writing the map label over it made the two writers fight — the box flip-flopped SOLO 1 <-> USA WEST.
@@ -54,7 +54,7 @@ function M.init(ctx)
     load()
 end
 
--- The map START RAID should load, or nil for the usual random pick.
+-- The map START MATCHMAKING should load, or nil for the usual random pick.
 function M.map() return picked ~= nil and MAPS[picked][1] or nil end
 
 local function pathOf(o) return (o:GetFullName():gsub("^%S+ ", "")) end
