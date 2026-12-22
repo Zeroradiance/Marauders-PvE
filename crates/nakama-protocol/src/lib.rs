@@ -133,6 +133,65 @@ pub struct ChannelMessage {
     pub user_id_two: Option<String>,
 }
 
+/// PGOS (Tencent social backend) wire contract — the seam the offline client's
+/// pgos_client.dll dials instead of the real service (scripts/pvemode.py
+/// rewrites pgos_config.ini to point it at the house server). Recovered
+/// 2026-12-22 from the pgos_client.dll decomp (exe-re-specs/extracts/): every
+/// response is the envelope {"result": <int>, "message": <str>, "data": {...}};
+/// result 0 is the SDK's success check (the HttpResponse<AuthenticationRsp>
+/// ctor defaults result to 200000 unknown / 200008 network error).
+/// AuthenticationRsp data fields (FUN_18033ccf0): is_first_login bool,
+/// player_id int64, player_ticket str, valid_time num, session_id str,
+/// websocket_ticket str, voice_app_id str, ban_info obj, account_platform int64.
+pub mod pgos {
+    use serde_json::json;
+
+    /// Path prefixes the SDK dials once auth is accepted: the social/matchmaking
+    /// reads the rail, crew slots and guild bar are drawn from. Answering these
+    /// empty-but-valid settles the client on "solo, no friends, no guild"
+    /// instead of failing its state machine.
+    pub fn is_pgos_path(path: &str) -> bool {
+        path.starts_with("/auth/")
+            || path.starts_with("/player/")
+            || path.starts_with("/group/")
+            || path.starts_with("/friend/")
+            || path.starts_with("/mail/")
+            || path.starts_with("/presence/")
+    }
+
+    /// Envelope body for a request path: the full typed AuthenticationRsp for
+    /// /auth/authentication, empty-but-valid for the social reads, not-found
+    /// for anything else under a PGOS prefix.
+    pub fn body_for(path: &str) -> String {
+        match path {
+            "/auth/authentication" => serde_json::to_string(&json!({
+                "result": 0,
+                "message": "success",
+                "data": {
+                    "is_first_login": true,
+                    "player_id": 1000001,
+                    "player_ticket": "offline-player-ticket-1",
+                    "valid_time": 7200,
+                    "session_id": "offline-session-1",
+                    "websocket_ticket": "offline-ws-ticket-1",
+                    "voice_app_id": "0",
+                    "ban_info": {},
+                    "account_platform": 5
+                }
+            }))
+            .unwrap_or_default(),
+            _ if is_pgos_path(path) => {
+                serde_json::to_string(&json!({"result": 0, "message": "success", "data": {}}))
+                    .unwrap_or_default()
+            }
+            _ => {
+                serde_json::to_string(&json!({"result": 404, "message": "not found", "data": {}}))
+                    .unwrap_or_default()
+            }
+        }
+    }
+}
+
 /// Client RPC request/response (api_rpc.go) — carries the game's custom calls.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RpcRequest {
@@ -177,6 +236,32 @@ mod tests {
         let back: Envelope = serde_json::from_str(&s).unwrap();
         assert_eq!(back.cid, "1");
         assert_eq!(back.code, 0);
+    }
+
+    #[test]
+    fn pgos_auth_envelope_matches_sdk_contract() {
+        let body = pgos::body_for("/auth/authentication");
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["result"], 0);
+        let d = &v["data"];
+        assert_eq!(d["is_first_login"], true);
+        assert_eq!(d["player_id"], 1000001);
+        assert_eq!(d["player_ticket"], "offline-player-ticket-1");
+        assert_eq!(d["session_id"], "offline-session-1");
+        assert_eq!(d["account_platform"], 5);
+        assert!(d["ban_info"].is_object());
+    }
+
+    #[test]
+    fn pgos_social_reads_settle_empty_and_others_404() {
+        for p in ["/player/set_one_player_kvdata", "/group/get_group_list"] {
+            let v: serde_json::Value = serde_json::from_str(&pgos::body_for(p)).unwrap();
+            assert_eq!(v["result"], 0, "{p}");
+            assert!(pgos::is_pgos_path(p));
+        }
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
+        assert_eq!(v["result"], 0);
+        assert!(!pgos::is_pgos_path("/v2/account/authenticate/steam"));
     }
 
     #[test]

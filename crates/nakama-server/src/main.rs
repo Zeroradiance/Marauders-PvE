@@ -23,6 +23,7 @@ mod matchmaker_http;
 mod metrics;
 mod notification_http;
 mod party_http;
+mod pgos_http;
 mod raid_ai_http;
 mod session_http;
 mod shutdown;

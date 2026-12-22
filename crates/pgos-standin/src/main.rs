@@ -66,23 +66,10 @@ fn now_unix() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// Request path -> response body.
-///
-/// Wire shape recovered 2026-12-22 from the pgos_client.dll decomp (exe-re-specs/extracts/):
-/// envelope is {"result": <int>, "message": <str>, "data": {...}} — every HttpResponse<T> ctor
-/// defaults result to 200000 (unknown); network errors use 200008. AuthenticationRsp data fields
-/// (FUN_18033ccf0): is_first_login bool, player_id int64, player_ticket str, valid_time num,
-/// session_id str, websocket_ticket str, voice_app_id str, ban_info obj, account_platform int64.
+// The wire contract lives in nakama-protocol (nakama_protocol::pgos) so the full
+// server (nakama-server's pgos_http) and this lite responder answer identically.
 fn body_for(path: &str) -> String {
-    match path {
-        "/auth/authentication" => format!(
-            "{{\"result\":0,\"message\":\"success\",\"data\":{{\"is_first_login\":true,\"player_id\":1000001,\"player_ticket\":\"offline-player-ticket-1\",\"valid_time\":7200,\"session_id\":\"offline-session-1\",\"websocket_ticket\":\"offline-ws-ticket-1\",\"voice_app_id\":\"0\",\"ban_info\":{{}},\"account_platform\":5}}}}"
-        ),
-        // Social/matchmaking reads the rail and crew slots make (GetMyInfo/GetMyPresence/
-        // GetFriendList/GetReceivedFriendRequests/GetMyGroupList/GetMailBadgeNum/...):
-        // empty-but-valid so the client settles on "solo, no friends, no guild" instead of failing.
-        _ => "{\"result\":0,\"message\":\"success\",\"data\":{}}".to_string(),
-    }
+    nakama_protocol::pgos::body_for(path)
 }
 
 fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {

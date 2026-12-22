@@ -822,3 +822,32 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   storage lists → masterstartfunction → statChangeArray → getbuildinfo →
   leaderboards) against a live server; 11/11 green on the release binary.
   Walkthrough: docs/PLAYTEST.md.
+
+- **PGOS social-backend seam (2026-12-22 night):** the offline client's
+  `pgos_client.dll` dials the house stand-in instead of Tencent PGOS
+  (pvemode rewrites `pgos_res/pgos_config.ini` to the bridge port). Wire
+  contract recovered from the `pgos_client.dll` decomp (exe-re-specs/extracts/):
+  envelope `{"result": <int>, "message": <str>, "data": {...}}`, result 0 =
+  SDK success; `AuthenticationRsp` data fields from FUN_18033ccf0. The old
+  responder's envelope lacked `result`, so the SDK silently rejected auth and
+  its state machine never settled; the fixed envelope was accepted live (auth →
+  `player/set_one_player_kvdata` + `group/get_group_list` burst, GUILD bar
+  rendered natively — docs/shot-wake-6*.png). Fold: the contract now lives in
+  `nakama-protocol::pgos` (`is_pgos_path` + `body_for`), mounted on the client
+  port as `nakama-server/src/pgos_http.rs` (both editions answer identically);
+  `pgos-standin` reuses the same functions. 2 protocol tests + 100 nakama-server
+  tests green.
+- **Lobby UI forensics outcome (MODE/REGION "-" + empty crew slots):** Kismet
+  disasm (pak-extracted/functions/mainmenu_kismet_disasm.txt 34716-35315) shows
+  `Txt_REGION`/`Txt_ModeTypeMessage` are written only by the launch widget's
+  init branch, which reads `MatchmakeSettings.sav` (region present on disk, no
+  type field; `isCrewsVersion` is written by C++, not Kismet). Live probes
+  (bridge dir_eval v17-v20) proved the game's own `SetMatchmakingRegion`/
+  `SetMatchmakingType`/`Construct` run (pcall-true) on every reachable
+  `MM_LaunchToMatchMain_C`/`Crew_LaunchToMatchBtn_SubWidget_C` instance yet the
+  drawn row never changes — the drawn "-" row is not patchable from the mod Lua
+  surface. The settle path stays vanilla: the matchmaking settings screen
+  (save write + `ED_MatchmakingSettingSelected` delegate) and the interaction-
+  triggered social flow. No widget hacks (vanilla-parity rule); probes kept
+  light after the 2026-12-22 crash (EXCEPTION_ACCESS_VIOLATION @ ~708s during a
+  heavy TextBlock scan).

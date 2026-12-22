@@ -9,3 +9,4 @@ edition = "2021"
 # Phase 2: answer the handshake subset so the client settles its matchmaking state.
 
 [dependencies]
+nakama-protocol = { path = "../nakama-protocol" }
