@@ -278,22 +278,6 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
         end
-        -- TEMP flip logger: one line per 2 s for the first 4 min of the lobby, to catch which view
-        -- flag alternates when the UI flickers between the cluster and the matchmaking page.
-        P.flipEnd = P.flipEnd or now0 + 240
-        if now0 < P.flipEnd and now0 >= (P.flipAt or 0) then
-            P.flipAt = now0 + 2
-            local view, vp, mmv = "?", "?", "none"
-            for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-                if X.valid(mm) then pcall(function() view = tostring(mm:IsMatchMakingView()) end) break end
-            end
-            for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
-                if X.valid(btn) then pcall(function() vp = tostring(btn:IsInViewport()) end) break end
-            end
-            local mmw = FindFirstOf("SIGIS_MatchMaking_C")
-            if mmw and X.valid(mmw) then pcall(function() mmv = tostring(mmw:IsVisible()) end) end
-            X.log(("splash: flip view=%s vp=%s mmPage=%s"):format(view, vp, mmv))
-        end
         return
     end
     local now = os.clock()

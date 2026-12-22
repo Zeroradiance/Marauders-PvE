@@ -141,3 +141,13 @@ Fix chain on `rust-backend`: `695131b8` (one-shot region save), `bc5d03d0` (rout
 closers `ForceCloseCrew_RegionSelect` / `FakeGoBackPress_Matchmaking`, all logged),
 `301dd858` (TEMP F9 probe: `SetAndSaveRegionSelect` threw `function: 0x...` and the probe
 pinpoints the failing statement; `SaveRegionSetting`+`SwitchAWSRegion` tried as fallback).
+
+**Verified (2026-12-22, build 68):** the probe stopped at `get-pc` — `GetOwningPlayerController`
+is not exposed on widgets in this build — so `912cf941` finds the GameInstance directly via
+`FindAllOf("SIGIS_ExampleGameInstance_C")` and calls `SetAndSaveRegionSelect(0)` on it. The
+one-shot now logs `SetAndSaveRegionSelect(0) ok` + `ForceCloseCrew_RegionSelect ok`. The
+lobby stayed on a single UI for 5+ minutes (83/83 logger samples identical; `now4.png` /
+`now5.png` show READY + MODE: STANDARD MODE + REGION: SOLO 1, no official page). The F8 test
+raid then loaded Spaceport_01 first-person with the director baking cover (`raid1.png`,
+158 fps) — the raid path is verified on build 68. TEMP flip logger removed afterwards; the
+F9 diagnostic probe stays (inert unless pressed).
