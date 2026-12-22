@@ -1183,6 +1183,8 @@ LobbyLabel = require("lobbylabel") -- the lobby's START MATCHMAKING label (lobby
 InvQol = require("invqol") -- stash SORT / SELL JUNK / search / double-click to gear (invqol.lua)
 InvQol.init({ log = log, valid = valid, lib = lib, minimap = Minimap })
 LobbyLabel.init({ log = log, valid = valid, offline = function() return Launch.offlineBackend() end })
+PveSocial = require("pvesocial") -- the lobby's social rail, drawn by the mod (option 2, 2026-12-22)
+PveSocial.init({ log = log, valid = valid, project = PROJECT, lib = lib })
 InvKeys = require("invkeys") -- Esc / lean with the inventory open (invkeys.lua)
 InvKeys.init({ log = log, valid = valid,
     pc = function() local pc = Hire.lastPc() return valid(pc) and pc:GetClass():GetFName():ToString() == "MainPlayerController_C" and pc or nil end,
@@ -1276,6 +1278,7 @@ update = function(pc)
         Female.togglePlayer()
     end
     Lobby.tick(pc, age, worldName:find("/Maps/MainMenu", 1, true) ~= nil) -- the main menu's own work (lobby.lua)
+    if worldName:find("/Maps/MainMenu", 1, true) then pcall(PveSocial.frame, pc) end -- the social rail (pvesocial.lua)
     pcall(require("hints").update, pc, worldName:find("/Maps/MainMenu", 1, true) ~= nil,
         space or worldName:find("/Maps/Raids/", 1, true) ~= nil, space) -- first-use hints (hints.lua, #389)
     Launch.update(pc) -- an offline search that's over: the match (launch.lua)
