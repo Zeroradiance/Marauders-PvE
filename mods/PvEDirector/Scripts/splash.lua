@@ -93,16 +93,27 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- cluster stays hidden even though its widgets exist (lobbylabel finds and relabels the launch button).
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
+-- TEMP diag: find the widget that writes the flickering region text (SOLO 1 <-> US WEST), by
+-- content, so the final fix can pin it by name instead of guessing.
+local function diagRegion()
+    for _, t in ipairs(FindAllOf("TextBlock") or {}) do
+        local ok, s = pcall(function() return t:GetText():ToString() end)
+        if ok and s and (s:find("SOLO") or s:find("WEST") or s:find("REGION")) then
+            local name = ""
+            pcall(function() name = t:GetFullName():gsub("^%S+%s+", "") end)
+            X.log(("splash: regiondiag [%s] = %s"):format(name:sub(1, 90), s))
+        end
+    end
+end
+
 local function showMatchmakingArea(quiet)
-    -- The game's own first-login show runs ONCE per session: calling it on every re-assert
-    -- re-initialises the region display (the SOLO 1 <-> US WEST flicker seen in the lobby),
-    -- and the game's state handler then flips it back. The re-assert only forces visibility
-    -- when the cluster is hidden again, and leaves the game's own display alone otherwise.
+    -- The game's own show call is what actually attaches/draws the cluster (visibility flags alone
+    -- do not), so it runs on every re-assert; the region-text flicker it brings with it is pinned
+    -- by name once the diag below has identified the widget.
     for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-        if X.valid(mm) and not quiet and not P.areaShown then
-            P.areaShown = true
+        if X.valid(mm) then
             local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
-            X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok)))
+            if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok))) end
         end
     end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
@@ -205,6 +216,11 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
         end
+        -- TEMP diag: two passes 25 s apart catch both values of the region flicker.
+        P.diag1At = P.diag1At or now0 + 15
+        P.diag2At = P.diag2At or now0 + 40
+        if now0 >= P.diag1At and not P.diag1Done then P.diag1Done = true diagRegion() end
+        if now0 >= P.diag2At and not P.diag2Done then P.diag2Done = true diagRegion() end
         return
     end
     local now = os.clock()
