@@ -490,6 +490,24 @@ handshake, mod-rendered chrome deferred as a revisit.
   if still silent, a focused RE pass over the pgos_client.dll caller of FUN_18033ccf0 (the
   post-auth state machine) is the next lane.
 
+### 3s. Who-issues-auth fact + post-auth RE swamp (run28 tail)
+
+- pgosapi.lua is diagnostic-only (scans class/function names; never calls any API function,
+  gated by bridge/pgos_api_dump_on). The auth request on the wire is therefore issued by the GAME
+  itself at boot: the game attempts its PGOS login, receives our result-0 AuthenticationRsp, and
+  its state machine never proceeds — invariant to pvenet +/-, shim +/-, host-Steam state, and
+  eight response iterations (incl. ECHO server_time splice, run28).
+- Static RE map so far: envelope FUN_18031f5a0 -> FUN_18031fd30 -> FUN_18033ccf0 (lenient field
+  parser); auth request builder FUN_18032b1d0 called from FUN_180339a40, enqueued via
+  FUN_18032c9d0 with callback context; ticket builder FUN_180635ae0 called from FUN_180630f20,
+  which has NO static caller inside the dll => the continuation lives behind a vtable/callback
+  graph or an exe-driven call. The remaining option-1 lane is a full login-state-machine RE
+  (open-ended, no bounded deliverable).
+- Decision owed to the user per the standing plan ("try 1 first and then we can revisit 2"):
+  option 1 (game lights its own chrome) is documented-blocked across wire/shim/probe/isolation
+  lanes; option 2 (mod-rendered chrome fed live by our backend's social data) is the bounded
+  alternative that delivers the rail/region/invite parity now.
+
 ## 4. Repro
 
 ```sh
