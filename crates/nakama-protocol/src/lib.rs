@@ -176,7 +176,12 @@ pub mod pgos {
                     "is_first_login": false,
                     "player_id": 1536701,
                     "player_ticket": "offline-player-ticket-1",
-                    "valid_time": 7200,
+                    // Iteration 8 2026-12-22: 7200 read as a DURATION; the dll may read it as a
+                    // UNIX EXPIRY, in which case 7200 = "expired in 1970" and the client should
+                    // emit /auth/get_gme_ticket (the call that never appeared in runs B/7/C/D).
+                    // 2147483647 = 2038-01-19: unambiguously alive under either reading
+                    // (i32 max — the json! macro pins plain literals to i32).
+                    "valid_time": 2147483647,
                     "session_id": "offline-session-1",
                     "websocket_ticket": "offline-ws-ticket-1",
                     "voice_app_id": "0",
