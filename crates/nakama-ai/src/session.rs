@@ -170,6 +170,7 @@ fn bot_snapshot(bot: &RaidBot) -> Value {
         "last_step": step_name(&bot.last_step),
         "last_event": event_name(&bot.last_event),
         "last_goal": bot.brain.last_goal,
+        "last_action": bot.brain.last_action,
     })
 }
 

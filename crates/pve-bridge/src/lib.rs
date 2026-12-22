@@ -205,7 +205,8 @@ impl RaidAiBridge {
                 }
                 self.last_steps.insert(slot, step.to_string());
                 let goal = bot.get("last_goal").and_then(|v| v.as_str()).unwrap_or("");
-                let line = format!("{now} slot={slot} action={action} goal={goal}\n");
+                let name = bot.get("last_action").and_then(|v| v.as_str()).unwrap_or("");
+                let line = format!("{now} slot={slot} action={action} name={name} goal={goal}\n");
                 let path = self.config.bridge_dir.join("steps.txt");
                 if let Err(e) = std::fs::create_dir_all(&self.config.bridge_dir)
                     .and_then(|_| std::fs::OpenOptions::new().create(true).append(true).open(&path).and_then(|mut f| f.write_all(line.as_bytes())))
@@ -414,7 +415,7 @@ mod tests {
     fn tick_records_fresh_starts_once_per_step() {
         let dir = std::env::temp_dir().join(format!("pve-bridge-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let snap = r#"{"match_id":"raid-1","bots":[{"slot":0,"last_step":"start:21","last_goal":"G_Warning"},{"slot":1,"last_step":"idle","last_goal":null}]}"#;
+        let snap = r#"{"match_id":"raid-1","bots":[{"slot":0,"last_step":"start:21","last_goal":"G_Warning","last_action":"A_Warning_C"},{"slot":1,"last_step":"idle","last_goal":null,"last_action":null}]}"#;
         let (backend, handle) = mock(&[(200, snap), (200, snap)]);
         let mut bridge = RaidAiBridge::new(BridgeConfig {
             backend: backend.clone(),
@@ -428,7 +429,10 @@ mod tests {
         bridge.tick(11).unwrap(); // same step -> no duplicate line
         let steps = std::fs::read_to_string(dir.join("steps.txt")).unwrap();
         assert_eq!(steps.lines().count(), 1, "deduped per slot: {steps}");
-        assert!(steps.contains("slot=0 action=21 goal=G_Warning"), "{steps}");
+        assert!(
+            steps.contains("slot=0 action=21 name=A_Warning_C goal=G_Warning"),
+            "{steps}"
+        );
         assert!(!steps.contains("slot=1"), "idle bot never queues: {steps}");
         handle.join().unwrap();
         std::fs::remove_dir_all(&dir).ok();

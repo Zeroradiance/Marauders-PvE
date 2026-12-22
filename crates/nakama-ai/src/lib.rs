@@ -36,6 +36,9 @@ pub struct AiBrain {
     /// first, then hunts covering actions) — observable before action rule
     /// data lands.
     pub last_goal: Option<String>,
+    /// The blueprint name of the action the executor last started — the
+    /// snapshot surface the bridge/raid host dispatches execution on.
+    pub last_action: Option<String>,
     plan: Plan,
     planned_at: u64,
     /// The current-world version the last replan saw — the world moving
@@ -53,6 +56,7 @@ impl AiBrain {
             planner,
             executor: Executor::default(),
             last_goal: None,
+            last_action: None,
             plan: Plan::default(),
             planned_at: 0,
             planned_current: 0,
@@ -90,6 +94,7 @@ impl AiBrain {
         self.desired.reset();
         self.executor = Executor::default();
         self.last_goal = None;
+        self.last_action = None;
         self.plan = Plan::default();
         self.planned_at = 0;
         self.planned_current = 0;
@@ -120,6 +125,7 @@ impl AiBrain {
         let step = self.executor.step(&self.plan, &self.planner.actions);
         if let Step::Start(id) = step {
             if let Some(action) = self.planner.actions.iter().find(|a| a.id == id) {
+                self.last_action = Some(action.name.clone());
                 for (atom, on) in &action.effects {
                     if *on {
                         self.current.set(*atom);
