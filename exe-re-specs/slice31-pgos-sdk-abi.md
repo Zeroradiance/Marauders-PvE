@@ -307,6 +307,27 @@ succeed there (run6 winhttp capture), so there is NO backend gap on the healthy 
 an artifact of the forced-Lua experiment, parked with the rest of it. The chrome still waits on the
 exe-side PGOS online-status enum (§3i), so the 7352 stall remains the critical path.
 
+### 3m. Iteration-8 verdict + route decision (2026-12-22 ~22:00)
+
+Iteration 8 (`valid_time` = 2147483647, unambiguously alive under a unix-expiry reading): the
+post-auth chain NEVER started — auth x2 then ~13 min of silence (worse than run B/7, which emitted
+kvdata mylook at +20s/+79s). Together with the 7200 runs (expired under a unix reading, also
+stalled), `valid_time` semantics is NOT the gate under either reading. The ticket arm
+(`/auth/get_gme_ticket`, 91ad66b0) is committed for later iterations but stayed unused.
+
+AutoLogin already fires naturally: the exe's BP registration shims (FUN_14061dc30
+"UPgosClientAPIAutoLogin", exec FUN_140ef9730 -> FUN_140eb0da0) show the exe's AutoLogin builds
+the same request-object family the dll's createCall consumes — the `/auth/authentication` on the
+wire IS that path. So the client trigger is not missing for auth; it is missing for everything
+after auth (ticket, region, matchmaking).
+
+Route decision: (1) a 30-minute soak on the current build to test for late nondeterministic
+progression (runs C/D were silent at 4 min; nobody has soaked past that); if silent, (2) milestone-1
+pgosproxy (slice30 Route B) becomes the remaining mechanism-backed lane — our native layer answers
+the exe's own SDK ABI with the now-known JSON bodies, independent of the exe's undocumented
+post-auth trigger. Hardened pvenet verified clean on this launch: 0 `blocked connect` lines, all
+raw dials loopback pgos probes (t8n).
+
 ## 4. Repro
 
 ```sh
