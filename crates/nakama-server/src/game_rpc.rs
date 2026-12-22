@@ -694,10 +694,16 @@ pub fn register_all(server: &crate::Server) {
 /// What remains blocked below is raid *hosting* (headless UE raid) and the
 /// other workstreams.)
 ///
-/// - `AwsN_AddFriendToGroup` → semantics need the decomp audit to confirm
-///   (add-friend-to-group vs add-group-user).
+/// - `AwsN_AddFriendToGroup` → audit done 2026-12-22: the exe's client call
+///   site was never decompiled (the string only sits in the op-name table;
+///   the steamclient64.dll "AddFriendToGroup" hit is the Steam SDK's
+///   CClientJobAddFriendToGroup — a false friend), so the payload semantics
+///   stay ungrounded and the op stays blocked.
 /// - `AwsN_MailboxReturned` → mailbox delivery flow (server pushes, not RPC).
-/// - tournaments (6) → tournament store (scheduled leaderboards) not ported yet.
+/// - tournaments (6) → the store IS ported (nakama-core `tournament.rs`,
+///   oracle-faithful deadlines/join/write/list); the ops stay unregistered
+///   until the client payload shapes are grounded (the tournament client
+///   funcs were never decompiled).
 /// - twitch (4) + `AwsN_IsTwichCampaignActive` → Twitch integration workstream.
 /// - `AwsN_BeenKicked`, `AwsN_ReportCheater` → kick/ban registry + reporting
 ///   flow (server-side moderation) not ported yet.

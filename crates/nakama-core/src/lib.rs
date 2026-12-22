@@ -12,6 +12,12 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
+pub mod tournament;
+pub use tournament::{
+    Cron, Tournament, TournamentRecord, TournamentView, OP_BEST, OP_DECREMENT, OP_INCREMENT,
+    OP_NO_OVERRIDE, OP_SET, SORT_ASC, SORT_DESC,
+};
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChannelMessage {
     pub sender: String,
@@ -52,6 +58,9 @@ struct CoreState {
     looks: HashMap<String, HashMap<String, String>>,
     /// crews with an active PollCrewInfo cycle (Start/StopPollCrewInfo).
     crew_polls: HashSet<String>,
+    /// tournaments (port of core_tournament.go) + their per-iteration records.
+    tournaments: HashMap<String, Tournament>,
+    trecs: HashMap<String, Vec<TournamentRecord>>,
     notif_counter: AtomicU64,
     clock: AtomicU64,
 }

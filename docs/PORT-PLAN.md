@@ -236,3 +236,16 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
     refuses to start.
 - **Editions phase complete:** lite = single binary + embedded storage; full = same binary
   pointed at a real database, plus dashboard and NAT punching already landed.
+- **Tournament store landed (`nakama-core` `tournament.rs`)** — the port of the oracle's
+  `core_tournament.go` + `api_tournament.go` semantics, closing the "tournament store not
+  ported yet" half of the tournaments blocker: `calculate_deadlines` ported branch-for-branch
+  (cron-reset + fixed-window, start-after-end cap, end-time caps) with a minimal 5-field
+  `cronexpr` mirror validated against the oracle's own four deadline tests (expected values
+  verbatim); `parseTournament` computed fields (can_enter/start_active/end_active/next_reset/
+  prev_reset); join (join-required window, max-size, per-iteration records); record write with
+  the oracle's operator semantics (best follows sort order; set/increment/decrement; first
+  writes seed scoreAbs verbatim; max-num-score cap; join-required gate; first-write size bump);
+  records list with owner batch + cursor paging; around-owner haystack mirror; list/get with
+  category + time windows and id cursors. 12 unit tests green. The 6 `AwsN_*Tournament*` game
+  ops stay unregistered until the client payload shapes are grounded (client funcs never
+  decompiled) — truthful code-5 misses remain.
