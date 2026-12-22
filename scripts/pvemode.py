@@ -320,9 +320,11 @@ AC_DIRS = [
 ]
 
 
+# The wine prefix root holds pfx/; the AC folders live under pfx/drive_c (2026-12-22: joining without
+# pfx made ac_off a silent no-op and Denuvo stayed attached to every playtest).
 def ac_off(prefix):
     for src in AC_DIRS:
-        src = os.path.join(prefix, src)
+        src = os.path.join(prefix, "pfx", src)
         dst = src + ".pve-off"
         if os.path.isdir(src) and not os.path.lexists(dst):
             os.rename(src, dst)
@@ -330,7 +332,7 @@ def ac_off(prefix):
 
 def ac_on(prefix):
     for src in AC_DIRS:
-        src = os.path.join(prefix, src)
+        src = os.path.join(prefix, "pfx", src)
         dst = src + ".pve-off"
         if os.path.isdir(dst) and not os.path.lexists(src):
             os.rename(dst, src)
