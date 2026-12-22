@@ -347,6 +347,33 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
             showRailBack(true)
+            -- Offline the PGOS crew/lobby push never arrives, so the game's own crew-data
+            -- refresh -- the branch that writes MODE/REGION from the savegame and renders the
+            -- crew-slot "+" boxes -- never runs on its own (probe v38, 2026-12-22: calling it
+            -- settled the row; docs/shot-v38-crop.png). The entry points are the game's own
+            -- functions on MenuMain, same category as SetAndSaveRegionSelect above: the mod
+            -- only triggers them. Vanilla-parity end state is the backend answering the
+            -- crew queries so the game's own PGOS callback fires (see PORT-PLAN backlog).
+            if not P.crewRefreshed then
+                local live = nil
+                for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+                    local ok, n = pcall(function() return w:GetFullName() end)
+                    if ok and n:find("Transient", 1, true) then live = w break end
+                end
+                if live then
+                    local ok1, e1 = pcall(function() return live:FORCE_CrewDataUpdate_NoCaptainCheck() end)
+                    local ok2, e2 = pcall(function() return live:PGOS_RefreshMyCurrentCrewInfo() end)
+                    local ok3, e3 = pcall(function() return live:New_RefreshCrewInfo_OldSystem() end)
+                    if ok1 and ok2 and ok3 then
+                        P.crewRefreshed = true
+                        X.log("splash: crew-data refresh called -- MODE/REGION + crew slots settled")
+                    else
+                        X.log("splash: crew refresh pending ok=" .. tostring(ok1) .. "," ..
+                            tostring(ok2) .. "," .. tostring(ok3) .. " " ..
+                            tostring(e1 or e2 or e3))
+                    end
+                end
+            end
             -- The one-shot UpdateCurrentMatchmakingState(0) call was REMOVED (2026-12-22 ~15:10):
             -- it parked the menu in a transitional searching state -- MODE/REGION read "-", the
             -- crew-slot "+" icons never rendered, and a spinner arc stayed up (docs/shot-fix-3-crop.png

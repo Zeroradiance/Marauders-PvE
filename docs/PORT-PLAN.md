@@ -865,3 +865,60 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   `SIGIS_MatchmakingSettings_Widget::MatchMakingSettingChanged`/`MatchmakingTypeChanged`
   (probe v21) rewrites MatchmakeSettings.sav through the game's own path and
   survives restarts (pvemode slots only manage backend/state.json).
+
+### 2026-12-22 night — "-" row bisect (probes v24-v31), parked state, stuck tick
+
+- **v26 falsified "drawn row = MM widgets":** collapsing `MM_LaunchToMatchMain_C`
+  instances 3/4 left the drawn "-" row untouched. v27 restored all four
+  instances (`SetVisibility(0)` true x4), undoing the collapse.
+- **v27: the game's own captain-cancel is Lua-callable.** `Force_CancelMatchmaking_Captain`
+  (LocalVirtualFunction on `SIGIS_MenuMain_C`, disasm 72036-72131) returned true
+  — widget-blueprint function graphs ARE exposed to Lua in this build — yet the
+  parked visual (spinner arc, "-" row, no "+" slots) did not clear. The searching
+  state is not a cancelable matchmaking search.
+- **v28/v29: "-" is the universal placeholder.** `GetText()` returns FText userdata
+  (v28's `== "-"` scan was a false negative; `:ToString()` needed). v29 found 204
+  TextBlocks reading "-". The MM3/4 member texts read `STANDARD MODE` / `USA EAST`
+  live — members hold real values and are NOT the drawn row; the drawn value cells
+  are separate widgets waiting on a writer that never runs offline.
+- **Network is not the differentiator:** this session's WinHTTP traffic all lands
+  on nakama-server :7350 (steam auth, /v2/account, storage, getbuildinfo rpc)
+  200-answered; capture/pgos-probe.log shows the identical PGOS pattern in every
+  session (auth -> `mylook` kvdata -> `/group/get_group_list` poll ~every 30s,
+  empty-ok). The 15:12 settled session predates the pgos probe, so no capture diff.
+- **State enum:** `CurrentMatchmakeState` (switch at disasm ~11600 gating
+  Border_Start/Cancel/Ready/CrewMatchmaking, states 0-4) reads back as a UObject,
+  not a number — not directly readable from Lua.
+- **Stuck session -> restart:** after the probes the mod Lua tick stopped logging
+  (last UE4SS line 16:45:31 "profiler on") and stopped consuming new dir_eval
+  files while the game thread spun; session was also poisoned by the parked state.
+  Full restart (`pvemode.py direct-run --sid save-1`) taken for a clean baseline;
+  observing whether the row settles on its own like the 15:12 stable shot
+  (docs/shot-stable-1512-crop.png).
+- **v34 scan CRASHED the build** (user-reported dialog; pvemode exit 3, folder
+  restored). GetParent-walk scans are now banned in probes; use GetFullName
+  strings only. The 16:45-17:45 "stuck tick" session and this crash are the two
+  data points that ended the live-bisect era.
+- **ROOT CAUSE (v36 + disasm):** the drawn row is `SIGIS_MenuMain`'s
+  `Txt_PGOS_Matchmaking_WhichMode`/`Txt_PGOS_Matchmaking_WhichRegion` (+ the
+  `_CrewMemberView`/`_CrewMember` variants), not the MM_LaunchToMatchMain
+  widgets: v36 GetFullName bisect over all 205 "-" textblocks named them; v35
+  (correct `Collapsed` enum — v26's `SetVisibility(4)` was
+  SelfHitTestInvisible and still drew, invalidating that falsification) left the
+  row up with the package shells collapsed. The writer branch
+  (disasm ~101560-101700) reads `BP_Savegame_Functions:Load_CrewsMatchmakingType`
+  / `Load_MatchmakingRegion` -> `MatchmakingTypeToPrettyName` /
+  `MatchmakingRegionToPrettyName` and renders the crew-slot "+" boxes; the
+  not-in-crew reset (`PGOS_RefreshNotInCrewLook`) writes "-" and sets
+  `LoadingImage01_MIC` — the spinner arc. Offline the PGOS crew/lobby push that
+  triggers the refresh never arrives, so neither branch runs and the row parks.
+- **FIX (v38 + splash.lua):** `FORCE_CrewDataUpdate_NoCaptainCheck`,
+  `PGOS_RefreshMyCurrentCrewInfo` and `New_RefreshCrewInfo_OldSystem` are
+  Lua-callable game functions on MenuMain; calling them settled the row live
+  (docs/shot-v38-crop.png: STANDARD MODE / USA EAST / three "+" boxes / ship
+  thumbnail, spinner gone). splash.lua now triggers the trio once after the
+  matchmaking area is up (game's own writers, offline glue — the mod only pulls
+  the trigger, same category as `SetAndSaveRegionSelect`). Vanilla-parity end
+  state stays on the backend: answer the crew queries (get_group_list with a
+  self-crew) so the game's own PGOS callback fires the refresh itself; that is
+  the next backend item, contract now concrete from disasm ~101560-101700.
