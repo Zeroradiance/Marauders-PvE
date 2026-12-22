@@ -93,19 +93,6 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- cluster stays hidden even though its widgets exist (lobbylabel finds and relabels the launch button).
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
--- TEMP diag: find the widget that writes the flickering region text (SOLO 1 <-> US WEST), by
--- content, so the final fix can pin it by name instead of guessing.
-local function diagRegion()
-    for _, t in ipairs(FindAllOf("TextBlock") or {}) do
-        local ok, s = pcall(function() return t:GetText():ToString() end)
-        if ok and s and (s:find("SOLO") or s:find("WEST") or s:find("REGION")) then
-            local name = ""
-            pcall(function() name = t:GetFullName():gsub("^%S+%s+", "") end)
-            X.log(("splash: regiondiag [%s] = %s"):format(name:sub(1, 90), s))
-        end
-    end
-end
-
 local function showMatchmakingArea(quiet)
     -- The game's own show call is what actually attaches/draws the cluster (visibility flags alone
     -- do not), so it runs on every re-assert; the region-text flicker it brings with it is pinned
@@ -114,6 +101,23 @@ local function showMatchmakingArea(quiet)
         if X.valid(mm) then
             local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
             if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok))) end
+            -- The game's matchmaking state machine (UpdateCurrentMatchmakingState / the PGOS
+            -- state callbacks) flips between the launch cluster and its own matchmaking-settings
+            -- view whenever the state changes; offline PGOS times out and fails on a cycle, so the
+            -- view kept alternating (SOLO 1 <-> USA WEST). Close the settings view through the
+            -- game's OWN close function, the same two the live flow uses, so the cluster stays
+            -- the single view.
+            if P.ovObj and X.valid(P.ovObj) then
+                local viewing = false
+                pcall(function() viewing = mm:IsMatchMakingView() end)
+                if viewing then
+                    pcall(function() return P.ovObj:CloseTheMatchmakingSettingsWidget() end)
+                    if not quiet or not P.viewClosedLogged or P.viewClosedLogged < 3 then
+                        P.viewClosedLogged = (P.viewClosedLogged or 0) + 1
+                        X.log("splash: matchmaking-settings view was open; closed it (the game's own close)")
+                    end
+                end
+            end
         end
     end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
@@ -165,6 +169,7 @@ local function showLobby()
         local ok, err = pcall(function() return ov:AfterLoginOpenMainMenu() end)
         if ok then
             P.ovShown = true
+            P.ovObj = ov -- kept for the settings-view close in showMatchmakingArea
             X.log("splash: AfterLoginOpenMainMenu called -- the game's own menu-open")
             showMatchmakingArea()
             return
@@ -216,11 +221,6 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
         end
-        -- TEMP diag: two passes 25 s apart catch both values of the region flicker.
-        P.diag1At = P.diag1At or now0 + 15
-        P.diag2At = P.diag2At or now0 + 40
-        if now0 >= P.diag1At and not P.diag1Done then P.diag1Done = true diagRegion() end
-        if now0 >= P.diag2At and not P.diag2Done then P.diag2Done = true diagRegion() end
         return
     end
     local now = os.clock()
