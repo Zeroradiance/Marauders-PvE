@@ -5,7 +5,9 @@
 //! the same "RPC function not found" / code 5 miss), a registry of module paths
 //! (go / lua / javascript), and the Before/After hook points around every core
 //! operation. The hook list is ported 1:1 from the `Runtime*Function` fields in
-//! `server/runtime.go` (38 operations x before/after = 76 hooks).
+//! `server/runtime.go` (39 operations x before/after = 78 hooks, including the
+//! custom-event Before/After pair). The custom event handler registry mirrors
+//! `Runtime.Event()` / `RuntimeEventCustomFunction`.
 //!
 //! The scripting VMs (gopher-lua / javascript / go modules) are *backends* that
 //! register handlers into this spine later; the game's 78 `AwsN_*` RPCs also
@@ -37,6 +39,21 @@ impl CallContext {
     }
 }
 
+/// An event passed through the server to registered event handlers, mirroring
+/// nakama-common's `api.Event`. Kept a plain struct (the crate is serde_json-only);
+/// the HTTP layer does the JSON parsing/conversion at the boundary.
+#[derive(Debug, Clone, Default)]
+pub struct Event {
+    /// An event name, type, category, or identifier.
+    pub name: String,
+    /// Arbitrary event property values.
+    pub properties: std::collections::BTreeMap<String, String>,
+    /// The time when the event was triggered (unix seconds).
+    pub timestamp: i64,
+    /// True if the event came directly from a client call, false otherwise.
+    pub external: bool,
+}
+
 /// An RPC failure. `code` matches Nakama's gRPC codes (5 = not found).
 #[derive(Debug, Clone)]
 pub struct RpcError {
@@ -52,6 +69,10 @@ impl RpcError {
 
 pub type RpcHandler = Arc<dyn Fn(&CallContext, Json) -> Result<Json, RpcError> + Send + Sync>;
 pub type HookFn = Arc<dyn Fn(&CallContext, Json) -> Result<Json, RpcError> + Send + Sync>;
+/// The custom event handler, mirroring Nakama's `RuntimeEventCustomFunction`
+/// (`Runtime.Event()`): it takes the call context and the event, and has no
+/// failure channel (the oracle's event queue swallows handler errors).
+pub type EventFn = Arc<dyn Fn(&CallContext, &Event) + Send + Sync>;
 
 /// Hook points, ported 1:1 from `server/runtime.go`. Before hooks may
 /// reject a call (return Err); after hooks observe it.
@@ -95,6 +116,7 @@ pub enum Hook {
     BeforeListChannelMessages,
     BeforeDeleteLeaderboardRecord,
     BeforeRt,
+    BeforeEvent,
     AfterAuthenticate,
     AfterAuthenticateApple,
     AfterAuthenticateCustom,
@@ -133,6 +155,7 @@ pub enum Hook {
     AfterListChannelMessages,
     AfterDeleteLeaderboardRecord,
     AfterRt,
+    AfterEvent,
 }
 
 #[derive(Default)]
@@ -140,6 +163,7 @@ struct RuntimeState {
     rpcs: HashMap<String, RpcHandler>,
     hooks: HashMap<Hook, Vec<HookFn>>,
     modules: Vec<String>,
+    event_handler: Option<EventFn>,
 }
 
 /// The runtime: RPC registry + module registry + hook bus.
@@ -182,6 +206,26 @@ impl Runtime {
         match self.rpc(id) {
             Some(h) => h(ctx, payload),
             None => Err(RpcError::not_found("RPC function")),
+        }
+    }
+
+    /// Register the custom event handler, mirroring Nakama's single
+    /// `RuntimeEventCustomFunction` (`Runtime.Event()`): last registration wins.
+    pub fn register_event_handler(&self, handler: EventFn) {
+        self.state.lock().unwrap().event_handler = Some(handler);
+    }
+
+    /// The registered custom event handler, if any (mirror of `Runtime.Event()`).
+    pub fn event_handler(&self) -> Option<EventFn> {
+        self.state.lock().unwrap().event_handler.clone()
+    }
+
+    /// Dispatch an event to the registered handler, if any. The oracle enqueues
+    /// onto a bounded worker queue (fire-and-forget, handler errors swallowed);
+    /// the house dispatches inline and the handler has no failure channel.
+    pub fn dispatch_event(&self, ctx: &CallContext, evt: &Event) {
+        if let Some(h) = self.event_handler() {
+            h(ctx, evt);
         }
     }
 
@@ -258,5 +302,54 @@ mod tests {
         rt.register_module("go/modules/game");
         rt.register_module("lua/modules/voice");
         assert_eq!(rt.modules(), vec!["go/modules/game", "lua/modules/voice"]);
+    }
+
+    #[test]
+    fn event_handler_registers_dispatches_and_last_wins() {
+        let rt = Runtime::new();
+        // No handler registered: dispatch is a no-op.
+        let ctx = CallContext::for_user("u1", "alice");
+        rt.dispatch_event(&ctx, &Event { name: "x".into(), ..Default::default() });
+
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let sink = seen.clone();
+        rt.register_event_handler(Arc::new(move |_ctx, evt: &Event| {
+            sink.lock().unwrap().push(evt.name.clone());
+        }));
+        rt.dispatch_event(&ctx, &Event { name: "match_started".into(), ..Default::default() });
+        assert_eq!(*seen.lock().unwrap(), vec!["match_started".to_string()]);
+
+        // Last registration wins (the oracle's single RuntimeEventCustomFunction).
+        let seen2 = Arc::new(Mutex::new(Vec::new()));
+        let sink2 = seen2.clone();
+        rt.register_event_handler(Arc::new(move |_ctx, evt: &Event| {
+            sink2.lock().unwrap().push(evt.name.clone());
+        }));
+        rt.dispatch_event(&ctx, &Event { name: "round_end".into(), ..Default::default() });
+        assert_eq!(*seen.lock().unwrap(), vec!["match_started".to_string()]);
+        assert_eq!(*seen2.lock().unwrap(), vec!["round_end".to_string()]);
+        assert!(rt.event_handler().is_some());
+    }
+
+    #[test]
+    fn before_after_event_hooks_subscribe_and_emit() {
+        let rt = Runtime::new();
+        rt.register_hook(
+            Hook::BeforeEvent,
+            Arc::new(|_ctx, p| Ok(p.clone())),
+        );
+        rt.register_hook(
+            Hook::AfterEvent,
+            Arc::new(|_ctx, _p| Err(RpcError { message: "after cannot fail the call".into(), code: 13 })),
+        );
+        assert_eq!(rt.hook_count(Hook::BeforeEvent), 1);
+        assert_eq!(rt.hook_count(Hook::AfterEvent), 1);
+        let ctx = CallContext::for_user("u1", "alice");
+        let before = rt.emit_hook(Hook::BeforeEvent, &ctx, serde_json::json!({"name": "x"}));
+        assert_eq!(before.len(), 1);
+        assert!(before[0].is_ok());
+        // After-hook results are observations; an Err here does not reject.
+        let after = rt.emit_hook(Hook::AfterEvent, &ctx, serde_json::json!({"name": "x"}));
+        assert!(after[0].is_err());
     }
 }

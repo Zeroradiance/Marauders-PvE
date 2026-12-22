@@ -514,3 +514,34 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   name-combine/empty-demote/join-missing gates, member-cannot-add/update +
   last-superadmin-leave, update field-set + rename + delete/re-delete permission
   switch).
+- **Native event surface landed (`nakama-runtime` event registry + `nakama-server`
+  `event_http.rs`)** — the port of the oracle's `api_event.go` `Event` RPC at its
+  grpc-gateway path `POST /v2/event`, the one native surface with no persistence
+  layer (the oracle hands the event to the runtime's custom handler and returns
+  empty). Runtime additions first, since the surface is a runtime dispatch: the
+  `Event` record (name/properties/timestamp/external, mirroring nakama-common's
+  `api.Event`), the single-slot custom event handler registry (`register_event_handler`
+  / `event_handler` / `dispatch_event`, mirroring `Runtime.Event()` /
+  `RuntimeEventCustomFunction` with the oracle's last-registration-wins), and the
+  `BeforeEvent`/`AfterEvent` hook-bus variants completing the runtime.go hook
+  1:1 port (39 operations × before/after = 78 hooks). The route mirrors the
+  oracle's order exactly: session gate (the `Event` RPC falls to the interceptor's
+  default full-user-auth branch, so no/unknown token → 401), the `BeforeEvent`
+  hook (first `Err` rejects with the hook's gRPC code mapped through the
+  gateway's `HTTPStatusFromCode` table and the message; an `Ok(null)` result is
+  the oracle's "resource disabled" nil → 404 "Requested resource was not found.";
+  any `Ok(...)` replaces the event), then `external = true` forced on every
+  client-sent event, then the handler dispatch, then the observation-only
+  `AfterEvent` hook, then an empty 200 — so the happy path is always a 200 and
+  the only non-200 outcomes are the gate and a before-hook rejection. Divergences
+  documented in the module headers: the oracle's bounded async worker queue is an
+  inline dispatch (the handler has no failure channel either way, so the response
+  never reflects handler work), the before/after points are hook-bus subscribers
+  rather than the oracle's single last-registered function, `timestamp` is a
+  unix-second integer (a client-sent RFC3339 string is treated as unset), and the
+  rejection body carries the hook's gRPC `code` alongside the message. 2 runtime
+  tests + 5 live-TCP tests green (handler registration/dispatch/last-wins,
+  before/after hook subscribe+emit, session gate + non-POST fall-through, dispatch
+  with `external` forced true + the call context's user id, before-hook
+  PermissionDenied → 403-with-code, before-hook null → 404-disabled, after-hook
+  observation incl. an after-hook Err that never rejects).

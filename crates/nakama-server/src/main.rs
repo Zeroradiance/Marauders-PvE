@@ -7,6 +7,7 @@
 
 mod config;
 mod console_http;
+mod event_http;
 mod friend_http;
 mod game_rpc;
 mod group_http;
