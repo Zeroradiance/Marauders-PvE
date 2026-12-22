@@ -96,9 +96,16 @@ local function showLobby()
     if X.valid(wbl) and X.valid(cls) then
         local ok, w = pcall(function() return wbl:Create(pc, cls, pc) end)
         if ok and X.valid(w) then
+            pcall(function() w:SetVisibility(0) end)
             pcall(function() w:AddToViewport(0) end)
+            -- a created overlay starts on no page: press PLAY's tab through the overlay's own handler
+            -- (what a tab click runs; Loadout is state 1 in lobbylabel.lua, so Play is next)
+            local press = pcall(function() return w:CoreMM_Tab_Pressed(2) end)
+            local name = w:GetFullName():gsub("^%S+ ", "")
+            local play = StaticFindObject(name .. ".WidgetTree.MM_CoreMM_TabBtns_Play")
+            X.log(("splash: overlay created+shown, tab-press %s, playTab=%s"):format(
+                press and "ok" or "failed", play and "ok" or "missing"))
             P.ovShown = true
-            X.log("splash: lobby overlay created + shown (mod)")
             return
         end
         X.log("splash: overlay create failed: " .. tostring(w))
