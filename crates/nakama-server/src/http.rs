@@ -142,7 +142,12 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let req = match read_request(&mut reader)? {
         Some(r) => r,
-        None => return Ok(()),
+        // a socket that opens and closes without speaking HTTP is worth a line during playtests:
+        // it's how a TLS handshake attempt or a dropped realtime socket shows up here
+        None => {
+            server.log.info("client port: connection closed with no bytes");
+            return Ok(());
+        }
     };
     server.metrics.inc("http_requests");
     // request line log: playtest visibility — every client attempt lands in the server log

@@ -421,6 +421,31 @@ static struct hostent *WSAAPI hGetHostByName(const char *name) {
     return rGetHostByName(nn);
 }
 
+/* ---- offline: rewrite the raw-socket port nakama-cpp dials -------------------------------------- */
+/* nakama-cpp's realtime socket calls connect() with its own port (the live cloud answers on 443); our
+   backend listens on the configured one. The DNS hooks above land the address on the backend; this
+   rewrites the port too, for calls from nakama-cpp.dll only — the game's own loopback traffic (which
+   comes from the main exe) is untouched. Observed 2026-12-22: DNS resolved but no socket ever reached
+   7350, and login stalled waiting on the socket event. */
+static int (WSAAPI *rSocketConnect)(int, const struct sockaddr *, int);
+static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
+    if (offline && sa && sa->sa_family == AF_INET && len >= (int)sizeof(struct sockaddr_in)) {
+        char mod[MAX_PATH] = ""; HMODULE m;
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (LPCSTR)__builtin_return_address(0), &m) &&
+            GetModuleFileNameA(m, mod, sizeof mod) && strstr(mod, "nakama-cpp")) {
+            struct sockaddr_in in; memcpy(&in, sa, sizeof in);
+            unsigned want = ntohs(in.sin_port);
+            if (want != (unsigned)standinPort) {
+                in.sin_port = htons((u_short)standinPort);
+                logf_("nakama socket connect :%u -> :%u\n", want, (unsigned)standinPort);
+                return rSocketConnect(s, (struct sockaddr *)&in, len);
+            }
+        }
+    }
+    return rSocketConnect(s, sa, len);
+}
+
 /* ---- import table patching ----------------------------------------------------------------------- */
 typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
 static Hook HOOKS[] = {
@@ -438,6 +463,7 @@ static Hook HOOKS[] = {
     { "ws2_32.dll", "GetAddrInfoW", hGetAddrInfoW, (void **)&rGetAddrInfoW },
     { "ws2_32.dll", "GetAddrInfoExW", hGetAddrInfoExW, (void **)&rGetAddrInfoExW },
     { "ws2_32.dll", "gethostbyname", hGetHostByName, (void **)&rGetHostByName },
+    { "ws2_32.dll", "connect", hSocketConnect, (void **)&rSocketConnect },
 };
 #define NHOOKS (int)PVE_COUNT(HOOKS)
 
