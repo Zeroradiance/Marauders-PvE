@@ -107,27 +107,30 @@ local function showMatchmakingArea(quiet)
     end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
         if X.valid(btn) then
-            local vis = false
-            pcall(function() vis = btn:IsVisible() end)
-            if not vis then
-                pcall(function() btn:SetVisibility(0) end)
-                -- Build 68 loses the named Anim_ShowMatchmakingArea reference on MenuMain and the
-                -- button stays hidden under its area parent, so unhide every ancestor widget of the
-                -- button (the outer chain), not just the named one. Logged once for the record.
-                local w = btn
-                for _ = 1, 8 do
-                    local outer = nil
-                    pcall(function() outer = w:GetOuter() end)
-                    if not (outer and X.valid(outer)) then break end
-                    pcall(function() outer:SetVisibility(0) end)
-                    if not quiet and not P.chainLogged then
-                        P.chainLogged = true
-                        local name = ""
-                        pcall(function() name = outer:GetFullName():gsub("^%S+%s+", "") end)
-                        X.log("splash: btn ancestor " .. name:sub(1, 100))
-                    end
-                    w = outer
+            -- The game can hide the cluster under its area parent while the button's own flag
+            -- still reads visible (build 68: the named Anim_ShowMatchmakingArea ref is gone), so
+            -- the check walks the outer chain and unhides whichever link is hidden. The game's
+            -- show function (region-reset side effects) stays one-shot above; this only restores
+            -- visibility and never re-initialises the game's display.
+            local w, hidden = btn, false
+            for _ = 1, 8 do
+                if not (w and X.valid(w)) then break end
+                local vis = true
+                pcall(function() vis = w:IsVisible() end)
+                if not vis then
+                    hidden = true
+                    pcall(function() w:SetVisibility(0) end)
                 end
+                local outer = nil
+                pcall(function() outer = w:GetOuter() end)
+                if not (outer and X.valid(outer)) then break end
+                w = outer
+            end
+            if hidden and not quiet and not P.chainLogged then
+                P.chainLogged = true
+                local name = ""
+                pcall(function() name = btn:GetFullName():gsub("^%S+%s+", "") end)
+                X.log("splash: btn chain was hidden, unhidden under " .. name:sub(1, 100))
             end
         end
     end
