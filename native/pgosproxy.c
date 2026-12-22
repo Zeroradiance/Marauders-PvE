@@ -17,7 +17,7 @@
 
 #define LOG_PATH "Z:\\home\\zeroradiance\\Projects\\marauders\\Marauders-PvE\\bridge\\pgosproxy.log"
 
-static void logf(const char *fmt, ...)
+static void pvlog(const char *fmt, ...)
 {
     FILE *f = fopen(LOG_PATH, "a");
     if (!f) return;
@@ -46,12 +46,13 @@ static void *h_attach(void *self, void *cb, void *unused)
     (void)unused;
     Call *c = (Call *)self;
     c->cb = cb;
-    logf("attach enum=%d cb=%p vtbl=%p", c->enum_v, cb, cb ? *(void **)cb : 0);
+    pvlog("attach enum=%d cb=%p vtbl=%p", c->enum_v, cb, cb ? *(void **)cb : 0);
     if (!cb) return 0;
     /* Delivery attempt 1: vt[0](cb, body, len, 0), synchronous on the game thread. */
     void *vt0 = *(void **)cb;
-    void (*fn)(void *, const char *, int, void *) = (void (*)(void *, const char *, int, void *))vt0[0];
-    logf("deliver enum=%d vt0[0]=%p body=%s", c->enum_v, (void *)fn, BODY);
+    void (*fn)(void *, const char *, int, void *) =
+        *(void (**)(void *, const char *, int, void *))vt0;
+    pvlog("deliver enum=%d vt0[0]=%p body=%s", c->enum_v, (void *)fn, BODY);
     fn(cb, BODY, (int)strlen(BODY), 0);
     return 0;
 }
@@ -60,7 +61,7 @@ static void *h_attach(void *self, void *cb, void *unused)
 static void *inst_create_call(void *inst, int enum_v, void *unused)
 {
     (void)inst; (void)unused;
-    logf("createCall enum=%d (0x%x)", enum_v, enum_v);
+    pvlog("createCall enum=%d (0x%x)", enum_v, enum_v);
     if (g_call_n >= MAX_CALLS) return 0;
     Call *c = &g_calls[g_call_n++];
     c->vt = g_handle_vt;
@@ -74,7 +75,7 @@ static void *inst_create_call(void *inst, int enum_v, void *unused)
     static void *slot_null_##n(void *a, void *b, void *c) \
     { \
         (void)a; (void)b; (void)c; \
-        logf("inst vtable slot %d -> NULL", n); \
+        pvlog("inst vtable slot %d -> NULL", n); \
         return 0; \
     }
 NULL_SLOT(0) NULL_SLOT(1) NULL_SLOT(2) NULL_SLOT(3) NULL_SLOT(5) NULL_SLOT(6)
@@ -85,7 +86,7 @@ NULL_SLOT(13) NULL_SLOT(14) NULL_SLOT(15)
     static void *hslot_null_##n(void *a, void *b, void *c) \
     { \
         (void)a; (void)b; (void)c; \
-        logf("handle vtable slot %d -> NULL", n); \
+        pvlog("handle vtable slot %d -> NULL", n); \
         return 0; \
     }
 HNULL_SLOT(1) HNULL_SLOT(2) HNULL_SLOT(3)
@@ -97,47 +98,47 @@ static Inst g_inst = { g_inst_vt };
 
 __declspec(dllexport) void *GetSDKInstance(void)
 {
-    logf("GetSDKInstance");
+    pvlog("GetSDKInstance");
     return &g_inst;
 }
 
 __declspec(dllexport) void DestroyDefaultSDKInstance(void)
 {
-    logf("DestroyDefaultSDKInstance");
+    pvlog("DestroyDefaultSDKInstance");
 }
 
 __declspec(dllexport) int SetPgosEventHandlerBool(void *a, void *b, void *c)
 {
     (void)a; (void)b; (void)c;
-    logf("SetPgosEventHandlerBool");
+    pvlog("SetPgosEventHandlerBool");
     return 0;
 }
 
 __declspec(dllexport) int SetPgosEventHandlerOut(void *a, void *b, void *c)
 {
     (void)a; (void)b; (void)c;
-    logf("SetPgosEventHandlerOut");
+    pvlog("SetPgosEventHandlerOut");
     return 0;
 }
 
 __declspec(dllexport) int SetPgosEventHandlerVoid(void *a, void *b, void *c)
 {
     (void)a; (void)b; (void)c;
-    logf("SetPgosEventHandlerVoid");
+    pvlog("SetPgosEventHandlerVoid");
     return 0;
 }
 
 __declspec(dllexport) int SendPgosClientApiCall(void *a, void *b, void *c)
 {
     (void)a; (void)b; (void)c;
-    logf("SendPgosClientApiCall");
+    pvlog("SendPgosClientApiCall");
     return 0;
 }
 
 __declspec(dllexport) int FinishPgosSyncClientApiCall(void *a, void *b, void *c)
 {
     (void)a; (void)b; (void)c;
-    logf("FinishPgosSyncClientApiCall");
+    pvlog("FinishPgosSyncClientApiCall");
     return 0;
 }
 
@@ -154,7 +155,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, void *reserved)
         for (int i = 0; i < 16; i++) g_inst_vt[i] = islot[i];
         void *hslot[4] = { (void *)h_attach, hslot_null_1, hslot_null_2, hslot_null_3 };
         for (int i = 0; i < 4; i++) g_handle_vt[i] = hslot[i];
-        logf("loaded milestone-1");
+        pvlog("loaded milestone-1");
     }
     return TRUE;
 }
