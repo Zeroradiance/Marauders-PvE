@@ -9,6 +9,7 @@ mod config;
 mod console_http;
 mod game_rpc;
 mod http;
+mod iap_http;
 mod logger;
 mod metrics;
 mod raid_ai_http;
@@ -22,7 +23,7 @@ use logger::{Level, Logger};
 use metrics::Metrics;
 use nakama_auth::{AuthService, SteamConfig};
 use nakama_console::ConsoleService;
-use nakama_core::CoreService;
+use nakama_core::{CoreService, IapRegistryHandle, PurchaseStore, SubscriptionStore};
 use nakama_match::{Matchmaker, MatchRegistry, PartyRegistry, RaidHostRegistry};
 use nakama_realtime::MessageRouter;
 use nakama_runtime::Runtime;
@@ -38,6 +39,10 @@ pub struct Server {
     pub auth: Arc<AuthService>,
     pub storage: Arc<StorageService>,
     pub core: Arc<CoreService>,
+    /// Purchase + subscription stores sharing one provider registry (the
+    /// oracle's registry is one module-level global).
+    pub purchases: Arc<PurchaseStore>,
+    pub subscriptions: Arc<SubscriptionStore>,
     pub router: Arc<MessageRouter>,
     pub matches: Arc<MatchRegistry>,
     pub matchmaker: Arc<Matchmaker>,
@@ -113,6 +118,9 @@ impl Server {
             }
         };
         let core = Arc::new(CoreService::new());
+        let iap_registry = Arc::new(IapRegistryHandle::new());
+        let purchases = Arc::new(PurchaseStore::with_registry(iap_registry.clone()));
+        let subscriptions = Arc::new(SubscriptionStore::with_registry(iap_registry.clone()));
         let router = Arc::new(MessageRouter::new());
         let matches = Arc::new(MatchRegistry::new());
         let matchmaker = Arc::new(Matchmaker::new(matches.clone()));
@@ -188,6 +196,8 @@ impl Server {
             auth,
             storage,
             core,
+            purchases,
+            subscriptions,
             router,
             matches,
             matchmaker,

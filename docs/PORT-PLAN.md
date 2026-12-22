@@ -330,3 +330,23 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   predicate compares user-id-first against a purchase-time-only sort). 13 subscription tests
   green (upsert reconciliation cases, conflict skip, last-wins order, receipt rejections,
   active-quirk getters, cursor paging, shared registry, both notification-type matrices).
+- **Native IAP surface landed (`nakama-server` `iap_http.rs`)** — the port of the oracle's
+  `api_purchase.go` / `api_subscription.go` handlers at their grpc-gateway paths:
+  `POST /v2/iap/purchase/{provider}` and `POST /v2/iap/subscription/{provider}` (the
+  unified offline-trust dispatches over the purchase/subscription stores),
+  `POST /v2/iap/subscription` (`ListSubscriptions` for the session user, limit+cursor body;
+  the oracle's limit check rejects 0 and >100 with its own "between 1 and 1000" message,
+  mirrored verbatim quirk included), `GET /v2/iap/subscription/{product_id}`
+  (`GetSubscription`, 404 on missing), and the per-store literals
+  `POST /v2/iap/purchase/{apple|google|huawei|facebookinstant|samsung}` +
+  `POST /v2/iap/subscription/{apple|google}`. Like the oracle's API methods these are
+  session-gated (401 without a valid token). The per-store literals answer with the
+  oracle's own unconfigured `FailedPrecondition` texts where the oracle gates on config
+  (apple receipt check first, then "Apple IAP is not configured."; google/huawei/
+  facebookinstant likewise), and where the oracle has no config gate (samsung) with this
+  port's documented parked text — real store verification stays the parked item shared with
+  the store layers. The purchase/subscription stores now boot into `Server` sharing one
+  `IapRegistryHandle` (the oracle's registry is one module-level global); the reported
+  types gained `Serialize` for the JSON surface. 4 live-TCP tests green (session gate,
+  purchase validate round-trip incl. seen-before replay + unknown provider, subscription
+  validate/get-by-product/list/limit/cursor, per-store unconfigured answers).

@@ -104,7 +104,7 @@ impl StoredSubscription {
 }
 
 /// The oracle's `api.ValidatedSubscription`, as this port reports it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ValidatedSubscription {
     pub user_id: String,
     pub product_id: String,
@@ -127,7 +127,7 @@ pub struct ValidatedSubscription {
 }
 
 /// The oracle's `api.SubscriptionList`.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize)]
 pub struct SubscriptionList {
     pub subscriptions: Vec<ValidatedSubscription>,
     pub next_cursor: Option<String>,

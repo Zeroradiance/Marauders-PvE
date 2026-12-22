@@ -206,7 +206,7 @@ pub struct StoredPurchase {
 }
 
 /// The oracle's `api.ValidatedPurchase`, as this port reports it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ValidatedPurchase {
     pub user_id: String,
     pub product_id: String,
