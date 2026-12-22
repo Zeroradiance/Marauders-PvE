@@ -1,0 +1,38 @@
+pve-bridge host daemon — live verification against the real pak tables
+======================================================================
+
+Boot: nakama-server as in 2026-12-22_action-rules_live-verify.txt
+(commit 7a2961b tree; boot log identical receipts: 66 action rules,
+55/17/137/66 catalog).
+
+Daemon config (all env-selectable):
+  PVE_BRIDGE_BACKEND=http://127.0.0.1:17350
+  MARAUDERS_HOST_API_KEY=live-key
+  PVE_BRIDGE_DIR=/tmp/pve-bridge-live   (bridge folder stand-in)
+  PVE_BRIDGE_MATCH=live-2
+  PVE_BRIDGE_LOADOUTS=Raider01
+  PVE_BRIDGE_TICK_MS=500
+
+Commands and observed output:
+  pve-bridge open
+    -> opened 1 bot(s) in live-2
+  pve-bridge feed 0 K_Spoken true false      (desired atom; current untouched)
+    -> ok
+  pve-bridge event 0 SeenPlayer
+    -> ok
+  pve-bridge run   (3s timeout; tick every 500ms)
+    -> tick 1797899183 — slot0:start:21
+       tick 1797899183 — slot0:idle
+       tick 1797899184 — slot0:idle   (x4)
+
+Bridge folder step queue (the mod-side execution queue):
+  /tmp/pve-bridge-live/steps.txt contents:
+    1797899183 slot=0 action=21 goal=G_Warning
+
+Read: the daemon owns the session, sees the brain start the action, queues
+exactly one line (dedupe held across the following idle ticks), and the
+perception proxies round-tripped. Gotcha recorded during this session:
+feeding an atom to *current* that satisfies the goal pre-empts the start —
+the brain then stays idle legitimately (an early run of this script fed
+K_Spoken to both worlds and queued nothing; that run's steps.txt was absent
+and its tick log all-idle, which is correct behavior, not a bug).

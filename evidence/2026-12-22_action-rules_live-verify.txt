@@ -1,0 +1,32 @@
+Action-rule execution — live verification against the real pak tables
+====================================================================
+
+Boot environment (rust-backend tree, pre-commit 917e9e7):
+  MARAUDERS_AI_DATA_DIR=~/Projects/marauders/pak-extracted/datatables/fulltree_dt_out
+  MARAUDERS_ACTION_RULES_DIR=~/Projects/marauders/ue4parse/out/action-cdos
+  MARAUDERS_HOST_API_KEY=live-key  (throwaway local test key)
+  ports 17350/17351/17352, MARAUDERS_DATA_DIR=/tmp/marauders-live-verify
+
+Boot log (receipts):
+  INFO action rules: 66 blueprint classes from .../ue4parse/out/action-cdos
+  INFO AI catalog: 55 goals / 17 archetypes / 137 loadouts / 66 action rules from .../fulltree_dt_out
+
+Commands (curl against the /raid-ai host API):
+  POST /raid-ai/sessions            {"match_id":"live-1","loadouts":["Raider01"]}
+    -> {"opened":1}
+  POST /raid-ai/sessions/live-1/atom {"slot":0,"atom":"K_Spoken","on":true,"current":false}
+    -> {"ok":true}
+  POST /raid-ai/sessions/live-1/tick {"now":1}
+    -> bots[0]: last_goal="G_Warning", last_step="start:21"
+       (the Rusher archetype's brain selected the real G_Warning goal and
+        started the archetype action that covers K_Spoken)
+  POST /raid-ai/sessions/live-1/tick {"now":2}
+    -> bots[0]: last_goal=null, last_step="idle"
+       (the started action's effects landed in the current world and
+        satisfied the desired state -> replan to an empty plan)
+
+Read: goal selection (phase A) + action execution (effects applied) observed
+end-to-end over the wire with the game's own tables. Tier stays an honest
+gap (executeGOAP tier table lives in the exe's action switch, not the CDO
+bags): every action starts tier 0, same-tier hold engages after the first
+start.
