@@ -94,34 +94,40 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
 local function showMatchmakingArea(quiet)
+    -- The game's own first-login show runs ONCE per session: calling it on every re-assert
+    -- re-initialises the region display (the SOLO 1 <-> US WEST flicker seen in the lobby),
+    -- and the game's state handler then flips it back. The re-assert only forces visibility
+    -- when the cluster is hidden again, and leaves the game's own display alone otherwise.
     for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-        if X.valid(mm) then
+        if X.valid(mm) and not quiet and not P.areaShown then
+            P.areaShown = true
             local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
-            local area = nil
-            pcall(function() area = mm.Anim_ShowMatchmakingArea end)
-            if area and X.valid(area) then pcall(function() area:SetVisibility(0) end) end
-            if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s area=%s"):format(ok, area and "valid" or "none")) end
+            X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok)))
         end
     end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
         if X.valid(btn) then
-            pcall(function() btn:SetVisibility(0) end)
-            -- Build 68 loses the named Anim_ShowMatchmakingArea reference on MenuMain and the button
-            -- stays hidden under its area parent, so unhide every ancestor widget of the button (the
-            -- outer chain), not just the named one. The chain is logged once so its shape is on record.
-            local w = btn
-            for _ = 1, 8 do
-                local outer = nil
-                pcall(function() outer = w:GetOuter() end)
-                if not (outer and X.valid(outer)) then break end
-                pcall(function() outer:SetVisibility(0) end)
-                if not quiet and not P.chainLogged then
-                    P.chainLogged = true
-                    local name = ""
-                    pcall(function() name = outer:GetFullName():gsub("^%S+%s+", "") end)
-                    X.log("splash: btn ancestor " .. name:sub(1, 100))
+            local vis = false
+            pcall(function() vis = btn:IsVisible() end)
+            if not vis then
+                pcall(function() btn:SetVisibility(0) end)
+                -- Build 68 loses the named Anim_ShowMatchmakingArea reference on MenuMain and the
+                -- button stays hidden under its area parent, so unhide every ancestor widget of the
+                -- button (the outer chain), not just the named one. Logged once for the record.
+                local w = btn
+                for _ = 1, 8 do
+                    local outer = nil
+                    pcall(function() outer = w:GetOuter() end)
+                    if not (outer and X.valid(outer)) then break end
+                    pcall(function() outer:SetVisibility(0) end)
+                    if not quiet and not P.chainLogged then
+                        P.chainLogged = true
+                        local name = ""
+                        pcall(function() name = outer:GetFullName():gsub("^%S+%s+", "") end)
+                        X.log("splash: btn ancestor " .. name:sub(1, 100))
+                    end
+                    w = outer
                 end
-                w = outer
             end
         end
     end
