@@ -12,6 +12,11 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
+pub mod leaderboard;
+// `LeaderboardRecord` stays at the module path (`leaderboard::LeaderboardRecord`):
+// the crate root already carries the older, simpler same-named type the
+// game-RPC handlers use.
+pub use leaderboard::{Leaderboard, LeaderboardStore, LeaderboardView};
 pub mod multi;
 pub use multi::{MultiError, MultiUpdateRequest, MultiUpdateResult, multi_update};
 pub mod purchase;

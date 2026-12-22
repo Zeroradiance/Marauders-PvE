@@ -379,3 +379,35 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   store tests green (session gate; oracle list validations + real listing; join/write/
   records/owner-batch/max-size/delete flow; ended + authoritative gates; haystack window +
   limit guard).
+- **Native leaderboard surface landed (`nakama-core` `leaderboard.rs` + `nakama-server`
+  `leaderboard_http.rs`)** — the oracle-faithful leaderboard record store
+  (`LeaderboardRecordWrite` / `LeaderboardRecordDelete` / `LeaderboardRecordsList` /
+  `LeaderboardRecordsHaystack` / `calculateExpiryOverride`) behind the native
+  `api_leaderboard.go` handlers at their grpc-gateway paths:
+  `GET /v2/leaderboard/{id}` (`ListLeaderboardRecords`: limit 1..1000 with the
+  oracle's own message — 1000 here, unlike tournaments' 100 — default 1 when no
+  owner-ids batch is in play or a cursor is present, and the oracle's
+  limit-unset owner-batch-only mode that skips the main page; main page plus the
+  `owner_ids` batch in `owner_records`, both restricted to the current
+  iteration's expiry), `GET /v2/leaderboard/{id}/owner/{owner}` (haystack, limit
+  default 1, 1..100 guard), `POST /v2/leaderboard/{id}` (`WriteLeaderboardRecord`
+  — POST-only binding, unlike tournaments' PUT+POST; metadata JSON gate; 404/403
+  texts), `DELETE /v2/leaderboard/{id}` (own record, 403 on authoritative).
+  Store fidelity highlights: the oracle's no-op filters verbatim (zero-delta
+  increment/decrement, identical-value set, and best's `score OR subscore` quirk
+  all read the row back without bumping `num_score`), insert seeding
+  (decrement seeds 0/0, `num_score` column default 1, `metadata` `{}` default
+  with coalesce), per-reset-schedule iteration expiry on listings + delete, and
+  the oracle's `ORDER BY score, subscore, owner_id` tiebreak (DESC descending on
+  all three). Divergences documented in the module header: tournaments and
+  leaderboards live in separate stores (the oracle's `IsTournament` delete guard
+  is a no-op), store-level `leaderboard_create` (the oracle creates via
+  console/migrate), plain-string cursors (no invalid-cursor 400s), no `expiry`
+  override params, lean record wire shape with unix-second timestamps, owner-batch
+  length as `rank_count`. The older simple `CoreService` leaderboards stay for
+  the game-RPC handlers; the new store boots on `Server` alongside them. 6 store
+  tests + 4 live-TCP tests green (operator semantics + no-op filters + metadata
+  coalesce, authoritative/not-found/invalid-operator gates, page/cursor/owner
+  batch, scheduled-iteration rotation, haystack window, session gate, write/read
+  round-trip incl. owner-batch-only mode + limit guards, delete + authoritative
+  gates).
