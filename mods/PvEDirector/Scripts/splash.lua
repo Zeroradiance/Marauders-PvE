@@ -94,56 +94,65 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
 local function showMatchmakingArea(quiet)
-    -- One-shot, NOT a poll: the game's show call attaches the cluster and plays its fade-in, so it
-    -- runs exactly once, on the first lobby exposure. The old version re-ran it whenever
-    -- IsInViewport read false -- and the game's matchmaking state machine (whose PGOS state
-    -- callbacks time out offline) keeps flipping the cluster's visibility, so the 2 s re-assert
-    -- restarted the fade over and over and the bottom UI read as flashing. After the one-shot the
-    -- only thing left below is the visibility restore, which writes nothing when everything is
-    -- visible.
-    if not P.areaShown then
-        P.areaShown = true
-        for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-            if X.valid(mm) then
-                local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
-                if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok))) end
-                break
+    -- Keep-alive, evidence-based (probe 2026-12-22 14:57 UTC): while the cluster is absent the
+    -- transient launch button reads hidden, and the game's own show call is the only restore --
+    -- SetMatchmakingState and the team-state delegate are empty stubs in this build, and the PGOS
+    -- state callbacks that restore the cluster online never fire offline (Kismet: the show function
+    -- is an ubergraph stub; the button's own ChangeMatchmakingState even gates on
+    -- PGOS_MatchmakingButtonEnabled). So: cache the handle once, then on each 2 s pass restore
+    -- through the game's own show call ONLY when the cached button or its outer chain reads hidden,
+    -- with a 3 s cooldown. No unconditional fade replay (that was the flash), no view closing (that
+    -- was the REGION/MODE fight), and no FindAllOf sweep per tick (the cached handle killed the
+    -- background stutter too).
+    if not (P.cbtn and X.valid(P.cbtn)) then
+        for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+            if X.valid(btn) then
+                local name = ""
+                pcall(function() name = btn:GetFullName() end)
+                if name:find("MenuMain", 1, true) or name:find("Transient", 1, true) then
+                    P.cbtn = btn
+                    break
+                end
             end
         end
     end
-    -- NOTE (2026-12-22, second removal): the IsMatchMakingView close-gate that used to run here was
-    -- the other half of the "bottom UI flashes after clicking REGION or MODE" complaint -- the 2 s
-    -- poll kept closing the official region/matchmaking page the user opens on purpose. The page
-    -- that opens by itself at boot is closed once by the region-save one-shot in clickPlay; a page
-    -- opened later is the game working as intended and is left alone.
-    for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
-        if X.valid(btn) then
-            -- The game can hide the cluster under its area parent while the button's own flag
-            -- still reads visible (build 68: the named Anim_ShowMatchmakingArea ref is gone), so
-            -- the check walks the outer chain and unhides whichever link is hidden. The game's
-            -- show function (region-reset side effects) stays one-shot above; this only restores
-            -- visibility and never re-initialises the game's display.
-            local w, hidden = btn, false
-            for _ = 1, 8 do
-                if not (w and X.valid(w)) then break end
-                local vis = true
-                pcall(function() vis = w:IsVisible() end)
-                if not vis then
-                    hidden = true
-                    pcall(function() w:SetVisibility(0) end)
-                end
-                local outer = nil
-                pcall(function() outer = w:GetOuter() end)
-                if not (outer and X.valid(outer)) then break end
-                w = outer
-            end
-            if hidden and not quiet and not P.chainLogged then
-                P.chainLogged = true
-                local name = ""
-                pcall(function() name = btn:GetFullName():gsub("^%S+%s+", "") end)
-                X.log("splash: btn chain was hidden, unhidden under " .. name:sub(1, 100))
-            end
+    if not (P.cbtn and X.valid(P.cbtn)) then return end
+    local hidden, w = false, P.cbtn
+    for _ = 1, 6 do
+        if not (w and X.valid(w)) then break end
+        local vis = true
+        pcall(function() vis = w:IsVisible() end)
+        if not vis then hidden = true end
+        local outer = nil
+        pcall(function() outer = w:GetOuter() end)
+        if not (outer and X.valid(outer)) then break end
+        w = outer
+    end
+    if not hidden then return end
+    local now = os.clock()
+    if now < (P.reAt2 or 0) then return end
+    P.reAt2 = now + 3
+    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+        if X.valid(mm) then
+            pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
+            break
         end
+    end
+    -- and the ancestor-chain unhide for links the game hides under the area parent
+    w = P.cbtn
+    for _ = 1, 8 do
+        if not (w and X.valid(w)) then break end
+        local vis = true
+        pcall(function() vis = w:IsVisible() end)
+        if not vis then pcall(function() w:SetVisibility(0) end) end
+        local outer = nil
+        pcall(function() outer = w:GetOuter() end)
+        if not (outer and X.valid(outer)) then break end
+        w = outer
+    end
+    P.restoreCount = (P.restoreCount or 0) + 1
+    if P.restoreCount <= 3 then
+        X.log(("splash: launch cluster restored via the game's own show call (#%d)"):format(P.restoreCount))
     end
 end
 
@@ -324,23 +333,6 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
             showRailBack(true)
-            -- TEMP diagnostic (2026-12-22): log the cluster's visibility indicators for the first
-            -- ten cycles so the restore condition can match how the game actually hides it
-            -- (visibility flag vs viewport vs opacity). Removed once the restore is right.
-            P.stateLogged = (P.stateLogged or 0) + 1
-            if P.stateLogged <= 10 then
-                local s = {}
-                for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
-                    if X.valid(btn) then
-                        local okv, vis = pcall(function() return btn:IsVisible() end)
-                        local okvp, vp = pcall(function() return btn:IsInViewport() end)
-                        s[#s + 1] = ("vis=%s vp=%s(ok=%s,%s)"):format(
-                            tostring(okv and vis or "n/a"), tostring(okvp and vp or "n/a"),
-                            tostring(okv), tostring(okvp))
-                    end
-                end
-                X.log("probe cluster state: " .. (#s == 0 and "no btn" or table.concat(s, "|")))
-            end
         end
         return
     end
