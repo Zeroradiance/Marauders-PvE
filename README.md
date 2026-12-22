@@ -51,6 +51,7 @@ work lands as real fixes to things players report broken or missing.
 | `crates/nakama-console/` | admin API: console login, user/group/storage admin, settings, audit |
 | `crates/nakama-punch/` | NAT hole-punch rendezvous (full edition): friends behind NAT connect peer-to-peer |
 | `crates/nakama-ai/` | server-side raid-AI brain — the exe's data-driven GOAP planner (goal regression over a bitset world) + bot catalog from the game's AI DataTables |
+| `crates/pve-bridge/` | host-side bridge daemon — owns the backend raid-AI session, queues fresh brain starts into the in-game mod's step queue, proxies perception feeds |
 | `crates/nakama-server/src/console_http.rs` | the admin dashboard (single-file HTML) + console API on the console port |
 | `crates/nakama-server/` | the server binary: config/logger/metrics/shutdown, HTTP API + websocket gateway, the 78-RPC game registry |
 
@@ -90,7 +91,12 @@ dirtying the next replan; goal progress and plan completion follow), live-verifi
 the host API (`G_Warning` selected → `start:<id>` → effects satisfy the desired state →
 idle). Tier stays an honest gap — the executeGOAP tier table lives in the exe's action
 switch, not the CDO bags, so every action starts at tier 0 and the same-tier hold engages.
-The bridge side comes next.
+The host side of the bridge landed as `pve-bridge`: a daemon that owns one backend
+session, turns each fresh `start:<id>` into a line in the mod's bridge-folder step queue
+(deduped per slot), and proxies the perception feeds so the mod/tools never hold the host
+API key — live-verified against the real tables (`slot=0 action=21 goal=G_Warning`
+queued, then idle once the effects satisfied the desired state). The mod-side Lua
+execution hook (what actually runs a queued action in-game) comes with the mod repo.
 Voice stays on the Vivox SDK client-side (decision
 documented in `PORT-PLAN.md`). Editions phase complete.
 See `PORT-PLAN.md` §Status.

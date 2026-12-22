@@ -185,10 +185,18 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   that a raid host / PvEBridge drives; verified live over HTTP against the real pak tables
   (3 real loadouts opened, snapshot/kill/event/atom round-tripped, wrong key 401) and
   re-verified with the decoded catalog (desired `K_Fired` made a brain select the real
-  `G_AdvancedAttack`). Next: the PvEBridge side (the mod component that speaks this API);
-  brain execution through the game's own perception/combat surfaces (ORBIT/SAIN
-  pattern: server-side decisions, thin client execution; our brain-on-server goes beyond
-  both).
+  `G_AdvancedAttack`). The host side of the PvEBridge wire landed as the `pve-bridge`
+  crate: a daemon that owns one backend raid-AI session (`PVE_BRIDGE_BACKEND` /
+  `MARAUDERS_HOST_API_KEY` / `PVE_BRIDGE_DIR` / `PVE_BRIDGE_MATCH` /
+  `PVE_BRIDGE_LOADOUTS`, all selectable), turns each fresh `start:<id>` into a deduped
+  line in the bridge folder's `steps.txt` (the mod-side execution queue), and proxies
+  atom/event feeds so the thin consumer never holds the key. Live-verified against the
+  real tables (queued `slot=0 action=21 goal=G_Warning`, then idle once the effects
+  satisfied the desired state); 4 unit tests incl. a mock-backend HTTP round-trip.
+  Next: the mod-side Lua hook that consumes the step queue and runs actions in-game
+  (the execution surface is exe-side RE, same honest gap as tiers); brain execution
+  through the game's own perception/combat surfaces (ORBIT/SAIN pattern: server-side
+  decisions, thin client execution; our brain-on-server goes beyond both).
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a
   third-party cloud service requiring credentials we don't hold, and its traffic never
   transits Nakama, so a self-hosted server has nothing to port here. The server exposes no
