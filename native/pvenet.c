@@ -450,7 +450,7 @@ static int (WSAAPI *rSocketConnect)(int, const struct sockaddr *, int);
 static int (WSAAPI *rWsaConnect)(int, const struct sockaddr *, int, void *, void *, void *, void *);
 /* Shared dial gate: log every TCP connect, rewrite cloud-port dials to the backend. `ret` is the
  * caller's return address so the calling module can be named. Returns 1 with `out` filled when the
- * port was rewritten, 0 to pass through untouched. */
+ * port was rewritten, 0 to pass through untouched, -1 to refuse the dial outright. */
 static int gateConnect(int s, const struct sockaddr *sa, int len, LPCSTR ret, struct sockaddr *out) {
     if (!offline || !sa || sa->sa_family != AF_INET || len < (int)sizeof(struct sockaddr_in)) return 0;
     struct sockaddr_in in; memcpy(&in, sa, sizeof in);
@@ -472,6 +472,16 @@ static int gateConnect(int s, const struct sockaddr *sa, int len, LPCSTR ret, st
         memcpy(out, &in, sizeof in);
         return 1;
     }
+    /* Offline promise on the IP side too: the DNS hooks block live names, but a caller that cached
+       an address (or resolved through a path the hooks miss) can still dial the live service by
+       number. Refuse every non-loopback dial that isn't the configured backend, and name the caller.
+       (2026-12-22 external trace: a client resolved the live Nakama host to a number, then connected
+       by number, walking past the name block; the trampoline is off by default, so cached connect
+       pointers must still be caught by the IAT/GetProcAddress gate this runs in.) */
+    if (strcmp(ip, "127.0.0.1") != 0 && strncmp(ip, "127.", 4) != 0 && _stricmp(ip, backendHost)) {
+        logf_("blocked connect %s:%u from %s\n", ip, want, mod[0] ? mod : "?");
+        return -1;
+    }
     return 0;
 }
 static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
@@ -479,15 +489,17 @@ static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
     /* 2026-12-22: a dead run showed `call *rSocketConnect` jumping to a scribbled pointer; log the
        value so the next trace says whether the global or the callee is the corrupt one. */
     logf_("dial connect real=%p\n", (void *)rSocketConnect);
-    if (gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw))
-        return rSocketConnect(s, (struct sockaddr *)&rw, len);
+    int rc = gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw);
+    if (rc == 1) return rSocketConnect(s, (struct sockaddr *)&rw, len);
+    if (rc < 0) { WSASetLastError(WSAECONNREFUSED); return SOCKET_ERROR; }
     return rSocketConnect(s, sa, len);
 }
 static int WSAAPI hWsaConnect(int s, const struct sockaddr *sa, int len, void *cd, void *cd2, void *sq, void *gq) {
     struct sockaddr_in rw;
     logf_("dial WSAConnect real=%p\n", (void *)rWsaConnect);
-    if (gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw))
-        return rWsaConnect(s, (struct sockaddr *)&rw, len, cd, cd2, sq, gq);
+    int rc = gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw);
+    if (rc == 1) return rWsaConnect(s, (struct sockaddr *)&rw, len, cd, cd2, sq, gq);
+    if (rc < 0) { WSASetLastError(WSAECONNREFUSED); return SOCKET_ERROR; }
     return rWsaConnect(s, sa, len, cd, cd2, sq, gq);
 }
 
