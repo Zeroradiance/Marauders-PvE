@@ -495,10 +495,17 @@ fn get_account(req: &Request, server: &Server, stream: &mut TcpStream) -> bool {
                 Some(sid) => vec![json!({"provider": "steam", "provider_user_id": sid})],
                 None => vec![],
             };
+            // Stand-in parity: the wallet rides as a JSON *string*, and an empty
+            // wallet is "{}" — the client parses it, so "" is not a valid answer.
             let wallet = if acc.wallet.is_empty() {
-                String::new()
+                "{}".to_string()
             } else {
                 serde_json::to_string(&acc.wallet).unwrap_or_default()
+            };
+            let metadata = if acc.metadata.is_null() {
+                "{}".to_string()
+            } else {
+                acc.metadata.to_string()
             };
             http::respond(
                 stream,
@@ -513,7 +520,8 @@ fn get_account(req: &Request, server: &Server, stream: &mut TcpStream) -> bool {
                         "location": acc.location.clone().unwrap_or_default(),
                         "timezone": acc.timezone.clone().unwrap_or_default(),
                         "steam_id": acc.steam_id.clone().unwrap_or_default(),
-                        "online": false,
+                        "online": true,
+                        "metadata": metadata,
                     },
                     "wallet": wallet,
                     "email": acc.email.clone().unwrap_or_default(),
@@ -677,7 +685,7 @@ mod tests {
         assert_eq!(body.pointer("/user/username").and_then(|v| v.as_str()), Some("alice"));
         assert_eq!(body.get("email").and_then(|v| v.as_str()), Some(""));
         assert_eq!(body.get("custom_id").and_then(|v| v.as_str()), Some(""));
-        assert_eq!(body.get("wallet").and_then(|v| v.as_str()), Some(""));
+        assert_eq!(body.get("wallet").and_then(|v| v.as_str()), Some("{}"));
         assert_eq!(body.get("devices").and_then(|v| v.as_array()).unwrap().len(), 0);
         // A custom identity is not a provider identity, so providers is empty.
         assert_eq!(body.get("providers").and_then(|v| v.as_array()).unwrap().len(), 0);

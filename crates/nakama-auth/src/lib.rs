@@ -7,8 +7,9 @@
 //! device registry that stands in for the oracle's `user_device` table).
 //! The game's first touch is auth, so this crate is the spine's entry point.
 //!
-//! Note: the Marauders client does NOT verify JWT signatures (proven via the stand-in),
-//! so tokens are simple opaque strings here; real JWT signing lands with integration.
+//! Note: the Marauders client does NOT verify JWT signatures (proven via the stand-in) but DOES
+//! read uid/usn/exp out of the claims, so tokens are unsigned Nakama-shaped JWTs
+//! (`AuthService::new_token`); a signing key is never needed.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -139,6 +140,10 @@ pub struct AuthService {
     devices: Mutex<Vec<DeviceLink>>,
     counter: AtomicU64,
     steam: SteamConfig,
+    /// token -> provider. The old opaque tokens carried the provider in their
+    /// first segment; Nakama-shaped JWTs do not, and refresh() needs the
+    /// provider to reissue one.
+    token_provider: Mutex<HashMap<String, Provider>>,
 }
 
 impl AuthService {
@@ -410,7 +415,7 @@ impl AuthService {
         username: String,
         created: bool,
     ) -> Session {
-        let token = self.new_token(provider, user_id);
+        let token = self.new_token(provider, user_id, &username);
         let session = Session {
             token: token.clone(),
             refresh_token: format!("{}.refresh", token),
@@ -419,7 +424,8 @@ impl AuthService {
             username,
             email: None,
         };
-        self.sessions.lock().unwrap().insert(token, session.clone());
+        self.sessions.lock().unwrap().insert(token.clone(), session.clone());
+        self.token_provider.lock().unwrap().insert(token, provider);
         session
     }
 
@@ -463,8 +469,14 @@ impl AuthService {
         // The account must still exist (the oracle's users-table lookup; a
         // missing row is NotFound "User account not found.").
         let account = self.get_user(&old.user_id)?;
-        let provider = provider_from_token(&old.token);
-        let token = self.new_token(provider, &old.user_id);
+        let provider = self
+            .token_provider
+            .lock()
+            .unwrap()
+            .get(&old.token)
+            .copied()
+            .unwrap_or_else(|| provider_from_token(&old.token));
+        let token = self.new_token(provider, &old.user_id, &account.username);
         let session = Session {
             token: token.clone(),
             refresh_token: format!("{}.refresh", token),
@@ -475,7 +487,8 @@ impl AuthService {
         };
         let mut sessions = self.sessions.lock().unwrap();
         sessions.remove(&old.token);
-        sessions.insert(token, session.clone());
+        sessions.insert(token.clone(), session.clone());
+        self.token_provider.lock().unwrap().insert(token, provider);
         Ok(session)
     }
 
@@ -932,15 +945,59 @@ impl AuthService {
         Ok(())
     }
 
-    /// Mint a fresh opaque session token (`<provider>.<user_id>.<nanos>.<counter>`).
-    fn new_token(&self, provider: Provider, user_id: &str) -> String {
+    /// Mint a fresh session token as a Nakama-shaped JWT. The client never
+    /// verifies the signature but DOES read uid/usn/exp out of the claims (that
+    /// is how the upstream stand-in's tokens get accepted, and how Nakama
+    /// shapes sessions), so the token is unsigned: base64url header, base64url
+    /// claims, placeholder signature segment. House-side validation is the
+    /// session map, not the signature.
+    fn new_token(&self, _provider: Provider, user_id: &str, username: &str) -> String {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let n = self.counter.fetch_add(1, Ordering::SeqCst);
-        format!("{}.{}.{}.{}", provider.as_str(), user_id, nanos, n)
+        let header = serde_json::json!({"alg": "HS256", "typ": "JWT"});
+        let claims = serde_json::json!({
+            "uid": user_id,
+            "usn": username,
+            "vrs": {},
+            "exp": now + 30 * 86400,
+            "iat": now,
+            "tid": format!("{:016x}{:016x}", nanos as u64, n),
+        });
+        format!(
+            "{}.{}.offline",
+            b64url(&header.to_string()),
+            b64url(&claims.to_string())
+        )
     }
+}
+
+/// base64url without padding — the encoding Nakama's JWT segments use.
+fn b64url(s: &str) -> String {
+    const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let b = s.as_bytes();
+    let mut out = String::with_capacity(b.len().div_ceil(3) * 4);
+    for chunk in b.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = chunk.get(1).copied().unwrap_or(0) as u32;
+        let b2 = chunk.get(2).copied().unwrap_or(0) as u32;
+        let n = (b0 << 16) | (b1 << 8) | b2;
+        out.push(T[(n >> 18) as usize & 0x3F] as char);
+        out.push(T[(n >> 12) as usize & 0x3F] as char);
+        if chunk.len() > 1 {
+            out.push(T[(n >> 6) as usize & 0x3F] as char);
+        }
+        if chunk.len() > 2 {
+            out.push(T[(n & 0x3F) as usize] as char);
+        }
+    }
+    out
 }
 
 /// The house's answer for the providers that need a remote social client
