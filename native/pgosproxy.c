@@ -50,6 +50,13 @@ static void *h_attach(void *self, void *cb, void *unused)
     if (!cb) return 0;
     /* Delivery attempt 1: vt[0](cb, body, len, 0), synchronous on the game thread. */
     void *vt0 = *(void **)cb;
+    /* enum 0x19's second argument is not an object — its "vtable" reads as wchar garbage
+       (0x006d006100000002, §3b) and dereferencing it crashed run9 at attach. The real per-API
+       cb vtables are exe .rdata (0x14425xxxx); deliver only inside that range, log+skip else. */
+    if ((uintptr_t)vt0 < 0x100000000ull || (uintptr_t)vt0 >= 0x200000000ull) {
+        pvlog("skip delivery enum=%d vtbl=%p (outside exe range)", c->enum_v, vt0);
+        return 0;
+    }
     void (*fn)(void *, const char *, int, void *) =
         *(void (**)(void *, const char *, int, void *))vt0;
     pvlog("deliver enum=%d vt0[0]=%p body=%s", c->enum_v, (void *)fn, BODY);
