@@ -98,8 +98,12 @@ FUN_140e509b0 pair seen at .rdata 0x14425d730).
 - `FindAllOf("UClass"/"Class"/"ScriptClass")` return nil in this UE4SS build — no class enumeration
   from Lua; use StaticFindObject CDO probes instead.
 - CDOs that resolve: `/Script/PgosSDKBp.Default__PgosSDKBp` and
-  `/Script/PgosSDKBp.Default__PgosClientAPI` — the game's own PGOS API classes exist in the runtime
-  SDK; the per-API UCLASSes (PgosClientAPIGetFriendList …) were not probed yet.
+  `/Script/PgosSDKBp.Default__PgosClientAPI` — the game's own PGOS API classes exist in the runtime SDK.
+- Update 2026-12-22 20:26 (guarded one-shot scan, post-FPS-fix launch): all ten per-API UCLASS CDOs
+  resolve — `Default__PgosClientAPI` + {GetFriendList, GetReceivedFriendRequests, GetGroupInvitations,
+  GetMyGroupList, GetMyPresence, DescribeMatchmaking, GetCurrentMatchmakings, LoginPGOS, AutoLogin,
+  GetGmeTicket}. These are the handshake-subset classes the proxy must answer; evidence in
+  bridge/pgos_api_dump.txt (APICLASS lines).
 
 ## 3e. Static dll disassembly of the createCall chain (objdump, 2026-12-22 ~20:16)
 
