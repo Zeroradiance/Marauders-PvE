@@ -171,8 +171,14 @@ static void shim_log(const char *fmt, ...) {
     fclose(f);
 }
 
-EXPORT int SteamAPI_Init(void) { return 1; }
-EXPORT int SteamAPI_InitSafe(void) { return 1; }
+/* Init must FAIL offline like the real dll does without a Steam client:
+ * run20 playtest — returning 1 sent the exe down the "Steam is running"
+ * path, which then waits forever on Steam callbacks that never arrive and
+ * the game never creates a window. The real no-Steam path boots to the
+ * lobby (run17, proven). The friends-side chrome comes later via the
+ * PGOS lane / callback firing, not by lying about Steam up-front. */
+EXPORT int SteamAPI_Init(void) { return 0; }
+EXPORT int SteamAPI_InitSafe(void) { return 0; }
 EXPORT void SteamAPI_Shutdown(void) {}
 EXPORT int SteamAPI_RegisterCallback(void *cb, int slot) {
     shim_log("register cb=%p id=%d\n", cb, slot);
@@ -184,7 +190,7 @@ EXPORT void SteamAPI_RunCallbacks(void) {}
 EXPORT HSteamUser SteamAPI_GetHSteamUser(void) { return 1; }
 EXPORT HSteamPipe SteamAPI_GetHSteamPipe(void) { return 1; }
 EXPORT int SteamAPI_RestartAppIfNecessary(uint32_t app_id) { (void)app_id; return 0; }
-EXPORT int SteamAPI_IsSteamRunning(void) { return 1; }
+EXPORT int SteamAPI_IsSteamRunning(void) { return 0; }
 
 /* Legacy call-result pair: the exe GetProcs these and shows an
  * "Unable to find procedure SteamAPI_RegisterCallResult" error box when the
