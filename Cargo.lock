@@ -684,6 +684,7 @@ name = "pgos-standin"
 version = "0.1.0"
 dependencies = [
  "nakama-protocol",
+ "serde_json",
 ]
 
 [[package]]

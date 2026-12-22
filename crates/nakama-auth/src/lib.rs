@@ -575,6 +575,18 @@ impl AuthService {
         self.accounts.lock().unwrap().values().cloned().collect()
     }
 
+    /// User ids that currently hold a live session — the presence source the
+    /// social-feed writer (nakama-server `social_feed`) reads to mark friends
+    /// ONLINE/OFFLINE in bridge/social.txt.
+    pub fn online_user_ids(&self) -> Vec<String> {
+        self.sessions
+            .lock()
+            .unwrap()
+            .values()
+            .map(|s| s.user_id.clone())
+            .collect()
+    }
+
     pub fn update_user(
         &self,
         user_id: &str,
