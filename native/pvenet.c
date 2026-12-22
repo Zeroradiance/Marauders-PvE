@@ -556,21 +556,11 @@ static int patchModule(HMODULE m) {
         /* Matched by the resolved address, not the name: ws2_32 is often imported by ordinal. */
         int isWs = _stricmp(dll, "ws2_32.dll") == 0;
         for (; names->u1.AddressOfData; names++, iat++) {
-            /* x64 PE: the ordinal flag is bit 63; the 32-bit mask only sees bit 31 and never fires. */
-            unsigned long long ordThunk = names->u1.AddressOfData;
-            if (isWs && (ordThunk & 0x8000000000000000ULL || (ordThunk & 0x80000000u))) {
-                int h = wsOrdHook[(unsigned)ordThunk & 0xffff] - 1;
-                if (h >= 0 && iat->u1.Function != (ULONG_PTR)HOOKS[h].hook) {
-                    DWORD prot;
-                    if (VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) {
-                        iat->u1.Function = (ULONG_PTR)HOOKS[h].hook;
-                        VirtualProtect(&iat->u1.Function, sizeof(void *), prot, &prot);
-                        n++;
-                        logf_("ord-patched ord %u\n", (unsigned)(names->u1.AddressOfData & 0xffff));
-                    }
-                }
-                continue;
-            }
+            /* NOTE: no ordinal-slot patching here. The ordinal numbers inside a linked DLL refer to
+               the export table of the ws2_32 it was LINKED against (Windows), and Wine's ordinal
+               table need not agree — patching slots by Wine's ordinals replaced wrong functions and
+               crashed the game at realtime init (2026-12-22). Ordinal thunks fall through to the
+               resolved-address match below, which only fires on an exact function-address match. */
             for (int i = 0; i < NHOOKS; i++) if (*HOOKS[i].real && (void *)iat->u1.Function == *HOOKS[i].real) {
                 DWORD prot;
                 if (!VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) continue;
