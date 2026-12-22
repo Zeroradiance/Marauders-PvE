@@ -36,7 +36,7 @@ LoopAsync(1000, function()
 end)
 
 scanOnce = function()
-    w("== pgosapi scan @" .. os.date("!%F %T"))
+    w("== pgosapi scan @" .. os.date("!%Y-%m-%d %H:%M:%S"))
     for _, ty in ipairs({ "UClass", "Class", "ScriptClass" }) do
         local ok, t = pcall(FindAllOf, ty)
         w(("FindAllOf(%s) ok=%s n=%s"):format(ty, tostring(ok), (ok and t and #t) or -1))
