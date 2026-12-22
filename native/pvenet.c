@@ -374,19 +374,25 @@ static void narrow(const wchar_t *w, char *out, int n) {
 static INT (WSAAPI *rGetAddrInfo)(PCSTR, PCSTR, const ADDRINFOA *, PADDRINFOA *);
 static INT WSAAPI hGetAddrInfo(PCSTR node, PCSTR svc, const ADDRINFOA *hints, PADDRINFOA *res) {
     PCSTR nn = node;
+    int nag = 0;
     if (offline && !localName(node)) {
         if (strstr(node, "nakamacloud.io")) {
             char mod[MAX_PATH] = ""; HMODULE m;
             if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                                    (LPCSTR)__builtin_return_address(0), &m))
                 GetModuleFileNameA(m, mod, sizeof mod);
-            nn = backendHost; logf_("nakama dns %s -> %s (from %s)\n", node, backendHost, mod[0] ? mod : "?");
+            nn = backendHost; nag = 1; logf_("nakama dns %s -> %s (from %s)\n", node, backendHost, mod[0] ? mod : "?");
         }
         else if (_stricmp(node, backendHost)) {
             blocked(node, __builtin_return_address(0)); WSASetLastError(WSAHOST_NOT_FOUND); return WSAHOST_NOT_FOUND;
         }
     }
-    return rGetAddrInfo(nn, svc, hints, res);
+    INT rc = rGetAddrInfo(nn, svc, hints, res);
+    /* What nakama asked for and what it got: a non-zero rc or a family-mismatched result would make
+       its transport abort between resolve and dial (the 2026-12-22 stall pattern). */
+    if (nag) logf_("nakama getaddrinfo rc=%d svc=%s hintsfam=%u\n", rc, svc ? svc : "(null)",
+                   hints ? (unsigned)hints->ai_family : 0);
+    return rc;
 }
 static INT (WSAAPI *rGetAddrInfoW)(PCWSTR, PCWSTR, const ADDRINFOW *, PADDRINFOW *);
 static INT WSAAPI hGetAddrInfoW(PCWSTR node, PCWSTR svc, const ADDRINFOW *hints, PADDRINFOW *res) {
@@ -441,29 +447,44 @@ static struct hostent *WSAAPI hGetHostByName(const char *name) {
    Rule: rewrite any TCP connect aimed at the backend host (whatever the port), plus any dial from
    nakama-cpp itself; log the caller so the next playtest shows who dials. */
 static int (WSAAPI *rSocketConnect)(int, const struct sockaddr *, int);
-static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
-    if (offline && sa && sa->sa_family == AF_INET && len >= (int)sizeof(struct sockaddr_in)) {
-        struct sockaddr_in in; memcpy(&in, sa, sizeof in);
-        char ip[INET_ADDRSTRLEN] = "";
-        inet_ntop(AF_INET, &in.sin_addr, ip, sizeof ip);
-        unsigned want = ntohs(in.sin_port);
-        char mod[MAX_PATH] = ""; HMODULE m;
-        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                               (LPCSTR)__builtin_return_address(0), &m))
-            GetModuleFileNameA(m, mod, sizeof mod);
-        int from_nakama = strstr(mod, "nakama-cpp") != NULL;
-        logf_("connect from %s %s:%u\n", mod[0] ? mod : "?", ip, want);
-        /* Only the cloud's ports (443/80) or nakama-cpp itself get rewritten; pgos's own loopback
-           probes on random ephemeral ports pass through untouched (2026-12-22: rewriting them
-           sent them to the backend, which closed them with no bytes, breaking the probe). */
-        if (want != (unsigned)standinPort &&
-            (from_nakama || (!strcmp(ip, backendHost) && (want == 443 || want == 80)))) {
-            logf_("nakama socket connect :%u -> :%u (from %s)\n", want, (unsigned)standinPort, mod[0] ? mod : "?");
-            in.sin_port = htons((u_short)standinPort);
-            return rSocketConnect(s, (struct sockaddr *)&in, len);
-        }
+static int (WSAAPI *rWsaConnect)(int, const struct sockaddr *, int, void *, void *, void *, void *);
+/* Shared dial gate: log every TCP connect, rewrite cloud-port dials to the backend. `ret` is the
+ * caller's return address so the calling module can be named. Returns 1 with `out` filled when the
+ * port was rewritten, 0 to pass through untouched. */
+static int gateConnect(int s, const struct sockaddr *sa, int len, LPCSTR ret, struct sockaddr *out) {
+    if (!offline || !sa || sa->sa_family != AF_INET || len < (int)sizeof(struct sockaddr_in)) return 0;
+    struct sockaddr_in in; memcpy(&in, sa, sizeof in);
+    char ip[INET_ADDRSTRLEN] = "";
+    inet_ntop(AF_INET, &in.sin_addr, ip, sizeof ip);
+    unsigned want = ntohs(in.sin_port);
+    char mod[MAX_PATH] = ""; HMODULE m;
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, ret, &m))
+        GetModuleFileNameA(m, mod, sizeof mod);
+    int from_nakama = strstr(mod, "nakama-cpp") != NULL;
+    logf_("connect from %s %s:%u\n", mod[0] ? mod : "?", ip, want);
+    /* Only the cloud's ports (443/80) or nakama-cpp itself get rewritten; pgos's own loopback
+       probes on random ephemeral ports pass through untouched (2026-12-22: rewriting them
+       sent them to the backend, which closed them with no bytes, breaking the probe). */
+    if (want != (unsigned)standinPort &&
+        (from_nakama || (!strcmp(ip, backendHost) && (want == 443 || want == 80)))) {
+        logf_("nakama socket connect :%u -> :%u (from %s)\n", want, (unsigned)standinPort, mod[0] ? mod : "?");
+        in.sin_port = htons((u_short)standinPort);
+        memcpy(out, &in, sizeof in);
+        return 1;
     }
+    return 0;
+}
+static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
+    struct sockaddr_in rw;
+    if (gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw))
+        return rSocketConnect(s, (struct sockaddr *)&rw, len);
     return rSocketConnect(s, sa, len);
+}
+static int WSAAPI hWsaConnect(int s, const struct sockaddr *sa, int len, void *cd, void *cd2, void *sq, void *gq) {
+    struct sockaddr_in rw;
+    if (gateConnect(s, sa, len, (LPCSTR)__builtin_return_address(0), (struct sockaddr *)&rw))
+        return rWsaConnect(s, (struct sockaddr *)&rw, len, cd, cd2, sq, gq);
+    return rWsaConnect(s, sa, len, cd, cd2, sq, gq);
 }
 
 typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
@@ -487,9 +508,13 @@ static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
     /* The loader hands ordinals as small integers cast to pointers (MAKEINTRESOURCE); only
        real string pointers may be name-compared. Crash 2026-12-22: reading 0x1 in _stricmp. */
     if (offline && name && (size_t)name >= 0x10000) {
-        if ((!_stricmp(name, "connect") || !_stricmp(name, "WSAConnect")) && rSocketConnect) {
+        if (!_stricmp(name, "connect") && rSocketConnect) {
             logf_("GetProcAddress(%s) -> hooked\n", name);
             return (FARPROC)hSocketConnect;
+        }
+        if (!_stricmp(name, "WSAConnect") && rWsaConnect) {
+            logf_("GetProcAddress(%s) -> hooked\n", name);
+            return (FARPROC)hWsaConnect;
         }
         if (!_stricmp(name, "getaddrinfo") && rGetAddrInfo) return (FARPROC)hGetAddrInfo;
         if (!_stricmp(name, "GetAddrInfoW") && rGetAddrInfoW) return (FARPROC)hGetAddrInfoW;
@@ -527,6 +552,7 @@ static Hook HOOKS[] = {
     { "ws2_32.dll", "GetAddrInfoExW", hGetAddrInfoExW, (void **)&rGetAddrInfoExW },
     { "ws2_32.dll", "gethostbyname", hGetHostByName, (void **)&rGetHostByName },
     { "ws2_32.dll", "connect", hSocketConnect, (void **)&rSocketConnect },
+    { "ws2_32.dll", "WSAConnect", hWsaConnect, (void **)&rWsaConnect },
     { "kernel32.dll", "GetProcAddress", hGetProcAddress, (void **)&rGetProcAddress },
 };
 #define NHOOKS (int)PVE_COUNT(HOOKS)
@@ -617,6 +643,32 @@ static int patchModule(HMODULE m) {
     return n;
 }
 
+/* ---- inline trampoline on the real ws2_32 dial functions -------------------------------------- */
+/* The 2026-12-22 stall showed nakama resolving the nakama host through our getaddrinfo hook but
+   never reaching ANY hooked dial path: a connect pointer cached during module load (before the
+   IAT/GetProcAddress hooks were in place) bypasses them all, and the cloud-port dial (443) then
+   RSTs invisibly. Patch the REAL functions' first instructions too, so every caller — cached
+   pointer or not — lands in the gate. Stolen bytes are replayed from a VirtualAlloc cave so the
+   detour can still reach the original. */
+static void *trampCave;
+static DWORD trampUsed;
+static void *installInlineHook(void *target, void *detour) {
+    if (!target || !detour) return NULL;
+    unsigned char orig[16];
+    memcpy(orig, target, 12);
+    DWORD old = 0;
+    if (!VirtualProtect(target, 16, PAGE_EXECUTE_READWRITE, &old)) return NULL;
+    unsigned char *slot = (unsigned char *)trampCave + trampUsed;
+    trampUsed += 32;
+    memcpy(slot, orig, 12);
+    int rel = (int)((size_t)((char *)target + 12) - (size_t)(slot + 17));
+    slot[12] = 0xE9; memcpy(slot + 13, &rel, 4);
+    unsigned char *p = (unsigned char *)target;
+    p[0] = 0x48; p[1] = 0xB8; memcpy(p + 2, &detour, 8); p[10] = 0xFF; p[11] = 0xE0; p[12] = 0x90; p[13] = 0x90;
+    VirtualProtect(target, 16, old, &old);
+    return slot;
+}
+
 static DWORD WINAPI start(LPVOID p) {
     (void)p;
     /* A hook whose real function wasn't found stays NULL, and patchModule skips NULL ones. */
@@ -650,6 +702,17 @@ static DWORD WINAPI start(LPVOID p) {
     }
     if (at(flag, sizeof flag, "capture\\pvenet.log")) dbg = fopen(flag, "a");
     mapWsOrdinals(ws); /* after dbg is open so the ordinal map lands in pvenet.log */
+    trampCave = VirtualAlloc(NULL, 256, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (trampCave && rSocketConnect) {
+        void *t = installInlineHook(rSocketConnect, hSocketConnect);
+        if (t) { rSocketConnect = (int (WSAAPI *)(int, const struct sockaddr *, int))t; logf_("trampoline connect installed\n"); }
+        else logf_("trampoline connect FAILED\n");
+    }
+    if (trampCave && rWsaConnect) {
+        void *t = installInlineHook(rWsaConnect, hWsaConnect);
+        if (t) { rWsaConnect = (int (WSAAPI *)(int, const struct sockaddr *, int, void *, void *, void *, void *))t; logf_("trampoline WSAConnect installed\n"); }
+        else logf_("trampoline WSAConnect FAILED\n");
+    }
     char bpath[MAX_PATH];
     if (at(bpath, sizeof bpath, "bridge\\backend.txt")) {
         FILE *bf = fopen(bpath, "r");
