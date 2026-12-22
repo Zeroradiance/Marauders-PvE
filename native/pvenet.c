@@ -474,6 +474,12 @@ static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
 }
 
 /* ---- import table patching ----------------------------------------------------------------------- */
+/* nakama-cpp imports connect by ORDINAL (getaddrinfo by name), so the name-resolved address match
+   below can't see it. Build ordinal->hook from ws2_32's own export dir at init so patchModule can
+   patch ordinal slots too (crash-proof: only the hooked functions' ordinals are matched). */
+#define WS_ORD_MAX 512
+static int wsOrdHook[WS_ORD_MAX]; /* ordinal -> HOOKS index + 1, 0 = none */
+
 typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
 static Hook HOOKS[] = {
     { "winhttp.dll", "WinHttpConnect", hConnect, (void **)&rConnect },
@@ -495,6 +501,25 @@ static Hook HOOKS[] = {
 };
 #define NHOOKS (int)PVE_COUNT(HOOKS)
 
+static void mapWsOrdinals(HMODULE ws) {
+    if (!ws) return;
+    unsigned char *b = (unsigned char *)ws;
+    IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)b;
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE) return;
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + dos->e_lfanew);
+    IMAGE_DATA_DIRECTORY ed = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
+    if (!ed.VirtualAddress) return;
+    IMAGE_EXPORT_DIRECTORY *e = (IMAGE_EXPORT_DIRECTORY *)(b + ed.VirtualAddress);
+    for (DWORD i = 0; i < e->NumberOfNames; i++) {
+        const char *name = (const char *)(b + e->AddressOfNames[i]);
+        WORD ord = ((WORD *)(b + e->AddressOfNameOrdinals))[i];
+        if (ord >= WS_ORD_MAX) continue;
+        for (int h = 0; h < NHOOKS; h++)
+            if (!_stricmp(HOOKS[h].dll, "ws2_32.dll") && !_stricmp(name, HOOKS[h].name))
+                wsOrdHook[ord] = h + 1;
+    }
+}
+
 static int patchModule(HMODULE m) {
     unsigned char *b = (unsigned char *)m;
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)b;
@@ -510,7 +535,20 @@ static int patchModule(HMODULE m) {
         IMAGE_THUNK_DATA *names = (IMAGE_THUNK_DATA *)(b + d->OriginalFirstThunk);
         IMAGE_THUNK_DATA *iat = (IMAGE_THUNK_DATA *)(b + d->FirstThunk);
         /* Matched by the resolved address, not the name: ws2_32 is often imported by ordinal. */
+        int isWs = _stricmp(dll, "ws2_32.dll") == 0;
         for (; names->u1.AddressOfData; names++, iat++) {
+            if (isWs && (names->u1.AddressOfData & 0x80000000)) {
+                int h = wsOrdHook[names->u1.AddressOfData & 0xffff] - 1;
+                if (h >= 0 && iat->u1.Function != (ULONG_PTR)HOOKS[h].hook) {
+                    DWORD prot;
+                    if (VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) {
+                        iat->u1.Function = (ULONG_PTR)HOOKS[h].hook;
+                        VirtualProtect(&iat->u1.Function, sizeof(void *), prot, &prot);
+                        n++;
+                    }
+                }
+                continue;
+            }
             for (int i = 0; i < NHOOKS; i++) if (*HOOKS[i].real && (void *)iat->u1.Function == *HOOKS[i].real) {
                 DWORD prot;
                 if (!VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) continue;
@@ -534,6 +572,7 @@ static DWORD WINAPI start(LPVOID p) {
         else if (!_stricmp(HOOKS[i].dll, "kernel32.dll")) m = k32;
         *HOOKS[i].real = m ? (void *)GetProcAddress(m, HOOKS[i].name) : NULL;
     }
+    mapWsOrdinals(ws);
     if (wh) rQueryHeaders = (void *)GetProcAddress(wh, "WinHttpQueryHeaders");
     HMODULE self = NULL;
     /* Without UNCHANGED_REFCOUNT: the extra reference keeps this DLL loaded while its thread runs. */
