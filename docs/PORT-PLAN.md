@@ -281,3 +281,24 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   storage-index maintenance (listings scan the backend), in-memory atomicity via rollback.
   8 multi tests + 10 new storage-engine tests green (15 storage total); wallet and tournament
   tests unaffected.
+- **Purchase store landed (`nakama-core` `purchase.rs`)** — the port of the oracle's
+  `core_purchase.go` store layer: the transaction-id-keyed `purchase` table with the oracle's
+  upsert rule (conflict updates refund time + update time only when the store matches;
+  another store owning the transaction id leaves the row untouched and reports `seen_before`
+  with no create/update times), `StorePurchases` with all input validation up front (an
+  invalid batch stores nothing; duplicate transaction ids, unregistered store codes, zero
+  purchase time and unknown environments rejected), `GetPurchaseByTransactionId`, and
+  `ListPurchases` (newest-first pages over `(purchase_time, user_id, transaction_id)` with
+  opaque cursors, inclusive `after`/`before` bounds, store filter, default limit 100, the
+  oracle's overflow-row cursor quirk mirrored). The IAP provider registry ports with its name
+  regex, reserved names, 16-bit codes and built-in-code clash rules; the unified
+  `ValidatePurchase` dispatch dedupes by transaction id, requires transaction ids, persists
+  through the upsert and merges stored state back. Provider validation runs offline-trust
+  (client-presented purchase list parsed and stored), the same stance as `nakama-auth`'s
+  Steam port: the per-store legacy validators (Apple/Google/Huawei/Facebook/Samsung over
+  HTTPS with store credentials) stay a parked item — the game's PC build shows no IAP
+  endpoints in its string table. Divergences documented in the file header: monotonic sequence
+  create/update times, base64url(JSON) cursors, wallet-style uniform paging boundaries. 12
+  purchase tests green (oracle `TestStorePurchases` subtests ported: new purchase, seen
+  before, registered provider, other-store conflict, invalid inputs, batch order, invalid
+  batch, duplicates, empty batch, registry rules, cursor paging, validate+persist merge).

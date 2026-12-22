@@ -14,6 +14,11 @@ use serde::{Deserialize, Serialize};
 
 pub mod multi;
 pub use multi::{MultiError, MultiUpdateRequest, MultiUpdateResult, multi_update};
+pub mod purchase;
+pub use purchase::{
+    IapProvider, IapProviderRegistry, PurchaseError, PurchaseList, PurchaseStore,
+    PurchaseStoreInput, StoredPurchase, ValidatedPurchase,
+};
 pub mod tournament;
 pub use tournament::{
     Cron, Tournament, TournamentRecord, TournamentView, OP_BEST, OP_DECREMENT, OP_INCREMENT,
