@@ -13,6 +13,7 @@ mod iap_http;
 mod leaderboard_http;
 mod logger;
 mod metrics;
+mod notification_http;
 mod raid_ai_http;
 mod shutdown;
 mod tournament_http;
@@ -25,7 +26,10 @@ use logger::{Level, Logger};
 use metrics::Metrics;
 use nakama_auth::{AuthService, SteamConfig};
 use nakama_console::ConsoleService;
-use nakama_core::{CoreService, IapRegistryHandle, LeaderboardStore, PurchaseStore, SubscriptionStore};
+use nakama_core::{
+    CoreService, IapRegistryHandle, LeaderboardStore, NotificationStore, PurchaseStore,
+    SubscriptionStore,
+};
 use nakama_match::{Matchmaker, MatchRegistry, PartyRegistry, RaidHostRegistry};
 use nakama_realtime::MessageRouter;
 use nakama_runtime::Runtime;
@@ -49,6 +53,10 @@ pub struct Server {
     /// surface (the older simple CoreService leaderboards stay for the
     /// game-RPC handlers).
     pub leaderboards: Arc<LeaderboardStore>,
+    /// Oracle-faithful notification store behind the native
+    /// api_notification.go surface (the older simple CoreService mailbox stays
+    /// for the game-RPC handlers).
+    pub notifications: Arc<NotificationStore>,
     pub router: Arc<MessageRouter>,
     pub matches: Arc<MatchRegistry>,
     pub matchmaker: Arc<Matchmaker>,
@@ -128,6 +136,7 @@ impl Server {
         let purchases = Arc::new(PurchaseStore::with_registry(iap_registry.clone()));
         let subscriptions = Arc::new(SubscriptionStore::with_registry(iap_registry.clone()));
         let leaderboards = Arc::new(LeaderboardStore::new());
+        let notifications = Arc::new(NotificationStore::new());
         let router = Arc::new(MessageRouter::new());
         let matches = Arc::new(MatchRegistry::new());
         let matchmaker = Arc::new(Matchmaker::new(matches.clone()));
@@ -206,6 +215,7 @@ impl Server {
             purchases,
             subscriptions,
             leaderboards,
+            notifications,
             router,
             matches,
             matchmaker,

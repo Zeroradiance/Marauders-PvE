@@ -411,3 +411,24 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   batch, scheduled-iteration rotation, haystack window, session gate, write/read
   round-trip incl. owner-batch-only mode + limit guards, delete + authoritative
   gates).
+- **Native notification surface landed (`nakama-core` `notification.rs` + `nakama-server`
+  `notification_http.rs`)** — the port of the oracle's `api_notification.go`
+  over its `core_notification.go` persistence half: `GET /v2/notification`
+  (`ListNotifications`: limit default 1, 1..100 guard, `cacheable_cursor`
+  param, the oracle's `NotificationList` response) and `DELETE
+  /v2/notification` (`DeleteNotifications`: `{ids: [...]}` body, empty id list
+  short-circuits to success before the core). Both session-gated like the
+  oracle's API methods (no/unknown token → 401). Store fidelity highlights:
+  chronological pages (`create_time ASC, id ASC`) with limit+1 overflow
+  detection, the cacheable-cursor contract (non-empty page always carries a
+  cursor; empty page echoes the given cursor or mints the oracle's empty one),
+  deletes remove named rows regardless of existence, `sender_id` "" for the
+  system sender, `persistent` always true. The oracle's API layer swallows
+  every list error (core's "Malformed cursor was used." included) into
+  `Internal` "Error retrieving notifications." — mirrored. Divergences in the
+  module headers: zero-padded seq ids (`n000000000042`) instead of uuids,
+  unix-second `create_time` instead of the REST ISO string, base64url(JSON)
+  cursors instead of gob, and `send` is the store half only (the oracle's
+  realtime fan-out stays with the message router / game-RPC handlers). 4
+  store tests + 2 live-TCP tests green (chronological paging + cursor echo,
+  delete-by-ids incl. empty short-circuit, session gate, list/delete round-trip).

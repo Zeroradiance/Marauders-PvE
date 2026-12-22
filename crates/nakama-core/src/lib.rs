@@ -19,6 +19,8 @@ pub mod leaderboard;
 pub use leaderboard::{Leaderboard, LeaderboardStore, LeaderboardView};
 pub mod multi;
 pub use multi::{MultiError, MultiUpdateRequest, MultiUpdateResult, multi_update};
+pub mod notification;
+pub use notification::{NotificationError, NotificationList, NotificationStore, StoredNotification};
 pub mod purchase;
 pub use purchase::{
     IapProvider, IapProviderRegistry, IapRegistryHandle, PurchaseError, PurchaseList,
