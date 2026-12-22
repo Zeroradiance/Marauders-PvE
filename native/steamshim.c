@@ -157,7 +157,17 @@ EXPORT void *CreateInterface(const char *name, int *ok) {
  * int — returning 1 made the exe deref 0x1 (handled SEH in run15 log). */
 static char g_zero_ctx[64];
 
-EXPORT void *SteamInternal_ContextInit(void *ctx) { (void)ctx; return g_zero_ctx; }
+/* run20-22: with a zeroed ctx the exe hangs pre-window; working hypothesis is
+ * that the real ContextInit FILLS the table the exe passes in and the exe
+ * later calls entries from it (NULL call -> hang). Fill with the null
+ * responder so any such call degrades to "no data" instead of jumping to 0. */
+EXPORT void *SteamInternal_ContextInit(void *ctx) {
+    if (ctx) {
+        void **tbl = (void **)ctx;
+        for (int i = 0; i < 64; i++) tbl[i] = (void *)shim_null;
+    }
+    return g_zero_ctx;
+}
 
 /* Debug sink: which callback IDs the exe registers in the live flow. Under
  * wine, C:\steamshim.log lands in the prefix's drive_c. */
