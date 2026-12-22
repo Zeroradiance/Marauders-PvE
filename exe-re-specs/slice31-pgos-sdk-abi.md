@@ -147,6 +147,37 @@ Real dll on disk: `PHtest/RaidGame/Binaries/Win64/pgos_client.dll`, ImageBase 0x
   lines); (2) induce a dial (game relaunch); (3) derive framing/protocol from captured bytes;
   (4) stand-in answers → real dll delivers natively → rail/region/invites build without any proxy.
 
+## 3g. Live handshake progress + the stall point (2026-12-22 ~20:50)
+
+Stand-in capture (capture/pgos-probe.log, current launch) shows the sequence is further than assumed:
+
+```
+POST /auth/authentication  (retried until accepted — acceptance works)
+POST /player/set_one_player_kvdata  {"key":"mylook",...}
+POST /group/get_group_list  (x3, Seq 10004-10006, ~30s apart)
+<complete silence 17 min — no further dials, no /wsproxy>
+```
+
+Request headers reveal SDK identity: `ProtoVersion:1`, `SDKVersion:0.22.1.1220`, `TitleId:5cxdjr`,
+`TitleRegionId:nasv_5cxdjr_828`, `Seq:NNNNN`.
+
+dll rsp-parser key sets (from dll-decomp string extraction):
+- group list FUN_1805908f0: data{group_list, recommend_group_list, next_offset, total_num}
+- item FUN_180596dc0: {group_brief, player_info_map}; member FUN_180595700 adds
+  {player_id, display_name, group_nickname, joined_time, remark, mute_created_time,
+  mute_expired_time, operator_display_name, operator_id}
+- auth FUN_18033ccf0: {account_platform, ban_info, is_first_login, player_id, player_ticket,
+  session_id, valid_time, voice_app_id, websocket_ticket} — NO ws-url key in the auth rsp.
+
+WsConnect (FUN_1807c9cc0; sole caller FUN_1807bfb20) is gated by a dedicated
+"get websocket ticket, err_code=(%u)" step — a ticket-fetch call the client never issues after our
+group rsp, which is why /wsproxy never appears. The stall is therefore UPSTREAM of WsConnect:
+something in the group_rsp (type/shape vs parser expectations) aborts the pipeline.
+dll clientsdk_*.ploge logs are encrypted blobs (static size per launch = no plaintext).
+
+Iteration levers for milestone-1: (a) one relaunch per body variant, acceptance = the NEXT request
+type appearing (docstring convention); (b) locate the ticket-fetch enum/path and answer it directly.
+
 ## 4. Repro
 
 ```sh
