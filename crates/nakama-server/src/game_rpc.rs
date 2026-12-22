@@ -143,10 +143,13 @@ fn str_field(payload: &Json, key: &str) -> String {
     payload.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string()
 }
 
+/// Only an explicit `pvp` selects the async versus path (workstream #16);
+/// every other mode — including the unknown ones the ungrounded client may
+/// send — keeps the proven self-host as-is placement (slice3 §6).
 fn mode_of(payload: &Json) -> MatchMode {
     match str_field(payload, "mode").to_lowercase().as_str() {
-        "pve" => MatchMode::PvE,
-        _ => MatchMode::PvP,
+        "pvp" => MatchMode::PvP,
+        _ => MatchMode::PvE,
     }
 }
 
@@ -164,36 +167,115 @@ fn session_result(d: &Deps, ctx: &CallContext, payload: &Json, solo: bool) -> Re
         .map(|p| p.members.clone())
         .unwrap_or_else(|| vec![ctx.user_id.clone()]);
     let ticket = d.mm.open_ticket(&ctx.user_id, party.as_ref().map(|p| p.id.clone()), mode);
+    // PvP (workstream #16): two searching parties face each other in one
+    // versus match with opposing sides. Async like the live flow — the first
+    // party keeps searching (the ticket vocabulary the client's
+    // EMatchMakingStatus expects, slice3 §3.3) and the second call pairs both
+    // and completes both. Solo and PvE keep the self-host as-is semantics.
+    let mut paired: Option<(String, Vec<String>, Vec<String>)> = None;
+    if mode == MatchMode::PvP && !solo {
+        if let Some(opp) = d.mm.find_opponent(&ticket.id) {
+            let opp_members: Vec<String> = opp
+                .party
+                .as_ref()
+                .and_then(|p| d.parties.get(p))
+                .map(|p| p.members.clone())
+                .unwrap_or_else(|| vec![opp.user.clone()]);
+            paired = d
+                .mm
+                .pair_versus(&ticket.id, &members, &opp.id, &opp_members)
+                .map(|id| (id, members.clone(), opp_members));
+        }
+        let (id, a, b) = match paired {
+            Some(p) => p,
+            None => {
+                return Ok(serde_json::json!({
+                    "matchmaking_status": "SEARCHING",
+                    "ticket_id": ticket.id,
+                    "mode": "pvp",
+                    "party_id": party.as_ref().map(|p| p.id.clone()),
+                    "party_name": party.as_ref().map(|p| p.name.clone()),
+                    "region": d.mm.region(),
+                }));
+            }
+        };
+        let sides: Vec<(String, u8)> = a
+            .iter()
+            .map(|m| (m.clone(), 0))
+            .chain(b.iter().map(|m| (m.clone(), 1)))
+            .collect();
+        let mut roster = a;
+        roster.extend(b);
+        return Ok(finish_session(d, &party, mode, id, roster, sides));
+    }
     let match_id = match d.mm.resolve_ticket(&ticket.id, &members) {
         Some(id) => id,
         None => return Err(err("matchmaking ticket not active")),
     };
+    Ok(finish_session(d, &party, mode, match_id, members, Vec::new()))
+}
+
+/// Build the live-style session result (slice3 §5-6) from a resolved match:
+/// battle-session fields per player (with the versus team when paired), the
+/// allocated raid host, and the punch rendezvous.
+fn finish_session(
+    d: &Deps,
+    party: &Option<nakama_match::Party>,
+    mode: MatchMode,
+    match_id: String,
+    roster: Vec<String>,
+    sides: Vec<(String, u8)>,
+) -> Json {
+    let versus = !sides.is_empty();
     // Raid host: the pool allocator first (the GameLift-shim session
     // allocator, slice3 §6.3), then the single configured default host, else
-    // null — the result never carries a fake address.
-    let raid = match d.raid_hosts.allocate(members.len()) {
+    // null — the result never carries a fake address. A versus match takes
+    // one host for the combined roster.
+    let raid = match d.raid_hosts.allocate(roster.len()) {
         Some(h) => serde_json::json!({"host": h.host, "port": h.port}),
         None if d.raid_host.is_empty() => serde_json::json!({"host": null, "port": d.raid_port}),
         None => serde_json::json!({"host": d.raid_host, "port": d.raid_port}),
     };
-    let sessions: Vec<serde_json::Value> = members
+    let team_of = |m: &str| sides.iter().find(|(u, _)| u == m).map(|(_, t)| *t).unwrap_or(0);
+    let sessions: Vec<serde_json::Value> = roster
         .iter()
         .map(|m| {
-            serde_json::json!({"player_id": m, "player_battle_session_id": format!("{match_id}.{m}")})
+            serde_json::json!({
+                "player_id": m,
+                "player_battle_session_id": format!("{match_id}.{m}"),
+                "team": team_of(m),
+            })
         })
         .collect();
-    Ok(serde_json::json!({
+    let teams = if versus {
+        let mut t0: Vec<&String> = Vec::new();
+        let mut t1: Vec<&String> = Vec::new();
+        for (u, s) in &sides {
+            if *s == 0 {
+                t0.push(u);
+            } else {
+                t1.push(u);
+            }
+        }
+        serde_json::json!({"0": t0, "1": t1})
+    } else {
+        serde_json::json!(null)
+    };
+    serde_json::json!({
         "matchmaking_status": "COMPLETED",
         "match_id": match_id,
         "battle_session_id": match_id,
-        "matched_players": members,
+        "matched_players": roster,
+        "versus": versus,
+        "teams": teams,
+        "mode": format!("{mode:?}").to_lowercase(),
         "party_id": party.as_ref().map(|p| p.id.clone()),
         "party_name": party.as_ref().map(|p| p.name.clone()),
         "region": d.mm.region(),
         "sessions": sessions,
         "raid": raid,
-        "punch": {"port": d.punch_port, "peers": members},
-    }))
+        "punch": {"port": d.punch_port, "peers": roster},
+    })
 }
 
 fn err(msg: &str) -> RpcError {
@@ -875,5 +957,66 @@ mod tests {
         // in-use bookkeeping is honest
         let in_use = server.raid_hosts.list().iter().filter(|h| h.in_use).count();
         assert_eq!(in_use, 3);
+    }
+
+    #[test]
+    fn pvp_parties_pair_into_one_versus_match() {
+        let mut cfg = Config::test();
+        cfg.raid_hosts = "10.0.0.1:7777:8".to_string();
+        let server = Arc::new(Server::boot(cfg));
+        register_all(&server);
+
+        let host = CallContext::for_user("steam-h", "Host");
+        let created = server
+            .runtime
+            .execute_rpc(&host, "AwsN_CreateParty", serde_json::json!({"name": "alpha"}))
+            .unwrap();
+        let alpha = created["party_id"].as_str().unwrap().to_string();
+        server.parties.join(&alpha, "steam-b");
+
+        let foe = CallContext::for_user("steam-x", "Foe");
+        let c2 = server
+            .runtime
+            .execute_rpc(&foe, "AwsN_CreateParty", serde_json::json!({"name": "beta"}))
+            .unwrap();
+        let beta = c2["party_id"].as_str().unwrap().to_string();
+        server.parties.join(&beta, "steam-y");
+
+        // beta searches first: nobody to face yet -> the ticket keeps searching
+        let s1 = server
+            .runtime
+            .execute_rpc(&foe, "AwsN_NakStartMM", serde_json::json!({"mode": "pvp"}))
+            .unwrap();
+        assert_eq!(s1["matchmaking_status"], "SEARCHING");
+        assert!(s1["match_id"].is_null());
+
+        // alpha's MM call faces beta: one versus match, both rosters placed
+        let s2 = server
+            .runtime
+            .execute_rpc(&host, "AwsN_NakStartMM", serde_json::json!({"mode": "pvp"}))
+            .unwrap();
+        assert_eq!(s2["matchmaking_status"], "COMPLETED");
+        assert_eq!(s2["versus"], true);
+        assert_eq!(s2["battle_session_id"], s2["match_id"]);
+        let matched = s2["matched_players"].as_array().unwrap();
+        assert_eq!(matched.len(), 4);
+        assert_eq!(s2["teams"]["0"], serde_json::json!(["steam-h", "steam-b"]));
+        assert_eq!(s2["teams"]["1"], serde_json::json!(["steam-x", "steam-y"]));
+        let sessions = s2["sessions"].as_array().unwrap();
+        assert_eq!(sessions[0]["team"], 0);
+        assert_eq!(sessions[2]["team"], 1);
+        // one host for the combined roster
+        assert_eq!(s2["raid"]["host"], "10.0.0.1");
+        assert_eq!(s2["punch"]["peers"].as_array().unwrap().len(), 4);
+
+        // PvE keeps the as-is semantics: immediate, no versus, no teams
+        let pve = server
+            .runtime
+            .execute_rpc(&host, "AwsN_NakStartMM", serde_json::json!({"mode": "pve"}))
+            .unwrap();
+        assert_eq!(pve["matchmaking_status"], "COMPLETED");
+        assert_eq!(pve["versus"], false);
+        assert!(pve["teams"].is_null());
+        assert_eq!(pve["matched_players"].as_array().unwrap().len(), 2);
     }
 }

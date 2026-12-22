@@ -25,6 +25,9 @@ pub struct Match {
     pub members: Vec<String>,
     pub max: usize,
     pub open: bool,
+    /// Which side (team) a player faces on. Versus matches (PvP, workstream
+    /// #16) place both rosters with opposing sides; PvE keeps it empty.
+    pub sides: HashMap<String, u8>,
 }
 
 #[derive(Default)]
@@ -49,9 +52,22 @@ impl MatchRegistry {
         let id = format!("match-{}", s.counter.fetch_add(1, Ordering::SeqCst));
         s.matches.insert(
             id.clone(),
-            Match { id: id.clone(), mode, members: vec![], max, open: true },
+            Match { id: id.clone(), mode, members: vec![], max, open: true, sides: HashMap::new() },
         );
         id
+    }
+
+    /// Record which side (team) a player faces on — versus matches place both
+    /// rosters with opposing sides (PvP, workstream #16).
+    pub fn assign_sides(&self, id: &str, sides: &HashMap<String, u8>) -> bool {
+        let mut s = self.state.lock().unwrap();
+        match s.matches.get_mut(id) {
+            Some(m) => {
+                m.sides.extend(sides.clone());
+                true
+            }
+            None => false,
+        }
     }
 
     pub fn join(&self, id: &str, user: &str) -> bool {
@@ -316,6 +332,89 @@ impl Matchmaker {
         self.state.lock().unwrap().tickets.get(ticket_id)?.match_id.clone()
     }
 
+    /// The other searching ticket this one could face (PvP, workstream #16):
+    /// same mode, still Searching/Queued, a different user and a different
+    /// party (solo tickets face any ticket). Deterministic: lowest ticket id
+    /// first. `None` when nobody is searching — the caller keeps searching.
+    pub fn find_opponent(&self, ticket_id: &str) -> Option<Ticket> {
+        let s = self.state.lock().unwrap();
+        let t = s.tickets.get(ticket_id)?;
+        let mut best: Option<&Ticket> = None;
+        for cand in s.tickets.values() {
+            if cand.id == ticket_id || cand.user == t.user || cand.mode != t.mode {
+                continue;
+            }
+            if !matches!(cand.status, TicketStatus::Queued | TicketStatus::Searching) {
+                continue;
+            }
+            if let (Some(a), Some(b)) = (&t.party, &cand.party) {
+                if a == b {
+                    continue;
+                }
+            }
+            if best.map(|b| cand.id < b.id).unwrap_or(true) {
+                best = Some(cand);
+            }
+        }
+        best.cloned()
+    }
+
+    /// Resolve two searching tickets into ONE versus match: both
+    /// Searching→Placing→Completed, one match holding both rosters, sides 0
+    /// and 1 (PvP, workstream #16). A stale or wrong-mode opponent leaves
+    /// both tickets untouched, so the caller falls back to searching.
+    pub fn pair_versus(
+        &self,
+        a: &str,
+        members_a: &[String],
+        b: &str,
+        members_b: &[String],
+    ) -> Option<String> {
+        let mut s = self.state.lock().unwrap();
+        let mode = {
+            let ta = s.tickets.get(a)?;
+            let tb = s.tickets.get(b)?;
+            if ta.id == tb.id {
+                return None;
+            }
+            if !matches!(ta.status, TicketStatus::Queued | TicketStatus::Searching) {
+                return None;
+            }
+            if !matches!(tb.status, TicketStatus::Queued | TicketStatus::Searching) {
+                return None;
+            }
+            if ta.mode != tb.mode {
+                return None;
+            }
+            ta.mode
+        };
+        s.tickets.get_mut(a)?.status = TicketStatus::Placing;
+        s.tickets.get_mut(b)?.status = TicketStatus::Placing;
+        let total = members_a.len() + members_b.len();
+        let id = self.registry.create(mode, total.max(1));
+        for m in members_a {
+            self.registry.join(&id, m);
+        }
+        for m in members_b {
+            self.registry.join(&id, m);
+        }
+        let mut sides: HashMap<String, u8> = HashMap::new();
+        for m in members_a {
+            sides.insert(m.clone(), 0);
+        }
+        for m in members_b {
+            sides.insert(m.clone(), 1);
+        }
+        self.registry.assign_sides(&id, &sides);
+        let ta = s.tickets.get_mut(a)?;
+        ta.status = TicketStatus::Completed;
+        ta.match_id = Some(id.clone());
+        let tb = s.tickets.get_mut(b)?;
+        tb.status = TicketStatus::Completed;
+        tb.match_id = Some(id.clone());
+        Some(id)
+    }
+
     /// Active matchmaking region (game's SetActiveMMRegion); server-wide.
     pub fn set_region(&self, region: &str) {
         self.state.lock().unwrap().region = Some(region.to_string());
@@ -494,6 +593,29 @@ mod tests {
         assert!(mm.cancel("c"));
         assert!(mm.ticket("c").is_none());
         let _ = t2;
+    }
+
+    #[test]
+    fn versus_pairing_faces_two_parties_with_opposing_sides() {
+        let reg = Arc::new(MatchRegistry::new());
+        let mm = Matchmaker::new(reg.clone());
+        let a = mm.open_ticket("ha", Some("party-a".to_string()), MatchMode::PvP);
+        let b = mm.open_ticket("hb", Some("party-b".to_string()), MatchMode::PvP);
+        // a same-party ticket is not an opponent for a; b is
+        let c = mm.open_ticket("hc", Some("party-a".to_string()), MatchMode::PvP);
+        assert_eq!(mm.find_opponent(&a.id).unwrap().id, b.id);
+        let id = mm
+            .pair_versus(&a.id, &["ha".to_string()], &b.id, &["hb".to_string()])
+            .unwrap();
+        let m = reg.get(&id).unwrap();
+        assert_eq!(m.members.len(), 2);
+        assert_eq!(m.sides.get("ha").copied(), Some(0));
+        assert_eq!(m.sides.get("hb").copied(), Some(1));
+        assert_eq!(mm.ticket_match(&a.id).as_deref(), Some(id.as_str()));
+        assert_eq!(mm.ticket_match(&b.id).as_deref(), Some(id.as_str()));
+        // both tickets completed: nobody is searching anymore
+        assert!(mm.find_opponent(&a.id).is_none());
+        let _ = c;
     }
 
     #[test]

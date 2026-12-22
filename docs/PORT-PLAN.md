@@ -140,6 +140,16 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   Proton, watch it initialize as a host) — parked as a runtime task, not a backend blocker;
   the allocator design is host-agnostic (a listen-server client host and a dedicated process
   register the same way).
+- **PvP pairing landed (workstream #16):** an explicit `mode: "pvp"` MM call is async versus
+  matchmaking — the first party's ticket stays `SEARCHING` (the ticket vocabulary the client's
+  `EMatchMakingStatus` expects, slice3 §3.3) and the next searching ticket from a different
+  party/user resolves both into ONE versus match: `Matchmaker::find_opponent` + `pair_versus` in
+  nakama-match, `Match.sides` + `assign_sides` recording opposing teams, and the session result
+  carries `versus`, per-player `team` and a `teams` `{"0": roster, "1": roster}` map, with the raid
+  host allocator taking one host for the combined roster. Unknown/other modes keep the proven
+  self-host as-is placement (the client's mode strings are ungrounded — honest, not invented).
+  Unit + integration tests: same-party tickets never face each other, SEARCHING-then-COMPLETED,
+  opposing sides, PvE unchanged.
 - **Server-side AI brain landed (`nakama-ai`)** (AI workstream, first increment): a port of
   the exe's data-driven GOAP raid AI (slice10/23). The game's bots are player-character
   subclasses whose brain is a priority-ordered goal-regression planner over a bitset world

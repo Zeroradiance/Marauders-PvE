@@ -30,6 +30,8 @@ history.
   **server hosts** (headless UE raid), replacing the current "both clients launch their own raid"
   hack.
 - **PvP** — players join different parties and fight player-vs-player, not just co-op vs bots.
+  Backend side landed: an explicit `pvp` matchmaking search pairs two searching parties into one
+  versus match with opposing sides (async ticket lifecycle; the join handshake carries teams).
 - **Mod audit** — compare the current mod's Lua/patches against the decompiled exe + pak truth, so
   fixes come from the game's own code instead of guesses.
 
