@@ -684,3 +684,27 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   nakama-match unit test + 2 live-TCP tests green (filters/order/cursor pagination
   + open filter, session gate + limit guard + non-GET fall-through + the wire
   field shape).
+- **Native match list surface landed (`nakama-match` match listing + `nakama-server`
+  `match_http.rs`)** — the port of the oracle's `api_match.go` `ListMatches` RPC
+  at its grpc-gateway path `GET /v2/match`, completing the match cluster (the
+  matchmaker stats + party list + match list read surfaces). `nakama-match` gained
+  the listing first: the `Match` record now carries the oracle's `authoritative`/
+  `label` fields (defaulted at create, so the existing call sites are untouched),
+  and `MatchRegistry::list_matches(limit, authoritative, label, min_size,
+  max_size, query)` filters by the authoritative flag and label (when set), by
+  member count within `[min_size, max_size]` (when set), and by a case-insensitive
+  label query, ordered by match id. The route is session-gated like the oracle's
+  API methods (the RPC falls to the interceptor's default full-user-auth branch,
+  so no/unknown token → 401) and mirrors the oracle's guards in order: the limit
+  guard (default 10, 1..100 → 400), the label/query-not-supported-for-non-
+  authoritative guards, the min/max-size sign guards, and the min<=max guard,
+  before returning `{matches}` with the oracle's wire field names (`match_id`/
+  `authoritative`/`label`/`size`). The house runtime's 39-operation hook set does
+  not include the match-list operation, so this surface runs without the oracle's
+  before/after hooks. Divergences documented in the module header: the house hosts
+  every match itself so `authoritative` is always true and `label` is always empty
+  (no per-match label assignment yet), the query matches the label rather than the
+  oracle's match-query language, and the response carries no cursor (the oracle's
+  `ListMatches` response has none either). 1 nakama-match unit test + 2 live-TCP
+  tests green (filters/size/limit, session gate + the full guard set + non-GET
+  fall-through + the wire field shape).

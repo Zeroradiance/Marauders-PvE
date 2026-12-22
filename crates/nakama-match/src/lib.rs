@@ -26,6 +26,12 @@ pub struct Match {
     pub members: Vec<String>,
     pub max: usize,
     pub open: bool,
+    /// Whether the match is server-authoritative. The house hosts every match
+    /// itself, so this stays true (a documented divergence from the oracle,
+    /// whose matches can be relay/p2p non-authoritative).
+    pub authoritative: bool,
+    /// A free-form label, settable at create and matched by the list filters.
+    pub label: String,
     /// Which side (team) a player faces on. Versus matches (PvP, workstream
     /// #16) place both rosters with opposing sides; PvE keeps it empty.
     pub sides: HashMap<String, u8>,
@@ -53,7 +59,16 @@ impl MatchRegistry {
         let id = format!("match-{}", s.counter.fetch_add(1, Ordering::SeqCst));
         s.matches.insert(
             id.clone(),
-            Match { id: id.clone(), mode, members: vec![], max, open: true, sides: HashMap::new() },
+            Match {
+                id: id.clone(),
+                mode,
+                members: vec![],
+                max,
+                open: true,
+                authoritative: true,
+                label: String::new(),
+                sides: HashMap::new(),
+            },
         );
         id
     }
@@ -115,6 +130,42 @@ impl MatchRegistry {
 
     pub fn end(&self, id: &str) -> bool {
         self.state.lock().unwrap().matches.remove(id).is_some()
+    }
+
+    /// The oracle's `ListMatches` (`matchRegistry.ListMatches`), adapted to the
+    /// house's match model: filter by the `authoritative` flag and `label`
+    /// (when set), by member count within `[min_size, max_size]` (when set), and
+    /// by a free-text `query` matched (case-insensitively) against the label,
+    /// order by match id, and return the first `limit`. The oracle's ListMatches
+    /// response carries no cursor, so this returns a plain page.
+    pub fn list_matches(
+        &self,
+        limit: usize,
+        authoritative: Option<bool>,
+        label: Option<&str>,
+        min_size: Option<usize>,
+        max_size: Option<usize>,
+        query: &str,
+    ) -> Vec<Match> {
+        let q = query.to_lowercase();
+        let mut matches: Vec<Match> = self
+            .state
+            .lock()
+            .unwrap()
+            .matches
+            .values()
+            .filter(|m| authoritative.is_none_or(|a| m.authoritative == a))
+            .filter(|m| label.is_none_or(|l| m.label == l))
+            .filter(|m| {
+                let size = m.members.len();
+                min_size.is_none_or(|min| size >= min) && max_size.is_none_or(|max| size <= max)
+            })
+            .filter(|m| q.is_empty() || m.label.to_lowercase().contains(&q))
+            .cloned()
+            .collect();
+        matches.sort_by(|a, b| a.id.cmp(&b.id));
+        matches.truncate(limit);
+        matches
     }
 }
 
@@ -699,6 +750,30 @@ mod tests {
         assert_eq!(page.len(), 3);
         let (page, _) = p.party_list(10, Some(false), "", "");
         assert_eq!(page.len(), 0);
+    }
+
+    #[test]
+    fn list_matches_filters_and_limits() {
+        let r = MatchRegistry::new();
+        let a = r.create(MatchMode::PvE, 4);
+        r.create(MatchMode::PvP, 2);
+        r.join(&a, "x");
+        // No filters: both, ordered by id.
+        let listed = r.list_matches(10, None, None, None, None, "");
+        assert_eq!(listed.len(), 2);
+        assert_eq!(listed[0].id, a);
+        // Size filter: a has 1 member, b has 0.
+        let listed = r.list_matches(10, None, None, Some(1), None, "");
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].id, a);
+        // Authoritative filter: house matches are all authoritative.
+        let listed = r.list_matches(10, Some(true), None, None, None, "");
+        assert_eq!(listed.len(), 2);
+        let listed = r.list_matches(10, Some(false), None, None, None, "");
+        assert_eq!(listed.len(), 0);
+        // Limit truncates.
+        let listed = r.list_matches(1, None, None, None, None, "");
+        assert_eq!(listed.len(), 1);
     }
 
     #[test]
