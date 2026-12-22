@@ -98,9 +98,9 @@ local function showLobby()
         if ok and X.valid(w) then
             pcall(function() w:SetVisibility(0) end)
             pcall(function() w:AddToViewport(0) end)
-            -- a created overlay starts on no page: press PLAY's tab through the overlay's own handler
-            -- (what a tab click runs; Loadout is state 1 in lobbylabel.lua, so Play is next)
-            local press = pcall(function() return w:CoreMM_Tab_Pressed(2) end)
+            -- a created overlay starts on no page: press LOADOUT's tab (state 1, lobbylabel.lua) through the
+            -- overlay's own handler so the gear/character screen is what appears (2 = the trade page)
+            local press = pcall(function() return w:CoreMM_Tab_Pressed(1) end)
             local name = w:GetFullName():gsub("^%S+ ", "")
             local play = StaticFindObject(name .. ".WidgetTree.MM_CoreMM_TabBtns_Play")
             X.log(("splash: overlay created+shown, tab-press %s, playTab=%s"):format(
