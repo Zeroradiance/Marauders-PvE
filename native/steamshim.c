@@ -155,18 +155,19 @@ EXPORT void *CreateInterface(const char *name, int *ok) {
  * `p = SteamInternal_ContextInit(&funcs); if (*p == 0) SteamAPI_Init();`
  * (FUN_1408fef50). So it must return a POINTER to a zeroed context, not an
  * int — returning 1 made the exe deref 0x1 (handled SEH in run15 log). */
-static char g_zero_ctx[64];
+/* run25 fatal box "Unable to initialize SteamAPI": the exe does
+ * p = ContextInit(&table); if (*p == 0) { if (!SteamAPI_Init()) fatal box; }
+ * The real dll returns a NONZERO ctx so the exe skips Init entirely. Mirror
+ * that: ctx[0] != 0, and fill the passed table with the null responder so any
+ * table call degrades to "no data" instead of jumping to 0. */
+static uint64_t g_ctx[8] = { 1 };
 
-/* run20-22: with a zeroed ctx the exe hangs pre-window; working hypothesis is
- * that the real ContextInit FILLS the table the exe passes in and the exe
- * later calls entries from it (NULL call -> hang). Fill with the null
- * responder so any such call degrades to "no data" instead of jumping to 0. */
 EXPORT void *SteamInternal_ContextInit(void *ctx) {
     if (ctx) {
         void **tbl = (void **)ctx;
         for (int i = 0; i < 64; i++) tbl[i] = (void *)shim_null;
     }
-    return g_zero_ctx;
+    return (void *)g_ctx;
 }
 
 /* Debug sink: which callback IDs the exe registers in the live flow. Under
