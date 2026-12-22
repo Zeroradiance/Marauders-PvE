@@ -89,3 +89,85 @@ design doc from the audit (not before — the doc must describe the *real* brain
 
 Increment 2 picks the first un-gated item; increments after that walk the lane until every "mod guesses here" in the
 AI lane is real code or a recorded, justified divergence.
+
+## Increment 2 (2026-12-22): the gear / stash / loadout lane
+
+(`PvEDirector`: `itemdata.lua`, `gear.lua`, `loadout.lua` (ammo rows, floor loot, extraction), `rivalbodies.lua` kit
+drops). Evidence: the mod source; `exe-re-specs/disasm/exe_s.txt` lines 115280-115293 (the `EBulletType` enum);
+`tools/offline-audit/itemsizes.py` + `tools/offline-audit/gearrows.txt` (provenance of the derived tables);
+`assets/saves/items.json` (the snapshot itself).
+
+### Findings
+
+### 8. The gear/stack tables are the game's own DataTable, not invention — provenance holds
+
+- **Mod:** `itemdata.lua` reads `assets/saves/items.json` (`I.get`/`I.max`/`I.capStack`); `gear.lua`'s guns/helmets/
+  heads/FIT tables come from `tools/offline-audit/gearrows.txt`.
+- **Game truth:** both derive from the game's `SIGIS_ExampleItemData` DataTable — `itemsizes.py` parses the live
+  process memory at the table (per row: type, stackable, max stack, durability, grid w/h, price); `gearrows.txt` is
+  the same table's rows. `itemdata.lua:3-4` states why a snapshot is needed at all: UE4SS 3.0.1 has no DataTable row
+  access, so the Lua side cannot read rows in-process.
+- **Verdict:** grounded. The snapshot is the only available path under UE4SS 3.0.1 and is exact for a frozen client.
+  It goes stale only if the client updates → backlog B5.
+
+### 9. `AMMO_ROWS` verified 13/13 against the exe's `EBulletType` enum
+
+- **Mod:** `loadout.lua:35-36` hardcodes the enum→ammo-row map `[0]=12GaugeAmmo … [12]=DartAmmo`.
+- **Game truth:** `exe_s.txt` 115280-115293: `AMMO_12Gauge, AMMO_300Magnum, AMMO_32ACP, AMMO_45ACP, AMMO_9mm,
+  AMMO_10mm, AMMO_762mm, AMMO_54R, AMMO_556mm, AMMO_40mm, FLARE, FUEL, SPACEROUND, None`. The mod's order matches
+  exactly, entry by entry; `None` (13) is correctly left unmapped; `SPACEROUND`→`DartAmmo` is consistent (darts are
+  spacerounds).
+- **Verdict:** grounded-good. This is the mod's only hardcoded enum-order claim and it is correct. No action.
+
+### 10. `AMMO_STACK = 60` is a cap, not the stack truth — the game's own row maxima apply
+
+- **Mod:** `loadout.lua:37` uniform `AMMO_STACK = 60` ("rounds per pocket stack (the 2x2 pocket takes four)"), used
+  as `capStack(row, AMMO_STACK)` (`loadout.lua:238`, rival-body kits `rivalbodies.lua:134`).
+- **Game truth:** `capStack` is `min(n, I.max(row))` (`itemdata.lua`), and `I.max` comes from the game's own per-row
+  stack maxima in items.json — which are *not* uniform: 12Gauge 20, 40mm 3, Flare 5, FlameFuel 100, Dart 40, the rest
+  60. The code comment even cites the measured fix "#102 (12 gauge stacks at 20)".
+- **Verdict:** grounded-good. The 60 is only a pocket-cap ceiling; the effective stack is the game's own row value.
+  No action.
+
+### 11. Floor loot: the game's spawners roll the game's tables; the mod only repairs the missing server-side pool
+
+- **Mod:** `loadout.lua:140-176` `spawnFloorLoot`: spawns a `SIGISResourceManager` (server-only content, so offline
+  `TriggerSpawn` found no pool), assigns the game instance's *own* `DefaultDropItem` (`SIGIS_ExamplePickUP_C`, the
+  class dropped items use) to `ActorForSingleSpawns`, then calls the game's `TriggerSpawn()` on every
+  `SIGISLootSingleSpawner`.
+- **Game truth:** the loot roll itself (which item, "null" roll) is the game's own spawner/table code — untouched.
+  The density knob `CFG.FLOOR_LOOT` (0-3, #325) re-rolls nulls; at 1 it is "exactly the old single pass with no extra
+  random draws" (the code's words).
+- **Verdict:** justified divergence, opt-in extra; default path is the native one. No action.
+
+### 12. Extraction hooks the game's own RPC; the mod only finishes the offline tail
+
+- **Mod:** `loadout.lua:183-189, 294-296`: hooks `Client_GetOutWithLoot` (the live server's call that copies carried
+  items into `SIGISGameInstanceNakama.ExtractedLoot`); offline the hook only adds the missing last step (back to the
+  main menu after `EXTRACT_SECONDS`, ship-loss tell).
+- **Verdict:** grounded. The loot-copy and stash-save path is the game's; no reimplementation. No action.
+
+### 13. Gear-pick constants are documented gameplay choices, not wrong facts
+
+- `gear.lua:323-341` `helmetFor` picks among the `NEAREST = 4` fitting rows in price (comment: always taking the
+  single nearest made everyone wear the Baron Cap); `gear.lua:346-348` `botGuns` excludes `LPOFlamethrower` (bots with
+  flamethrowers read badly). Row indices/prices are grounded in gearrows.txt; the pick rule is the mod's own content
+  design.
+- **Verdict:** recorded divergences with stated reasons. No action.
+
+### 14. Tooling predates the Rust-only directive
+
+`tools/offline-audit/itemsizes.py` (+ `scripts/procmem.py`, `gbase.py`) and `launcher/saves.py` are Python — they
+predate the 2026-12-18 all-Rust tooling directive. They work and are the provenance record, so they stay; a later
+increment ports them to Rust (backlog B6). Noted so the directive isn't read as "these files are wrong".
+
+### Backlog (additions)
+
+| # | Fix | Gate |
+|---|---|---|
+| B5 | Regenerate `items.json` / `gearrows.txt` if the client ever updates | a new client build |
+| B6 | Port `tools/offline-audit` + `launcher/saves.py` Python helpers to Rust | none (directive alignment) |
+
+Increment 2 verdict: the gear/stash/loadout lane is the mod's best lane — every load-bearing claim (item tables,
+stack maxima, ammo enum order, loot rolls, extraction RPC) traces to the game's own code or data; the only gaps are a
+stale-snapshot risk (B5) and the tooling-language note (B6).
