@@ -236,18 +236,30 @@ function S.clickPlay()
         -- the same one -- so this is vanilla parity, not a workaround.
         if not P.regionSet then
             P.regionSet = true
-            local mm = nil
-            local ok, err = pcall(function()
-                mm = FindFirstOf("SIGIS_MenuMain_C")
-                if not (mm and X.valid(mm)) then X.log("splash: region-save: no MenuMain"); return end
-                -- UUserWidget has no GetGameInstance; the controller does (AController::GetGameInstance)
-                local pc = mm:GetOwningPlayerController()
-                local gi = pc and X.valid(pc) and pc:GetGameInstance()
-                if not (gi and X.valid(gi)) then X.log("splash: region-save: no GameInstance"); return end
-                gi:SetAndSaveRegionSelect(0)
-                X.log("splash: SetAndSaveRegionSelect(0) ok -- init skips the PGOS region query next boot")
-            end)
-            if not ok then X.log("splash: region-save failed: " .. tostring(err)) end
+            -- F9 probe showed GetOwningPlayerController is not exposed on widgets in this build;
+            -- the GameInstance is itself a SIGIS_ExampleGameInstance_C object, so find it direct.
+            local mm = FindFirstOf("SIGIS_MenuMain_C")
+            local saved = false
+            for _, gi in ipairs(FindAllOf("SIGIS_ExampleGameInstance_C") or {}) do
+                if X.valid(gi) then
+                    local ok = pcall(function() gi:SetAndSaveRegionSelect(0) end)
+                    if ok then
+                        X.log("splash: SetAndSaveRegionSelect(0) ok -- init skips the PGOS region query next boot")
+                        saved = true
+                        break
+                    end
+                end
+            end
+            if not saved then
+                for _, gi in ipairs(FindAllOf("SIGIS_ExampleGameInstance_C") or {}) do
+                    if X.valid(gi) then
+                        local ok = pcall(function() gi:SaveRegionSetting(0) end)
+                        X.log("splash: region-save fallback SaveRegionSetting(0) ok=" .. tostring(ok))
+                        if ok then saved = true break end
+                    end
+                end
+            end
+            if not saved then X.log("splash: region-save: no working route") end
             -- and close the official region page if it opened while the title was being dropped
             local ok2, err2 = pcall(function()
                 if mm and X.valid(mm) then
