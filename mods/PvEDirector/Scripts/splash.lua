@@ -203,35 +203,15 @@ local function showRailBack(quiet)
         return
     end
     -- The widget is absent, not hidden: the game only builds the PGOS overlay when the social
-    -- handshake completes, which never happens offline (log 2026-12-22 14:35:40 UTC). The game's
-    -- own Initialise_PGOS_Systems was tried first (60ce491c) and removed: it dials social
-    -- services, which offline fails and flashes the game's "social service is temporarily
-    -- unavailable" notice. Build the widget the way showLobby's fallback builds the main
-    -- overlay instead, a few seconds in, above the main overlay in z-order.
+    -- handshake completes, which never happens offline (log 2026-12-22 14:35:40 UTC), and the
+    -- overlay's contents come from that service, so forcing it does not help: the game's own
+    -- Initialise_PGOS_Systems (60ce491c) dials social and flashes "social service is temporarily
+    -- unavailable", and a WidgetBlueprintLibrary:Create copy draws empty (both tried 2026-12-22,
+    -- both reverted). The rail returns with the backend's social handshake; until then log once
+    -- and leave the game's lobby as the single view.
     if not P.railLogged then
         P.railLogged = true
-        P.railAbsentAt = os.clock()
-        X.log("splash: PGOS social rail widget absent offline -- the game never builds it without the PGOS handshake")
-    end
-    if not P.railCreated and P.railAbsentAt and os.clock() - P.railAbsentAt > 6 then
-        local pc = require("cache").menuPc()
-        local wbl = X.lib("/Script/UMG.Default__WidgetBlueprintLibrary")
-        local cls = X.lib("/PgosOverlay/BlueprintUI/PgosOverlay_BP.PgosOverlay_BP_C")
-        if not X.valid(cls) then cls = X.lib("/PgosOverlay/Content/BlueprintUI/PgosOverlay_BP.PgosOverlay_BP_C") end
-        if pc and X.valid(pc) and X.valid(wbl) and X.valid(cls) then
-            local ok, w = pcall(function() return wbl:Create(pc, cls, pc) end)
-            if ok and X.valid(w) then
-                pcall(function() w:SetVisibility(0) end)
-                -- z above the main overlay: at 0 the rail sat under it and drew nothing
-                pcall(function() w:AddToViewport(5) end)
-                P.railCreated = true
-                X.log("splash: PGOS social rail built by mod (the game never builds it offline)")
-            else
-                X.log("splash: PGOS social rail create failed: " .. tostring(w))
-            end
-        else
-            X.log("splash: PGOS social rail create not possible (pc/wbl/class missing)")
-        end
+        X.log("splash: PGOS social rail widget absent offline -- it needs the social handshake; deferred to the backend")
     end
 end
 
