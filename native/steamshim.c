@@ -29,6 +29,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #define EXPORT __attribute__((dllexport))
@@ -129,14 +130,31 @@ EXPORT void *SteamInternal_FindOrCreateUserInterface(HSteamPipe pipe, const char
     return get_utils();
 }
 
-/* The exe hammers ContextInit (88 refs); it is the Steamworks header's
- * "is the API context up" probe — answer true, keep no state. */
-EXPORT int SteamInternal_ContextInit(void *ctx) { (void)ctx; return 1; }
+/* The exe hammers ContextInit (88 refs) and derefs the return:
+ * `p = SteamInternal_ContextInit(&funcs); if (*p == 0) SteamAPI_Init();`
+ * (FUN_1408fef50). So it must return a POINTER to a zeroed context, not an
+ * int — returning 1 made the exe deref 0x1 (handled SEH in run15 log). */
+static char g_zero_ctx[64];
+
+EXPORT void *SteamInternal_ContextInit(void *ctx) { (void)ctx; return g_zero_ctx; }
+
+/* Debug sink: which callback IDs the exe registers in the live flow. Under
+ * wine, C:\steamshim.log lands in the prefix's drive_c. */
+static void shim_log(const char *fmt, int id) {
+    FILE *f = fopen("C:\\steamshim.log", "a");
+    if (!f) return;
+    fprintf(f, fmt, id);
+    fclose(f);
+}
 
 EXPORT int SteamAPI_Init(void) { return 1; }
 EXPORT int SteamAPI_InitSafe(void) { return 1; }
 EXPORT void SteamAPI_Shutdown(void) {}
-EXPORT int SteamAPI_RegisterCallback(void *cb, int slot) { (void)cb; (void)slot; return 1; }
+EXPORT int SteamAPI_RegisterCallback(void *cb, int slot) {
+    shim_log("register cb=%p id=%d\n", slot);
+    (void)cb;
+    return 1;
+}
 EXPORT void SteamAPI_UnregisterCallback(int handle) { (void)handle; }
 EXPORT void SteamAPI_RunCallbacks(void) {}
 EXPORT HSteamUser SteamAPI_GetHSteamUser(void) { return 1; }
