@@ -145,6 +145,13 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         None => return Ok(()),
     };
     server.metrics.inc("http_requests");
+    // request line log: playtest visibility — every client attempt lands in the server log
+    server.log.info(&format!(
+        "http {} {}{}",
+        req.method,
+        req.path,
+        if req.query.is_empty() { String::new() } else { format!("?{}", req.query) }
+    ));
 
     // websocket upgrade on the same client port (Nakama serves REST + WS from one port)
     let upgrade = header(&req.headers, "upgrade").unwrap_or("").to_lowercase();
