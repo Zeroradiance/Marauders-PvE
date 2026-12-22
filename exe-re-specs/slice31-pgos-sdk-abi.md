@@ -130,6 +130,23 @@ Real dll on disk: `PHtest/RaidGame/Binaries/Win64/pgos_client.dll`, ImageBase 0x
   The remaining unknowns for milestone-1 are (a) which slot the dll worker uses per event,
   (b) the payload schema (parser family FUN_140e309f0 in the exe is the next static target).
 
+## 3f. Wire-format findings + milestone-1 pivot (2026-12-22 ~20:40)
+
+- Payloads are NOT string-keyed JSON: quoted-string mining of pgos_client.dll and the exe yields only
+  installer/manifest strings ("installing", "downloading", "transactionId"…), no PGOS schema keys.
+  The wire format is binary (protobuf-style or custom).
+- The WinHTTP captures (capture/winhttp-*.jsonl) are nakama-only (port 7350, cpprestsdk UA);
+  pgos_client.dll does not use WinHTTP.
+- FUN_140e309f0 is the REQUEST-side impl: TLS accessor FUN_140e78a90, "get module failed… CreatePGOS()"
+  error path, 0x50 request object with vtable PTR_FUN_14425f198, param serialization FUN_140dd9560.
+- **PIVOT:** pvenet logs `connect from pgos_client.dll 127.0.0.1:7352` — the real dll already dials
+  LOOPBACK at the stand-in's port. So milestone-1 does NOT require the dll-internal delivery RE:
+  make the stand-in speak the PGOS wire protocol on 7352 and let the REAL dll deliver responses
+  natively through its own cb vtable. Needed next: (1) capture the dll's request bytes — add raw
+  per-connection logging to crates/pgos-standin/src/main.rs (pvenet logs connects only, 0 send/recv
+  lines); (2) induce a dial (game relaunch); (3) derive framing/protocol from captured bytes;
+  (4) stand-in answers → real dll delivers natively → rail/region/invites build without any proxy.
+
 ## 4. Repro
 
 ```sh
