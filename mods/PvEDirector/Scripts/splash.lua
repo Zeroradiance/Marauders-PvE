@@ -227,6 +227,26 @@ function S.clickPlay()
         -- show (seen on build 68: area=valid at show time, hidden again ~50 s later). Re-assert it
         -- quietly every 2 s while the lobby is up, the same poll pattern as the other lobby hooks.
         local now0 = os.clock()
+        -- One-shot, from the Kismet dump (examplebi_kismet_disasm.txt): the GameInstance init
+        -- binds RaidHUD.RecommendedRegionReturn and then, with NO saved region, fires the PGOS
+        -- recommended-region query; offline that query fails and the game opens its official
+        -- REGION PREFERENCE page, which alternates with the cluster. With SG_RegionSettings
+        -- populated the init skips the query ("Have region saved already") and the page never
+        -- opens. SetAndSaveRegionSelect is the game's own function -- the region buttons call
+        -- the same one -- so this is vanilla parity, not a workaround.
+        if not P.regionSet then
+            P.regionSet = true
+            pcall(function()
+                local mm = FindFirstOf("SIGIS_MenuMain_C")
+                if X.valid(mm) then
+                    local gi = mm:GetGameInstance()
+                    if X.valid(gi) then
+                        gi:SetAndSaveRegionSelect(0)
+                        X.log("splash: SetAndSaveRegionSelect(0) via game's own function -- official region page suppressed on next login")
+                    end
+                end
+            end)
+        end
         if now0 >= (P.reAt or 0) then
             P.reAt = now0 + 2
             showMatchmakingArea(true)
