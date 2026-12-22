@@ -108,3 +108,13 @@ tests), new code clippy-clean.
 - Boot gotcha: the first PLAY looked dead for ~2.5 min (compat prefix rebuild on top of
   a leftover game process from the Steam session — user diagnosis). `pgrep` can't see the
   game under pressure-vessel; use `pstree -ap <pvemode pid>`.
+- Build-68 launch-cluster teardown (honest note): the cluster panel (server list + READY)
+  only survives ~30 s after lobby entry. The game's own title-world cleanup destroys the
+  MenuMain instance holding `Anim_ShowMatchmakingArea` / `Crew_LaunchToMatchBtn_SubWidget_C`
+  ~30 s after `AfterLoginOpenMainMenu`. Diag evidence (`area=none btn=false` on the
+  surviving MenuMain) proves the widgets are destroyed, not merely hidden — re-assert
+  cannot restore them. Earlier verified screenshots were taken inside the 30 s window;
+  later looks showed the panel gone, so the old build likely behaved the same and we
+  simply never looked after it. Not caused by our offline wiring (same showLobby path as
+  the verified session). The mod's own raid-start path (debug menu / test raid) is the
+  reliable offline route; the vanilla cluster is cosmetic-only offline.
