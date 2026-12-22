@@ -290,6 +290,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         return Ok(());
     }
 
+    // native channel surface (oracle api_channel.go: ListChannelMessages)
+    if crate::channel_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
     // native matchmaker stats surface (oracle api_matchmaker.go)
     if crate::matchmaker_http::handle(&req, &server, &mut stream) {
         return Ok(());

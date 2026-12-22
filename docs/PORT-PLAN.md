@@ -735,3 +735,35 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   tests + 6 live-TCP tests green (validations/uniqueness/last-identifier, the
   device-row registration + cascade, the steam/external precondition order, the
   generic-route misses, and the session gate + fall-through).
+
+- **Native channel surface landed (`nakama-realtime` channel history +
+  `nakama-server` channel_http) — the last native surface** — the port of the
+  oracle's `api_channel.go` `ListChannelMessages` RPC at its gateway path
+  `GET /v2/channel/{channel_id}`. The core lands across three crates:
+  `nakama-protocol` gains the `ChannelMessage` record (the oracle's
+  `api.ChannelMessage` wire shape), `nakama-core` gains the
+  `GroupStore::user_state` lookup behind the oracle's `groupCheckUserPermission`,
+  and `nakama-realtime` gains the oracle's `ChannelIdToStream` (the
+  `<mode>.<subject>.<subcontext>.<label>` id grammar, modes 2/3/4), the
+  `ListCursor`, the persisted channel history in the `MessageRouter` (standing in
+  for the oracle's `message` table — the CHANNEL_MESSAGE op now records
+  oracle-shaped rows), and the `channel_messages_list` core: cursor
+  direction/stream validation, the (create_time, id) keyset, the limit+1 overflow
+  into the next cursor, the first-row prev cursor, the previous-page flip, the
+  per-mode wire fields, and the cacheable cursor. `channel_http` mirrors the
+  API-layer guard order exactly — empty-channel-ID 400, limit guard (default 1,
+  1..100), forward default true, stream conversion, then the core's cursor
+  validation and the permission gate (group channels need a group→user edge with
+  state <= member; DM channels need the caller to be a participant), keeping the
+  oracle's rule that a cursor error wins over a permission error. Divergences
+  documented in the module header: the history is the router's in-memory log
+  (per-process, every message `persistent: true`); the cursor is base64url(JSON)
+  rather than the oracle's gob, with no StdEncoding backwards-compat fallback; an
+  unparseable `limit` falls back to the default (house numeric-query convention);
+  wire keys are snake_case with UNIX-nano timestamps and unset per-mode fields
+  omitted; absent cursors emit `""` (party-list precedent); and the house's
+  39-operation hook set has no channel-list operation, so the surface runs
+  without hooks. 3 nakama-realtime unit tests (stream parsing + per-mode guards,
+  the history record, pagination/validation including the prev-page flip) + 5
+  live-TCP tests (session gate, the full guard set, list + pagination + prev-page
+  walk + backward listing + cursor mismatches, group permission, DM guard) green.

@@ -5,6 +5,7 @@
 //! the builtin + game RPCs the client calls, serves them over the HTTP/websocket
 //! client port, and runs until shutdown fires. See docs/PORT-PLAN.md.
 
+mod channel_http;
 mod config;
 mod console_http;
 mod event_http;

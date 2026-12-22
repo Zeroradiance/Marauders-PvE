@@ -100,6 +100,33 @@ pub struct StorageObject {
     pub update_time: u64,
 }
 
+/// One persisted channel message (mirrors api.ChannelMessage, which the oracle
+/// reads back from its `message` table). Wire keys follow the house's snake_case
+/// convention; the per-mode fields (room_name/group_id/user_id_one/user_id_two)
+/// are filled in by the listing for the stream the message belongs to, exactly
+/// like the oracle's ChannelMessagesList.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChannelMessage {
+    pub channel_id: String,
+    pub message_id: String,
+    pub code: i32,
+    pub sender_id: String,
+    pub username: String,
+    pub content: String,
+    /// Wall-clock nanos of create/update (the oracle's timestamppb columns).
+    pub create_time: i64,
+    pub update_time: i64,
+    pub persistent: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub room_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_id_one: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_id_two: Option<String>,
+}
+
 /// Client RPC request/response (api_rpc.go) — carries the game's custom calls.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RpcRequest {

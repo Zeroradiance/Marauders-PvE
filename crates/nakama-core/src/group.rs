@@ -260,6 +260,14 @@ impl GroupStore {
         Self::default()
     }
 
+    /// The oracle's `groupCheckUserPermission` lookup: the user's state on the
+    /// group→user edge, if any. The channel surface gates group channels with
+    /// `state <= GROUP_MEMBER` (member or above passes; requested/banned do
+    /// not), and a missing edge is "not allowed".
+    pub fn user_state(&self, group_id: &str, user_id: &str) -> Option<i32> {
+        self.state.lock().unwrap().edge(group_id, user_id).map(|e| e.state)
+    }
+
     /// The core `CreateGroup`: the unique-name guard, the `edge_count` seed of
     /// 1 for the creator, and the creator's superadmin edge pair. Returns the
     /// new group.
