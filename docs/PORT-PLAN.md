@@ -1031,3 +1031,13 @@ with PersistentConn never starting. Next t8 step: find the GAME-side caller of
 PersistentConn::Start — prime suspect is conditioning on the game's own nakama realtime
 WS session, which stalls offline (pvenet.log floods `ws-slot-unmatched` from
 nakama-cpp.dll; see marauders-playtest-realtime-socket-stall).
+
+Config check (same night): the rewritten pgos_res/pgos_config.ini carries
+`socket_base_url = ws://127.0.0.1:7352` and `http_base_url = http://127.0.0.1:7352` —
+both legs already point at the stand-in. If PersistentConn ever started, its WS dial
+would land here. It never does, so the gate is client-internal: the business auth
+callback (FUN_180327d20) proceeds only when its session object (FUN_18033e320) is
+non-null, and nothing offline sets it. Next RE target: what creates/sets that session
+object (the SDK init the game runs at startup). Note: pvenet's inline trampoline is
+default-OFF (Denuvo detects it), so capture is IAT-only — fine for HTTP, and the WS
+dial would still be seen if it ever fired.
