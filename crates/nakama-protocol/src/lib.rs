@@ -182,27 +182,57 @@ pub mod pgos {
             }))
             .unwrap_or_default(),
             // The crew fill: a self-crew group list so the game's own group callback settles the
-            // lobby natively (vanilla parity). The SDK's wire shape for the group item was never
-            // recovered (slice30 Route A), so this is a SUPERSET: every plausible key for the
-            // result, the group and the member at once; the SDK reads the ones it knows and
-            // ignores the rest. The live client is the acceptance test (the stand-in log's next
-            // request + the lobby's own settle). Member ids match the auth handshake's player id.
+            // lobby natively (vanilla parity). Wire shape recovered from the dll's rsp parsers:
+            // data reads group_list / recommend_group_list / next_offset / total_num
+            // (FUN_1805908f0); each item carries group_brief + player_info_map (FUN_180596dc0);
+            // member items read player_id / display_name / group_nickname / joined_time / remark
+            // (FUN_180595700). The recovered keys are present; the earlier guessed superset keys
+            // (name/members/member_list/...) are kept alongside as harmless extras. Member ids
+            // match the auth handshake's player id. The live client is the acceptance test.
             "/group/get_group_list" => serde_json::to_string(&json!({
                 "result": 0,
                 "message": "success",
                 "data": {
-                    "total": 1,
+                    "total_num": 1,
+                    "next_offset": 0,
                     "has_more": false,
                     "cursor": "",
                     "group_list": [{
                         "group_id": "1000001",
                         "id": "1000001",
+                        "group_name": "Marauders",
                         "name": "Marauders",
+                        "group_desc": "Offline crew",
+                        "group_description": "Offline crew",
                         "owner_id": 1000001,
                         "owner": 1000001,
                         "creator_id": 1000001,
                         "member_count": 1,
                         "max_members": 4,
+                        "unread_count": 0,
+                        "group_brief": {
+                            "group_id": "1000001",
+                            "group_name": "Marauders",
+                            "group_desc": "Offline crew",
+                            "group_icon": "",
+                            "member_count": 1,
+                            "owner_id": 1000001
+                        },
+                        "group_members": [{
+                            "player_id": 1000001,
+                            "display_name": "Freebooter",
+                            "group_nickname": "",
+                            "joined_time": 1797962167,
+                            "remark": ""
+                        }],
+                        "muted_members": [],
+                        "player_info_map": {
+                            "1000001": {
+                                "player_id": 1000001,
+                                "display_name": "Freebooter",
+                                "account_open_id": "76561190000000000"
+                            }
+                        },
                         "members": [{
                             "player_id": 1000001,
                             "user_id": "1000001",
@@ -223,7 +253,8 @@ pub mod pgos {
                             "is_owner": true,
                             "owner": true
                         }]
-                    }]
+                    }],
+                    "recommend_group_list": []
                 }
             })).unwrap_or_default(),
             // Region pings for the matchmaking region page. The SDK's rsp parser

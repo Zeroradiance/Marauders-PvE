@@ -1087,3 +1087,34 @@ response headers (the client tags requests with Seq; if its HTTP manager correla
 on it, missing echo = timeout = the observed auth retry loop). Live experiment
 pending: watch whether the retry loop changes shape (stops / advances to other
 endpoints / fires the WS dial) against the Seq-echoing stand-in.
+
+## Same night, part 3: memory peek kills the gate-null theory; group wire shape recovered (t8)
+
+Live-process memory peek (wine process maps + /proc/pid/mem, no restart needed):
+the pgos_client.dll image is split (header page file-backed, code/rdata via
+memfd:wine-image, .data as an anonymous rw chunk sized exactly to .data's va
+span). Reading the SDK singleton global (RVA 0x13195f8) gave a live heap
+pointer, and dumping the CClientSDK object showed: +0x00 relocated vftable,
++0x08 EventBus pair NON-NULL, +0x38 PersistentConn pair NON-NULL, +0x78 init
+flag == 1. InitSdk RAN. The "gate fails on null EventBus" theory is dead —
+the gate's inputs are fine, so the failure sits upstream (the auth response
+never reaching the gate, or the game never triggering the social connect).
+
+Seq-echo experiment result: NULL. No dial reached the Seq-echoing stand-in at
+all during the following session; the auth re-dials seen earlier were not an
+autonomous retry loop (likely UI-triggered). The dll does not parse the Seq
+response header either (its only "seq" code is the SQLite message cache).
+
+ploge cryptanalysis again abandoned (known-plaintext XOR vs the 18:56:02
+ParseSecretKey warn text shows no repeating keystream). Console leg emits only
+WARN level even with log_level=3 forced (the ini has no console-toggle key;
+config parser keys: account_channel, account_provider, http/socket_base_url,
+secret_key, title_id, title_region_id, log_level, log_max_size*, ...).
+
+Group rsp wire shape recovered from the dll parsers:
+FUN_1805908f0 reads data.{recommend_group_list, group_list, next_offset,
+total_num}; items carry group_brief + player_info_map (FUN_180596dc0); member
+items read player_id / display_name / group_nickname / joined_time / remark
+(FUN_180595700). The crew envelope in nakama-protocol now carries the
+recovered keys (guessed superset keys kept as harmless extras). Stand-in
+rebuilt + restarted; the live lobby is the acceptance test for the rail.
