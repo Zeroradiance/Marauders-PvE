@@ -324,6 +324,23 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
             showRailBack(true)
+            -- TEMP diagnostic (2026-12-22): log the cluster's visibility indicators for the first
+            -- ten cycles so the restore condition can match how the game actually hides it
+            -- (visibility flag vs viewport vs opacity). Removed once the restore is right.
+            P.stateLogged = (P.stateLogged or 0) + 1
+            if P.stateLogged <= 10 then
+                local s = {}
+                for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+                    if X.valid(btn) then
+                        local okv, vis = pcall(function() return btn:IsVisible() end)
+                        local okvp, vp = pcall(function() return btn:IsInViewport() end)
+                        s[#s + 1] = ("vis=%s vp=%s(ok=%s,%s)"):format(
+                            tostring(okv and vis or "n/a"), tostring(okvp and vp or "n/a"),
+                            tostring(okv), tostring(okvp))
+                    end
+                end
+                X.log("probe cluster state: " .. (#s == 0 and "no btn" or table.concat(s, "|")))
+            end
         end
         return
     end
