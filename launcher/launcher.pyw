@@ -57,6 +57,14 @@ COOP_HOST = os.path.join(ROOT, "config", "coop_host.txt")  # "on": your raids ar
 COOP_JOIN = os.path.join(ROOT, "config", "coop_join.txt")  # host[:port] to join once at the menu; the mod deletes it
 COOP_LAST = os.path.join(ROOT, "config", "coop_last.txt")  # the last address joined, to fill the box next time
 GAME_PATH = os.path.join(ROOT, "config", "game_path.txt")  # written by the installer; scripts/mode.ps1 has the same default
+# Server ops from the launcher (gap audit 2026-12-22, docs/LAUNCHER-GAP-AUDIT.md): the Fika-style backend address
+# (pvenet reads it at startup) plus the ports the Rust backend listens on, and START/STOP to run it here.
+BRIDGE_BACKEND = os.path.join(ROOT, "bridge", "backend.txt")  # host:port the game is pointed at offline; pvenet reads it
+BRIDGE_SERVER = os.path.join(ROOT, "bridge", "server.txt")  # socket=/console=/punch= ports the backend listens on
+SERVER_BIN = os.path.join(ROOT, "target", "release", "nakama-server" + (".exe" if IS_WIN else ""))
+SERVER_DIR = os.path.join(ROOT, "backend")
+SERVER_LOG = os.path.join(SERVER_DIR, "server.log")
+SERVER_PID = os.path.join(SERVER_DIR, "server.pid")
 
 
 def game_folder():
@@ -957,23 +965,23 @@ class App(tk.Tk):
         d.show()
         box.focus_set()
 
-    # Server: where the game connects -----------------------------------------------------------------------------------
+    # Server: where the game connects, and running the backend itself ----------------------------------------------
     def show_server(self):
-        """Server — where the game's client points, Windows and Linux alike (the Fika-style server settings section):
-        host:port of the backend the game talks to when it plays offline. The game's own network layer reads
-        bridge/backend.txt at startup, so this one field covers both platforms; CO-OP is the raid-join side (UDP),
-        this is the account/storage/RPC side. Empty, or 127.0.0.1:7350, is this PC's own backend; a friend hosting on
-        a LAN or a domain puts that address here and their game points at their server."""
+        """Server — the Fika-style settings section, Windows and Linux alike: where the game's client points (the one
+        field pvenet reads from bridge/backend.txt at startup), the ports the backend listens on when it is hosted on
+        this PC, and START/STOP to run the Rust backend itself so a hoster never needs a terminal. CO-OP stays the
+        raid-join side (UDP); this is the account/storage/RPC side. Gap audit 2026-12-22 (docs/LAUNCHER-GAP-AUDIT.md):
+        this closes Fika's SPT.http ip/port + backendIp/backendPort + natPunchServer surface."""
         d = Dialog(self, "Server")
         tk.Label(d.body, text="Where the game connects when it plays offline: the backend it talks accounts, stash "
                  "and raids to. The game reads this when it starts, on Windows and Linux alike.", bg=PANEL, fg=MUTED,
                  font=font(11), anchor="w", justify="left", wraplength=wrap(440)).pack(fill="x")
-        tk.Label(d.body, text="Backend server  (host:port)", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(
+        tk.Label(d.body, text="Backend address  (host:port)", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(
             fill="x", pady=(10, 0))
         box = entry(d.body, 12, 44)
         box.pack(fill="x", pady=(4, 0))
         try:
-            with open(pvemode.BACKEND_SETTING, encoding="utf-8") as f:
+            with open(BRIDGE_BACKEND, encoding="utf-8") as f:
                 box.insert(0, f.read().strip())
         except OSError:
             pass
@@ -981,21 +989,130 @@ class App(tk.Tk):
                  "domain puts that address here, e.g. play.example.com:7350 — their game points at their server, "
                  "yours at yours.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
                  wraplength=wrap(440)).pack(fill="x", pady=(3, 0))
+        tk.Frame(d.body, bg=LINE, height=1).pack(fill="x", pady=(14, 10))
+        tk.Label(d.body, text="If the backend runs on this PC, the ports it listens on (used by START below):",
+                 bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(fill="x")
+        ports = {}
+        for key, label, default in (("socket", "Server port (the game connects to this one)", 7350),
+                                    ("console", "Admin console port (the web admin page)", 7351),
+                                    ("punch", "NAT-punch port (co-op through routers)", 7352)):
+            tk.Label(d.body, text=label, bg=PANEL, fg=MUTED, font=font(11), anchor="w").pack(fill="x", pady=(8, 0))
+            b = entry(d.body, 12, 8)
+            b.pack(fill="x", pady=(2, 0))
+            b.insert(0, str(default))
+            ports[key] = b
+        try:
+            with open(BRIDGE_SERVER, encoding="utf-8") as f:
+                for line in f.read().splitlines():
+                    k, _, v = line.partition("=")
+                    if k.strip() in ports:
+                        ports[k.strip()].delete(0, "end")
+                        ports[k.strip()].insert(0, v.strip())
+        except OSError:
+            pass
+
+        status = tk.Label(d.body, text="", bg=PANEL, fg=MUTED, font=font(10), anchor="w")
+        status.pack(fill="x", pady=(12, 0))
+
+        def server_pid():
+            try:
+                with open(SERVER_PID, encoding="utf-8") as f:
+                    return int(f.read().strip())
+            except (OSError, ValueError):
+                return 0
+
+        def running():
+            pid = server_pid()
+            if not pid:
+                return 0
+            try:
+                os.kill(pid, 0)
+                return pid
+            except OSError:
+                return 0
+
+        def refresh():
+            pid = running()
+            status.config(text=(f"Server running (pid {pid})." if pid else "No server running on this PC."))
+
+        def ports_now():
+            vals = {}
+            for k, b in ports.items():
+                try:
+                    vals[k] = int(b.get().strip())
+                except ValueError:
+                    return None
+                if not 1 <= vals[k] <= 65535:
+                    return None
+            return vals
 
         def save():
+            vals = ports_now()
+            if not vals:
+                return self.say("Ports must be whole numbers between 1 and 65535.")
             try:
-                with open(pvemode.BACKEND_SETTING, "w", encoding="utf-8") as f:
-                    f.write(box.get().strip() + "\n")
+                os.makedirs(os.path.dirname(BRIDGE_SERVER), exist_ok=True)
+                with open(BRIDGE_SERVER, "w", encoding="utf-8") as f:
+                    f.write(f"socket={vals['socket']}\nconsole={vals['console']}\npunch={vals['punch']}\n")
+                addr = box.get().strip() or f"127.0.0.1:{vals['socket']}"
+                with open(BRIDGE_BACKEND, "w", encoding="utf-8") as f:
+                    f.write(addr + "\n")
             except OSError as e:
                 return self.say(f"Couldn't save the server setting: {e}")
-            d.destroy()
-            self.say("Saved: the game reads this the next time it starts.")
+            self.say("Saved: the game reads the address next start; START SERVER reads the ports.")
+            refresh()
+
+        def start():
+            vals = ports_now()
+            if not vals:
+                return self.say("Ports must be whole numbers between 1 and 65535.")
+            if running():
+                return self.say("A server is already running.")
+            if not os.path.exists(SERVER_BIN):
+                return self.say("No backend built here yet (target/release is missing it) — build it first.")
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            taken = s.connect_ex(("127.0.0.1", vals["socket"])) == 0
+            s.close()
+            if taken:
+                return self.say(f"Something is already listening on port {vals['socket']}.")
+            env = {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}
+            env.update({"MARAUDERS_SOCKET_PORT": str(vals["socket"]), "MARAUDERS_CONSOLE_PORT": str(vals["console"]),
+                        "MARAUDERS_PUNCH_PORT": str(vals["punch"])})
+            try:
+                os.makedirs(SERVER_DIR, exist_ok=True)
+                log = open(SERVER_LOG, "a", encoding="utf-8")
+                p = subprocess.Popen([SERVER_BIN], cwd=ROOT, env=env, stdout=log, stderr=log,
+                                     stdin=subprocess.DEVNULL, start_new_session=True)
+                with open(SERVER_PID, "w", encoding="utf-8") as f:
+                    f.write(f"{p.pid}\n")
+            except OSError as e:
+                return self.say(f"Couldn't start the server: {e}")
+            self.say(f"Server started on port {vals['socket']}; log: backend/server.log")
+            refresh()
+
+        def stop():
+            pid = running()
+            if not pid:
+                return self.say("No server running.")
+            try:
+                if IS_WIN:
+                    subprocess.run(["taskkill", "/PID", str(pid)], check=False)
+                else:
+                    os.kill(pid, 15)
+            except OSError as e:
+                return self.say(f"Couldn't stop the server: {e}")
+            try:
+                os.remove(SERVER_PID)
+            except OSError:
+                pass
+            self.say("Server stopped.")
+            refresh()
 
         r = d.row()
         Button(r, "Close", d.destroy, size=11, pad=(14, 6)).pack(side="left", padx=(0, 8))
-        Button(r, "SAVE", save, "main", 11, (14, 6)).pack(side="left")
-        box.bind("<Return>", lambda e: save())
-        box.focus_set()
+        Button(r, "STOP SERVER", stop, size=11, pad=(14, 6)).pack(side="left", padx=(0, 8))
+        Button(r, "START SERVER", start, "main", 11, (14, 6)).pack(side="left")
+        refresh()
         d.show()
 
     # Linux: the Faugus-style page -------------------------------------------------------------------------------------
