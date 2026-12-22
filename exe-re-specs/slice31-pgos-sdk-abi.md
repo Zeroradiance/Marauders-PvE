@@ -328,6 +328,30 @@ the exe's own SDK ABI with the now-known JSON bodies, independent of the exe's u
 post-auth trigger. Hardened pvenet verified clean on this launch: 0 `blocked connect` lines, all
 raw dials loopback pgos probes (t8n).
 
+### 3n. pgosproxy milestone-1 — delivery conventions and the two crash families (2026-12-22 late)
+
+The proxy impersonates pgos_client.dll (same export surface, GetSDKInstance etc.): instance vtable
+slot 4 = createCall(enum) returns a per-call handle; handle vtable slot 0 = attach(cb); delivery is
+a synchronous cb-vtable call with the success body `{"result":0,"message":"success","data":{}}`.
+
+Run9 (13 deliveries): the (cb, json, len, 0) shape was TOLERATED by the FUN_140e507c0 handler
+(25 clean deliveries across runs); enum 0x19 delivered to a wchar-garbage "vtable"
+(0x006d006100000002) -> crash on deref. Fixed by range-checking vtbl into [0x100000000,
+0x200000000) (103c3f8a).
+
+Run10 (range-check build): crash moved — UE4CC-4AC62328, PCallStack top exe+e509c3, i.e. +0x13
+inside FUN_140e509b0. That handler's signature is (this, p2, p3) (§3e) and it faults on our string
+payload; the enum-22 cb vtable slot 0 pointed at it. So the cb-vtable family is heterogeneous:
+e507c0 tolerates the 4-arg shape, e509b0 does not.
+
+Whitelist fix (73e7d7fe): deliver only when vt0[0] == 0x140e507c0; skip + log everything else
+(`skip delivery enum=%d vt0[0]=%p (not the e507c0 handler)`). Run11 pending. If it stays alive but
+chrome is still absent, the next refinement is per-API delivery shapes recovered from the §3e
+handler decompiles — not reverting to the real dll.
+
+Logs: bridge/pgosproxy.log (pvlog). Dumps: compatdata/1789480/.../Saved/Crashes/UE4CC-*/
+CrashContext.runtime-xml; exe ImageBase 0x140000000.
+
 ## 4. Repro
 
 ```sh
