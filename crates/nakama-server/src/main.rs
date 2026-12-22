@@ -14,6 +14,7 @@ mod group_http;
 mod http;
 mod iap_http;
 mod leaderboard_http;
+mod link_http;
 mod logger;
 mod match_http;
 mod matchmaker_http;

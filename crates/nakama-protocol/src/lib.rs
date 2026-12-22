@@ -37,6 +37,20 @@ pub struct Account {
     pub lang_tag: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub avatar_url: Option<String>,
+    // The oracle's identifier columns the house can hold (core_link.go /
+    // core_unlink.go). The social id columns (apple/facebook/facebook-instant-
+    // game/gamecenter/google) need a remote social client the house does not
+    // have, so those link surfaces answer the oracle's not-configured
+    // precondition and the columns never exist.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steam_id: Option<String>,
+    /// Salted password record (`salt$sha256hex`, hex) set by LinkEmail; the
+    /// house's stand-in for the oracle's bcrypt. Never serialized — the wire
+    /// shapes are built field-by-field in the HTTP layer regardless.
+    #[serde(skip)]
+    pub password: Option<String>,
     #[serde(default)]
     pub wallet: Vec<WalletValue>,
 }

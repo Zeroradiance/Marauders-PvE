@@ -531,8 +531,10 @@ name = "nakama-auth"
 version = "0.1.0"
 dependencies = [
  "nakama-protocol",
+ "rand",
  "serde",
  "serde_json",
+ "sha2",
  "ureq",
 ]
 

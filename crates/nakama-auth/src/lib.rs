@@ -1,7 +1,10 @@
 //! nakama-auth — auth + session for the Nakama Rust port.
 //!
-//! Mirrors Nakama's `core_authenticate.go` / `api_session.go` / `session_registry.go`:
-//! authenticate via a provider -> issue a session token -> look up / logout sessions.
+//! Mirrors Nakama's `core_authenticate.go` / `api_session.go` / `session_registry.go`
+//! and the link/unlink cluster (`core_link.go` / `core_unlink.go`): authenticate
+//! via a provider -> issue a session token -> look up / logout sessions, and
+//! attach/detach the account's identifier columns (custom/steam/email plus the
+//! device registry that stands in for the oracle's `user_device` table).
 //! The game's first touch is auth, so this crate is the spine's entry point.
 //!
 //! Note: the Marauders client does NOT verify JWT signatures (proven via the stand-in),
@@ -55,6 +58,12 @@ pub enum AuthError {
     /// Logout presented a refresh token that is unknown or belongs to another
     /// user (the oracle's `ErrRefreshTokenInvalid`).
     RefreshTokenInvalid,
+    /// A link/unlink guard fired, carrying the oracle's gRPC error code and
+    /// message verbatim. The oracle's core-layer link functions return gRPC
+    /// statuses directly (`status.Error(codes.X, "...")`), so the code+message
+    /// pair is the faithful unit to hand the HTTP layer, which maps the code to
+    /// a status and emits the message unchanged.
+    LinkRejected(u16, String),
 }
 
 impl std::fmt::Display for AuthError {
@@ -72,10 +81,20 @@ impl std::fmt::Display for AuthError {
             }
             AuthError::SessionTokenInvalid => write!(f, "session token invalid"),
             AuthError::RefreshTokenInvalid => write!(f, "refresh token invalid"),
+            AuthError::LinkRejected(_, m) => write!(f, "{}", m),
         }
     }
 }
 impl std::error::Error for AuthError {}
+
+/// The oracle's last-identifier rejection, shared by every unlink core
+/// (PermissionDenied): an account must keep at least one identifier after an
+/// unlink. The house holds custom_id/steam_id/email plus device rows; the
+/// oracle's social id columns can never be set here (those surfaces answer the
+/// not-configured precondition), so they never satisfy the rule. Public because
+/// the server's link/unlink surface asserts on the exact wire message.
+pub const LAST_IDENTIFIER: &str =
+    "Cannot unlink last account identifier. Check profile exists and is not last link.";
 
 /// Steam partner credentials for real ticket verification (mirrors Nakama's
 /// `SocialConfig.Steam`: AppID + PublisherKey). Empty = offline mode, where
@@ -92,12 +111,25 @@ impl SteamConfig {
     }
 }
 
+/// One `user_device` row (the oracle's device registry, keyed by device id).
+/// The oracle's table also carries a `provider` column for its generic `Link`
+/// (provider-tagged identities); the house's rows are all provider-less,
+/// because only LinkDevice and device auth create them and the generic Link
+/// answers not-found without a provider registry — so the column is absent
+/// here rather than carried as dead state.
+#[derive(Debug, Clone)]
+struct DeviceLink {
+    id: String,
+    user_id: String,
+}
+
 /// In-memory session registry (mirrors session_registry.go). Persistent backing
 /// (storage crate) lands in a later phase; this is the working spine for now.
 #[derive(Default)]
 pub struct AuthService {
     sessions: Mutex<HashMap<String, Session>>,
     accounts: Mutex<HashMap<String, Account>>,
+    devices: Mutex<Vec<DeviceLink>>,
     counter: AtomicU64,
     steam: SteamConfig,
 }
@@ -162,6 +194,21 @@ impl AuthService {
         });
         let username = account.username.clone();
         drop(accounts);
+        // The oracle's AuthenticateDevice registers the device id in
+        // user_device when it creates (or re-finds) the account; mirror that so
+        // the device exists for the link/unlink semantics. The row keys the id
+        // as presented — the house's provider-prefix idempotence can merge two
+        // spellings of the same device into one account (a documented divergence
+        // from the oracle, where each spelling is its own account).
+        if provider == Provider::Device {
+            let mut devices = self.devices.lock().unwrap();
+            if !devices.iter().any(|d| d.id == id) {
+                devices.push(DeviceLink {
+                    id: id.to_string(),
+                    user_id: user_id.clone(),
+                });
+            }
+        }
         let token = self.new_token(provider, &user_id);
         let session = Session {
             token: token.clone(),
@@ -357,7 +404,8 @@ impl AuthService {
             .insert(acc.user_id.clone(), acc.clone());
     }
 
-    /// Delete the account and every session it holds.
+    /// Delete the account and every session it holds. The device rows go too
+    /// (the oracle's `user_device.user_id` foreign key is `ON DELETE CASCADE`).
     pub fn delete_user(&self, user_id: &str) -> Result<(), AuthError> {
         let mut accounts = self.accounts.lock().unwrap();
         if accounts.remove(user_id).is_none() {
@@ -366,9 +414,299 @@ impl AuthService {
         drop(accounts);
         let mut sessions = self.sessions.lock().unwrap();
         sessions.retain(|_, s| s.user_id != user_id);
+        let mut devices = self.devices.lock().unwrap();
+        devices.retain(|d| d.user_id != user_id);
         Ok(())
     }
 
+    // --- link/unlink (core_link.go / core_unlink.go parity) ---
+
+    /// The oracle's `LinkCustom` core: validate, then set `custom_id` unless
+    /// another account already holds it. The oracle's UPDATE-based row count
+    /// means a missing account and a taken id look the same (AlreadyExists);
+    /// the session gate makes the former unreachable in practice.
+    pub fn link_custom(&self, user_id: &str, custom_id: &str) -> Result<(), AuthError> {
+        if custom_id.is_empty() {
+            return Err(AuthError::LinkRejected(3, "Custom ID is required.".into()));
+        }
+        if has_invalid_chars(custom_id) {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Invalid custom ID, no spaces or control characters allowed.".into(),
+            ));
+        }
+        if custom_id.len() < 6 || custom_id.len() > 128 {
+            return Err(AuthError::LinkRejected(3, "Invalid custom ID, must be 6-128 bytes.".into()));
+        }
+        let mut accounts = self.accounts.lock().unwrap();
+        let taken = accounts
+            .values()
+            .any(|a| a.user_id != user_id && a.custom_id.as_deref() == Some(custom_id));
+        if taken || !accounts.contains_key(user_id) {
+            return Err(AuthError::LinkRejected(6, "Custom ID is already in use.".into()));
+        }
+        accounts.get_mut(user_id).unwrap().custom_id = Some(custom_id.to_string());
+        Ok(())
+    }
+
+    /// The oracle's `UnlinkCustom` core: clear `custom_id`, but only while some
+    /// other identifier (or a device row) remains — the last-identifier rule.
+    /// A presented custom id must match the account's.
+    pub fn unlink_custom(&self, user_id: &str, custom_id: &str) -> Result<(), AuthError> {
+        let mut accounts = self.accounts.lock().unwrap();
+        let devices = self.devices.lock().unwrap();
+        let clearable = match accounts.get(user_id) {
+            None => false,
+            Some(a) => {
+                let id_matches = custom_id.is_empty() || a.custom_id.as_deref() == Some(custom_id);
+                id_matches
+                    && (a.steam_id.is_some()
+                        || a.email.is_some()
+                        || devices.iter().any(|d| d.user_id == user_id))
+            }
+        };
+        if !clearable {
+            return Err(AuthError::LinkRejected(7, LAST_IDENTIFIER.into()));
+        }
+        accounts.get_mut(user_id).unwrap().custom_id = None;
+        Ok(())
+    }
+
+    /// The oracle's `LinkDevice` core: validate, then insert the device row
+    /// unless this user already holds it (idempotent re-link). An id held by
+    /// another account is the oracle's unique-violation AlreadyExists.
+    pub fn link_device(&self, user_id: &str, device_id: &str) -> Result<(), AuthError> {
+        if device_id.is_empty() {
+            return Err(AuthError::LinkRejected(3, "Device ID is required.".into()));
+        }
+        if has_invalid_chars(device_id) {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Device ID invalid, no spaces or control characters allowed.".into(),
+            ));
+        }
+        if device_id.len() < 10 || device_id.len() > 128 {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Device ID invalid, must be 10-128 bytes.".into(),
+            ));
+        }
+        {
+            let accounts = self.accounts.lock().unwrap();
+            // The oracle's INSERT hits the user_id foreign key; a missing
+            // account is its Internal error (unreachable behind the session
+            // gate).
+            if !accounts.contains_key(user_id) {
+                return Err(AuthError::LinkRejected(13, "Error linking Device ID.".into()));
+            }
+        }
+        let mut devices = self.devices.lock().unwrap();
+        if devices.iter().any(|d| d.id == device_id && d.user_id == user_id) {
+            return Ok(());
+        }
+        if devices.iter().any(|d| d.id == device_id) {
+            return Err(AuthError::LinkRejected(6, "Device ID already in use.".into()));
+        }
+        devices.push(DeviceLink {
+            id: device_id.to_string(),
+            user_id: user_id.to_string(),
+        });
+        Ok(())
+    }
+
+    /// The oracle's `UnlinkDevice` core: delete the device row, but only while
+    /// some identifier column or another device row remains.
+    pub fn unlink_device(&self, user_id: &str, device_id: &str) -> Result<(), AuthError> {
+        if device_id.is_empty() {
+            return Err(AuthError::LinkRejected(3, "A device ID must be supplied.".into()));
+        }
+        let accounts = self.accounts.lock().unwrap();
+        let mut devices = self.devices.lock().unwrap();
+        let holds = devices
+            .iter()
+            .any(|d| d.id == device_id && d.user_id == user_id);
+        let clearable = holds
+            && (accounts
+                .get(user_id)
+                .map(|a| a.custom_id.is_some() || a.steam_id.is_some() || a.email.is_some())
+                .unwrap_or(false)
+                || devices
+                    .iter()
+                    .any(|d| d.user_id == user_id && d.id != device_id));
+        if !clearable {
+            return Err(AuthError::LinkRejected(7, LAST_IDENTIFIER.into()));
+        }
+        devices.retain(|d| !(d.id == device_id && d.user_id == user_id));
+        Ok(())
+    }
+
+    /// The oracle's `LinkEmail` core: validate in the oracle's order, lowercase
+    /// the address, store a salted hash, and reject an address another account
+    /// already holds.
+    pub fn link_email(&self, user_id: &str, email: &str, password: &str) -> Result<(), AuthError> {
+        if email.is_empty() || password.is_empty() {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Email address and password is required.".into(),
+            ));
+        }
+        if has_invalid_chars(email) {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Invalid email address, no spaces or control characters allowed.".into(),
+            ));
+        }
+        if password.len() < 8 {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Password must be at least 8 characters long.".into(),
+            ));
+        }
+        if !valid_email_format(email) {
+            return Err(AuthError::LinkRejected(3, "Invalid email address format.".into()));
+        }
+        if email.len() < 10 || email.len() > 255 {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Invalid email address, must be 10-255 bytes.".into(),
+            ));
+        }
+        let clean = email.to_lowercase();
+        let hashed = hash_password(password);
+        let mut accounts = self.accounts.lock().unwrap();
+        let taken = accounts
+            .values()
+            .any(|a| a.user_id != user_id && a.email.as_deref() == Some(clean.as_str()));
+        if taken || !accounts.contains_key(user_id) {
+            return Err(AuthError::LinkRejected(6, "Email is already in use.".into()));
+        }
+        let acc = accounts.get_mut(user_id).unwrap();
+        acc.email = Some(clean);
+        acc.password = Some(hashed);
+        Ok(())
+    }
+
+    /// The oracle's `UnlinkEmail` core: clear `email` and `password` together,
+    /// guarded by the last-identifier rule. A presented email must match (the
+    /// oracle lowercases before comparing).
+    pub fn unlink_email(&self, user_id: &str, email: &str) -> Result<(), AuthError> {
+        let mut accounts = self.accounts.lock().unwrap();
+        let devices = self.devices.lock().unwrap();
+        let clearable = match accounts.get(user_id) {
+            None => false,
+            Some(a) => {
+                let id_matches = email.is_empty() || {
+                    let clean = email.to_lowercase();
+                    a.email.as_deref() == Some(clean.as_str())
+                };
+                id_matches
+                    && (a.custom_id.is_some()
+                        || a.steam_id.is_some()
+                        || devices.iter().any(|d| d.user_id == user_id))
+            }
+        };
+        if !clearable {
+            return Err(AuthError::LinkRejected(7, LAST_IDENTIFIER.into()));
+        }
+        let acc = accounts.get_mut(user_id).unwrap();
+        acc.email = None;
+        acc.password = None;
+        Ok(())
+    }
+
+    /// The oracle's `LinkSteam` core: require partner configuration, verify the
+    /// auth ticket against partner.steam-api.com, then set `steam_id` unless
+    /// another account already holds it.
+    pub fn link_steam(&self, user_id: &str, token: &str) -> Result<(), AuthError> {
+        if !self.steam.configured() {
+            return Err(AuthError::LinkRejected(
+                9,
+                "Steam authentication is not configured.".into(),
+            ));
+        }
+        if token.is_empty() {
+            return Err(AuthError::LinkRejected(
+                3,
+                "Steam access token is required.".into(),
+            ));
+        }
+        let steamid = verify_steam_ticket(&self.steam, token)
+            .map_err(|_| AuthError::LinkRejected(16, "Could not authenticate Steam profile.".into()))?;
+        let mut accounts = self.accounts.lock().unwrap();
+        let taken = accounts
+            .values()
+            .any(|a| a.user_id != user_id && a.steam_id.as_deref() == Some(steamid.as_str()));
+        if taken || !accounts.contains_key(user_id) {
+            return Err(AuthError::LinkRejected(6, "Steam ID is already in use.".into()));
+        }
+        accounts.get_mut(user_id).unwrap().steam_id = Some(steamid);
+        Ok(())
+    }
+
+    /// The oracle's `UnlinkSteam` core: clear `steam_id`, guarded by the
+    /// last-identifier rule. A presented token is verified and must match the
+    /// account's steam id; the config requirement applies only when a token is
+    /// presented (the oracle verifies only then).
+    pub fn unlink_steam(&self, user_id: &str, token: &str) -> Result<(), AuthError> {
+        let mut verified: Option<String> = None;
+        if !token.is_empty() {
+            if !self.steam.configured() {
+                return Err(AuthError::LinkRejected(
+                    9,
+                    "Steam authentication is not configured.".into(),
+                ));
+            }
+            let steamid = verify_steam_ticket(&self.steam, token).map_err(|_| {
+                AuthError::LinkRejected(16, "Could not authenticate Steam profile.".into())
+            })?;
+            verified = Some(steamid);
+        }
+        let mut accounts = self.accounts.lock().unwrap();
+        let devices = self.devices.lock().unwrap();
+        let clearable = match accounts.get(user_id) {
+            None => false,
+            Some(a) => {
+                let id_matches = match &verified {
+                    None => true,
+                    Some(v) => a.steam_id.as_deref() == Some(v.as_str()),
+                };
+                id_matches
+                    && (a.custom_id.is_some()
+                        || a.email.is_some()
+                        || devices.iter().any(|d| d.user_id == user_id))
+            }
+        };
+        if !clearable {
+            return Err(AuthError::LinkRejected(7, LAST_IDENTIFIER.into()));
+        }
+        accounts.get_mut(user_id).unwrap().steam_id = None;
+        Ok(())
+    }
+
+    /// The oracle's no-credential unlink for the providers the house holds no
+    /// id column for (apple/facebook/facebook-instant-game/gamecenter/google):
+    /// the oracle clears a column that is always NULL here, guarded by the
+    /// last-identifier rule — a no-op that succeeds while any other identifier
+    /// remains, and fails with the last-identifier message when none does.
+    pub fn unlink_external(&self, user_id: &str) -> Result<(), AuthError> {
+        let accounts = self.accounts.lock().unwrap();
+        let devices = self.devices.lock().unwrap();
+        let ok = accounts
+            .get(user_id)
+            .map(|a| {
+                a.custom_id.is_some()
+                    || a.steam_id.is_some()
+                    || a.email.is_some()
+                    || devices.iter().any(|d| d.user_id == user_id)
+            })
+            .unwrap_or(false);
+        if !ok {
+            return Err(AuthError::LinkRejected(7, LAST_IDENTIFIER.into()));
+        }
+        Ok(())
+    }
+
+    /// Mint a fresh opaque session token (`<provider>.<user_id>.<nanos>.<counter>`).
     fn new_token(&self, provider: Provider, user_id: &str) -> String {
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -377,6 +715,84 @@ impl AuthService {
         let n = self.counter.fetch_add(1, Ordering::SeqCst);
         format!("{}.{}.{}.{}", provider.as_str(), user_id, nanos, n)
     }
+}
+
+/// The house's answer for the providers that need a remote social client
+/// (apple/facebook/facebook-instant-game/gamecenter/google): the house has no
+/// social configuration at all, so a link answers the oracle's own
+/// FailedPrecondition shape for an unconfigured provider. The oracle's Apple
+/// guard uses this exact message; facebook/google/gamecenter/facebook-instant-
+/// game would instead attempt remote verification (a documented divergence —
+/// an offline server cannot, so it short-circuits to the same honest shape).
+pub fn not_configured(provider: &str) -> AuthError {
+    AuthError::LinkRejected(9, format!("{} authentication is not configured.", provider))
+}
+
+/// The oracle's generic `Link` core (core_link.go): resolve the provider in the
+/// runtime auth-provider registry, then store the identity it returns in
+/// `user_device`. The house registers no auth providers, so every lookup
+/// misses — the oracle's own NotFound for an unregistered provider.
+pub fn link_provider(provider_id: &str) -> Result<(), AuthError> {
+    Err(AuthError::LinkRejected(
+        5,
+        format!("Authentication provider not found: {}", provider_id.to_lowercase()),
+    ))
+}
+
+/// The oracle's generic `Unlink` core (core_unlink.go): delete the user's
+/// `user_device` rows for the provider. The house's device rows are all
+/// provider-less (only LinkDevice and device auth create them), so no row can
+/// ever match and the last-identifier guard always fires — the oracle's own
+/// zero-rows-affected outcome.
+pub fn unlink_provider(provider_id: &str) -> Result<(), AuthError> {
+    if provider_id.is_empty() {
+        return Err(AuthError::LinkRejected(3, "A provider name must be supplied.".into()));
+    }
+    Err(AuthError::LinkRejected(7, LAST_IDENTIFIER.into()))
+}
+
+/// The oracle's `invalidCharsRegex` (`([[:cntrl:]]|[[:space:]])+`): C0/DEL
+/// controls plus the ASCII whitespace set (space and tab are the only members
+/// above 0x1F).
+fn has_invalid_chars(s: &str) -> bool {
+    s.chars().any(|c| {
+        let n = c as u32;
+        n <= 0x1F || n == 0x7F || c == ' ' || c == '\t'
+    })
+}
+
+/// The oracle's `emailRegex` (`^.+@.+\..+$`): a non-empty local part, then a
+/// domain containing a dot with at least one character on either side of it.
+fn valid_email_format(email: &str) -> bool {
+    match email.find('@') {
+        Some(at) if at > 0 => match email[at + 1..].find('.') {
+            Some(dot) => dot > 0 && dot + 1 < email.len() - at - 1,
+            None => false,
+        },
+        _ => false,
+    }
+}
+
+/// Salted SHA-256 (`salt$hash`, hex) — the house's stand-in for the oracle's
+/// bcrypt. The in-memory account store needs a one-way record; a real KDF
+/// (bcrypt/argon2) lands with the persistent account store.
+fn hash_password(password: &str) -> String {
+    use rand::Rng;
+    use sha2::{Digest, Sha256};
+    let mut salt = [0u8; 16];
+    rand::rng().fill_bytes(&mut salt);
+    let mut input = salt.to_vec();
+    input.extend_from_slice(password.as_bytes());
+    let digest = Sha256::digest(input);
+    format!("{}${}", hex(&salt), hex(&digest))
+}
+
+fn hex(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        out.push_str(&format!("{:02x}", b));
+    }
+    out
 }
 
 /// Recovers the provider from an opaque token's first segment
@@ -597,5 +1013,286 @@ mod tests {
         assert!(matches!(auth.get_user(&s.user_id), Err(AuthError::AccountNotFound)));
         assert!(auth.session(&s.token).is_err());
         assert!(auth.delete_user(&s.user_id).is_err());
+    }
+
+    fn rejected(auth_err: Result<(), AuthError>, code: u16, msg: &str) {
+        match auth_err {
+            Err(AuthError::LinkRejected(c, m)) => {
+                assert_eq!(c, code, "wrong code for {:?}", m);
+                assert_eq!(m, msg);
+            }
+            other => panic!("unexpected: {:?}", other.map(|_| ())),
+        }
+    }
+
+    #[test]
+    fn link_custom_validates_and_enforces_uniqueness() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        let b = auth.authenticate(Provider::Custom, "user-b", None).unwrap();
+        rejected(
+            auth.link_custom(&a.user_id, ""),
+            3,
+            "Custom ID is required.",
+        );
+        rejected(
+            auth.link_custom(&a.user_id, "has space"),
+            3,
+            "Invalid custom ID, no spaces or control characters allowed.",
+        );
+        rejected(
+            auth.link_custom(&a.user_id, "short"),
+            3,
+            "Invalid custom ID, must be 6-128 bytes.",
+        );
+        auth.link_custom(&a.user_id, "zero-alpha").unwrap();
+        assert_eq!(
+            auth.get_user(&a.user_id).unwrap().custom_id.as_deref(),
+            Some("zero-alpha")
+        );
+        // Another account cannot take the same id; re-link by the owner is fine.
+        rejected(
+            auth.link_custom(&b.user_id, "zero-alpha"),
+            6,
+            "Custom ID is already in use.",
+        );
+        auth.link_custom(&a.user_id, "zero-alpha").unwrap();
+    }
+
+    #[test]
+    fn unlink_custom_last_identifier_and_match() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        auth.link_custom(&a.user_id, "zero-alpha").unwrap();
+        // Only identifier -> last-identifier rejection.
+        rejected(
+            auth.unlink_custom(&a.user_id, ""),
+            7,
+            LAST_IDENTIFIER,
+        );
+        // A presented id that does not match is rejected the same way.
+        rejected(
+            auth.unlink_custom(&a.user_id, "other-id"),
+            7,
+            LAST_IDENTIFIER,
+        );
+        // With a second identifier the unlink succeeds.
+        auth.link_email(&a.user_id, "user-a@example.com", "password1").unwrap();
+        auth.unlink_custom(&a.user_id, "zero-alpha").unwrap();
+        assert_eq!(auth.get_user(&a.user_id).unwrap().custom_id, None);
+        // The email remains, so unlinking it now hits the last-identifier rule.
+        rejected(
+            auth.unlink_email(&a.user_id, ""),
+            7,
+            LAST_IDENTIFIER,
+        );
+    }
+
+    #[test]
+    fn link_device_idempotent_and_foreign_conflict() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        let b = auth.authenticate(Provider::Custom, "user-b", None).unwrap();
+        rejected(auth.link_device(&a.user_id, ""), 3, "Device ID is required.");
+        rejected(
+            auth.link_device(&a.user_id, "short"),
+            3,
+            "Device ID invalid, must be 10-128 bytes.",
+        );
+        auth.link_device(&a.user_id, "device-one").unwrap();
+        // Idempotent re-link by the same user.
+        auth.link_device(&a.user_id, "device-one").unwrap();
+        // The same id under another account is a conflict.
+        rejected(
+            auth.link_device(&b.user_id, "device-one"),
+            6,
+            "Device ID already in use.",
+        );
+    }
+
+    #[test]
+    fn unlink_device_last_identifier_and_after_other() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        auth.link_device(&a.user_id, "device-one").unwrap();
+        rejected(
+            auth.unlink_device(&a.user_id, "device-one"),
+            7,
+            LAST_IDENTIFIER,
+        );
+        rejected(
+            auth.unlink_device(&a.user_id, ""),
+            3,
+            "A device ID must be supplied.",
+        );
+        // A second device row lets the first go.
+        auth.link_device(&a.user_id, "device-two").unwrap();
+        auth.unlink_device(&a.user_id, "device-one").unwrap();
+        // An identifier column lets a device go too.
+        auth.link_email(&a.user_id, "user-a@example.com", "password1").unwrap();
+        auth.unlink_device(&a.user_id, "device-two").unwrap();
+    }
+
+    #[test]
+    fn device_auth_registers_device_row_and_delete_cascades() {
+        let auth = AuthService::new();
+        let d = auth.authenticate(Provider::Device, "device-xyz-1234", None).unwrap();
+        // Idempotent prefixing: the id already carries the provider prefix.
+        assert_eq!(d.user_id, "device-xyz-1234");
+        // The device row exists: unlinking it as the last identifier is refused.
+        rejected(
+            auth.unlink_device(&d.user_id, "device-xyz-1234"),
+            7,
+            LAST_IDENTIFIER,
+        );
+        // Deleting the account cascades the device row (FK ON DELETE CASCADE).
+        auth.delete_user(&d.user_id).unwrap();
+        let other = auth.authenticate(Provider::Custom, "user-x", None).unwrap();
+        // The id is free again (row gone), so this links cleanly.
+        auth.link_device(&other.user_id, "device-xyz-1234").unwrap();
+    }
+
+    #[test]
+    fn link_email_validates_stores_hash_and_enforces_uniqueness() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        let b = auth.authenticate(Provider::Custom, "user-b", None).unwrap();
+        rejected(
+            auth.link_email(&a.user_id, "", "password1"),
+            3,
+            "Email address and password is required.",
+        );
+        rejected(
+            auth.link_email(&a.user_id, "user a@example.com", "password1"),
+            3,
+            "Invalid email address, no spaces or control characters allowed.",
+        );
+        rejected(
+            auth.link_email(&a.user_id, "user-a@example.com", "short"),
+            3,
+            "Password must be at least 8 characters long.",
+        );
+        rejected(
+            auth.link_email(&a.user_id, "user-a.example.com", "password1"),
+            3,
+            "Invalid email address format.",
+        );
+        rejected(
+            auth.link_email(&a.user_id, "a@b.c", "password1"),
+            3,
+            "Invalid email address, must be 10-255 bytes.",
+        );
+        auth.link_email(&a.user_id, "User-A@Example.com", "password1")
+            .unwrap();
+        let acc = auth.get_user(&a.user_id).unwrap();
+        // Lowercased, with a salted hash record (never the plaintext).
+        assert_eq!(acc.email.as_deref(), Some("user-a@example.com"));
+        let pw = acc.password.as_deref().unwrap();
+        assert!(!pw.contains("password1"));
+        // salt (16 bytes = 32 hex) + '$' + SHA-256 (32 bytes = 64 hex).
+        assert!(pw.matches('$').count() == 1 && pw.len() == 97);
+        // Uniqueness across accounts.
+        rejected(
+            auth.link_email(&b.user_id, "user-a@example.com", "password2"),
+            6,
+            "Email is already in use.",
+        );
+    }
+
+    #[test]
+    fn unlink_email_clears_password_with_identifier() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        auth.link_email(&a.user_id, "user-a@example.com", "password1")
+            .unwrap();
+        // A wrong presented email is rejected; the right one (any case) clears.
+        rejected(
+            auth.unlink_email(&a.user_id, "wrong@example.com"),
+            7,
+            LAST_IDENTIFIER,
+        );
+        auth.link_custom(&a.user_id, "zero-alpha").unwrap();
+        auth.unlink_email(&a.user_id, "USER-A@EXAMPLE.COM").unwrap();
+        let acc = auth.get_user(&a.user_id).unwrap();
+        assert_eq!(acc.email, None);
+        assert_eq!(acc.password, None);
+    }
+
+    #[test]
+    fn link_steam_requires_config_and_unlink_guards() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        // Unconfigured partner -> the oracle's FailedPrecondition.
+        rejected(
+            auth.link_steam(&a.user_id, "ticket"),
+            9,
+            "Steam authentication is not configured.",
+        );
+        // Unlink without a token skips verification: last-identifier guard.
+        rejected(
+            auth.unlink_steam(&a.user_id, ""),
+            7,
+            LAST_IDENTIFIER,
+        );
+        // With a second identifier the no-token unlink succeeds (no steam id
+        // to clear, but the guard passes — the oracle's no-op UPDATE).
+        auth.link_custom(&a.user_id, "zero-alpha").unwrap();
+        auth.unlink_steam(&a.user_id, "").unwrap();
+        // A token against an unconfigured server is still the config error.
+        rejected(
+            auth.unlink_steam(&a.user_id, "ticket"),
+            9,
+            "Steam authentication is not configured.",
+        );
+    }
+
+    #[test]
+    fn generic_provider_ops_mirror_oracle_misses() {
+        // The house registers no auth providers: every generic link misses.
+        match link_provider("SteamId") {
+            Err(AuthError::LinkRejected(5, m)) => {
+                assert_eq!(m, "Authentication provider not found: steamid");
+            }
+            other => panic!("unexpected: {:?}", other.map(|_| ())),
+        }
+        // The generic unlink needs a provider name, and always hits the
+        // last-identifier guard (no provider-tagged device rows exist).
+        match unlink_provider("") {
+            Err(AuthError::LinkRejected(3, m)) => {
+                assert_eq!(m, "A provider name must be supplied.");
+            }
+            other => panic!("unexpected: {:?}", other.map(|_| ())),
+        }
+        match unlink_provider("steam") {
+            Err(AuthError::LinkRejected(7, m)) => assert_eq!(m, LAST_IDENTIFIER),
+            other => panic!("unexpected: {:?}", other.map(|_| ())),
+        }
+    }
+
+    #[test]
+    fn unlink_external_guard() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "user-a", None).unwrap();
+        // No identifiers at all -> last-identifier rejection.
+        rejected(auth.unlink_external(&a.user_id), 7, LAST_IDENTIFIER);
+        // Any identifier makes the no-op external unlink succeed.
+        auth.link_custom(&a.user_id, "zero-alpha").unwrap();
+        auth.unlink_external(&a.user_id).unwrap();
+    }
+
+    #[test]
+    fn email_format_and_invalid_chars_helpers() {
+        assert!(valid_email_format("user-a@example.com"));
+        assert!(valid_email_format("a@@b.co"));
+        assert!(!valid_email_format("@a.example.com"));
+        assert!(!valid_email_format("a@.example.com"));
+        // The oracle's regex accepts a trailing dot (the tail `.+` may include
+        // it, e.g. "com."), so this is valid, not malformed.
+        assert!(valid_email_format("a@example.com."));
+        assert!(!valid_email_format("aexample.com"));
+        assert!(has_invalid_chars("a b"));
+        assert!(has_invalid_chars("a\tb"));
+        assert!(has_invalid_chars("a\u{7f}b"));
+        assert!(!has_invalid_chars("clean-id_1"));
     }
 }

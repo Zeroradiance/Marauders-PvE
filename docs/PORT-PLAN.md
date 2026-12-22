@@ -707,4 +707,31 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   oracle's match-query language, and the response carries no cursor (the oracle's
   `ListMatches` response has none either). 1 nakama-match unit test + 2 live-TCP
   tests green (filters/size/limit, session gate + the full guard set + non-GET
-  fall-through + the wire field shape).
+  fall-through + the wire field shape).- **Native link/unlink surface landed (`nakama-auth` identifier registry +
+  `nakama-server` link_http)** — the port of the oracle's `api_link.go` /
+  `api_unlink.go`: all 20 gateway routes (10 under `/v2/account/link`, 10 under
+  `/v2/account/unlink`), every one POST and session-gated. The locally
+  verifiable providers port in full — custom, device, email and steam (through
+  the house's real ticket verification behind the partner-config guard) — plus
+  the generic registry routes; the guard order, the oracle's exact messages and
+  the last-identifier unlink rule live in the nakama-auth core, which now
+  carries the oracle's identifier columns on `Account` (`custom_id`/`steam_id`,
+  plus a salted-hash `password` record for LinkEmail — the house's stand-in for
+  bcrypt until the persistent store) and a device registry standing in for the
+  oracle's `user_device` table (device auth now registers its row, and account
+  deletion cascades it like the oracle's foreign key). The external providers
+  (apple/facebook/facebook-instant-game/gamecenter/google) need a remote social
+  client the house does not have: a link (or an unlink presenting a credential)
+  answers the oracle's own FailedPrecondition shape — the exact message the
+  oracle's Apple guard uses — while an unlink with no credential still ports
+  faithfully, since the oracle's no-token unlink is just a last-identifier-
+  guarded no-op clear. Divergences documented in the module header: the oracle's
+  facebook/google/gamecenter/facebook-instant-game cores would attempt remote
+  verification offline rather than answer not-configured; the house registers no
+  runtime auth providers so the generic link answers the oracle's own NotFound
+  and the generic unlink always hits the last-identifier guard (house device
+  rows are provider-less); and the house's 39-operation hook set has no
+  link/unlink operations, so the surface runs without hooks. 11 nakama-auth unit
+  tests + 6 live-TCP tests green (validations/uniqueness/last-identifier, the
+  device-row registration + cascade, the steam/external precondition order, the
+  generic-route misses, and the session gate + fall-through).

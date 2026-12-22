@@ -171,8 +171,10 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     if let Some(provider_name) = req.path.strip_prefix("/v2/account/") {
         // Only single-segment provider paths are authenticate calls. Deeper
         // /v2/account/... paths (account/session/refresh) belong to other
-        // surfaces, so they fall through to the native handlers below.
-        if !provider_name.contains('/') {
+        // surfaces, so they fall through to the native handlers below. The
+        // bare `link`/`unlink` segments are the generic link/unlink routes,
+        // not providers, so they fall through too.
+        if !provider_name.contains('/') && provider_name != "link" && provider_name != "unlink" {
             let provider = match provider_of(provider_name) {
                 Some(p) => p,
                 None => {
@@ -280,6 +282,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
 
     // native session surface (oracle api_session.go: refresh + logout)
     if crate::session_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
+    // native link/unlink surface (oracle api_link.go / api_unlink.go)
+    if crate::link_http::handle(&req, &server, &mut stream) {
         return Ok(());
     }
 
