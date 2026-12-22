@@ -440,7 +440,11 @@ static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
                                (LPCSTR)__builtin_return_address(0), &m))
             GetModuleFileNameA(m, mod, sizeof mod);
         int from_nakama = strstr(mod, "nakama-cpp") != NULL;
-        if (want != (unsigned)standinPort && (!strcmp(ip, backendHost) || from_nakama)) {
+        /* Only the cloud's ports (443/80) or nakama-cpp itself get rewritten; pgos's own loopback
+           probes on random ephemeral ports pass through untouched (2026-12-22: rewriting them
+           sent them to the backend, which closed them with no bytes, breaking the probe). */
+        if (want != (unsigned)standinPort &&
+            (from_nakama || (!strcmp(ip, backendHost) && (want == 443 || want == 80)))) {
             logf_("nakama socket connect :%u -> :%u (from %s)\n", want, (unsigned)standinPort, mod[0] ? mod : "?");
             in.sin_port = htons((u_short)standinPort);
             return rSocketConnect(s, (struct sockaddr *)&in, len);
