@@ -1,0 +1,97 @@
+-- pgosdrive.lua: diagnostic for the exe-side trigger (t8d). The API dump (pgosapi.lua) proved the
+-- game registers one UClass per PGOS endpoint and resolves their CDOs at runtime. This probe:
+--   1. finds the LIVE PgosSDKBp subsystem / PgosClientAPI instances (FindAllOf),
+--   2. logs any online-status-ish properties it exposes (EClientOnlineStatus lives here),
+--   3. drives the game's OWN PgosClientAPIGetGmeTicket op object (NewObject against the live
+--      subsystem) and pcall-calls whatever start/execute function the class exposes, so the game's
+--      native chain issues /auth/get_gme_ticket against our stand-in.
+-- If the wire then shows the ticket RPC + ws/region follow-on, the missing piece is the exe-side
+-- trigger and the fix belongs in our native layer (option 1), not the wire shape.
+-- Writes bridge/pgos_drive.txt. Gated by bridge/pgos_drive_on.
+local PROJECT = require("pveproject")
+local flag = io.open(PROJECT .. "bridge/pgos_drive_on", "r")
+if not flag then return end
+flag:close()
+
+local OUT = PROJECT .. "bridge/pgos_drive.txt"
+local function w(line) local fh = io.open(OUT, "a") if fh then fh:write(line, "\n") fh:close() end end
+local function dump(v)
+    if v == nil then return "nil" end
+    local ok, s = pcall(function() return v:GetFullName() end)
+    if ok and s then return s end
+    return tostring(v)
+end
+local function try(label, fn)
+    local ok, res = pcall(fn)
+    w(("  %s ok=%s -> %s"):format(label, tostring(ok), ok and dump(res) or tostring(res)))
+    return ok, res
+end
+
+local scanOnce
+local ticks = 0
+LoopAsync(1000, function()
+    if ticks >= 8 then
+        if scanOnce then pcall(RegisterHook, "/Game/Blueprints/MainMenu/MM_CoreMissions.MM_CoreMissions_C:ReceiveTick", scanOnce) end
+        return true
+    end
+    ticks = ticks + 1
+    return false
+end)
+
+local scanned = false
+scanOnce = function()
+    if scanned then return end
+    scanned = true
+    w("== pgosdrive @" .. os.date("!%Y-%m-%d %H:%M:%S"))
+
+    -- 1. live instances
+    local subs = FindAllOf("PgosSDKBp") or {}
+    w(("PgosSDKBp live instances: %d"):format(#subs))
+    local live
+    for _, o in ipairs(subs) do
+        if pcall(function() return o:IsValid() end) and o:IsValid() then live = o break end
+    end
+    if not live then w("  no live PgosSDKBp; falling back to CDO") live = StaticFindObject("/Script/PgosSDKBp.Default__PgosSDKBp") end
+    if live then w("  live: " .. dump(live)) end
+
+    -- 2. online-status properties (names guessed; the dump tells us which stick)
+    if live then
+        for _, prop in ipairs({ "OnlineStatus", "ClientOnlineStatus", "eOnlineStatus", "EClientOnlineStatus", "bLoggedIn", "Status" }) do
+            try("prop " .. prop, function() return live:GetInt(prop) end)
+        end
+    end
+
+    -- 3. drive the game's own GetGmeTicket op
+    local apiLive = FindAllOf("PgosClientAPI") or {}
+    w(("PgosClientAPI live instances: %d"):format(#apiLive))
+    local cdo = StaticFindObject("/Script/PgosSDKBp.Default__PgosClientAPIGetGmeTicket")
+    if not cdo then w("  no GetGmeTicket CDO") return end
+    local uclass = cdo:GetClass()
+    w("  uclass: " .. dump(uclass))
+
+    -- what functions does the class expose?
+    local fns = {}
+    try("GetFunctions", function()
+        fns = uclass:GetFunctions()
+        local names = {}
+        for i = 1, math.min(#fns, 40) do names[#names + 1] = dump(fns[i]) end
+        return table.concat(names, ",")
+    end)
+
+    -- spawn the op against the live subsystem and call its first plausible start fn
+    if live and #fns > 0 then
+        local op, operr = pcall(function() return NewObject(uclass, live) end)
+        if op and op:IsValid() then
+            w("  op spawned: " .. dump(op))
+            for _, fn in ipairs(fns) do
+                local n = dump(fn)
+                if n:find("Start") or n:find("Execute") or n:find("Call") or n:find("Process") then
+                    try("op:" .. n, function() return fn(op, nil) end)
+                end
+            end
+        else
+            w("  op spawn failed: " .. tostring(operr))
+        end
+    end
+    w("== done")
+end
