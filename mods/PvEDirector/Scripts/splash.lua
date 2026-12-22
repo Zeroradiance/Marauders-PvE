@@ -105,16 +105,23 @@ local function showMatchmakingArea(quiet)
     -- was the REGION/MODE fight), and no FindAllOf sweep per tick (the cached handle killed the
     -- background stutter too).
     if not (P.cbtn and X.valid(P.cbtn)) then
+        -- the live instance carries /Engine/Transient (same marker splash.apply uses); a
+        -- blueprint-template object's SetVisibility is a no-op on the live tree, and the earlier
+        -- cache could pick the template -- the deep dump showed a fully-hidden chain that the
+        -- fixups never changed.
+        local any = nil
         for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
             if X.valid(btn) then
                 local name = ""
                 pcall(function() name = btn:GetFullName() end)
-                if name:find("MenuMain", 1, true) or name:find("Transient", 1, true) then
+                if name:find("/Engine/Transient", 1, true) then
                     P.cbtn = btn
                     break
                 end
+                if not any then any = btn end
             end
         end
+        if not P.cbtn then P.cbtn = any end
     end
     if not (P.cbtn and X.valid(P.cbtn)) then return end
     -- The hide lives on a PARENT WIDGET in the tree, not on the button's UObject outer chain --
@@ -147,6 +154,15 @@ local function showMatchmakingArea(quiet)
     end
     for _, h in ipairs(fixups) do
         if X.valid(h) then pcall(function() h:SetVisibility(0) end) end
+    end
+    -- and the menu widget itself: the deep dump showed the WHOLE chain hidden (even the root
+    -- panels that host the drawn top bar), so the live MenuMain's own visibility has to go too.
+    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+        local name = ""
+        pcall(function() name = mm:GetFullName() end)
+        if X.valid(mm) and name:find("/Engine/Transient", 1, true) then
+            pcall(function() mm:SetVisibility(0) end)
+        end
     end
     P.restoreCount = (P.restoreCount or 0) + 1
     if P.restoreCount <= 3 then
@@ -351,6 +367,9 @@ function S.clickPlay()
                             if X.valid(btn) then P.cbtn = btn break end
                         end
                     end
+                    local fpath = "?"
+                    pcall(function() fpath = P.cbtn and P.cbtn:GetFullName() or "?" end)
+                    X.log("splash: deep btn path: " .. tostring(fpath))
                     local parts, w = {}, P.cbtn
                     for _ = 1, 10 do
                         if not (w and X.valid(w)) then break end
