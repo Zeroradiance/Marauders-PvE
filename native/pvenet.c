@@ -449,6 +449,24 @@ static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
     return rSocketConnect(s, sa, len);
 }
 
+/* nakama-cpp resolves connect/getaddrinfo at RUNTIME via GetProcAddress (the strings are in the DLL but
+   the imports are not — objdump-proven 2026-12-22), so IAT hooks never see those calls. Hook
+   GetProcAddress itself and hand back our wrappers for the names we care about. */
+static FARPROC (WINAPI *rGetProcAddress)(HMODULE, LPCSTR);
+static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
+    if (offline && name) {
+        if ((!_stricmp(name, "connect") || !_stricmp(name, "WSAConnect")) && rSocketConnect) {
+            logf_("GetProcAddress(%s) -> hooked\n", name);
+            return (FARPROC)hSocketConnect;
+        }
+        if (!_stricmp(name, "getaddrinfo") && rGetAddrInfo) return (FARPROC)hGetAddrInfo;
+        if (!_stricmp(name, "GetAddrInfoW") && rGetAddrInfoW) return (FARPROC)hGetAddrInfoW;
+        if (!_stricmp(name, "GetAddrInfoExW") && rGetAddrInfoExW) return (FARPROC)hGetAddrInfoExW;
+        if (!_stricmp(name, "gethostbyname") && rGetHostByName) return (FARPROC)hGetHostByName;
+    }
+    return rGetProcAddress ? rGetProcAddress(h, name) : NULL;
+}
+
 /* ---- import table patching ----------------------------------------------------------------------- */
 typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
 static Hook HOOKS[] = {
@@ -467,6 +485,7 @@ static Hook HOOKS[] = {
     { "ws2_32.dll", "GetAddrInfoExW", hGetAddrInfoExW, (void **)&rGetAddrInfoExW },
     { "ws2_32.dll", "gethostbyname", hGetHostByName, (void **)&rGetHostByName },
     { "ws2_32.dll", "connect", hSocketConnect, (void **)&rSocketConnect },
+    { "kernel32.dll", "GetProcAddress", hGetProcAddress, (void **)&rGetProcAddress },
 };
 #define NHOOKS (int)PVE_COUNT(HOOKS)
 
@@ -480,7 +499,7 @@ static int patchModule(HMODULE m) {
     int n = 0;
     for (IMAGE_IMPORT_DESCRIPTOR *d = (IMAGE_IMPORT_DESCRIPTOR *)(b + dir.VirtualAddress); d->Name; d++) {
         const char *dll = (char *)(b + d->Name);
-        if (_stricmp(dll, "winhttp.dll") && _stricmp(dll, "ws2_32.dll")) continue;
+        if (_stricmp(dll, "winhttp.dll") && _stricmp(dll, "ws2_32.dll") && _stricmp(dll, "kernel32.dll")) continue;
         if (!d->OriginalFirstThunk) continue;
         IMAGE_THUNK_DATA *names = (IMAGE_THUNK_DATA *)(b + d->OriginalFirstThunk);
         IMAGE_THUNK_DATA *iat = (IMAGE_THUNK_DATA *)(b + d->FirstThunk);
@@ -502,8 +521,11 @@ static DWORD WINAPI start(LPVOID p) {
     (void)p;
     /* A hook whose real function wasn't found stays NULL, and patchModule skips NULL ones. */
     HMODULE wh = LoadLibraryA("winhttp.dll"), ws = LoadLibraryA("ws2_32.dll");
+    HMODULE k32 = GetModuleHandleA("kernel32.dll");
     for (int i = 0; i < NHOOKS; i++) {
-        HMODULE m = _stricmp(HOOKS[i].dll, "ws2_32.dll") ? wh : ws;
+        HMODULE m = ws;
+        if (!_stricmp(HOOKS[i].dll, "winhttp.dll")) m = wh;
+        else if (!_stricmp(HOOKS[i].dll, "kernel32.dll")) m = k32;
         *HOOKS[i].real = m ? (void *)GetProcAddress(m, HOOKS[i].name) : NULL;
     }
     if (wh) rQueryHeaders = (void *)GetProcAddress(wh, "WinHttpQueryHeaders");
