@@ -983,3 +983,16 @@ rail is still absent.
   graph the backend must supply (slice30 social families). The rail is the same
   missing social handshake. All three fold into the backend PGOS responder
   workstream: region pings, friends, groups/invites, handshake+push.
+
+**Crew-fill first increment (same night):** `nakama_protocol::pgos::body_for`
+now answers `/group/get_group_list` with a self-crew envelope (superset of
+plausible group/member keys — the SDK's wire shape is unrecovered, the live
+client is the acceptance test); protocol tests updated and green; stand-in
+rebuilt and restarted. **Live check:** the current game session never dials
+get_group_list at all (the polls in the capture are older sessions) — the
+client's social subsystem that owns the poll (and the rail, the pings, the
+friends) never initializes offline. So the envelope waits for a dial that only
+happens once that subsystem comes up; the gate is the pgos_client.dll
+init/handshake (slice30 Route A). Next t8 step: RE the dll's social-subsystem
+init to learn what establishes it (WS handshake? ticket validation?), then the
+backend completes it and the whole family (poll, rail, pings, friends) follows.

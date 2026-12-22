@@ -180,6 +180,51 @@ pub mod pgos {
                 }
             }))
             .unwrap_or_default(),
+            // The crew fill: a self-crew group list so the game's own group callback settles the
+            // lobby natively (vanilla parity). The SDK's wire shape for the group item was never
+            // recovered (slice30 Route A), so this is a SUPERSET: every plausible key for the
+            // result, the group and the member at once; the SDK reads the ones it knows and
+            // ignores the rest. The live client is the acceptance test (the stand-in log's next
+            // request + the lobby's own settle). Member ids match the auth handshake's player id.
+            "/group/get_group_list" => serde_json::to_string(&json!({
+                "result": 0,
+                "message": "success",
+                "data": {
+                    "total": 1,
+                    "has_more": false,
+                    "cursor": "",
+                    "group_list": [{
+                        "group_id": "1000001",
+                        "id": "1000001",
+                        "name": "Marauders",
+                        "owner_id": 1000001,
+                        "owner": 1000001,
+                        "creator_id": 1000001,
+                        "member_count": 1,
+                        "max_members": 4,
+                        "members": [{
+                            "player_id": 1000001,
+                            "user_id": "1000001",
+                            "account_open_id": "76561190000000000",
+                            "display_name": "Freebooter",
+                            "steam_id": "76561190000000000",
+                            "avatar_url": "",
+                            "is_owner": true,
+                            "owner": true,
+                            "member_type": 0,
+                            "role": 1,
+                            "nickname": ""
+                        }],
+                        "member_list": [{
+                            "player_id": 1000001,
+                            "user_id": "1000001",
+                            "display_name": "Freebooter",
+                            "is_owner": true,
+                            "owner": true
+                        }]
+                    }]
+                }
+            })).unwrap_or_default(),
             _ if is_pgos_path(path) => {
                 serde_json::to_string(&json!({"result": 0, "message": "success", "data": {}}))
                     .unwrap_or_default()
@@ -254,11 +299,14 @@ mod tests {
 
     #[test]
     fn pgos_social_reads_settle_empty_and_others_404() {
-        for p in ["/player/set_one_player_kvdata", "/group/get_group_list"] {
+        for p in ["/player/set_one_player_kvdata"] {
             let v: serde_json::Value = serde_json::from_str(&pgos::body_for(p)).unwrap();
             assert_eq!(v["result"], 0, "{p}");
             assert!(pgos::is_pgos_path(p));
         }
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/group/get_group_list")).unwrap();
+        assert_eq!(v["result"], 0);
+        assert_eq!(v["data"]["group_list"][0]["members"][0]["is_owner"], true);
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
         assert_eq!(v["result"], 0);
         assert!(!pgos::is_pgos_path("/v2/account/authenticate/steam"));
