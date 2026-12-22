@@ -117,16 +117,23 @@ local function showMatchmakingArea(quiet)
         end
     end
     if not (P.cbtn and X.valid(P.cbtn)) then return end
+    -- The hide lives on a PARENT WIDGET in the tree, not on the button's UObject outer chain --
+    -- GetOuter skips widget parents entirely (the tree dump and the old walk both proved it), so
+    -- the walk uses GetParent and records every hidden node to restore.
     local hidden, w = false, P.cbtn
-    for _ = 1, 6 do
+    local fixups = {}
+    for _ = 1, 12 do
         if not (w and X.valid(w)) then break end
         local vis = true
         pcall(function() vis = w:IsVisible() end)
-        if not vis then hidden = true end
-        local outer = nil
-        pcall(function() outer = w:GetOuter() end)
-        if not (outer and X.valid(outer)) then break end
-        w = outer
+        if not vis then
+            hidden = true
+            fixups[#fixups + 1] = w
+        end
+        local parent = nil
+        pcall(function() parent = w:GetParent() end)
+        if not (parent and X.valid(parent)) then break end
+        w = parent
     end
     if not hidden then return end
     local now = os.clock()
@@ -138,77 +145,13 @@ local function showMatchmakingArea(quiet)
             break
         end
     end
-    -- and the ancestor-chain unhide for links the game hides under the area parent
-    w = P.cbtn
-    for _ = 1, 8 do
-        if not (w and X.valid(w)) then break end
-        local vis = true
-        pcall(function() vis = w:IsVisible() end)
-        if not vis then pcall(function() w:SetVisibility(0) end) end
-        local outer = nil
-        pcall(function() outer = w:GetOuter() end)
-        if not (outer and X.valid(outer)) then break end
-        w = outer
+    for _, h in ipairs(fixups) do
+        if X.valid(h) then pcall(function() h:SetVisibility(0) end) end
     end
     P.restoreCount = (P.restoreCount or 0) + 1
     if P.restoreCount <= 3 then
         X.log(("splash: launch cluster restored via the game's own show call (#%d)"):format(P.restoreCount))
     end
-end
-
--- TEMP diagnostic (2026-12-22): one-shot dump of the menu widget tree around the launch cluster,
--- because the keep-alive's visibility walk restores nothing -- the hiding node is apparently not in
--- the button's outer chain (or hides via a flag the walk doesn't read). The dump names the node so
--- the fix can target it exactly. Runs ~8 s after the lobby is up; removed once the node is known.
-local function dumpTree()
-    local lines, seen = {}, 0
-    local function arrLen(kids)
-        local n = 0
-        pcall(function() n = kids:Num() end)
-        if n == 0 then pcall(function() n = #kids end) end
-        return n
-    end
-    local function kidAt(kids, i)
-        local k = nil
-        pcall(function() k = kids:Get(i) end)
-        if k == nil then k = kids[i + 1] end
-        return k
-    end
-    local function walk(w, depth)
-        if seen > 240 or depth > 14 then return end
-        if not (w and X.valid(w)) then return end
-        seen = seen + 1
-        local name = ""
-        pcall(function() name = w:GetFullName() end)
-        local short = (name:gsub("^%S+%s+", "")):gsub("[^A-Za-z0-9_]+", "_")
-        if short:find("Match", 1) or short:find("Crew", 1) or short:find("Ready", 1)
-            or short:find("Region", 1) or short:find("Guild", 1) or short:find("Launch", 1)
-            or short:find("Area", 1) then
-            local vis = "?"
-            pcall(function() vis = tostring(w:IsVisible()) end)
-            local vp = "?"
-            pcall(function() vp = tostring(w:IsInViewport()) end)
-            lines[#lines + 1] = ("%s%s vis=%s vp=%s"):format(string.rep(" ", depth), short:sub(-64), vis, vp)
-        end
-        local kids = nil
-        pcall(function() kids = w:GetChildren() end)
-        if kids then
-            local n = arrLen(kids)
-            for i = 0, n - 1 do walk(kidAt(kids, i), depth + 1) end
-        end
-    end
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-        if X.valid(mm) then
-            local tree = nil
-            pcall(function() tree = mm.WidgetTree end)
-            if tree and X.valid(tree) then
-                local root = nil
-                pcall(function() root = tree:GetRootWidget() end)
-                walk(root, 0)
-            end
-        end
-    end
-    X.log("tree probe: n=" .. seen .. " :: " .. table.concat(lines, " | "))
 end
 
 -- The live lobby carries the PGOS social rail on its left edge (profile/friends/chat/mail icons,
@@ -388,10 +331,6 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
             showRailBack(true)
-            if not P.treeProbed then
-                P.t2 = (P.t2 or 0) + 1
-                if P.t2 >= 4 then P.treeProbed = true dumpTree() end
-            end
         end
         return
     end
