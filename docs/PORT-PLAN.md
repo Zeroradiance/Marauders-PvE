@@ -662,3 +662,25 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   snake_case convention. 1 nakama-match unit test + 2 live-TCP tests green
   (stats reflect the queue count/oldest-time as tickets open and resolve, session
   gate + non-GET fall-through).
+- **Native party list surface landed (`nakama-match` party listing + `nakama-server`
+  `party_http.rs`)** — the port of the oracle's `api_party.go` `ListParties` RPC
+  at its grpc-gateway path `GET /v2/party`. `nakama-match` gained the listing
+  first: the `Party` record now carries the oracle's `open`/`hidden`/`max_size`/
+  `label` fields (defaulted at create, so the existing call sites are untouched),
+  and `PartyRegistry::party_list(limit, open, query, cursor)` filters by the open
+  flag and a case-insensitive name/label query, orders by party id, and paginates
+  with a keyset cursor. The route is session-gated like the oracle's API methods
+  (the RPC falls to the interceptor's default full-user-auth branch, so no/unknown
+  token → 401); the list is server-wide, so the caller's identity is only the
+  gate, and the handler applies the oracle's limit guard (default 10, 1..100 →
+  400) before returning `{parties, cursor}` with the oracle's wire field names
+  (`party_id`/`open`/`hidden`/`max_size`/`label`). The house runtime's
+  39-operation hook set does not include the party-list operation, so this surface
+  runs without the oracle's before/after hooks. Divergences documented in the
+  module header: the house has no close/join-limit/hidden-visibility mechanism
+  (`open` always true, `max_size` always 0, `hidden` carried but not gating), the
+  query matches name/label rather than the oracle's metadata query language, and
+  the cursor is a party-id keyset where an unknown cursor is not an error. 1
+  nakama-match unit test + 2 live-TCP tests green (filters/order/cursor pagination
+  + open filter, session gate + limit guard + non-GET fall-through + the wire
+  field shape).

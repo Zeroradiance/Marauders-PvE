@@ -288,6 +288,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         return Ok(());
     }
 
+    // native party list surface (oracle api_party.go)
+    if crate::party_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
     // raid-AI host API (raid host / PvEBridge wire surface, key-guarded)
     if crate::raid_ai_http::handle(&req, &server, &mut stream) {
         return Ok(());

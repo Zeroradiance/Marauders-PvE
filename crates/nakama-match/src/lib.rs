@@ -126,6 +126,18 @@ pub struct Party {
     pub name: String,
     pub leader: String,
     pub members: Vec<String>,
+    /// Whether the party still accepts members. The house has no close/join-
+    /// limit mechanism, so this stays true (a documented divergence from the
+    /// oracle, whose parties can be closed).
+    pub open: bool,
+    /// Whether the party is hidden from listings. Carried for wire-shape
+    /// compatibility; the house does not gate listing on it.
+    pub hidden: bool,
+    /// The party's size cap. The house does not model party size limits, so
+    /// this stays 0 (unset).
+    pub max_size: usize,
+    /// A free-form label, matched by the list query.
+    pub label: String,
 }
 
 #[derive(Default)]
@@ -154,6 +166,10 @@ impl PartyRegistry {
             name: name.to_string(),
             leader: leader.to_string(),
             members: vec![leader.to_string()],
+            open: true,
+            hidden: false,
+            max_size: 0,
+            label: String::new(),
         };
         s.parties.insert(id, party.clone());
         party
@@ -209,6 +225,49 @@ impl PartyRegistry {
             .values()
             .find(|p| p.members.iter().any(|u| u == user))
             .cloned()
+    }
+
+    /// The oracle's `PartyList` (`partyRegistry.PartyList`), adapted to the
+    /// house's party model: filter by the `open` flag (when set) and by a
+    /// free-text `query` matched (case-insensitively) against the party name or
+    /// label, order by party id, and paginate with a keyset cursor (the id of
+    /// the last party returned; the next page holds ids strictly greater). An
+    /// unknown cursor simply matches no earlier parties, so it is not an error.
+    /// Returns the page and the next cursor (empty when the page is the last).
+    pub fn party_list(
+        &self,
+        limit: usize,
+        open: Option<bool>,
+        query: &str,
+        cursor: &str,
+    ) -> (Vec<Party>, String) {
+        let q = query.to_lowercase();
+        let mut parties: Vec<Party> = self
+            .state
+            .lock()
+            .unwrap()
+            .parties
+            .values()
+            .filter(|p| open.is_none_or(|o| p.open == o))
+            .filter(|p| {
+                q.is_empty()
+                    || p.name.to_lowercase().contains(&q)
+                    || p.label.to_lowercase().contains(&q)
+            })
+            .cloned()
+            .collect();
+        parties.sort_by(|a, b| a.id.cmp(&b.id));
+        if !cursor.is_empty() {
+            parties.retain(|p| p.id.as_str() > cursor);
+        }
+        let has_more = parties.len() > limit;
+        let page: Vec<Party> = parties.into_iter().take(limit).collect();
+        let next_cursor = if has_more {
+            page.last().map(|p| p.id.clone()).unwrap_or_default()
+        } else {
+            String::new()
+        };
+        (page, next_cursor)
     }
 }
 
@@ -611,6 +670,35 @@ mod tests {
         assert!(p.leave(&party.id, "b"));
         assert!(p.get(&party.id).is_none());
         assert!(p.user_party("b").is_none());
+    }
+
+    #[test]
+    fn party_list_filters_orders_and_paginates() {
+        let p = PartyRegistry::new();
+        let a = p.create("alpha", "ua");
+        let b = p.create("bravo", "ub");
+        let c = p.create("charlie", "uc");
+        // No filter: all three, ordered by id, limit 2 -> first two + a cursor.
+        let (page, cursor) = p.party_list(2, None, "", "");
+        assert_eq!(page.len(), 2);
+        assert_eq!(page[0].id, a.id);
+        assert_eq!(page[1].id, b.id);
+        assert!(!cursor.is_empty());
+        // Follow the cursor -> the third.
+        let (page, cursor) = p.party_list(2, None, "", &cursor);
+        assert_eq!(page.len(), 1);
+        assert_eq!(page[0].id, c.id);
+        assert_eq!(cursor, "");
+        // Query matches name (case-insensitive) and label.
+        let (page, _) = p.party_list(10, None, "BRA", "");
+        assert_eq!(page.len(), 1);
+        assert_eq!(page[0].id, b.id);
+        // The open filter: all house parties are open, so open=true matches all,
+        // open=false matches none.
+        let (page, _) = p.party_list(10, Some(true), "", "");
+        assert_eq!(page.len(), 3);
+        let (page, _) = p.party_list(10, Some(false), "", "");
+        assert_eq!(page.len(), 0);
     }
 
     #[test]
