@@ -468,3 +468,49 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   silence, unblock-vs-removal delete switch, state/position paging + cursor
   mismatch, FoF exclusion + paging, session gate, all self/empty/no-valid
   gates, limit/state guards, block + FoF interaction, blocked re-add silence).
+- **Native group surface landed (`nakama-core` `group.rs` + `nakama-server`
+  `group_http.rs`)** — the port of the oracle's `api_group.go` over its
+  `core_group.go` `group`/`group_edge` persistence layer, the largest native
+  surface yet: all 13 routes — `POST /v2/group` (`CreateGroup`: name-required
+  + max-count guards, default 100), `GET /v2/group` (`ListGroups`: the oracle's
+  nine filter branches — name ILIKE prefix / lang_tag / open / members edge-count
+  / cursor, with the name-filter-cannot-combine gate), `PUT /v2/group/{id}`
+  (`UpdateGroup`: nullable field set + per-field empty guards), `DELETE
+  /v2/group/{id}` (`DeleteGroup`), `POST /v2/group/{id}/join` + `/leave`,
+  `POST /v2/group/{id}/add` / `/kick` / `/ban` / `/promote` / `/demote`, `GET
+  /v2/group/{id}/user` (`ListGroupUsers`) and `GET /v2/user/{id}/group`
+  (`ListUserGroups`) — all session-gated (no/unknown token → 401). Store
+  fidelity highlights: the symmetric directed-edge membership model (`add`
+  inserts both directions at the same state+position; states SUPERADMIN 0 /
+  ADMIN 1 / MEMBER 2 / JOIN_REQUEST 3 / BANNED 4, the last not in the proto
+  enum), the open/closed join split (open → member + edge_count bump; closed →
+  JOIN_REQUEST edge + a GroupJoinRequest -5 notification to every admin/
+  superadmin), the update permission-then-fields_given ordering (NoUpdateOps on
+  an empty field set, name-uniqueness checked before mutation, scalars applied
+  unconditionally so Postgres counts identical-value updates as affected), the
+  kick/ban existence asymmetry (kick pre-checks the group → ErrGroupNotFound;
+  ban has no pre-check — its DELETE's inline EXISTS guard makes a missing group
+  a silent 0-row skip; caller-permission always fires first in both), the
+  promote/demote shared `shift_users` (demote filters to members only, promote
+  bumps admins), the last-superadmin-cannot-leave gate, and the group
+  notification triples (GroupAdd -4 to each added member, GroupJoinRequest -5
+  to admins) which the surface persists through the notification store. The
+  oracle's status asymmetries are mirrored verbatim: `UpdateGroup`'s permission
+  error is a 404 while `DeleteGroup`'s is a 400, `ListGroupUsers`/`ListUserGroups`
+  reject a bad cursor with "Cursor is invalid." while `ListGroups` uses its own
+  "Malformed cursor was used.", and `DemoteGroupUsers` rejects an empty
+  `user_ids` ("User IDs must be set.") where add/kick/ban/promote treat empty as
+  success. Divergences documented in the module headers: monotonic-seq group ids
+  and edge `position` instead of uuids/wall-clock nanos, base64url(JSON) cursors
+  instead of gob, no `disable_time` sentinel (house has no disable op), no uuid
+  format check and no empty-id guards (path routing subsumes them — an empty id
+  segment 404s before the handler), lean snake_case user/group-object joins with
+  deleted-account edges dropped as the oracle's inner join does, and the
+  `open` query param accepted as the exact strings "true"/"false". 12 store tests
+  + 6 live-TCP tests green (create/join/list flow incl. the lean user-object
+  join + user-groups listing, closed-group join → admin notification + state-3
+  visibility, add/kick/ban flow incl. banned-hidden-from-default-window +
+  state=4 listing, session gate across all 13 routes, the name/limit/state/cursor/
+  name-combine/empty-demote/join-missing gates, member-cannot-add/update +
+  last-superadmin-leave, update field-set + rename + delete/re-delete permission
+  switch).

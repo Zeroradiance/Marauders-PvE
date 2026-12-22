@@ -17,6 +17,15 @@ pub use friend::{
     FriendEdge, FriendError, FriendListPage, FriendOfFriendPair, FriendsOfFriendsPage, FriendStore,
     PendingFriendNotification,
 };
+pub mod group;
+// The oracle-faithful `Group` record stays at the module path
+// (`group::Group`): the crate root already carries the older, simpler
+// same-named type the game-RPC handlers use. The non-colliding types are
+// re-exported; the state/notification constants stay at `group::`.
+pub use group::{
+    GroupError, GroupListPage, GroupStore, GroupUserListPage, GroupUserView,
+    PendingGroupNotification, UserGroupListPage, UserGroupView,
+};
 pub mod leaderboard;
 // `LeaderboardRecord` stays at the module path (`leaderboard::LeaderboardRecord`):
 // the crate root already carries the older, simpler same-named type the
