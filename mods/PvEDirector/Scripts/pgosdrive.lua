@@ -29,12 +29,15 @@ end
 
 local scanOnce
 local ticks = 0
+-- run17: the RegisterHook on MM_CoreMissions:ReceiveTick never fired in the
+-- lobby, so scanOnce never ran and the file never appeared. Scan on our own
+-- ticks instead; the hook is now a best-effort extra trigger.
 LoopAsync(1000, function()
-    if ticks >= 8 then
-        if scanOnce then pcall(RegisterHook, "/Game/Blueprints/MainMenu/MM_CoreMissions.MM_CoreMissions_C:ReceiveTick", scanOnce) end
-        return true
+    if ticks == 8 then
+        pcall(RegisterHook, "/Game/Blueprints/MainMenu/MM_CoreMissions.MM_CoreMissions_C:ReceiveTick", scanOnce)
     end
     ticks = ticks + 1
+    if ticks > 8 and not scanned then pcall(scanOnce) end
     return false
 end)
 
