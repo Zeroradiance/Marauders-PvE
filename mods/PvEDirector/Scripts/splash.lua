@@ -104,7 +104,26 @@ local function showMatchmakingArea(quiet)
         end
     end
     for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
-        if X.valid(btn) then pcall(function() btn:SetVisibility(0) end) end
+        if X.valid(btn) then
+            pcall(function() btn:SetVisibility(0) end)
+            -- Build 68 loses the named Anim_ShowMatchmakingArea reference on MenuMain and the button
+            -- stays hidden under its area parent, so unhide every ancestor widget of the button (the
+            -- outer chain), not just the named one. The chain is logged once so its shape is on record.
+            local w = btn
+            for _ = 1, 8 do
+                local outer = nil
+                pcall(function() outer = w:GetOuter() end)
+                if not (outer and X.valid(outer)) then break end
+                pcall(function() outer:SetVisibility(0) end)
+                if not quiet and not P.chainLogged then
+                    P.chainLogged = true
+                    local name = ""
+                    pcall(function() name = outer:GetFullName():gsub("^%S+%s+", "") end)
+                    X.log("splash: btn ancestor " .. name:sub(1, 100))
+                end
+                w = outer
+            end
+        end
     end
 end
 
@@ -199,6 +218,17 @@ function S.clickPlay()
         return
     end
     if not login:IsVisible() then return end
+    -- Autonomy flag (bridge/auto_play.txt): drop the title without a physical press. This Wayland
+    -- session blocks synthetic pointer warps, so the mod drives the offline flow itself; delete the
+    -- flag to go back to press-only.
+    local af = io.open(PROJECT .. "bridge/auto_play.txt", "r")
+    if af then
+        af:close()
+        P.loginPath = login:GetFullName():gsub("^%S+ ", "")
+        P.dropUntil = now + 30
+        X.log("splash: auto-play (bridge/auto_play.txt) -- title dropped, lobby exposed")
+        return
+    end
     local play = login.MM_GenericSmallBtn01_1
     local inner = X.valid(play) and play.Btn_Main
     if not X.valid(inner) then return end
@@ -209,6 +239,26 @@ function S.clickPlay()
     P.loginPath = login:GetFullName():gsub("^%S+ ", "")
     P.dropUntil = now + 30 -- long: the title and the social overlay both re-show themselves after a little while
     X.log("splash: PLAY pressed -- offline, title dropped, lobby exposed")
+end
+
+-- Autonomy flag (bridge/auto_play.txt): F8 runs the debug menu's "Start a test raid" action
+-- directly (the same console command debugactions.lua uses), so the raid flow can be driven
+-- keyboard-only on this Wayland session. Inert until the flag file exists.
+if RegisterKeyBind and Key and Key.F8 then
+    RegisterKeyBind(Key.F8, function()
+        local af = io.open(PROJECT .. "bridge/auto_play.txt", "r")
+        if not af then return end
+        af:close()
+        local ok, err = pcall(function()
+            local pc = require("cache").menuPc()
+            if not (pc and X.valid(pc)) then return end
+            X.lib("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(pc,
+                "open /Game/Maps/Raids/Spaceport_01?PID=offline1?PNAME=Marauder?CREW=solo1?CPT=1?NUM=1?EOS=offline1?UPN=offline1?psid=1",
+                pc)
+            X.log("splash: F8 test raid -> Spaceport_01")
+        end)
+        if not ok then X.log("splash: F8 failed: " .. tostring(err)) end
+    end)
 end
 
 return S
