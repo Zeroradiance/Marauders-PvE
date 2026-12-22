@@ -302,3 +302,31 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   purchase tests green (oracle `TestStorePurchases` subtests ported: new purchase, seen
   before, registered provider, other-store conflict, invalid inputs, batch order, invalid
   batch, duplicates, empty batch, registry rules, cursor paging, validate+persist merge).
+- **Subscription store landed (`nakama-core` `subscription.rs`)** — the port of the oracle's
+  `core_subscription.go` store layer: the `subscription` table's reconciliation engine
+  (`upsertSubscription` — SELECT-FOR-UPDATE other-store conflict rule, the Apple
+  refund-of-an-earlier-transaction keep-newer-period rule, the SQL refund `CASE` that keeps a
+  stored refund against a non-newer period, the stored-user-wins update path, and empty
+  raws defaulting to `"{}"`), the unified `ValidateSubscription` dispatch (offline-trust:
+  the client-presented subscription list is stored in listed order with repeats included so
+  the last entry per original transaction ID stays, reported in first-appearance order),
+  `GetSubscriptionByProductId` (with the oracle quirk that its `active` flag ignores the
+  refund time), `getSubscriptionByOriginalTransactionId`, and `ListSubscriptions` cursor
+  paging (newest-first, inclusive `after`/`before`, store filter, default limit 100, opaque
+  base64url(JSON) cursors invalidated on changed user/bounds/store). The two pure
+  notification-type mappings (`appleSubscriptionNotificationType`,
+  `googleSubscriptionNotificationType` → the runtime `NotificationType` hook enum) are ported
+  ahead of the parked HTTP notification handlers so the parked layer keeps its oracle
+  hook-shape documented. The per-store network validators (Apple JWS + legacy
+  verifyReceipt, Google RTDN + `GetSubscriptionV2Google`) and the three HTTP notification
+  handlers stay parked with the purchase validators (store credentials + outbound network;
+  no client IAP endpoints evidenced). The provider registry became a shareable
+  `IapRegistryHandle` (`Arc`) because the oracle's registry is one module-level global used
+  by both the purchase and subscription dispatches; `PurchaseStore::with_registry` and
+  `SubscriptionStore::with_registry` wire it. Divergences documented in the file header:
+  monotonic seq times, base64url cursors, wallet-style uniform paging boundaries (the
+  oracle's prev-direction ASC walk + cursor swap is replaced), unix-second times, no jsonb
+  normalisation of raws, and the sort-consistent cursor tuple (the oracle's no-user
+  predicate compares user-id-first against a purchase-time-only sort). 13 subscription tests
+  green (upsert reconciliation cases, conflict skip, last-wins order, receipt rejections,
+  active-quirk getters, cursor paging, shared registry, both notification-type matrices).

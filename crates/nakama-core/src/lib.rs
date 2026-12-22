@@ -16,8 +16,13 @@ pub mod multi;
 pub use multi::{MultiError, MultiUpdateRequest, MultiUpdateResult, multi_update};
 pub mod purchase;
 pub use purchase::{
-    IapProvider, IapProviderRegistry, PurchaseError, PurchaseList, PurchaseStore,
-    PurchaseStoreInput, StoredPurchase, ValidatedPurchase,
+    IapProvider, IapProviderRegistry, IapRegistryHandle, PurchaseError, PurchaseList,
+    PurchaseStore, PurchaseStoreInput, StoredPurchase, ValidatedPurchase,
+};
+pub mod subscription;
+pub use subscription::{
+    NotificationType, StoredSubscription, SubscriptionError, SubscriptionList, SubscriptionStore,
+    SubscriptionUpsert, ValidatedSubscription,
 };
 pub mod tournament;
 pub use tournament::{

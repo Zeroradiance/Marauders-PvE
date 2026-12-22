@@ -30,7 +30,7 @@
 //!   carry them (the oracle's `time.Time`).
 
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 
@@ -143,6 +143,37 @@ impl IapProviderRegistry {
     }
 }
 
+/// The oracle's `RuntimeIAPProviderRegistry` is a module-level global shared
+/// by the purchase and subscription dispatches; this handle wraps the pure
+/// registry with interior mutability so one instance can be shared between
+/// the two stores (`Arc<IapRegistryHandle>`).
+#[derive(Default)]
+pub struct IapRegistryHandle {
+    inner: Mutex<IapProviderRegistry>,
+}
+
+impl IapRegistryHandle {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn register(&self, name: &str, code: i32) -> Result<(), String> {
+        self.inner.lock().unwrap().register(name, code)
+    }
+
+    pub fn get(&self, name: &str) -> Option<IapProvider> {
+        self.inner.lock().unwrap().get(name).cloned()
+    }
+
+    pub fn get_name(&self, code: i32) -> Option<String> {
+        self.inner.lock().unwrap().get_name(code).map(|s| s.to_string())
+    }
+
+    pub fn names(&self) -> Vec<String> {
+        self.inner.lock().unwrap().names().into_iter().map(String::from).collect()
+    }
+}
+
 /// One runtime store input (`runtime.PurchaseStoreInput`).
 #[derive(Debug, Clone, Default)]
 pub struct PurchaseStoreInput {
@@ -250,40 +281,42 @@ struct PurchasesCursor {
 struct PurchaseState {
     by_tx: HashMap<String, StoredPurchase>,
     seq: u64,
-    registry: IapProviderRegistry,
 }
 
 /// The purchase store: one transaction-id-keyed table plus the provider
 /// registry, over the oracle's `purchase`-table semantics.
-#[derive(Default)]
 pub struct PurchaseStore {
     state: Mutex<PurchaseState>,
+    registry: Arc<IapRegistryHandle>,
 }
 
 impl PurchaseStore {
     pub fn new() -> Self {
-        Self::default()
+        Self::with_registry(Arc::new(IapRegistryHandle::new()))
+    }
+
+    /// Share a provider registry with the subscription store (the oracle's
+    /// registry is one module-level global).
+    pub fn with_registry(registry: Arc<IapRegistryHandle>) -> Self {
+        Self { state: Mutex::new(PurchaseState::default()), registry }
+    }
+
+    pub fn registry(&self) -> Arc<IapRegistryHandle> {
+        self.registry.clone()
     }
 
     /// Register a provider (boot-time wiring).
     pub fn register_provider(&self, name: &str, code: i32) -> Result<(), String> {
-        self.state.lock().unwrap().registry.register(name, code)
+        self.registry.register(name, code)
     }
 
     /// Registered provider names (console listing, as `registry.Names`).
     pub fn provider_names(&self) -> Vec<String> {
-        self.state
-            .lock()
-            .unwrap()
-            .registry
-            .names()
-            .into_iter()
-            .map(|s| s.to_string())
-            .collect()
+        self.registry.names()
     }
 
     fn validate_input(
-        registry: &IapProviderRegistry,
+        registry: &IapRegistryHandle,
         item: &PurchaseStoreInput,
         index: usize,
         seen: &mut std::collections::HashSet<String>,
@@ -330,7 +363,7 @@ impl PurchaseStore {
     }
 
     fn validated_from_row(
-        registry: &IapProviderRegistry,
+        registry: &IapRegistryHandle,
         row: &StoredPurchase,
     ) -> ValidatedPurchase {
         ValidatedPurchase {
@@ -338,7 +371,7 @@ impl PurchaseStore {
             product_id: row.product_id.clone(),
             transaction_id: row.transaction_id.clone(),
             store: row.store,
-            provider: registry.get_name(row.store).unwrap_or("").to_string(),
+            provider: registry.get_name(row.store).unwrap_or_default(),
             purchase_time: row.purchase_time,
             provider_response: row.raw_response.clone(),
             environment: row.environment,
@@ -364,7 +397,7 @@ impl PurchaseStore {
         let mut st = self.state.lock().unwrap();
         let mut seen = std::collections::HashSet::new();
         for (i, item) in ins.iter().enumerate() {
-            Self::validate_input(&st.registry, item, i, &mut seen)?;
+            Self::validate_input(&self.registry, item, i, &mut seen)?;
         }
         // The oracle upserts then reports; a conflict row reports seen_before
         // without create/update times.
@@ -404,7 +437,7 @@ impl PurchaseStore {
         let mut out = Vec::with_capacity(ins.len());
         for (i, item) in ins.iter().enumerate() {
             match &stored[i] {
-                Some(row) => out.push(Self::validated_from_row(&st.registry, row)),
+                Some(row) => out.push(Self::validated_from_row(&self.registry, row)),
                 None => {
                     // Transaction owned by another store: not stored.
                     out.push(ValidatedPurchase {
@@ -412,7 +445,7 @@ impl PurchaseStore {
                         product_id: item.product_id.clone(),
                         transaction_id: item.transaction_id.clone(),
                         store: item.store,
-                        provider: st.registry.get_name(item.store).unwrap_or("").to_string(),
+                        provider: self.registry.get_name(item.store).unwrap_or_default(),
                         purchase_time: item.purchase_time,
                         provider_response: String::new(),
                         environment: item.environment,
@@ -435,7 +468,7 @@ impl PurchaseStore {
         let st = self.state.lock().unwrap();
         st.by_tx
             .get(transaction_id)
-            .map(|row| Self::validated_from_row(&st.registry, row))
+            .map(|row| Self::validated_from_row(&self.registry, row))
     }
 
     /// The oracle's `ListPurchases`: newest-first pages with opaque cursors
@@ -526,7 +559,7 @@ impl PurchaseStore {
 
         let purchases: Vec<ValidatedPurchase> = window
             .iter()
-            .map(|row| Self::validated_from_row(&st.registry, row))
+            .map(|row| Self::validated_from_row(&self.registry, row))
             .collect();
         let next = overflow_row.map(|row| {
             encode_cursor(&PurchasesCursor {
@@ -581,12 +614,11 @@ impl PurchaseStore {
         payload: &serde_json::Value,
         persist: bool,
     ) -> Result<Vec<ValidatedPurchase>, PurchaseError> {
-        let mut st = self.state.lock().unwrap();
-        let provider = st
+        let provider = self
             .registry
             .get(provider_name)
-            .ok_or_else(|| PurchaseError::ProviderNotFound(provider_name.to_string()))?
-            .clone();
+            .ok_or_else(|| PurchaseError::ProviderNotFound(provider_name.to_string()))?;
+        let mut st = self.state.lock().unwrap();
         // Offline-trust provider validation (see the module header): the
         // payload carries the purchase list the client presents.
         let parsed: Vec<PurchaseStoreInput> = match payload.get("purchases") {
@@ -703,6 +735,12 @@ impl PurchaseStore {
     }
 }
 
+impl Default for PurchaseStore {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 fn encode_cursor(c: &PurchasesCursor) -> String {
     b64url_encode(&serde_json::to_vec(c).expect("cursor serializes"))
 }
@@ -781,7 +819,8 @@ mod tests {
     #[test]
     fn invalid_inputs_are_rejected() {
         let s = PurchaseStore::new();
-        let mutations: Vec<(&str, Box<dyn Fn(&mut PurchaseStoreInput)>)> = vec![
+        type InputMutator = (&'static str, Box<dyn Fn(&mut PurchaseStoreInput)>);
+        let mutations: Vec<InputMutator> = vec![
             ("user ID", Box::new(|i| i.user_id = String::new())),
             ("transaction ID", Box::new(|i| i.transaction_id = String::new())),
             ("product ID", Box::new(|i| i.product_id = String::new())),
@@ -824,9 +863,9 @@ mod tests {
     fn batch_keeps_input_order_with_mixed_states() {
         let s = PurchaseStore::new();
         let existing = input("tx-existing");
-        s.store_purchases(&[existing.clone()]).unwrap();
+        s.store_purchases(std::slice::from_ref(&existing)).unwrap();
         let other = input("tx-other");
-        s.store_purchases(&[other.clone()]).unwrap();
+        s.store_purchases(std::slice::from_ref(&other)).unwrap();
         let fresh = input("tx-fresh");
         let mut again = existing.clone();
         again.product_id = "gems_9999".to_string();
