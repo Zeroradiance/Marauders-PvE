@@ -435,6 +435,34 @@ handshake, mod-rendered chrome deferred as a revisit.
   native.yml. Vtable slot order is best-effort public-header order; live playtest proves it
   (crash call-site -> exe decomp offset -> slot fix).
 
+### 3q. Steam-shim loaded-path playtest (runs 18-24) + drive-probe verdict
+
+- The exe explicitly LoadLibrary's `Engine/Binaries/ThirdParty/Steamworks/Steamv147/Win64/
+  steam_api64.dll` (that path string is in the exe); the `Binaries/Win64/steam_api64.dll` copy is
+  NEVER what the steam imports resolve to. Runs 15-17 "boots with shim" were boots with the REAL
+  dll; the Win64 swap was inert. /proc/<pid>/maps is ground truth for which copy is live.
+- Shim in the LOADED path: run18 exe error box "Unable to find procedure
+  SteamAPI_RegisterCallResult" (added 61b3b1b4); run19 pvenet.dll boxes "Unable to find procedure
+  CreateInterface" + "Unable to create interface ISteamApps/ISteamUser/ISteamClient" (pvenet
+  GetProcs CreateInterface; added 1982b69c: prefix dispatch + apps/client vtables). Runs 20-22:
+  game stays headless (no window) regardless of Init value (1 in run20, 0 in run21) and regardless
+  of pvenet (2x2: shim + no-pvenet also headless, run22) => the shim alone breaks boot pre-window.
+  Working hypothesis: the real SteamInternal_ContextInit FILLS the function table the exe passes
+  in; the shim left it zeroed and the exe later calls a NULL entry. Shim PARKED (real dll restored
+  at both paths, pvenet restored); retry = fill the passed table with null responders before
+  returning the zero ctx.
+- UE4SS clock skew: the wine game's clock runs 1 h behind the host. "UE4SS dormant in runs 17/18"
+  was a timestamp misread; UE4SS was active in every run. pvemode redeploys UE4SS/dwmapi/Mods
+  each launch and removes its ADDED list on clean exit; pvenet.dll is not pvemode-managed (it
+  vanished once mid-run19; restored by hand from native/pvenet.dll).
+- Drive-probe verdict (run24, after 4437e250 added `require("pgosdrive")` to main.lua — it had
+  never loaded because UE4SS runs only the mod entry script): at the lobby there are ZERO live
+  PgosSDKBp / PgosClientAPI instances; per-endpoint CDOs resolve
+  (Class /Script/PgosSDKBp.PgosClientAPIGetGmeTicket) but property GetInt and GetFunctions fail.
+  The PGOS API objects are transient/native-only at lobby time => a Lua-side drive of GetGmeTicket
+  is a dead end; the missing ticket/WS trigger stays native (exe login manager / pgos_client.dll),
+  which keeps native steering through the pvenet hook layer as the candidate vehicle for option 1.
+
 ## 4. Repro
 
 ```sh
