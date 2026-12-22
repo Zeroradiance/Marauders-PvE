@@ -297,6 +297,14 @@ class Folder:
                 line = f"socket_base_url = ws://{host}:{port}"
             elif key == "http_base_url":
                 line = f"http_base_url = http://{host}:{port}"
+            elif key == "log_level":
+                # 3 = max native tracing; the dll writes a file log under the pgos path's /logs dir.
+                # Needed to see InitSdk/auth-gate/PersistentConn progress offline (vanilla ships 0).
+                line = "log_level = 3"
+            elif key == "log_to_console_enable":
+                # the file log is ctlog-encrypted; the console leg is plaintext and lands in our
+                # launch stdout, which is the only readable native PGOS trace.
+                line = "log_to_console_enable = 1"
             out.append(line)
         with open(self.ini, "w", encoding="ascii", errors="replace", newline="\r\n") as f:
             f.write("\n".join(out) + "\n")

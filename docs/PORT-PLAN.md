@@ -1041,3 +1041,49 @@ non-null, and nothing offline sets it. Next RE target: what creates/sets that se
 object (the SDK init the game runs at startup). Note: pvenet's inline trampoline is
 default-OFF (Denuvo detects it), so capture is IAT-only — fine for HTTP, and the WS
 dial would still be seen if it ever fired.
+
+## Same night, part 2: the SDK init path, the vtable, and the live wire (t8)
+
+Export surface of pgos_client.dll (7 exports) and how the game reaches it: the exe
+dynamically resolves ONLY `GetSDKInstance` + `DestroyDefaultSDKInstance`
+(FUN_140e8b710 loads "pgos_client" and fills the pointer table at DAT_145806870;
+thread-safe accessor FUN_140e78a90). 312 game wrappers go through that accessor and
+vcall slots 0x8..0x70 — none of them ever calls slot 0.
+
+CClientSDK vftable recovered at 0x180f0ac00 (objdump on the constructor; the
+decompiler's own rip-rel comments confirm). Slot map: 0x0 = `CClientSDK::InitSdk`
+(FUN_18065d840; logs "pgos_path=..., sdk_version=..." and "Init pgos finished."
+from client_sdk.cpp), 0x8 = observer register, 0x10 = impl passthrough,
+0x18 = cleanup loop, 0x20 = id query, 0x28/0x30 = `OnAppEnterForeground` /
+`OnAppEnterBackground`.
+
+InitSdk (FUN_18065d840) builds, unconditionally: EventBus at +8 (FUN_1806696b0,
+RTTI `pgos::EventBus`), PersistentConn at +0x38 (FUN_180669850, RTTI
+`pgos::client::PersistentConn`), four more managers at +0x28/+0x48/+0x58/+0x68;
+if +0x38 != 0 it pre-wires PersistentConn via FUN_1807b36c0. It also registers the
+`/auth/authentication` + `/auth/refresh_player_ticket` endpoints. The gated
+post-auth handler (FUN_180327d20, reached via dispatcher FUN_1803380c0 which passes
+SDK+8) copies the shared_ptr at manager+0 — the EventBus — and SILENTLY RETURNS when
+null: no session fields parsed, no PersistentConn start, no WS. That null-check is
+the whole social dead zone.
+
+Live wire evidence (capture/pgos-probe.log): the auth dial is the dll's own stack —
+headers `ProtoVersion:1`, `SDKVersion:0.22.1.1220`, `TitleId:5cxdjr`,
+`TitleRegionId:nasv_5cxdjr_828`; body carries the user's real Steam open id
+(76561190000000000), an encrypted `account_token`, `secret_id:"FV16"`, a signature
+and timestamp. So the HTTP layer runs with the REAL title id (not the empty ini one)
+even offline. The client re-dials /auth/authentication on a minutes cadence and the
+whole endpoint menu across sessions is only {/auth/authentication,
+/group/get_group_list, /player/set_one_player_kvdata, /dsm/describe_battle} — no
+/wsproxy, no /party, no /friend.
+
+Native file logging: the dll writes `Saved/pgos/logs/clientsdk_*.ploge` (ctlog-
+encrypted; deterministic header, not worth cracking). The console leg never reached
+our launch stdout even with log_to_console_enable=1. pvemode now forces
+log_level=3 + log_to_console_enable=1 anyway (harmless, keeps the option warm).
+
+Shipped this increment: stand-in echoes `Seq` / `ProtoVersion` / `SDKVersion`
+response headers (the client tags requests with Seq; if its HTTP manager correlates
+on it, missing echo = timeout = the observed auth retry loop). Live experiment
+pending: watch whether the retry loop changes shape (stops / advances to other
+endpoints / fires the WS dial) against the Seq-echoing stand-in.

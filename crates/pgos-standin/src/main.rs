@@ -199,8 +199,21 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         return;
     }
     let body = body_for(&path.split('?').next().unwrap_or(&path));
+    // The client's HTTP manager tags requests with Seq (and the real service answers with the
+    // same tag); echo it so responses correlate instead of timing out into the auth retry loop.
+    let mut extra = String::new();
+    if let Some(s) = header_value(&raw_str, "Seq") {
+        extra.push_str(&format!("Seq: {}\r\n", s));
+    }
+    if let Some(s) = header_value(&raw_str, "ProtoVersion") {
+        extra.push_str(&format!("ProtoVersion: {}\r\n", s));
+    }
+    if let Some(s) = header_value(&raw_str, "SDKVersion") {
+        extra.push_str(&format!("SDKVersion: {}\r\n", s));
+    }
     let resp = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: application/json;charset=UTF-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json;charset=UTF-8\r\n{}Content-Length: {}\r\nConnection: close\r\n\r\n{}",
+        extra,
         body.len(),
         body
     );
