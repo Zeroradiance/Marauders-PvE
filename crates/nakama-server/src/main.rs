@@ -155,6 +155,31 @@ impl Server {
         let purchases = Arc::new(PurchaseStore::with_registry(iap_registry.clone()));
         let subscriptions = Arc::new(SubscriptionStore::with_registry(iap_registry.clone()));
         let leaderboards = Arc::new(LeaderboardStore::new());
+        // Divergence from the oracle: it answers writes to undefined boards
+        // with NotFound (boards are created via console/migrate), but the game
+        // writes these six boards verbatim and a fresh self-hosted server has
+        // no console history — so boot seeds them. Not authoritative: the
+        // native surface only writes non-authoritative boards; highest-score-
+        // wins with the set operator since the client submits computed totals
+        // with no override.
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|s| s.as_secs() as i64)
+            .unwrap_or(0);
+        for board in game_rpc::GAME_LEADERBOARDS {
+            let _ = leaderboards.leaderboard_create(
+                nakama_core::Leaderboard {
+                    id: (*board).to_string(),
+                    sort_order: nakama_core::SORT_DESC,
+                    operator: nakama_core::OP_SET,
+                    metadata: "{}".to_string(),
+                    authoritative: false,
+                    reset_schedule: None,
+                    create_time: 0,
+                },
+                now_secs,
+            );
+        }
         let notifications = Arc::new(NotificationStore::new());
         let friends = Arc::new(FriendStore::new());
         let groups = Arc::new(GroupStore::new());
@@ -264,14 +289,12 @@ impl Server {
         server
     }
 
-    /// The two literal RPCs the client calls verbatim (names from the exe's
-    /// dispatch table); see game_rpc::LITERAL_RPCS.
+    /// The literal RPCs the client calls verbatim; see game_rpc::LITERAL_RPCS.
+    /// (`masterstartfunction` is a real handler registered by
+    /// game_rpc::register_all — the lobby loads its profile from that reply.)
     fn register_builtin_rpcs(&self) {
         for name in game_rpc::LITERAL_RPCS {
-            let resp = match name {
-                "healthcheck_rpc" => serde_json::json!({"status": "ok"}),
-                _ => serde_json::json!({"started": true}),
-            };
+            let resp = serde_json::json!({"status": "ok"});
             self.runtime
                 .register_rpc(name, Arc::new(move |_ctx, _payload| Ok(resp.clone())));
         }
@@ -354,6 +377,16 @@ mod tests {
             )
             .unwrap();
         assert_eq!(out, serde_json::json!({"status": "ok"}));
+    }
+
+    #[test]
+    fn game_stat_leaderboards_seeded_at_boot() {
+        let server = Server::boot(Config::test());
+        let ids: Vec<String> = game_rpc::GAME_LEADERBOARDS.iter().map(|s| s.to_string()).collect();
+        let views = server.leaderboards.leaderboard_get(&ids, 0);
+        assert_eq!(views.len(), game_rpc::GAME_LEADERBOARDS.len());
+        // The native surface only writes non-authoritative boards.
+        assert!(views.iter().all(|v| !v.authoritative));
     }
 
     #[test]

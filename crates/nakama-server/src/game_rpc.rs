@@ -1,7 +1,9 @@
 //! The game's custom RPC surface: the 78 `AwsN_*` ops the client sends verbatim
 //! (typos preserved exactly — `CreateCrewRpcReceaved`, `JoingCrewChat`,
 //! `DeleteNofications`, `IsTwichCampaignActive`, lowercase-p `Getplayer*`,
-//! lowercase-l `listTournamentRecords*`) plus the two literal RPCs.
+//! lowercase-l `listTournamentRecords*`), the literal healthcheck RPC, and
+//! the four verbatim lobby/stat-sync RPCs the client calls by plain name
+//! (`masterstartfunction`, `statChangeArray`, `getbuildinfo`, `getsteaminfo`).
 //!
 //! Source of truth: `exe-re-specs/slice2-nakama-backend-spec.md` §3 (reverse-
 //! engineering branch / RE work home). Names here are copied 1:1.
@@ -115,8 +117,23 @@ pub const GAME_RPCS: [&str; 78] = [
     "AwsN_SetJsonPropArrayMakeString",
 ];
 
-/// The two literal RPCs the client calls verbatim.
-pub const LITERAL_RPCS: [&str; 2] = ["healthcheck_rpc", "masterstartfunction"];
+/// The literal RPC the client calls verbatim (name from the exe's dispatch
+/// table). `masterstartfunction` moved out to a real handler in
+/// `register_all` — the lobby loads its profile from that reply.
+pub const LITERAL_RPCS: [&str; 1] = ["healthcheck_rpc"];
+
+/// The six stat boards the client writes verbatim after every raid (seen in
+/// the offline client's request logs). The oracle creates boards through
+/// console/migrate, so a fresh self-hosted server seeds these at boot — see
+/// the divergence note in main.rs.
+pub const GAME_LEADERBOARDS: [&str; 6] = [
+    "TotalSP",
+    "TotalPlayKD",
+    "TotalPres",
+    "TotalCash",
+    "TotalXP",
+    "TotalStash",
+];
 
 /// Services a handler needs. Cloneable (all Arcs) so each registration owns one.
 #[derive(Clone)]
@@ -141,6 +158,16 @@ struct Deps {
 
 fn str_field(payload: &Json, key: &str) -> String {
     payload.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string()
+}
+
+/// Storage collections in the game's KV list shape: [{key, value}], with
+/// value the stored object as-is (the client stores {"value": "..."} wrappers).
+fn collection_kv(d: &Deps, user_id: &str, collection: &str) -> Vec<Json> {
+    d.storage
+        .list(user_id, collection)
+        .into_iter()
+        .map(|o| serde_json::json!({"key": o.key, "value": o.value}))
+        .collect()
 }
 
 /// Only an explicit `pvp` selects the async versus path (workstream #16);
@@ -684,6 +711,68 @@ pub fn register_all(server: &crate::Server) {
         }
         Ok(serde_json::json!({"json": value.to_string()}))
     });
+
+    // --- lobby / stat-sync RPCs the client calls verbatim (grounded in the
+    // stand-in's rpc() table and the offline client's request logs) ---
+    reg!("masterstartfunction", |d, ctx, _payload| {
+        // The lobby loads the whole profile from this reply: the stored KV
+        // collections ride back in the game's {key, value} shape. A fresh
+        // account simply answers with empty lists.
+        let servertime = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|s| s.as_secs().to_string())
+            .unwrap_or_else(|_| "0".to_string());
+        Ok(serde_json::json!({
+            "messages": {},
+            "prestige": {},
+            "raidertime": 0,
+            "servertime": servertime,
+            "cosequip": collection_kv(d, &ctx.user_id, "cosequipped"),
+            "gifts": collection_kv(d, &ctx.user_id, "gifts"),
+            "playerstats": collection_kv(d, &ctx.user_id, "playerstats"),
+        }))
+    });
+    reg!("statChangeArray", |d, ctx, payload| {
+        let mut deltas: Vec<(String, i64)> = Vec::new();
+        if let Some(entries) = payload.get("arrayIn").and_then(|v| v.as_array()) {
+            for entry in entries {
+                let stat = str_field(entry, "stat");
+                if stat.is_empty() {
+                    continue;
+                }
+                let amount = entry.get("amount").and_then(|v| v.as_i64()).unwrap_or(0);
+                deltas.push((stat, amount));
+            }
+        }
+        let account = d
+            .auth
+            .apply_stat_deltas(&ctx.user_id, &deltas)
+            .map_err(|_| err("no account"))?;
+        Ok(serde_json::json!({
+            "id": account.user_id,
+            "username": account.username,
+            "display_name": account.display_name.unwrap_or_default(),
+            "avatar_url": account.avatar_url.unwrap_or_default(),
+            "online": true,
+            "metadata": account.metadata,
+        }))
+    });
+    reg!("getbuildinfo", |_d, _ctx, _payload| {
+        // The "maintenence" misspelling is deliberate: the game's own code
+        // reads that exact key (stand-in parity — fixing the spelling here
+        // would break the client).
+        Ok(serde_json::json!({"branch": {"maintenence": false, "version": 0}, "vtoken": ""}))
+    });
+    reg!("getsteaminfo", |d, ctx, _payload| {
+        let account = d.auth.get_user(&ctx.user_id).ok();
+        Ok(serde_json::json!({
+            "avatar": account.as_ref().and_then(|a| a.avatar_url.clone()).unwrap_or_default(),
+            "nick": account
+                .as_ref()
+                .map(|a| a.display_name.clone().unwrap_or_else(|| a.username.clone()))
+                .unwrap_or_default(),
+        }))
+    });
 }
 
 /// Ops deliberately NOT registered yet, and what blocks each. The runtime
@@ -815,6 +904,54 @@ mod tests {
             let out = server.runtime.execute_rpc(&ctx, name, serde_json::json!({})).unwrap();
             assert!(out.is_object(), "{} returned non-object", name);
         }
+    }
+
+    #[test]
+    fn lobby_profile_and_stat_sync_round_trip() {
+        let server = booted();
+        let acc = server
+            .auth
+            .authenticate_with_create(nakama_auth::Provider::Steam, "lobby-steam", None, true)
+            .unwrap();
+        let ctx = CallContext::for_user(&acc.user_id, "Lobby");
+        server
+            .storage
+            .write(&ctx.user_id, "playerstats", "cash", serde_json::json!({"value": "65000"}));
+
+        let profile = server
+            .runtime
+            .execute_rpc(&ctx, "masterstartfunction", serde_json::json!({}))
+            .unwrap();
+        let stats = profile["playerstats"].as_array().unwrap();
+        assert_eq!(stats.len(), 1);
+        assert_eq!(stats[0]["key"], "cash");
+        assert_eq!(stats[0]["value"]["value"], "65000");
+        assert!(profile["servertime"].as_str().unwrap().parse::<u64>().is_ok());
+        assert!(profile["cosequip"].as_array().unwrap().is_empty());
+
+        let synced = server
+            .runtime
+            .execute_rpc(
+                &ctx,
+                "statChangeArray",
+                serde_json::json!({"arrayIn": [{"stat": "cash", "amount": 500}, {"stat": "xp", "amount": 10}]}),
+            )
+            .unwrap();
+        assert_eq!(synced["id"], acc.user_id);
+        assert_eq!(synced["metadata"]["cash"], 500);
+        assert_eq!(synced["metadata"]["xp"], 10);
+
+        let build = server
+            .runtime
+            .execute_rpc(&ctx, "getbuildinfo", serde_json::json!({}))
+            .unwrap();
+        assert_eq!(build["branch"]["maintenence"], false);
+        let steam = server
+            .runtime
+            .execute_rpc(&ctx, "getsteaminfo", serde_json::json!({}))
+            .unwrap();
+        assert!(steam["nick"].is_string());
+        assert!(steam["avatar"].is_string());
     }
 
     #[test]

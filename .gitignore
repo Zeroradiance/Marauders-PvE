@@ -14,3 +14,5 @@ bridge2/
 config/
 tools/
 __pycache__/
+# server runtime state (embedded storage writes here when run from the repo)
+data/

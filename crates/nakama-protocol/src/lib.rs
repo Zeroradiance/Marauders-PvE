@@ -53,6 +53,12 @@ pub struct Account {
     pub password: Option<String>,
     #[serde(default)]
     pub wallet: Vec<WalletValue>,
+    /// The mod's stat-sync scratch (the oracle's users.metadata equivalent):
+    /// statChangeArray deltas accumulate here and the merged map rides back
+    /// on the statChangeArray reply, mirroring the stand-in the offline
+    /// clients were built against.
+    #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
+    pub metadata: serde_json::Value,
 }
 
 /// One account row update (mirrors core_account.go's internal `accountUpdate`).

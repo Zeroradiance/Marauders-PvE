@@ -533,6 +533,31 @@ impl AuthService {
             .ok_or(AuthError::AccountNotFound)
     }
 
+    /// Merge `arrayIn`-style stat deltas into the account metadata (the mod's
+    /// statChangeArray sync — stand-in parity): each delta adds to the running
+    /// total for its stat, missing/non-numeric starts at zero. Returns the
+    /// updated account so the RPC can echo the merged record.
+    pub fn apply_stat_deltas(
+        &self,
+        user_id: &str,
+        deltas: &[(String, i64)],
+    ) -> Result<Account, AuthError> {
+        let mut accounts = self.accounts.lock().unwrap();
+        let acc = accounts
+            .get_mut(user_id)
+            .ok_or(AuthError::AccountNotFound)?;
+        if !acc.metadata.is_object() {
+            acc.metadata = serde_json::json!({});
+        }
+        if let Some(map) = acc.metadata.as_object_mut() {
+            for (stat, amount) in deltas {
+                let current = map.get(stat).and_then(|v| v.as_i64()).unwrap_or(0);
+                map.insert(stat.clone(), serde_json::json!(current + amount));
+            }
+        }
+        Ok(acc.clone())
+    }
+
     pub fn list_users(&self) -> Vec<Account> {
         self.accounts.lock().unwrap().values().cloned().collect()
     }
@@ -1647,5 +1672,28 @@ mod tests {
             vec!["device-id-123456".to_string()]
         );
         assert!(auth.user_devices("steam-user-none").is_empty());
+    }
+
+    #[test]
+    fn apply_stat_deltas_accumulates_per_stat() {
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "stat-sync", None).unwrap();
+        let deltas = |pairs: &[(&str, i64)]| -> Vec<(String, i64)> {
+            pairs.iter().map(|(s, n)| (s.to_string(), *n)).collect()
+        };
+        let first = auth.apply_stat_deltas(&a.user_id, &deltas(&[("cash", 500), ("xp", 10)])).unwrap();
+        assert_eq!(first.metadata["cash"], 500);
+        assert_eq!(first.metadata["xp"], 10);
+        // Second pass accumulates on top of the running totals.
+        let second = auth.apply_stat_deltas(&a.user_id, &deltas(&[("cash", -200), ("xp", 5)])).unwrap();
+        assert_eq!(second.metadata["cash"], 300);
+        assert_eq!(second.metadata["xp"], 15);
+        let third = auth.apply_stat_deltas(&a.user_id, &deltas(&[("cash", 1)])).unwrap();
+        assert_eq!(third.metadata["cash"], 301);
+        // Unknown users are not found.
+        assert!(matches!(
+            auth.apply_stat_deltas("no-such-user", &deltas(&[("cash", 1)])),
+            Err(AuthError::AccountNotFound)
+        ));
     }
 }

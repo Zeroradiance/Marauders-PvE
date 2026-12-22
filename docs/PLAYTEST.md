@@ -1,0 +1,84 @@
+# Playtest walkthrough — the Rust backend
+
+This is how to play Marauders against **our own server** instead of the
+official backend. The whole thing is two windows and one game launch.
+
+## How it fits together (30 seconds)
+
+- The game's backend calls leave the game through `pvenet.dll` (in the game's
+  `native/` folder). It rewrites them to go to `127.0.0.1:7350`.
+- Our Rust server (`nakama-server`) listens on `7350` and speaks the same
+  protocol, so the game treats it like the real backend.
+- The old Python backend (`nakama_standin.py`) is retired for this. The game's
+  normal launcher tooling checks port 7350 first: if **our server** is already
+  running there, it does not start the Python one. So the rule is simply:
+  **start our server first, then launch the game.**
+
+## Steps
+
+1. **Start the server** (keep this window open — it logs every request the
+   game makes):
+
+   ```sh
+   cd ~/Projects/marauders/Marauders-PvE
+   ./target/release/nakama-server
+   ```
+
+   If you ever change backend code and need to rebuild first:
+
+   ```sh
+   env -u LD_LIBRARY_PATH cargo build --release -p nakama-server
+   ```
+
+2. **(Optional) health check** — replays the game's real request sequence
+   (login, account, storage, lobby profile, stat sync, leaderboards) against
+   the running server:
+
+   ```sh
+   ./target/release/playtest_smoke
+   ```
+
+   You want `11 of 11 steps passed`. If a step fails, that step's line tells
+   you what the server answered.
+
+3. **Make sure port 7350 is ours, not a leftover Python backend:**
+
+   ```sh
+   ss -tln | grep 7350
+   ```
+
+   The owner should be `nakama-server`. If a `python3` process holds 7350,
+   stop it (`kill <pid>`) and start the server again.
+
+4. **Launch the game the normal way** (the offline launcher / Steam launch
+   options). The menu should load and log in; raids play as usual.
+
+5. **What to look at in game:** the main menu appears and accepts your login,
+   a raid starts with your gear, and after a raid your stats sync (the server
+   window shows the storage/leaderboard writes).
+
+6. **If something breaks:** copy what you saw in game and paste the server
+   window's output. The server logs every request, so it shows exactly where
+   the conversation with the game stopped.
+
+## What is deliberately different (known, not bugs)
+
+- **Login is offline-steam:** the server trusts the game's presented Steam id
+  (no real Steam ticket verification) — correct for a self-hosted private
+  server.
+- **Fresh start:** our server starts with empty profiles. Gear/stats from the
+  old Python backend's saves are not migrated (a later task).
+- **17 secondary features stay stubbed** (tournaments, Twitch pairing, kick
+  reports, mailbox push). The core loop — login, menu, stash, raid, stats,
+  leaderboards — does not touch them.
+- **Console dashboard** (port 7351) needs `MARAUDERS_CONSOLE_PASSWORD` set to
+  log in; without it admin login is disabled on purpose.
+
+## Verified state (2026-12-22)
+
+`playtest_smoke` passes 11/11 against the release server on a clean boot:
+healthcheck, steam authenticate (offline path), get account, storage write,
+storage lists (inventory + public), `masterstartfunction` profile payload,
+`statChangeArray` accumulation, `getbuildinfo`, and leaderboard writes for
+`TotalSP`/`TotalXP`. Workspace suite green (100 nakama-server + 32 nakama-auth
+tests), new code clippy-clean.

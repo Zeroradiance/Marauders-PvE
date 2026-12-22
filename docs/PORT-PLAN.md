@@ -803,3 +803,22 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   live-TCP tests (custom create + GetAccount gate, custom/device/generic
   validation, steam offline + providers, external not-configured, email
   create/login/username-login, update+delete, healthcheck) green.
+
+- **Playtest grounding (2026-12-22):** the lobby/stat-sync RPCs the client
+  calls by plain name landed as real handlers — `masterstartfunction` now
+  returns the profile the lobby loads (stored `playerstats`/`cosequipped`/
+  `gifts` collections in the game's `{key, value}` shape + `servertime`),
+  `statChangeArray` accumulates deltas into the account's metadata (new
+  `Account.metadata` + `AuthService::apply_stat_deltas`), `getbuildinfo`
+  keeps the game's `maintenence` misspelling verbatim, `getsteaminfo` echoes
+  avatar/nick. `masterstartfunction` left the fixed-response literal RPC list.
+  Boot seeds the six stat boards the client writes verbatim (`TotalSP`,
+  `TotalPlayKD`, `TotalPres`, `TotalCash`, `TotalXP`, `TotalStash` —
+  documented divergence: the oracle 404s writes to undefined boards and
+  creates them via console/migrate; a fresh self-hosted server has no console
+  history, and the native surface only writes non-authoritative boards).
+  New `playtest_smoke` bin replays the offline client's recorded request
+  sequence (healthcheck → steam authenticate → account → storage write →
+  storage lists → masterstartfunction → statChangeArray → getbuildinfo →
+  leaderboards) against a live server; 11/11 green on the release binary.
+  Walkthrough: docs/PLAYTEST.md.
