@@ -176,6 +176,18 @@ function S.clickPlay()
         if now0 >= (P.reAt or 0) then
             P.reAt = now0 + 2
             showMatchmakingArea(true)
+            -- TEMP DIAG (build-68 cluster hidden despite re-assert): report what the widgets actually look like
+            for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+                if X.valid(mm) then
+                    local area = mm.Anim_ShowMatchmakingArea
+                    local av = (area and X.valid(area)) and area:IsVisible() or "none"
+                    local btn = "none"
+                    for _, b in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+                        if X.valid(b) then btn = tostring(b:IsVisible()) break end
+                    end
+                    X.log(("splash: diag area=%s btn=%s"):format(tostring(av), btn))
+                end
+            end
         end
         return
     end
