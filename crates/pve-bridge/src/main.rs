@@ -78,6 +78,10 @@ fn run_loop(bridge: &mut RaidAiBridge) -> Result<(), String> {
     let tick_ms = bridge.config().tick_ms;
     loop {
         let snap = bridge.tick(unix_now())?;
+        let proxied = bridge.drain_feeds()?;
+        if proxied > 0 {
+            println!("[pve-bridge] proxied {proxied} feed line(s)");
+        }
         let steps: Vec<String> = snap
             .get("bots")
             .and_then(|v| v.as_array())

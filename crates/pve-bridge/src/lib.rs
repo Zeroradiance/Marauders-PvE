@@ -229,6 +229,63 @@ impl RaidAiBridge {
         self.call("event", &json!({ "slot": slot, "event": event }))
     }
 
+    /// Drain the feed file the in-game mod appends to: each line is either
+    /// `event <slot> <Name>` or `atom <slot> <key> <on|off> <current|desired>`.
+    /// Well-formed lines are proxied to the backend and the file is consumed;
+    /// malformed lines are skipped (warned); a backend error stops the drain
+    /// without consuming, so the queue retries on the next tick.
+    pub fn drain_feeds(&self) -> Result<usize, String> {
+        let path = self.config.bridge_dir.join("feed.txt");
+        let text = match std::fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        };
+        let mut proxied = 0;
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
+            }
+            let mut parts = line.split_whitespace();
+            let verb = parts.next().unwrap_or("");
+            let result = match verb {
+                "event" => {
+                    let (Some(slot), Some(event)) = (parts.next(), parts.next()) else {
+                        eprintln!("[pve-bridge] feed: malformed event line skipped: {line}");
+                        continue;
+                    };
+                    self.event(slot_of(slot), event)
+                }
+                "atom" => {
+                    let (Some(slot), Some(key), Some(on), Some(world)) =
+                        (parts.next(), parts.next(), parts.next(), parts.next())
+                    else {
+                        eprintln!("[pve-bridge] feed: malformed atom line skipped: {line}");
+                        continue;
+                    };
+                    self.feed(
+                        slot_of(slot),
+                        key,
+                        on == "on" || on == "true",
+                        world == "current",
+                    )
+                }
+                other => {
+                    eprintln!("[pve-bridge] feed: unknown verb {other:?}, line skipped: {line}");
+                    continue;
+                }
+            };
+            if let Err(e) = result {
+                eprintln!("[pve-bridge] feed: {e} — drain stops, queue retries next tick");
+                return Err(e);
+            }
+            proxied += 1;
+        }
+        std::fs::write(&path, "").map_err(|e| format!("consume {}: {e}", path.display()))?;
+        Ok(proxied)
+    }
+
     fn call(&self, verb: &str, body: &Value) -> Result<(), String> {
         let path = format!("/raid-ai/sessions/{}/{}", self.config.match_id, verb);
         let (status, value) =
@@ -267,19 +324,28 @@ pub fn unix_now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// A feed line's slot field; unparseable slots fall back to 0 (the mod writes
+/// well-formed integers — this only guards hand-edited lines).
+fn slot_of(slot: &str) -> u32 {
+    slot.parse().unwrap_or(0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::net::TcpListener;
 
-    /// A one-shot mock backend: reads one request, replies with the given
-    /// status/body, returns (status, body) for the client call to consume.
-    fn mock(replies: &[(u16, &str)]) -> (String, std::thread::JoinHandle<()>) {
+    /// Mock backend: replies with the given (status, body) pairs, one per
+    /// connection; the join handle yields the captured (path, body) requests.
+    fn mock(
+        replies: &[(u16, &str)],
+    ) -> (String, std::thread::JoinHandle<Vec<(String, String)>>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let replies: Vec<(u16, String)> =
             replies.iter().map(|(s, b)| (*s, b.to_string())).collect();
         let handle = std::thread::spawn(move || {
+            let mut captured: Vec<(String, String)> = Vec::new();
             for (i, mut stream) in listener
                 .incoming()
                 .map(Result::unwrap)
@@ -290,20 +356,32 @@ mod tests {
                 let mut reader = BufReader::new(stream.try_clone().unwrap());
                 let mut line = String::new();
                 reader.read_line(&mut line).unwrap();
-                // headers until blank line
+                let path = line.split_whitespace().nth(1).unwrap_or("").to_string();
+                let mut len = 0usize;
                 loop {
                     let mut h = String::new();
                     reader.read_line(&mut h).unwrap();
                     if h.trim().is_empty() {
                         break;
                     }
+                    if let Some((k, v)) = h.split_once(':') {
+                        if k.trim().eq_ignore_ascii_case("content-length") {
+                            len = v.trim().parse().unwrap_or(0);
+                        }
+                    }
                 }
+                let mut req_body = vec![0u8; len];
+                if len > 0 {
+                    reader.read_exact(&mut req_body).unwrap();
+                }
+                captured.push((path, String::from_utf8_lossy(&req_body).to_string()));
                 let resp = format!(
                     "HTTP/1.1 {status} OK\r\nContent-Length: {}\r\n\r\n{body}",
                     body.len()
                 );
                 stream.write_all(resp.as_bytes()).unwrap();
             }
+            captured
         });
         (format!("http://{addr}"), handle)
     }
@@ -353,6 +431,37 @@ mod tests {
         assert!(steps.contains("slot=0 action=21 goal=G_Warning"), "{steps}");
         assert!(!steps.contains("slot=1"), "idle bot never queues: {steps}");
         handle.join().unwrap();
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn drain_feeds_proxies_mod_lines_and_consumes() {
+        let dir = std::env::temp_dir().join(format!("pve-bridge-feed-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("feed.txt"),
+            "event 0 SeenPlayer\natom 1 K_Stealth off desired\nnonsense\n",
+        )
+        .unwrap();
+        let (backend, handle) = mock(&[(200, r#"{"ok":true}"#), (200, r#"{"ok":true}"#)]);
+        let bridge = RaidAiBridge::new(BridgeConfig {
+            backend,
+            key: "test-key".to_string(),
+            bridge_dir: dir.clone(),
+            match_id: "raid-1".to_string(),
+            loadouts: vec![],
+            tick_ms: 100,
+        });
+        let n = bridge.drain_feeds().unwrap();
+        assert_eq!(n, 2, "the malformed line is skipped, not proxied");
+        let captured = handle.join().unwrap();
+        assert_eq!(captured[0].0, "/raid-ai/sessions/raid-1/event");
+        assert!(captured[0].1.contains("SeenPlayer"), "{}", captured[0].1);
+        assert_eq!(captured[1].0, "/raid-ai/sessions/raid-1/atom");
+        assert!(captured[1].1.contains("K_Stealth"), "{}", captured[1].1);
+        assert!(captured[1].1.contains("\"current\":false"), "{}", captured[1].1);
+        // consumed: a second drain finds nothing
+        assert_eq!(bridge.drain_feeds().unwrap(), 0);
         std::fs::remove_dir_all(&dir).ok();
     }
 

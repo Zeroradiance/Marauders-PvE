@@ -1,0 +1,36 @@
+pve-bridge feed consumer — live verification (return half of the loop)
+======================================================================
+
+Boot: nakama-server as in 2026-12-22_action-rules_live-verify.txt
+(commit tree post-7a2961b + feed consumer).
+
+Daemon config:
+  PVE_BRIDGE_BACKEND=http://127.0.0.1:17350
+  MARAUDERS_HOST_API_KEY=live-key
+  PVE_BRIDGE_DIR=/tmp/pve-feed-check   (bridge folder stand-in; removed after)
+  PVE_BRIDGE_MATCH=live-3
+  PVE_BRIDGE_LOADOUTS=Raider01
+  PVE_BRIDGE_TICK_MS=400
+
+Setup (the mod-side stand-in): feed.txt pre-written with
+  event 0 SeenPlayer
+  atom 0 K_Spoken on desired
+
+Commands and observed output:
+  pve-bridge open
+    -> opened 1 bot(s) in live-3
+  pve-bridge run   (2s timeout; tick every 400ms)
+    -> [pve-bridge] proxied 2 feed line(s)
+       tick 1797899419 — slot0:idle
+       tick 1797899420 — slot0:start:21     <-- the proxied desired atom
+                                              drove the brain: G_Warning
+                                              selected, action 21 started
+       tick 1797899420 — slot0:idle
+       tick 1797899421 — slot0:idle   (x2)
+  feed.txt after the drain: empty (consumed)
+
+Read: the return half of the PvEBridge loop works end to end — mod-appended
+perception lines are proxied by the daemon (so the mod never holds the host
+API key) and reach the brain, which reacts on the next tick; the file is
+consumed so lines proxy exactly once. Unit coverage: drain_feeds test with a
+capturing mock backend (malformed line skipped, bodies asserted).
