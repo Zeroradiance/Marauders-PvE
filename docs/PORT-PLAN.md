@@ -350,3 +350,32 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   types gained `Serialize` for the JSON surface. 4 live-TCP tests green (session gate,
   purchase validate round-trip incl. seen-before replay + unknown provider, subscription
   validate/get-by-product/list/limit/cursor, per-store unconfigured answers).
+- **Native tournament surface landed (`nakama-server` `tournament_http.rs` + store gates)** —
+  the port of the oracle's `api_tournament.go` handlers at their grpc-gateway paths:
+  `GET /v2/tournament` (`ListTournaments`: category window defaults [0, 127] with the
+  oracle's `>=0 and <128` / `greater than category start` texts, the -1 start/end-time
+  sentinels mapped onto the store's 0 = no-filter convention, limit 1..100, cursor),
+  `GET /v2/tournament/{id}` (`ListTournamentRecords`: limit default 10 unless an
+  owner-ids-with-cursor batch is in play, the oracle's 1..100 message, main page plus the
+  `owner_ids` batch in `owner_records` as `LeaderboardRecordsList` returns both, 404s
+  "Tournament not found." / "Tournament has ended."),
+  `GET /v2/tournament/{id}/owner/{owner}` (the haystack, limit default 100),
+  `PUT|POST /v2/tournament/{id}` (`WriteTournamentRecord` — the gateway's `body: "record"`
+  maps the body straight onto the record; metadata must be JSON starting `{`; the API-level
+  found/not-ended pre-checks with the oracle's 404 texts, then the core write errors with
+  their `FailedPrecondition` 400s and the authoritative `PermissionDenied` 403),
+  `POST /v2/tournament/{id}/join` (join 404/max-size/outside-duration texts), and
+  `DELETE /v2/tournament/{id}` (`DeleteTournamentRecord`, the caller's own record, 403 on
+  authoritative). Store gaps closed in `nakama-core` `tournament.rs`: `tournament_write`
+  gained the oracle's authoritative gate and the active-window (`outside-duration`) gate in
+  the oracle's order; new `tournament_record_delete` (authoritative gate, current-iteration
+  row removal, `size` decrement under `max_size`, silent success on a missing row);
+  `tournament_records` gained the closed-end-time gate; `tournament_records_around` gained
+  the expired-iteration empty-list rule. Divergences documented in the module header:
+  owner-id uuid validation skipped (house ids are not uuids), plain-string cursors instead
+  of gob cursors (no invalid-cursor 400s), no `expiry` override params, the oracle's
+  `endTime = 0` sentinel behaves as no end filter, lean record wire shape with unix-second
+  timestamps. `respond_with`'s reason map gained 403/404/500. 5 new live-TCP tests + 3 new
+  store tests green (session gate; oracle list validations + real listing; join/write/
+  records/owner-batch/max-size/delete flow; ended + authoritative gates; haystack window +
+  limit guard).

@@ -503,6 +503,44 @@ impl CoreService {
         s.tournaments.remove(id).is_some()
     }
 
+    /// `TournamentRecordDelete`: removes the caller's own record for the
+    /// current iteration. The oracle rejects authoritative tournaments
+    /// (`authoritative` — its `caller != uuid.Nil` guard always holds on the
+    /// native surface); a missing row is a silent success; a successful
+    /// delete under `max_size` decrements the tournament's `size`.
+    pub fn tournament_record_delete(&self, id: &str, owner: &str, now: i64) -> Result<(), String> {
+        let mut s = self.state.lock().unwrap();
+        let (schedule, start_time, end_time, duration, max_size) = {
+            let t = s.tournaments.get(id).ok_or("tournament-not-found")?;
+            if t.authoritative {
+                return Err("authoritative".into());
+            }
+            (
+                t.reset_schedule.clone(),
+                t.start_time,
+                t.end_time,
+                t.duration,
+                t.max_size,
+            )
+        };
+        let sched = schedule.as_deref().and_then(Cron::parse);
+        let (_, _, expiry) =
+            calculate_deadlines(start_time, end_time, duration, sched.as_ref(), now);
+        let mut removed = false;
+        if let Some(recs) = s.trecs.get_mut(id) {
+            if let Some(pos) = recs.iter().position(|r| r.owner_id == owner && r.expiry == expiry) {
+                recs.remove(pos);
+                removed = true;
+            }
+        }
+        if removed && max_size > 0 {
+            if let Some(t) = s.tournaments.get_mut(id) {
+                t.size = t.size.saturating_sub(1);
+            }
+        }
+        Ok(())
+    }
+
     /// `TournamentJoin`: join-required tournaments only; outside the active
     /// window → `outside-duration`; first join bumps `size` under `max_size`
     /// (the oracle's tx-rolled-back insert is equivalent to this pre-check);
@@ -561,10 +599,13 @@ impl CoreService {
         Ok(())
     }
 
-    /// `TournamentRecordWrite`: operator semantics (best follows sort order;
-    /// set/increment/decrement, decrement clamped at 0), join-required gate,
-    /// max-num-score cap (`write-max-num-score-reached`), and the first-write
-    /// size bump under `max_size`. Records expire with the current iteration
+    /// `TournamentRecordWrite`: the oracle's gate order — authoritative
+    /// tournaments reject non-authoritative callers (`authoritative`), writes
+    /// outside the active iteration window are rejected (`outside-duration`),
+    /// then operator semantics (best follows sort order; set/increment/
+    /// decrement, decrement clamped at 0), the join-required gate, the max-
+    /// num-score cap (`write-max-num-score-reached`), and the first-write size
+    /// bump under `max_size`. Records expire with the current iteration
     /// (`expiry`), mirroring the oracle's per-iteration rows.
     #[allow(clippy::too_many_arguments)]
     pub fn tournament_write(
@@ -580,8 +621,18 @@ impl CoreService {
     ) -> Result<TournamentRecord, String> {
         let mut s = self.state.lock().unwrap();
         let t = s.tournaments.get(id).ok_or("tournament-not-found")?.clone();
+        // The oracle gates non-authoritative callers out of authoritative
+        // tournaments before any deadline work.
+        if t.authoritative {
+            return Err("authoritative".into());
+        }
         let sched = t.reset_schedule.as_deref().and_then(Cron::parse);
-        let (_, _, expiry) = calculate_deadlines(t.start_time, t.end_time, t.duration, sched.as_ref(), now);
+        let (start_active, end_active, expiry) =
+            calculate_deadlines(t.start_time, t.end_time, t.duration, sched.as_ref(), now);
+        // Writes only land inside the active iteration window.
+        if start_active > now || end_active <= now {
+            return Err("outside-duration".into());
+        }
         let op = if override_op != OP_NO_OVERRIDE { override_op } else { t.operator };
 
         let idx = s
@@ -661,18 +712,22 @@ impl CoreService {
 
     /// `TournamentRecordsList`: records of the tournament in sort order;
     /// `owner_ids` selects the batched owner-records view; cursor = last
-    /// owner_id emitted (paging continues after it in sort order).
+    /// owner_id emitted (paging continues after it in sort order). A closed
+    /// end time in the past is `outside-duration`, mirroring the oracle.
     pub fn tournament_records(
         &self,
         id: &str,
         owner_ids: &[String],
         limit: usize,
         cursor: &str,
-        _now: i64,
+        now: i64,
     ) -> Result<(Vec<TournamentRecord>, String), String> {
         let s = self.state.lock().unwrap();
-        if !s.tournaments.contains_key(id) {
-            return Err("tournament-not-found".into());
+        let t = s.tournaments.get(id).ok_or("tournament-not-found")?;
+        // The oracle's TournamentRecordsList: a closed end time in the past
+        // ends the tournament for listing purposes.
+        if t.end_time > 0 && t.end_time <= now {
+            return Err("outside-duration".into());
         }
         let mut recs: Vec<TournamentRecord> = s.trecs.get(id).cloned().unwrap_or_default();
         let sort_order = s.tournaments[id].sort_order;
@@ -705,11 +760,17 @@ impl CoreService {
         id: &str,
         owner: &str,
         limit: usize,
-        _now: i64,
+        now: i64,
     ) -> Result<Vec<TournamentRecord>, String> {
         let s = self.state.lock().unwrap();
-        if !s.tournaments.contains_key(id) {
-            return Err("tournament-not-found".into());
+        let t = s.tournaments.get(id).ok_or("tournament-not-found")?;
+        // The oracle's haystack: an expired iteration simply has no records
+        // left to return (an empty list, not an error).
+        let sched = t.reset_schedule.as_deref().and_then(Cron::parse);
+        let (_, _, expiry) =
+            calculate_deadlines(t.start_time, t.end_time, t.duration, sched.as_ref(), now);
+        if expiry != 0 && expiry <= now {
+            return Ok(Vec::new());
         }
         let sort_order = s.tournaments[id].sort_order;
         let mut recs: Vec<TournamentRecord> = s.trecs.get(id).cloned().unwrap_or_default();
@@ -947,5 +1008,69 @@ mod tests {
         let win = c.tournament_records_around("aro", "b", 3, now).unwrap();
         // desc order d,c,b,a; around b within 3 = d,c,b
         assert_eq!(win.iter().map(|r| r.owner_id.clone()).collect::<Vec<_>>(), vec!["d", "c", "b"]);
+    }
+
+    #[test]
+    fn authoritative_gates_write_and_delete() {
+        let c = CoreService::new();
+        let now = 1000;
+        let mut t = base("auth");
+        t.authoritative = true;
+        c.tournament_create(t, now).unwrap();
+        assert_eq!(
+            c.tournament_write("auth", "u1", "", 5, 0, "", OP_SET, now).unwrap_err(),
+            "authoritative"
+        );
+        assert_eq!(c.tournament_record_delete("auth", "u1", now).unwrap_err(), "authoritative");
+        assert_eq!(
+            c.tournament_record_delete("ghost", "u1", now).unwrap_err(),
+            "tournament-not-found"
+        );
+    }
+
+    #[test]
+    fn write_outside_duration_and_record_delete() {
+        let c = CoreService::new();
+        // ended tournament: writes are rejected
+        let mut t = base("gone");
+        t.start_time = 100;
+        t.duration = 100; // window 100..200
+        c.tournament_create(t, 50).unwrap();
+        assert_eq!(
+            c.tournament_write("gone", "u1", "", 5, 0, "", OP_SET, 5000).unwrap_err(),
+            "outside-duration"
+        );
+        // live tournament: join + write + delete round trip, size bookkeeping
+        let mut t2 = base("live");
+        t2.join_required = true;
+        t2.max_size = 1;
+        c.tournament_create(t2, 900).unwrap();
+        c.tournament_join("live", "u1", "one", 1000).unwrap();
+        c.tournament_write("live", "u1", "one", 7, 0, "", OP_SET, 1000).unwrap();
+        let (recs, _) = c.tournament_records("live", &[], 0, "", 1000).unwrap();
+        assert_eq!(recs.len(), 1);
+        assert_eq!(c.tournament_record_delete("live", "u1", 1000).unwrap(), ());
+        let (recs, _) = c.tournament_records("live", &[], 0, "", 1000).unwrap();
+        assert_eq!(recs.len(), 0);
+        // the size came back down, so another join fits again
+        c.tournament_join("live", "u2", "two", 1000).unwrap();
+        // deleting a record the owner never wrote is a silent success
+        assert_eq!(c.tournament_record_delete("live", "ghost", 1000).unwrap(), ());
+    }
+
+    #[test]
+    fn records_list_and_around_end_gates() {
+        let c = CoreService::new();
+        let mut t = base("win");
+        t.end_time = 2000;
+        c.tournament_create(t, 1000).unwrap();
+        c.tournament_write("win", "u1", "", 5, 0, "", OP_SET, 1000).unwrap();
+        // records listing after the end time → outside-duration
+        assert_eq!(c.tournament_records("win", &[], 0, "", 2001).unwrap_err(), "outside-duration");
+        // the haystack after expiry → empty list, not an error
+        assert!(c.tournament_records_around("win", "u1", 10, 2001).unwrap().is_empty());
+        // before the end → records visible
+        assert_eq!(c.tournament_records("win", &[], 0, "", 1500).unwrap().0.len(), 1);
+        assert_eq!(c.tournament_records_around("win", "u1", 10, 1500).unwrap().len(), 1);
     }
 }

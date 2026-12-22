@@ -109,6 +109,9 @@ fn respond_with(stream: &mut TcpStream, status: u16, content_type: &str, body: &
         200 => "OK",
         400 => "Bad Request",
         401 => "Unauthorized",
+        403 => "Forbidden",
+        404 => "Not Found",
+        500 => "Internal Server Error",
         503 => "Service Unavailable",
         _ => "Not Found",
     };
@@ -227,6 +230,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
 
     // native IAP surface (oracle api_purchase.go / api_subscription.go)
     if crate::iap_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
+    // native tournament surface (oracle api_tournament.go)
+    if crate::tournament_http::handle(&req, &server, &mut stream) {
         return Ok(());
     }
 

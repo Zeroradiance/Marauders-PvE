@@ -14,6 +14,7 @@ mod logger;
 mod metrics;
 mod raid_ai_http;
 mod shutdown;
+mod tournament_http;
 mod ws;
 
 use std::sync::Arc;
