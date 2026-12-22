@@ -716,6 +716,7 @@ local function onTick(ctx)
         pcall(Voice.step)
     end
     pcall(Splash.gatePlay) -- PLAY hidden until the backend login is done (splash.lua)
+    pcall(Splash.clickPlay) -- offline: a real click on the title PLAY drops the title and exposes the lobby (splash.lua; upstream's build-68 tick dropped this wiring, re-added with the offline layer)
     if Quit then pcall(Quit.tick) end -- Quit Game in the pause menu (quit.lua)
     if GameSettings then pcall(GameSettings.tick) end -- SETTINGS on the title screen and in the lobby (gamesettings.lua)
     if InvKeys then pcall(InvKeys.tick) end -- Esc / lean with the inventory open (invkeys.lua)
