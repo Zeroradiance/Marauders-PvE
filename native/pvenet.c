@@ -422,25 +422,28 @@ static struct hostent *WSAAPI hGetHostByName(const char *name) {
 }
 
 /* ---- offline: rewrite the raw-socket port nakama-cpp dials -------------------------------------- */
-/* nakama-cpp's realtime socket calls connect() with its own port (the live cloud answers on 443); our
-   backend listens on the configured one. The DNS hooks above land the address on the backend; this
-   rewrites the port too, for calls from nakama-cpp.dll only — the game's own loopback traffic (which
-   comes from the main exe) is untouched. Observed 2026-12-22: DNS resolved but no socket ever reached
-   7350, and login stalled waiting on the socket event. */
+/* The realtime socket calls connect() with the live cloud's port (443); our backend listens on the
+   configured one. The DNS hooks above land the address on the backend; this rewrites the port too.
+   Observed 2026-12-22: nakama-cpp.dll has NO connect import (only WSASocketW/WSASend/WSARecv), so the
+   dial comes from whichever host module owns the transport — a caller-name filter alone never fired.
+   Rule: rewrite any TCP connect aimed at the backend host (whatever the port), plus any dial from
+   nakama-cpp itself; log the caller so the next playtest shows who dials. */
 static int (WSAAPI *rSocketConnect)(int, const struct sockaddr *, int);
 static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
     if (offline && sa && sa->sa_family == AF_INET && len >= (int)sizeof(struct sockaddr_in)) {
+        struct sockaddr_in in; memcpy(&in, sa, sizeof in);
+        char ip[INET_ADDRSTRLEN] = "";
+        inet_ntop(AF_INET, &in.sin_addr, ip, sizeof ip);
+        unsigned want = ntohs(in.sin_port);
         char mod[MAX_PATH] = ""; HMODULE m;
         if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                               (LPCSTR)__builtin_return_address(0), &m) &&
-            GetModuleFileNameA(m, mod, sizeof mod) && strstr(mod, "nakama-cpp")) {
-            struct sockaddr_in in; memcpy(&in, sa, sizeof in);
-            unsigned want = ntohs(in.sin_port);
-            if (want != (unsigned)standinPort) {
-                in.sin_port = htons((u_short)standinPort);
-                logf_("nakama socket connect :%u -> :%u\n", want, (unsigned)standinPort);
-                return rSocketConnect(s, (struct sockaddr *)&in, len);
-            }
+                               (LPCSTR)__builtin_return_address(0), &m))
+            GetModuleFileNameA(m, mod, sizeof mod);
+        int from_nakama = strstr(mod, "nakama-cpp") != NULL;
+        if (want != (unsigned)standinPort && (!strcmp(ip, backendHost) || from_nakama)) {
+            logf_("nakama socket connect :%u -> :%u (from %s)\n", want, (unsigned)standinPort, mod[0] ? mod : "?");
+            in.sin_port = htons((u_short)standinPort);
+            return rSocketConnect(s, (struct sockaddr *)&in, len);
         }
     }
     return rSocketConnect(s, sa, len);
