@@ -510,8 +510,9 @@ static void mapWsOrdinals(HMODULE ws) {
     IMAGE_DATA_DIRECTORY ed = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
     if (!ed.VirtualAddress) return;
     IMAGE_EXPORT_DIRECTORY *e = (IMAGE_EXPORT_DIRECTORY *)(b + ed.VirtualAddress);
+    const DWORD *nameRvas = (const DWORD *)(b + e->AddressOfNames);
     for (DWORD i = 0; i < e->NumberOfNames; i++) {
-        const char *name = (const char *)(b + e->AddressOfNames[i]);
+        const char *name = (const char *)(b + nameRvas[i]);
         WORD ord = ((WORD *)(b + e->AddressOfNameOrdinals))[i];
         if (ord >= WS_ORD_MAX) continue;
         for (int h = 0; h < NHOOKS; h++)
