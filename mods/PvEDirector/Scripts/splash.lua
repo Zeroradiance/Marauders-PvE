@@ -180,30 +180,64 @@ local function showMatchmakingArea(quiet)
 end
 
 -- The live lobby carries the PGOS social rail on its left edge (profile/friends/chat/mail icons,
--- cog+exit at the bottom: docs/shot-vanilla-friends-panel-rail.png). Offline the widget exists but
--- stays down: the drop window below hides it and nothing ever shows it back. Restore it through the
--- game's own visibility call; logs which of the three states it found so a bare run says what is
--- missing (hidden widget, absent widget, or shown).
+-- cog+exit at the bottom: docs/shot-vanilla-friends-panel-rail.png). Offline it either stays down
+-- or is never built at all: the drop window below hides it, and offline the game never
+-- constructs it (the PGOS handshake gates that). Show it back through the game's own visibility
+-- call when hidden; when absent, ask the game's Initialise_PGOS_Systems first and build the widget
+-- as a fallback; logs which state it found so a bare run says what happened.
 local function showRailBack(quiet)
     local pgos = FindFirstOf("PgosOverlay_BP_C")
-    if not X.valid(pgos) then
-        if not quiet and not P.railLogged then
+    if X.valid(pgos) then
+        local vis = true
+        pcall(function() vis = pgos:IsVisible() end)
+        if not vis then
+            pcall(function() pgos:SetVisibility(0) end)
+            if not P.railLogged then
+                P.railLogged = true
+                X.log("splash: PGOS social rail shown back (the live lobby's left icon bar)")
+            end
+        elseif not P.railLogged then
             P.railLogged = true
-            X.log("splash: PGOS social rail widget absent offline -- nothing to show back")
+            X.log("splash: PGOS social rail already visible")
         end
         return
     end
-    local vis = true
-    pcall(function() vis = pgos:IsVisible() end)
-    if not vis then
-        pcall(function() pgos:SetVisibility(0) end)
-        if not quiet and not P.railLogged then
-            P.railLogged = true
-            X.log("splash: PGOS social rail shown back (the live lobby's left icon bar)")
-        end
-    elseif not P.railLogged then
+    -- The widget is absent, not hidden: the game only builds the PGOS overlay when the social
+    -- handshake completes, which never happens offline (log 2026-12-22 14:35:40 UTC). Ask the
+    -- game's own main-menu PGOS init first; if the widget is still absent a few seconds later,
+    -- build it the way showLobby's fallback builds the main overlay.
+    if not P.railLogged then
         P.railLogged = true
-        X.log("splash: PGOS social rail already visible")
+        X.log("splash: PGOS social rail widget absent offline -- the game never builds it without the PGOS handshake")
+    end
+    if not P.pgosInitTried then
+        P.pgosInitTried = true
+        P.railAbsentAt = os.clock()
+        for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+            if X.valid(mm) then
+                local ok = pcall(function() mm:Initialise_PGOS_Systems() end)
+                if not quiet then X.log(("splash: Initialise_PGOS_Systems ok=%s"):format(tostring(ok))) end
+            end
+        end
+    end
+    if not P.railCreated and P.railAbsentAt and os.clock() - P.railAbsentAt > 6 then
+        local pc = require("cache").menuPc()
+        local wbl = X.lib("/Script/UMG.Default__WidgetBlueprintLibrary")
+        local cls = X.lib("/PgosOverlay/BlueprintUI/PgosOverlay_BP.PgosOverlay_BP_C")
+        if not X.valid(cls) then cls = X.lib("/PgosOverlay/Content/BlueprintUI/PgosOverlay_BP.PgosOverlay_BP_C") end
+        if pc and X.valid(pc) and X.valid(wbl) and X.valid(cls) then
+            local ok, w = pcall(function() return wbl:Create(pc, cls, pc) end)
+            if ok and X.valid(w) then
+                pcall(function() w:SetVisibility(0) end)
+                pcall(function() w:AddToViewport(0) end)
+                P.railCreated = true
+                X.log("splash: PGOS social rail built by mod (the game never builds it offline)")
+            else
+                X.log("splash: PGOS social rail create failed: " .. tostring(w))
+            end
+        else
+            X.log("splash: PGOS social rail create not possible (pc/wbl/class missing)")
+        end
     end
 end
 
