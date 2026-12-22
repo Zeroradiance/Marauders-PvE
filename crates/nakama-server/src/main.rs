@@ -20,6 +20,7 @@ mod notification_http;
 mod raid_ai_http;
 mod shutdown;
 mod tournament_http;
+mod user_http;
 mod ws;
 
 use std::sync::Arc;

@@ -545,3 +545,26 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   with `external` forced true + the call context's user id, before-hook
   PermissionDenied → 403-with-code, before-hook null → 404-disabled, after-hook
   observation incl. an after-hook Err that never rejects).
+- **Native user surface landed (`nakama-server` `user_http.rs`)** — the port of
+  the oracle's `api_user.go` `GetUsers` RPC at its grpc-gateway path `GET /v2/user`
+  (repeated `ids` / `usernames` / `facebook_ids` query params), the account-lookup
+  sibling of the friend/group user-object joins. Session-gated like the oracle's
+  API methods (the RPC falls to the interceptor's default full-user-auth branch,
+  so no/unknown token → 401); the route mirrors the oracle's order: the
+  no-filters short-circuit (all three param lists empty → an empty `Users`, a 200
+  not an error), then the lookup, then the response. The lookup resolves the
+  matched accounts by id then by username, deduping by user id so a user matching
+  both an id and a username appears once (the oracle's single-row `id = ANY(...)
+  OR username = ANY(...) OR facebook_id = ANY(...)` query dedups the same way).
+  Divergences documented in the module header: the house's seq-string ids skip the
+  oracle's `uuid.FromString` validation ("ID '...' is not a valid system ID.") — an
+  unknown id simply matches no account; the auth store tracks no `facebook_id`
+  column so the `facebook_ids` branch is inert; there is no status registry so the
+  `online` flag is always false; the returned object is the house's lean record
+  (`id`/`username`/`display_name`/`avatar_url`/`lang_tag`/`online`) rather than the
+  oracle's full `User` message (no metadata, social ids, edge_count, wallet, or
+  timestamps, which the house's `Account` does not track); and query values are
+  used raw (not URL-decoded), matching `http::query_param`. 4 live-TCP tests green
+  (session gate + non-GET fall-through, the no-filters empty short-circuit, by-id
+  + by-username + combined + dedup + unknown-id-omitted lookups with the lean
+  object shape, and the inert facebook-ids branch).

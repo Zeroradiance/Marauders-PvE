@@ -263,6 +263,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         return Ok(());
     }
 
+    // native user surface (oracle api_user.go)
+    if crate::user_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
     // raid-AI host API (raid host / PvEBridge wire surface, key-guarded)
     if crate::raid_ai_http::handle(&req, &server, &mut stream) {
         return Ok(());
