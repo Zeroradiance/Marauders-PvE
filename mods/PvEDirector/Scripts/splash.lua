@@ -87,6 +87,27 @@ end
 -- and the menu opens the way the live flow opens it. Only if that fails, fall back to building a copy with
 -- WidgetBlueprintLibrary:Create (the crew.lua/missions.lua pattern).
 local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C"
+
+-- The bottom-left launch cluster (START MATCHMAKING + MODE/REGION + party slots) is shown by the game's own
+-- SIGIS_MenuMain:FirstLoginToMainMenu_ShowMatchmakingArea on first login; offline that never runs, so the
+-- cluster stays hidden even though its widgets exist (lobbylabel finds and relabels the launch button).
+-- Call the game's own show function, force the area widget and the button visible as backup.
+-- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
+local function showMatchmakingArea()
+    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+        if X.valid(mm) then
+            local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
+            local area = nil
+            pcall(function() area = mm.Anim_ShowMatchmakingArea end)
+            if area and X.valid(area) then pcall(function() area:SetVisibility(0) end) end
+            X.log(("splash: matchmaking-area show attempt ok=%s area=%s"):format(ok, area and "valid" or "none"))
+        end
+    end
+    for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+        if X.valid(btn) then pcall(function() btn:SetVisibility(0) end) end
+    end
+end
+
 local function showLobby()
     if P.ovShown then return end
     local ov = nil
@@ -106,6 +127,7 @@ local function showLobby()
         if ok then
             P.ovShown = true
             X.log("splash: AfterLoginOpenMainMenu called -- the game's own menu-open")
+            showMatchmakingArea()
             return
         end
         X.log("splash: AfterLoginOpenMainMenu failed: " .. tostring(err) .. " -- building a copy instead")
@@ -127,6 +149,7 @@ local function showLobby()
             X.log(("splash: overlay created+shown, tab-press %s, playTab=%s"):format(
                 press and "ok" or "failed", play and "ok" or "missing"))
             P.ovShown = true
+            showMatchmakingArea()
             return
         end
         X.log("splash: overlay create failed: " .. tostring(w))
