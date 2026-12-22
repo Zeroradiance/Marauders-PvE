@@ -94,13 +94,23 @@ local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C
 -- Call the game's own show function, force the area widget and the button visible as backup.
 -- Vanilla reference: docs/shot-vanilla-play-tab-0755.png
 local function showMatchmakingArea(quiet)
-    -- The game's own show call is what actually attaches/draws the cluster (visibility flags alone
-    -- do not), so it runs on every re-assert; the region-text flicker it brings with it is pinned
-    -- by name once the diag below has identified the widget.
+    -- The game's show call attaches the cluster and plays its fade-in, so it runs only until the
+    -- cluster is actually drawn (IsInViewport); calling it on every re-assert restarted the fade
+    -- every 2 s, which read as the UI flickering between the cluster and what sat behind it. Once
+    -- drawn, the chain walk below restores visibility without replaying the animation.
+    local drawn = false
+    for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+        if X.valid(btn) then
+            pcall(function() drawn = btn:IsInViewport() end)
+            if drawn then break end
+        end
+    end
     for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
         if X.valid(mm) then
-            local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
-            if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok))) end
+            if not drawn then
+                local ok = pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
+                if not quiet then X.log(("splash: matchmaking-area show attempt ok=%s"):format(tostring(ok))) end
+            end
             -- The game's matchmaking state machine (UpdateCurrentMatchmakingState / the PGOS
             -- state callbacks) flips between the launch cluster and its own matchmaking-settings
             -- view whenever the state changes; offline PGOS times out and fails on a cycle, so the
