@@ -189,71 +189,19 @@ pub mod pgos {
             // (FUN_180595700). The recovered keys are present; the earlier guessed superset keys
             // (name/members/member_list/...) are kept alongside as harmless extras. Member ids
             // match the auth handshake's player id. The live client is the acceptance test.
+            // Iteration 2026-12-22 §3g: the rich crew fill stalled the pipeline after
+            // three polls; the empty-but-valid list is the discriminator — if the client
+            // proceeds (friends/presence/ws dials appear), the fill shape is the poison and
+            // gets re-added incrementally.
             "/group/get_group_list" => serde_json::to_string(&json!({
                 "result": 0,
                 "message": "success",
                 "data": {
-                    "total_num": 1,
+                    "total_num": 0,
                     "next_offset": 0,
                     "has_more": false,
                     "cursor": "",
-                    "group_list": [{
-                        "group_id": "1000001",
-                        "id": "1000001",
-                        "group_name": "Marauders",
-                        "name": "Marauders",
-                        "group_desc": "Offline crew",
-                        "group_description": "Offline crew",
-                        "owner_id": 1000001,
-                        "owner": 1000001,
-                        "creator_id": 1000001,
-                        "member_count": 1,
-                        "max_members": 4,
-                        "unread_count": 0,
-                        "group_brief": {
-                            "group_id": "1000001",
-                            "group_name": "Marauders",
-                            "group_desc": "Offline crew",
-                            "group_icon": "",
-                            "member_count": 1,
-                            "owner_id": 1000001
-                        },
-                        "group_members": [{
-                            "player_id": 1000001,
-                            "display_name": "Freebooter",
-                            "group_nickname": "",
-                            "joined_time": 1797962167,
-                            "remark": ""
-                        }],
-                        "muted_members": [],
-                        "player_info_map": {
-                            "1000001": {
-                                "player_id": 1000001,
-                                "display_name": "Freebooter",
-                                "account_open_id": "76561190000000000"
-                            }
-                        },
-                        "members": [{
-                            "player_id": 1000001,
-                            "user_id": "1000001",
-                            "account_open_id": "76561190000000000",
-                            "display_name": "Freebooter",
-                            "steam_id": "76561190000000000",
-                            "avatar_url": "",
-                            "is_owner": true,
-                            "owner": true,
-                            "member_type": 0,
-                            "role": 1,
-                            "nickname": ""
-                        }],
-                        "member_list": [{
-                            "player_id": 1000001,
-                            "user_id": "1000001",
-                            "display_name": "Freebooter",
-                            "is_owner": true,
-                            "owner": true
-                        }]
-                    }],
+                    "group_list": [],
                     "recommend_group_list": []
                 }
             })).unwrap_or_default(),

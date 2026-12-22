@@ -178,6 +178,35 @@ dll clientsdk_*.ploge logs are encrypted blobs (static size per launch = no plai
 Iteration levers for milestone-1: (a) one relaunch per body variant, acceptance = the NEXT request
 type appearing (docstring convention); (b) locate the ticket-fetch enum/path and answer it directly.
 
+## 3h. Iteration-2 verdict + full RPC surface + the exe-side gate (2026-12-22 ~21:15)
+
+Iteration 2 (empty-but-valid `get_group_list`, launch ~21:08): IDENTICAL stall — auth, kvdata x2,
+group x3, then silence. Both the rich crew fill and the empty list halt after three polls, so the
+fill shape is NOT the poison. Empty-but-valid arm kept in `body_for` (satisfies the parser key set).
+
+Full dll RPC surface (unique `"/..."` literals across decomp-all-000/001.jsonl): ~180 paths over
+/auth /player /group /party /lobby /friend /mail /matchsvr /dsm /store /inventory /goals /chatting
+/pubchatproxy /msgsvr /scfproxy /virtualserver /online /dr /title /statistics /leaderboard.
+Telemetry literals `/online/heartbeat`, `/dr/metrics`, `/dr/qos_metrics` carry huge refcounts but
+NEVER appear on the wire — the dll's real-time layer never starts at all.
+
+PersistentConn gate: FUN_1807bfb20 = `pgos::client::PersistentConn::Impl::RealStart`
+(source `client/network/persistent_conn.cpp`). It receives a ticket-fetch result
+(err_code `*param_2`, err_msg `param_2+2`): err 0 -> FUN_1807c9cc0 (WsConnect /wsproxy); else logs
+"get websocket ticket, err_code=(%u)" / "start failed, can't get websocket ticket". The ticket RPC
+is `/auth/get_gme_ticket` (builder FUN_180635ae0, same request-object pattern as the group builder).
+The client NEVER emits it — so the trigger never reaches the dll: the EXE does not start
+PersistentConn / call GetGmeTicket. The gate is EXE-side online-layer enablement, not our rsp shape.
+
+Corroboration: the nakama lane (127.0.0.1:7350, nakama-cpp.dll) is healthy in parallel — winhttp
+capture of the same launch shows PUT /v2/storage + Bearer auth succeeding. The block is PGOS-only.
+Open hypotheses for the exe-side gate: (H-ini) `pgos_config.ini` has `title_id =` empty while the
+TitleId header (5cxdjr) is hardcoded elsewhere; (H-mismatch) `Saved/pgos/cache/nasv_5cxdjr_828/
+1536701` holds the real online player_id from a Dec-2 session while our auth rsp returns 1000001.
+
+Next evidence: relaunch with game stdout redirected to a file — dll runs with
+`log_to_console_enable=1`, so its console lines (login flow, ticket err_code) land in stdout.
+
 ## 4. Repro
 
 ```sh
