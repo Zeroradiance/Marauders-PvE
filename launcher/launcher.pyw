@@ -554,6 +554,7 @@ class App(tk.Tk):
         Button(head, "REPORT", self.report_problem, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         Button(head, "IMPORT", self.import_saves, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         Button(head, "CO-OP", self.show_coop, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
+        Button(head, "SERVER", self.show_server, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         if not IS_WIN:  # the Faugus-style page: play without Steam's command, and the co-op test's second copy
             Button(head, "LINUX", self.show_linux, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
         Button(head, "PVE SETTINGS", self.show_settings, size=11, pad=(14, 5)).pack(side="right", padx=(0, 8))
@@ -956,6 +957,47 @@ class App(tk.Tk):
         d.show()
         box.focus_set()
 
+    # Server: where the game connects -----------------------------------------------------------------------------------
+    def show_server(self):
+        """Server — where the game's client points, Windows and Linux alike (the Fika-style server settings section):
+        host:port of the backend the game talks to when it plays offline. The game's own network layer reads
+        bridge/backend.txt at startup, so this one field covers both platforms; CO-OP is the raid-join side (UDP),
+        this is the account/storage/RPC side. Empty, or 127.0.0.1:7350, is this PC's own backend; a friend hosting on
+        a LAN or a domain puts that address here and their game points at their server."""
+        d = Dialog(self, "Server")
+        tk.Label(d.body, text="Where the game connects when it plays offline: the backend it talks accounts, stash "
+                 "and raids to. The game reads this when it starts, on Windows and Linux alike.", bg=PANEL, fg=MUTED,
+                 font=font(11), anchor="w", justify="left", wraplength=wrap(440)).pack(fill="x")
+        tk.Label(d.body, text="Backend server  (host:port)", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(
+            fill="x", pady=(10, 0))
+        box = entry(d.body, 12, 44)
+        box.pack(fill="x", pady=(4, 0))
+        try:
+            with open(pvemode.BACKEND_SETTING, encoding="utf-8") as f:
+                box.insert(0, f.read().strip())
+        except OSError:
+            pass
+        tk.Label(d.body, text="Empty, or 127.0.0.1:7350, is this PC's own backend. A friend hosting on a LAN or a "
+                 "domain puts that address here, e.g. play.example.com:7350 — their game points at their server, "
+                 "yours at yours.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
+                 wraplength=wrap(440)).pack(fill="x", pady=(3, 0))
+
+        def save():
+            try:
+                with open(pvemode.BACKEND_SETTING, "w", encoding="utf-8") as f:
+                    f.write(box.get().strip() + "\n")
+            except OSError as e:
+                return self.say(f"Couldn't save the server setting: {e}")
+            d.destroy()
+            self.say("Saved: the game reads this the next time it starts.")
+
+        r = d.row()
+        Button(r, "Close", d.destroy, size=11, pad=(14, 6)).pack(side="left", padx=(0, 8))
+        Button(r, "SAVE", save, "main", 11, (14, 6)).pack(side="left")
+        box.bind("<Return>", lambda e: save())
+        box.focus_set()
+        d.show()
+
     # Linux: the Faugus-style page -------------------------------------------------------------------------------------
     def show_linux(self):
         """Linux only, and a second way to start the same game, not a second launcher: play without Steam's launch
@@ -1040,20 +1082,6 @@ class App(tk.Tk):
                  bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left", wraplength=wrap(440)).pack(fill="x",
                                                                                                             pady=(3, 0))
 
-        tk.Label(d.body, text="Backend server", bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(fill="x",
-                                                                                                   pady=(10, 0))
-        backend_box = entry(d.body, 12, 44)
-        backend_box.pack(fill="x", pady=(4, 0))
-        try:
-            with open(pvemode.BACKEND_SETTING, encoding="utf-8") as f:
-                backend_box.insert(0, f.read().strip())
-        except OSError:
-            pass
-        tk.Label(d.body, text="host:port the game is pointed at when offline (what bridge\\backend.txt holds). Empty, "
-                 "or 127.0.0.1:7350, is this PC's own backend; a friend hosting on a LAN or a domain puts it here, "
-                 "e.g. play.example.com:7350.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
-                 wraplength=wrap(440)).pack(fill="x", pady=(3, 0))
-
         tk.Label(d.body, text="Environment variables   (KEY=VALUE, one per line)", bg=PANEL, fg=TEXT,
                  font=font(12), anchor="w").pack(fill="x", pady=(10, 0))
         env_box = tk.Text(d.body, height=3, width=48, font=font(11), bg=INK, fg=TEXT, insertbackground=ORANGE,
@@ -1103,7 +1131,7 @@ class App(tk.Tk):
 
         self.linux_boxes = {"proton": lambda: state["proton"], "prefix": lambda: pfx_box.get(),
                             "args": lambda: args_box.get(), "env": env_box, "addr": lambda: addr_box.get(),
-                            "number": lambda: num_var.get(), "backend": lambda: backend_box.get()}
+                            "number": lambda: num_var.get()}
         d.show()
         addr_box.focus_set()
 
@@ -1126,8 +1154,6 @@ class App(tk.Tk):
                 f.write(w["args"]().strip() + "\n")
             with open(pvemode.ENV_SETTING, "w", encoding="utf-8") as f:
                 f.write(env_text)
-            with open(pvemode.BACKEND_SETTING, "w", encoding="utf-8") as f:
-                f.write(w["backend"]().strip() + "\n")
         except (tk.TclError, OSError):
             return None  # the page closed mid-way: the config files stand
         return None
