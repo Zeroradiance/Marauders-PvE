@@ -487,6 +487,28 @@ static int WSAAPI hWsaConnect(int s, const struct sockaddr *sa, int len, void *c
     return rWsaConnect(s, sa, len, cd, cd2, sq, gq);
 }
 
+/* ---- exit watcher ------------------------------------------------------------------------------- */
+/* The 2026-12-22 dead runs end with exit code 5 and NO wine stderr line: no unhandled-exception
+   report, so somebody ends the process deliberately (ExitProcess/TerminateProcess) or crashes in a
+   way wine never reports. Hook both, name the calling module, then pass through unchanged. */
+static void (WINAPI *rExitProcess)(UINT);
+static BOOL (WINAPI *rTerminateProcess)(HANDLE, UINT);
+static void logKiller(const char *what, UINT code) {
+    void *ret = (void *)__builtin_return_address(0);
+    char mod[MAX_PATH] = ""; HMODULE m;
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, ret, &m))
+        GetModuleBaseNameA(m, NULL, mod, sizeof mod);
+    logf_("%s(%u) from %s +0x%llx\n", what, code, mod[0] ? mod : "?", (unsigned long long)(uintptr_t)ret);
+}
+static void WINAPI hExitProcess(UINT code) {
+    logKiller("ExitProcess", code);
+    if (rExitProcess) rExitProcess(code);
+}
+static BOOL WINAPI hTerminateProcess(HANDLE h, UINT code) {
+    logKiller("TerminateProcess", code);
+    return rTerminateProcess ? rTerminateProcess(h, code) : FALSE;
+}
+
 typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
 static Hook HOOKS[];
 #define WS_ORD_MAX 512
@@ -515,6 +537,14 @@ static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
         if (!_stricmp(name, "WSAConnect") && rWsaConnect) {
             logf_("GetProcAddress(%s) -> hooked\n", name);
             return (FARPROC)hWsaConnect;
+        }
+        if (!_stricmp(name, "ExitProcess") && rExitProcess) {
+            logf_("GetProcAddress(%s) -> hooked\n", name);
+            return (FARPROC)hExitProcess;
+        }
+        if (!_stricmp(name, "TerminateProcess") && rTerminateProcess) {
+            logf_("GetProcAddress(%s) -> hooked\n", name);
+            return (FARPROC)hTerminateProcess;
         }
         if (!_stricmp(name, "getaddrinfo") && rGetAddrInfo) return (FARPROC)hGetAddrInfo;
         if (!_stricmp(name, "GetAddrInfoW") && rGetAddrInfoW) return (FARPROC)hGetAddrInfoW;
@@ -554,6 +584,8 @@ static Hook HOOKS[] = {
     { "ws2_32.dll", "connect", hSocketConnect, (void **)&rSocketConnect },
     { "ws2_32.dll", "WSAConnect", hWsaConnect, (void **)&rWsaConnect },
     { "kernel32.dll", "GetProcAddress", hGetProcAddress, (void **)&rGetProcAddress },
+    { "kernel32.dll", "ExitProcess", hExitProcess, (void **)&rExitProcess },
+    { "kernel32.dll", "TerminateProcess", hTerminateProcess, (void **)&rTerminateProcess },
 };
 #define NHOOKS (int)PVE_COUNT(HOOKS)
 
