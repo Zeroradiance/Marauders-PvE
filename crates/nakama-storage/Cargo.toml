@@ -8,6 +8,9 @@ description = "Nakama Rust port — storage (stash / inventories / profile), sto
 nakama-protocol = { path = "../nakama-protocol" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# The oracle stores object versions as md5(value) (core_storage.go
+# expectedVersion); the port mirrors that.
+md-5 = "0.10"
 # Full-edition database driver (Postgres wire protocol — covers PostgreSQL and
 # CockroachDB, the oracle's DB). Sync client only; no async runtime needed.
 postgres = "0.19"

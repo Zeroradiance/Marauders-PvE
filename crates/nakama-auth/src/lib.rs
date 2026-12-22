@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use nakama_protocol::{Account, Session};
+use nakama_protocol::{Account, AccountUpdateOp, Session};
 
 /// Authentication provider (mirrors Nakama's provider registry).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +46,9 @@ pub enum AuthError {
     SteamNotConfigured,
     /// Steam rejected the ticket (or the request failed).
     SteamVerification(String),
+    /// Username contains a control character (the oracle's
+    /// `invalidUsernameRegex`: `[[:cntrl:]]` and the C0/VT/FF/CR set).
+    InvalidUsername,
 }
 
 impl std::fmt::Display for AuthError {
@@ -58,6 +61,9 @@ impl std::fmt::Display for AuthError {
                 write!(f, "steam authentication is not configured")
             }
             AuthError::SteamVerification(m) => write!(f, "steam verification failed: {}", m),
+            AuthError::InvalidUsername => {
+                write!(f, "username invalid, no control characters allowed")
+            }
         }
     }
 }
@@ -143,9 +149,8 @@ impl AuthService {
             user_id: user_id.clone(),
             username: username
                 .map(|s| s.to_string())
-                .unwrap_or_else(|| format!("user-{}", &user_id)),
-            email: None,
-            wallet: vec![],
+                .unwrap_or_else(|| format!("user-{user_id}")),
+            ..Default::default()
         });
         let username = account.username.clone();
         drop(accounts);
@@ -211,6 +216,53 @@ impl AuthService {
             }
             None => Err(AuthError::AccountNotFound),
         }
+    }
+
+    /// The oracle's `updateAccounts` row update (core_account.go): username
+    /// validated against the control-character rule, the nullable columns
+    /// tri-state (leave / NULL / set). Empty-string username is a no-op, as
+    /// the oracle's `if update.username != ""`.
+    pub fn update_account(&self, op: &AccountUpdateOp) -> Result<Account, AuthError> {
+        if !op.username.is_empty()
+            && op.username.chars().any(|c| {
+                let n = c as u32;
+                n <= 0x1F || n == 0x7F
+            })
+        {
+            return Err(AuthError::InvalidUsername);
+        }
+        let mut accounts = self.accounts.lock().unwrap();
+        let acc = accounts
+            .get_mut(&op.user_id)
+            .ok_or(AuthError::AccountNotFound)?;
+        if !op.username.is_empty() {
+            acc.username = op.username.clone();
+        }
+        if let Some(v) = &op.display_name {
+            acc.display_name = v.clone();
+        }
+        if let Some(v) = &op.timezone {
+            acc.timezone = v.clone();
+        }
+        if let Some(v) = &op.location {
+            acc.location = v.clone();
+        }
+        if let Some(v) = &op.lang_tag {
+            acc.lang_tag = v.clone();
+        }
+        if let Some(v) = &op.avatar_url {
+            acc.avatar_url = v.clone();
+        }
+        Ok(acc.clone())
+    }
+
+    /// Restore an account row verbatim (the multi-update batch's rollback
+    /// path): insert-or-replace, no validation.
+    pub fn restore_account(&self, acc: &Account) {
+        self.accounts
+            .lock()
+            .unwrap()
+            .insert(acc.user_id.clone(), acc.clone());
     }
 
     /// Delete the account and every session it holds.

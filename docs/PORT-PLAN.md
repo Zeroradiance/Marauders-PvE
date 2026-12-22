@@ -264,3 +264,20 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   metadata merge, paging both directions, after/before filters, invalid/mismatched cursors,
   base64url round-trips. Wallet RPCs stay unregistered in `game_rpc` until the purchase/
   subscription menu wires them — store first, dispatch follows.
+- **Multi-update batch landed (`nakama-core` `multi.rs`)** — the port of the oracle's
+  `core_multi.go` `MultiUpdate`: one atomic batch over account updates → storage writes →
+  storage deletes → wallet updates (the oracle's order), empty batch short-circuits,
+  writes/deletes run authoritative like the oracle's runtime-driven path. All-or-nothing is
+  snapshot-and-rollback (the oracle gets it from one pgx transaction): touched account rows
+  and storage rows are captured before the first mutation and restored in reverse on any
+  failure. The oracle's full storage write semantics now live in `nakama-storage`
+  (`storageWriteObjects` / `storageDeleteObjects`): version = md5(value), the three version
+  cases (last-write-wins upsert / OCC if-match / `*` insert-only), permission rejection for
+  non-authoritative writes against owner-only rows, stable (collection, key, owner) ordering
+  so the last write to one object wins, and identical-content writes leave `update_time`
+  untouched. Account rows gained the oracle's nullable columns (display_name / timezone /
+  location / lang_tag / avatar_url) with tri-state set/NULL/leave semantics and the
+  control-character username validation. Divergences documented in the file header: no
+  storage-index maintenance (listings scan the backend), in-memory atomicity via rollback.
+  8 multi tests + 10 new storage-engine tests green (15 storage total); wallet and tournament
+  tests unaffected.

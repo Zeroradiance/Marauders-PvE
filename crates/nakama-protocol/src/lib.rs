@@ -19,14 +19,42 @@ pub struct Session {
 }
 
 /// Minimal account record (mirrors core_account / api_account payload).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Account {
     pub user_id: String,
     pub username: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
+    // The oracle's updatable account columns (core_account.go updateAccounts);
+    // absent = never set, as the SQL NULLs are.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timezone: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lang_tag: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar_url: Option<String>,
     #[serde(default)]
     pub wallet: Vec<WalletValue>,
+}
+
+/// One account row update (mirrors core_account.go's internal `accountUpdate`).
+/// The string fields are tri-state like the oracle's nullable protos: outer
+/// `None` = leave the column alone, `Some(None)` = set NULL (the oracle's
+/// empty-string value), `Some(Some(s))` = set the string. `username` follows
+/// the oracle's plain-string rule: empty means "no username update".
+#[derive(Debug, Clone, Default)]
+pub struct AccountUpdateOp {
+    pub user_id: String,
+    pub username: String,
+    pub display_name: Option<Option<String>>,
+    pub timezone: Option<Option<String>>,
+    pub location: Option<Option<String>>,
+    pub lang_tag: Option<Option<String>>,
+    pub avatar_url: Option<Option<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -39,7 +67,7 @@ pub struct WalletValue {
 }
 
 /// Storage object — stash / inventories / profile live here (core_storage).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct StorageObject {
     pub collection: String,
     pub key: String,
@@ -50,6 +78,12 @@ pub struct StorageObject {
     pub permission_read: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub permission_write: Option<bool>,
+    // Wall-clock millis of the row's create/update (the oracle's SQL
+    // create_time/update_time columns).
+    #[serde(default)]
+    pub create_time: u64,
+    #[serde(default)]
+    pub update_time: u64,
 }
 
 /// Client RPC request/response (api_rpc.go) — carries the game's custom calls.
@@ -107,6 +141,7 @@ mod tests {
             value: serde_json::json!({"slots": 10}),
             permission_read: Some(false),
             permission_write: Some(false),
+            ..Default::default()
         };
         let s = serde_json::to_string(&o).unwrap();
         let back: StorageObject = serde_json::from_str(&s).unwrap();
