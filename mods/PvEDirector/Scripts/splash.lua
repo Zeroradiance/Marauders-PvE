@@ -202,6 +202,26 @@ local function showRailBack(quiet)
     end
 end
 
+-- Vanilla opens the menu chrome (and with it the lobby's social rail) from the login widget's
+-- own success handler: SIGIS_LoginWidget calls SIGIS_MasterMenu:LogInSuccess() (Kismet:
+-- mainmenu_kismet_disasm.txt ~69712), which runs on into StartMainMenu. Offline the title is
+-- dropped instead of logging in, so that chain never runs and the chrome is never built -- the
+-- patches that hid/unhid individual widgets were fighting this gap. Call the vanilla chain's own
+-- menu-open step once the lobby is exposed; the social dial lives in the account layer
+-- (LogInSuccess), so StartMainMenu alone builds the menu without dialing (which is what flashed
+-- the "social service unavailable" toast when Initialise_PGOS_Systems ran it).
+local function vanillaMenuOpen()
+    if P.menuOpen then return end
+    P.menuOpen = true
+    for _, mm in ipairs(FindAllOf("SIGIS_MasterMenu_C") or {}) do
+        if X.valid(mm) then
+            local ok, err = pcall(function() mm:StartMainMenu() end)
+            X.log(("splash: MasterMenu StartMainMenu called (the vanilla post-login menu-open) ok=%s %s")
+                :format(tostring(ok), ok and "" or tostring(err)))
+        end
+    end
+end
+
 local function showLobby()
     if P.ovShown then return end
     local ov = nil
@@ -222,6 +242,7 @@ local function showLobby()
             P.ovShown = true
             P.ovObj = ov -- kept for the settings-view close in showMatchmakingArea
             X.log("splash: AfterLoginOpenMainMenu called -- the game's own menu-open")
+            vanillaMenuOpen()
             showMatchmakingArea()
             return
         end
@@ -244,6 +265,7 @@ local function showLobby()
             X.log(("splash: overlay created+shown, tab-press %s, playTab=%s"):format(
                 press and "ok" or "failed", play and "ok" or "missing"))
             P.ovShown = true
+            vanillaMenuOpen()
             showMatchmakingArea()
             return
         end
