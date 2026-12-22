@@ -1,8 +1,10 @@
 -- Choose the raid map in the lobby (issue #54). Offline the REGION box next to START RAID means nothing, and its
 -- picker has six region buttons (SIGIS_MatchmakingRegion_Subwidget_C, region 0..5): one per space map. They're
 -- relabelled with map names, and a seventh, RANDOM, is added (the game ignores a click on the region already picked,
--- so "click it again for random" couldn't work); clicking one picks that map for START RAID. The box itself shows the
--- pick (or RANDOM MAP). The pick is kept in config/raid_map.txt; bridge/map_pin (tests) still overrides it.
+-- so "click it again for random" couldn't work); clicking one picks that map for START RAID. The pick is kept in
+-- config/raid_map.txt; bridge/map_pin (tests) still overrides it. The pick shows on the picker's own buttons
+-- (brackets), NOT in the REGION box: the box is the game's own region text (USA WEST offline, like live), and the
+-- mod writing the map label over it made the two writers fight — the box flip-flopped SOLO 1 <-> USA WEST.
 -- Widgets are kept as object paths and looked up each time (never held: the lobby goes away with each raid). The
 -- click comes from a hook on the button's own pressed event; the game stores the choice in
 -- SIGISGameInstancePGOS.ActiveMMRegion, but its default (0) can't tell "untouched" from "picked region 0".
@@ -27,12 +29,10 @@ local CONDITION_REGION = 98 -- our eighth: the raid condition (#78, conditions.l
 local PRESSED = "/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C:"
     .. "BndEvt__SIGIS_MatchmakingRegion_Subwidget_Btn_MatchmakingSetting_K2Node_ComponentBoundEvent_1_OnButtonPressedEvent__DelegateSignature"
 local CLASS = "/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C"
-local BOX_TEXTS = { "Txt_PGOS_Matchmaking_WhichRegion", "Txt_PGOS_Matchmaking_WhichRegion_CrewMember" }
 
 local picked             -- region number, or nil for a random map
 local file
-local boxes, copies = {}, {}
-local nextFind, hookAt, hookedAddr = 0, 0, nil
+local hookAt, hookedAddr = 0, nil
 
 local function load()
     local f = io.open(file, "r")
@@ -154,21 +154,6 @@ local ours = {} -- the RANDOM buttons we made (their creation is noticed too: no
 local games = 0 -- the game's buttons in this opening
 local addRandom
 
-local function findBoxes()
-    boxes, copies = {}, {}
-    for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-        local name = pathOf(w)
-        if name:find("Transient", 1, true) then
-            for _, t in ipairs(BOX_TEXTS) do boxes[#boxes + 1] = name .. ".WidgetTree." .. t end
-        end
-    end
-    -- the copies inside the matchmaking settings widgets' trees show the current pick, like the box
-    for _, w in ipairs(FindAllOf("SIGIS_MatchmakingRegion_Subwidget_C") or {}) do
-        local name = pathOf(w)
-        if name:find("Transient", 1, true) and name:find("WidgetTree", 1, true) then copies[#copies + 1] = name end
-    end
-end
-
 -- The seventh button, RANDOM, made like the game's six (it's of their class, so its own pressed event reaches the
 -- hook), appended to the picker's WrapBox after them.
 addRandom = function(like)
@@ -215,10 +200,10 @@ end
 -- Every check (once a second) in the lobby, from lobbylabel.lua.
 -- A raid takes the lobby down, and its widgets with it. The paths kept for them stay: each check then looked up ~10 dead
 -- paths, 15 ms apiece (a StaticFindObject of a path that doesn't exist walks every object), a 150 ms hitch every second in
--- the menu after a raid, and the new lobby's boxes were never looked for (the list wasn't empty). lobbylabel.lua calls this
+-- the menu after a raid, and the new lobby's buttons were never dressed (the list wasn't empty). lobbylabel.lua calls this
 -- while a raid is on; the checks below also drop any path that has gone.
 function M.reset()
-    boxes, copies, picker, fresh = {}, {}, {}, {}
+    picker, fresh = {}, {}
 end
 
 function M.tick()
@@ -240,23 +225,8 @@ function M.tick()
             if ok then hookedAddr = fn:GetAddress() end
         end
     end
-    if #boxes == 0 and now >= nextFind then
-        nextFind = now + 5 -- (two FindAllOf, ~100 ms: only until the lobby's widgets exist)
-        findBoxes()
-    end
-    local label = picked ~= nil and MAPS[picked][2] or RANDOM
-    if Conditions and Conditions.map() then -- a raid condition's map wins (#78)
-        for _, m in pairs(MAPS) do if m[1] == Conditions.map() then label = m[2] end end
-    end
-    if Conditions and not Conditions.isNormal() then label = label .. " + " .. Conditions.picked():upper() end
-    for i = #boxes, 1, -1 do
-        local w = live(boxes[i])
-        if w then setText(w, label) else table.remove(boxes, i) end
-    end
-    for i = #copies, 1, -1 do
-        local w = live(copies[i])
-        if w then setText(w.Txt_RegionName, label) else table.remove(copies, i) end
-    end
+    -- The REGION box and the picker rows' game text are left to the game (it writes its own region
+    -- name, USA WEST offline): overwriting them here is what made the box flip SOLO 1 <-> USA WEST.
     for i = #picker, 1, -1 do
         local w = live(picker[i])
         if w then dress(w) else table.remove(picker, i) end -- (a click moves the brackets)
