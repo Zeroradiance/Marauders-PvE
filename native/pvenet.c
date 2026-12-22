@@ -714,6 +714,80 @@ static void *installInlineHook(void *target, void *detour, int copyLen) {
     return slot;
 }
 
+/* ---- pgos probe: kick PersistentConn::Impl::Start directly --------------------------------------
+   Offline the dll's auth -> gate -> Start chain never fires the /auth/get_gme_ticket hop, so the
+   social chrome (rail / region list / invites) never settles. Opt-in via bridge\pgos_probe: once
+   the SDK singleton (module RVA 0x13195f8) reports initialized (+0x78 == 1) with a non-null
+   PersistentConn pair (+0x38), call the dll's own wrapper FUN_1807b37c0 (*pc -> Start(impl,
+   from_auth)) and log what we read. Ground truth for whether ticket HTTP + /wsproxy WS work once
+   Start is kicked; the stand-in answers those endpoints. */
+static int pgos_probe_on = 0;
+static HMODULE pgos_mod = NULL;
+static int pgos_probe_logged = 0;
+static DWORD pgos_probe_at = 0;
+static int pgos_probe_done = 0;
+static void pgos_probe_tick(void) {
+    if (!pgos_probe_on || pgos_probe_done) return;
+    if (!pgos_mod) pgos_mod = GetModuleHandleA("pgos_client.dll");
+    if (!pgos_mod) return;
+    char *base = (char *)pgos_mod;
+    unsigned long long sing = *(unsigned long long *)(base + 0x13195f8);
+    void *pcp = sing ? *(void **)(sing + 0x38) : NULL;
+    void *impl = pcp ? *(void **)pcp : NULL;
+    unsigned char init = sing ? *(unsigned char *)(sing + 0x78) : 0;
+    if (!pgos_probe_logged && sing) {
+        pgos_probe_logged = 1;
+        logf_("pgos probe: sing=%llx init=%u pc=%p impl=%p\n", sing, init, pcp, impl);
+    }
+    if (init && pcp && impl && !pgos_probe_at) pgos_probe_at = GetTickCount() + 15000;
+    if (pgos_probe_at && GetTickCount() >= pgos_probe_at) {
+        pgos_probe_done = 1;
+        /* Stepwise replica of the gate's (FUN_180327d20) success path with per-step logging:
+           the monolithic gate call unwound the process (exit 5) with both param_1 variants, so
+           the steps pinpoint which setter dies — or whether Start itself is the issue. Session
+           struct fields point at static strings so misreads stay safe. */
+        unsigned long long holder = *(unsigned long long *)(sing + 8);
+        void (*st1)(void *, char) = (void (*)(void *, char))(base + 0x335010);
+        void (*st2)(void *) = (void (*)(void *))(base + 0x330cb0);
+        void (*st3)(void *, void *) = (void (*)(void *, void *))(base + 0x3309a0);
+        void (*st4)(void *) = (void (*)(void *))(base + 0x3305a0);
+        void (*st5)(void *, void *) = (void (*)(void *, void *))(base + 0x331ae0);
+        void (*st6)(void *) = (void (*)(void *))(base + 0x334aa0);
+        void (*st7)(void *) = (void (*)(void *))(base + 0x334a00);
+        void (*wrapper)(void **) = (void (*)(void **))(base + 0x7b37c0);
+        static const char pool[] = "1000001\0"
+                                   "offline-player-ticket-1\0"
+                                   "offline-session-1\0"
+                                   "offline-ws-ticket-1\0";
+        /* offsets: 0, 8, 32, 50 */
+        unsigned char sess[0xc8];
+        memset(sess, 0, sizeof sess);
+        char *s8 = (char *)pool;                       /* +0x08 */
+        char *plat = (char *)pool;                    /* +0x48 */
+        char *tick = (char *)pool + 8;                /* +0x58 */
+        char *sid = (char *)pool + 32;                /* +0x80 */
+        char *ws = (char *)pool + 50;                 /* +0xa0 */
+        memcpy(sess + 0x08, &s8, 8);
+        memcpy(sess + 0x48, &plat, 8);
+        memcpy(sess + 0x58, &tick, 8);
+        memcpy(sess + 0x80, &sid, 8);
+        memcpy(sess + 0xa0, &ws, 8);
+        /* LOG-ONLY run (2026-12-22 probe run 4): three step/gate call runs died with exit 5 right
+           at the kick; before blaming the calls we need to rule out the game dying on its own at
+           this point. Dump the holder's vtable/mutex/flag/0x100 slots and call NOTHING. */
+        (void)st1; (void)st2; (void)st3; (void)st4; (void)st5; (void)st6; (void)st7; (void)wrapper;
+        (void)sess; (void)s8; (void)plat; (void)tick; (void)sid; (void)ws;
+        unsigned long long vt = 0, mtx = 0, flg = 0, s100 = 0;
+        memcpy(&vt, (char *)holder + 0x00, 8);
+        memcpy(&mtx, (char *)holder + 0x70, 8);
+        flg = ((unsigned char *)holder)[0xc0];
+        memcpy(&s100, (char *)holder + 0x100, 8);
+        logf_("pgos probe: inspect holder=%llx vt=%llx mtx=%llx flag=%u s100=%llx (log-only)\n",
+              holder, vt, mtx, flg, s100);
+        logf_("pgos probe: done\n");
+    }
+}
+
 static DWORD WINAPI start(LPVOID p) {
     (void)p;
     /* A hook whose real function wasn't found stays NULL, and patchModule skips NULL ones. */
@@ -752,6 +826,8 @@ static DWORD WINAPI start(LPVOID p) {
        every trampoline run died with a silent exit 5, every run without one survived). Enable with
        bridge\tramp_on only on a build where Denuvo is not watching. */
     int tramp_on = at(flag, sizeof flag, "bridge\\tramp_on") && GetFileAttributesA(flag) != INVALID_FILE_ATTRIBUTES;
+    pgos_probe_on = at(flag, sizeof flag, "bridge\\pgos_probe") && GetFileAttributesA(flag) != INVALID_FILE_ATTRIBUTES;
+    if (pgos_probe_on) logf_("pgos probe enabled\n");
     trampCave = tramp_on ? VirtualAlloc(NULL, 256, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE) : NULL;
     if (trampCave && rSocketConnect) {
         void *t = installInlineHook(rSocketConnect, hSocketConnect, 12);
@@ -803,6 +879,7 @@ static DWORD WINAPI start(LPVOID p) {
             }
         }
         if (round == 0) logf_("logging to %s\n", name);
+        pgos_probe_tick();
         Sleep(RESCAN_MS);
     }
     return 0;
