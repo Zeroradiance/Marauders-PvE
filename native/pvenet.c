@@ -470,14 +470,14 @@ typedef struct { const char *dll, *name; void *hook; void **real; } Hook;
 static Hook HOOKS[];
 #define WS_ORD_MAX 512
 static int wsOrdHook[WS_ORD_MAX]; /* ordinal -> HOOKS index + 1, 0 = none */
-/* identity map: resolved function address -> HOOKS index, built from ws2_32's export table.
-   Patching IAT slots by this (instead of by ordinal number) is ordinal-agnostic: whatever
-   ordinal a DLL was linked against, a slot only gets hooked if it truly resolves to a hooked
-   function. Ordinal numbers differ between the Windows table a DLL links against and Wine's. */
-#define WS_ADDR_MAX 16
-static ULONG_PTR wsAddr[WS_ADDR_MAX];
-static int wsAddrH[WS_ADDR_MAX];
-static int wsAddrN;
+/* reverse name map: every ws2_32 export's function address -> its export name. An IAT slot is
+   hooked by the NAME OF THE ADDRESS THE LOADER ACTUALLY BOUND into it, so ordinal-number
+   disagreements between the Windows link-time table and Wine's export ordinals can't cause
+   wrong-function patches (that crash, 2026-12-22) and aliased/ordinal binds still get caught. */
+#define WS_NAME_MAX 2048
+static ULONG_PTR wsNameAddr[WS_NAME_MAX];
+static const char *wsNameStr[WS_NAME_MAX];
+static int wsNameN;
 
 /* nakama-cpp resolves connect/getaddrinfo at RUNTIME via GetProcAddress (the strings are in the DLL but
    the imports are not — objdump-proven 2026-12-22), so IAT hooks never see those calls. Hook
@@ -544,19 +544,17 @@ static void mapWsOrdinals(HMODULE ws) {
     for (DWORD i = 0; i < e->NumberOfNames; i++) {
         const char *name = (const char *)(b + nameRvas[i]);
         WORD ord = ((WORD *)(b + e->AddressOfNameOrdinals))[i];
+        if (ord < e->NumberOfFunctions && wsNameN < WS_NAME_MAX) {
+            const DWORD *funcRvas = (const DWORD *)(b + e->AddressOfFunctions);
+            wsNameAddr[wsNameN] = (ULONG_PTR)(b + funcRvas[ord]);
+            wsNameStr[wsNameN] = name;
+            wsNameN++;
+        }
         if (ord >= WS_ORD_MAX) continue;
         for (int h = 0; h < NHOOKS; h++)
             if (!_stricmp(HOOKS[h].dll, "ws2_32.dll") && !_stricmp(name, HOOKS[h].name)) {
                 wsOrdHook[ord] = h + 1;
                 logf_("ws ord %u = %s\n", (unsigned)ord, name);
-                if (ord < e->NumberOfFunctions) {
-                    const DWORD *funcRvas = (const DWORD *)(b + e->AddressOfFunctions);
-                    if (wsAddrN < WS_ADDR_MAX) {
-                        wsAddr[wsAddrN] = (ULONG_PTR)(b + funcRvas[ord]);
-                        wsAddrH[wsAddrN] = h;
-                        wsAddrN++;
-                    }
-                }
             }
     }
 }
@@ -577,6 +575,8 @@ static int patchModule(HMODULE m) {
         IMAGE_THUNK_DATA *iat = (IMAGE_THUNK_DATA *)(b + d->FirstThunk);
         /* Matched by the resolved address, not the name: ws2_32 is often imported by ordinal. */
         int isWs = _stricmp(dll, "ws2_32.dll") == 0;
+        char modp[MAX_PATH] = ""; GetModuleFileNameA(m, modp, sizeof modp);
+        int suspect = strstr(modp, "nakama") != NULL || strstr(modp, "RaidGame-Win64-Shipping") != NULL;
         for (; names->u1.AddressOfData; names++, iat++) {
             /* NOTE: no ordinal-slot patching by NUMBER here. The ordinal numbers inside a linked DLL
                refer to the export table of the ws2_32 it was LINKED against (Windows), and Wine's
@@ -584,19 +584,24 @@ static int patchModule(HMODULE m) {
                the game at realtime init (2026-12-22). For ws2_32 we instead match the slot by the
                FUNCTION ADDRESS the loader actually bound (identity map from the export table). */
             if (isWs) {
-                for (int a = 0; a < wsAddrN; a++) if (wsAddr[a] == (ULONG_PTR)iat->u1.Function) {
-                    int h = wsAddrH[a];
-                    if ((ULONG_PTR)HOOKS[h].hook != (ULONG_PTR)iat->u1.Function) {
-                        DWORD prot;
-                        if (VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) {
-                            iat->u1.Function = (ULONG_PTR)HOOKS[h].hook;
-                            VirtualProtect(&iat->u1.Function, sizeof(void *), prot, &prot);
-                            n++;
-                            logf_("wsid-patched %s\n", HOOKS[h].name);
+                int hit = 0;
+                for (int a = 0; a < wsNameN; a++) if (wsNameAddr[a] == (ULONG_PTR)iat->u1.Function) {
+                    hit = 1;
+                    for (int h = 0; h < NHOOKS; h++)
+                        if (!_stricmp(HOOKS[h].dll, "ws2_32.dll") && !_stricmp(wsNameStr[a], HOOKS[h].name)
+                            && (ULONG_PTR)HOOKS[h].hook != (ULONG_PTR)iat->u1.Function) {
+                            DWORD prot;
+                            if (VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) {
+                                iat->u1.Function = (ULONG_PTR)HOOKS[h].hook;
+                                VirtualProtect(&iat->u1.Function, sizeof(void *), prot, &prot);
+                                n++;
+                                logf_("wsname-patched %s\n", HOOKS[h].name);
+                            }
                         }
-                    }
                     break;
                 }
+                if (!hit && suspect)
+                    logf_("ws-slot-unmatched addr=%llx in %s\n", (unsigned long long)iat->u1.Function, modp);
                 continue;
             }
             for (int i = 0; i < NHOOKS; i++) if (*HOOKS[i].real && (void *)iat->u1.Function == *HOOKS[i].real) {
