@@ -101,10 +101,37 @@ FUN_140e509b0 pair seen at .rdata 0x14425d730).
   `/Script/PgosSDKBp.Default__PgosClientAPI` — the game's own PGOS API classes exist in the runtime
   SDK; the per-API UCLASSes (PgosClientAPIGetFriendList …) were not probed yet.
 
+## 3e. Static dll disassembly of the createCall chain (objdump, 2026-12-22 ~20:16)
+
+Real dll on disk: `PHtest/RaidGame/Binaries/Win64/pgos_client.dll`, ImageBase 0x180000000.
+
+- Instance slot 4 (0x65ee60) is a stack-arg shuffle wrapper: saves the exe's hidden stack args,
+  calls the internal createCall 0x65f950 with (rcx=arg1, rdx=&out-local, r8=arg2); on the returned
+  internal object it does `callq *0x40(%rax)` — **handle vtable slot 8** — and returns *that* result
+  as the value handed back to the exe. So slot 8 = "extract/own the handle".
+- Internal createCall 0x65f950: calls 0x18066efc0 (request serializer, rcx = inst+0x90), does a
+  vtable-identity type check, then extracts a refcounted pair from internal+0x20
+  (`lock incl` refcount +1) and writes {vptr, ptr} to the out param. The exe's "handle" is therefore
+  a dll-side refcounted proxy object; its vptr lives in dll .rdata and slot 0 of that vtable is the
+  attach the exe performs (matches stub run2).
+- 0x18066efc0 is a serialize-into-buffer helper, not a handle factory — handle vtable RVA still
+  unlocated (next step: find the constructor that sets internal+0x20's vptr).
+- Exe-side cbObj handlers (the .rdata 0x14425d730 family):
+  - FUN_140e507c0 (vt slots 0-2), sig (this, p2, p3, p4): forwards via
+    `(*(*p4)+0x38)->vtable[2](sub, p2, &p3)` then mutex-locks this+8 and tree-inserts p4 at
+    this+0x68 keyed by p4.
+  - FUN_140e509b0 (vt slot 3), sig (this, p2, p3): same tree insert, no p3 forward.
+  => Delivery = dll calls cb vtable slot 0-3 with (cb, req, payload-ish, callObj-ish); the exe
+  records the result in a pending tree and forwards to the request object's +0x38 sub-object.
+  The remaining unknowns for milestone-1 are (a) which slot the dll worker uses per event,
+  (b) the payload schema (parser family FUN_140e309f0 in the exe is the next static target).
+
 ## 4. Repro
 
 ```sh
 objdump -p pgos_client.dll | sed -n '/Export Table/,/^$/p'
 objdump -p RaidGame-Win64-Shipping.exe | grep "DLL Name"   # no pgos_client: dynamic LoadLibrary
 grep -Fn 'FUN_140e78a90()' exe-re-specs/disasm/full-decomp/decomp-all-000.jsonl  # ctor family
+objdump -d --start-address=0x18065ee60 --stop-address=0x18065ef40 pgos_client.dll   # slot-4 wrapper
+objdump -d --start-address=0x18065f950 --stop-address=0x18065fb17 pgos_client.dll   # internal createCall
 ```
