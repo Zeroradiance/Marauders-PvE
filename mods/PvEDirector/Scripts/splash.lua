@@ -347,21 +347,12 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
             showRailBack(true)
-            -- One-shot ~8 s after the lobby is up: the state call the vanilla flow makes when the
-            -- service reports the lobby state (offline PGOS never sends it). Harmless no-op if the
-            -- state machine ignores it.
-            if not P.stateDone then
-                P.t2 = (P.t2 or 0) + 1
-                if P.t2 >= 4 then
-                    P.stateDone = true
-                    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-                        if X.valid(mm) and mm:GetFullName():find("/Engine/Transient", 1, true) then
-                            pcall(function() return mm:UpdateCurrentMatchmakingState(0) end)
-                            break
-                        end
-                    end
-                end
-            end
+            -- The one-shot UpdateCurrentMatchmakingState(0) call was REMOVED (2026-12-22 ~15:10):
+            -- it parked the menu in a transitional searching state -- MODE/REGION read "-", the
+            -- crew-slot "+" icons never rendered, and a spinner arc stayed up (docs/shot-fix-3-crop.png
+            -- vs the stable 15:12 shot docs/shot-offline-lobby-region-uswest-stable-1512.png, which
+            -- shows USA WEST + rendered slots and predates the call). The game settles on its own
+            -- once we stop poking the state machine; the region text is the game's own writer.
         end
         return
     end
