@@ -1186,7 +1186,7 @@ LobbyLabel.init({ log = log, valid = valid, offline = function() return Launch.o
 PveSocial = require("pvesocial") -- the lobby's social rail, drawn by the mod (option 2, 2026-12-22)
 PveSocial.init({ log = log, valid = valid, project = PROJECT, lib = lib })
 PveRegion = require("pveregion") -- the REGION page, filled with rows the mod makes (the PGOS ping list is dead offline)
-PveRegion.init({ log = log, valid = valid })
+PveRegion.init({ log = log, valid = valid, project = PROJECT })
 InvKeys = require("invkeys") -- Esc / lean with the inventory open (invkeys.lua)
 InvKeys.init({ log = log, valid = valid,
     pc = function() local pc = Hire.lastPc() return valid(pc) and pc:GetClass():GetFName():ToString() == "MainPlayerController_C" and pc or nil end,
