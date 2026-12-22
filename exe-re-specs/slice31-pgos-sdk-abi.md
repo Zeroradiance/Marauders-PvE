@@ -288,6 +288,25 @@ external, but it names two leak classes our stack must not have:
    confirmation the traced client family is the one we serve; if it is, adding a 17350 listener is
    a small bind change in the nakama server crate.
 
+### 3l. Nakama crash offsets range-mapped (2026-12-22 ~21:45)
+
+`dll-decomp/nakama-cpp.dll/decomp-all-000.jsonl` range scan (entry+size_bytes), extracts kept as
+`disasm/dll-decomp/nakama_fn_18007c270.txt` / `nakama_fn_180081460.txt`:
+
+- +7c2fc = FUN_18007c270: the "append `Bearer ` + session token to a request header" helper. It
+  derefs `param_3[0]` (the session/token provider) unconditionally — NULL session = the crash PC.
+- +81617 = FUN_180081460 = `Nakama::RestClient::writeStorageObjects` (NLogger "RestClient"
+  line says the name; `/v2/storage/` literal; per-object proto field tags 0x…4a0/460/2d0/2d4/
+  470/478/488). It builds the storage-write request, then calls FUN_18007c270 with `*param_2` =
+  the client's session pointer.
+
+VERDICT: the account-layer dial that crashed under forced LogInSuccess is a nakama STORAGE WRITE
+issued on a client instance whose session was never established (the Lua dial path skipped
+authenticate on that instance). The normal flow authenticates on 7350 and the storage PUT + Bearer
+succeed there (run6 winhttp capture), so there is NO backend gap on the healthy lane; the crash is
+an artifact of the forced-Lua experiment, parked with the rest of it. The chrome still waits on the
+exe-side PGOS online-status enum (§3i), so the 7352 stall remains the critical path.
+
 ## 4. Repro
 
 ```sh
