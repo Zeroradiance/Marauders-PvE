@@ -198,6 +198,16 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         ws_handle(stream, &key, log, n);
         return;
     }
+    // The client's nghttp2 stack sends `Upgrade: h2c` on EVERY request. The
+    // 1.1 path demonstrably works (client reads the bodies); the h2c probe
+    // stalls after SETTINGS (no HEADERS), so honouring the upgrade is opt-in:
+    // PGOS_STANDIN_H2C=1 for future frame ground-truth capture.
+    if std::env::var_os("PGOS_STANDIN_H2C").is_some()
+        && header_value(&raw_str, "Upgrade").as_deref() == Some("h2c")
+    {
+        h2c_probe(stream, log, n);
+        return;
+    }
     let body = body_for(&path.split('?').next().unwrap_or(&path));
     // The client's HTTP manager tags requests with Seq (and the real service answers with the
     // same tag); echo it so responses correlate instead of timing out into the auth retry loop.
@@ -293,6 +303,79 @@ fn ws_handle(mut stream: TcpStream, key: &str, log: &Arc<Mutex<File>>, n: u64) {
                 let _ = stream.write_all(&pong);
                 let _ = stream.flush();
             }
+            _ => {}
+        }
+    }
+}
+
+/// Speak enough HTTP/2 (after 101) to observe what the client's nghttp2 stack
+/// actually sends: preface, SETTINGS, HEADERS (HPACK), DATA. Frames are logged
+/// raw so HPACK support can be written against ground truth.
+fn h2c_probe(mut stream: TcpStream, log: &Arc<Mutex<File>>, n: u64) {
+    let resp = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: h2c\r\nConnection: Upgrade\r\nHTTP2-Settings: \r\n\r\n";
+    let _ = stream.write_all(resp.as_bytes());
+    let _ = stream.flush();
+    let stamp = now_unix();
+    {
+        let mut out = log.lock().unwrap();
+        let _ = writeln!(out, "--- h2c {n} unix {stamp} upgraded, probing frames");
+        let _ = out.flush();
+    }
+    stream.set_read_timeout(Some(Duration::from_secs(20))).ok();
+    // client connection preface
+    let mut preface = [0u8; 24];
+    match stream.read_exact(&mut preface) {
+        Ok(()) => {
+            let ok = &preface == b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
+            let mut out = log.lock().unwrap();
+            let _ = writeln!(out, "--- h2c {n} preface {} :: {:?}", if ok { "ok" } else { "MISMATCH" }, preface);
+            let _ = out.flush();
+        }
+        Err(_) => return,
+    }
+    // our empty SETTINGS, then frame loop
+    let _ = stream.write_all(&[0, 0, 0, 0x4, 0, 0, 0, 0, 0]);
+    let _ = stream.flush();
+    let mut hdr = [0u8; 9];
+    loop {
+        match stream.read_exact(&mut hdr) {
+            Ok(()) => {}
+            Err(_) => break,
+        }
+        let len = ((hdr[0] as u32) << 16 | (hdr[1] as u32) << 8 | hdr[2] as u32) as usize;
+        let ftype = hdr[3];
+        let flags = hdr[4];
+        let stream_id = u32::from_be_bytes([hdr[5], hdr[6], hdr[7], hdr[8]]) & 0x7fff_ffff;
+        let mut payload = vec![0u8; len.min(65536)];
+        if len > 0 && stream.read_exact(&mut payload).is_err() {
+            break;
+        }
+        {
+            let mut out = log.lock().unwrap();
+            let _ = writeln!(
+                out,
+                "--- h2c-frame {n} type {ftype} flags {flags} stream {stream_id} len {len} :: {}",
+                payload.iter().take(96).map(|b| format!("{b:02x}")).collect::<String>()
+            );
+            let _ = out.flush();
+        }
+        match ftype {
+            4 => {
+                // SETTINGS: ack
+                let _ = stream.write_all(&[0, 0, 0, 4, 1, 0, 0, 0, 0]);
+                let _ = stream.flush();
+            }
+            6 => {
+                // PING: ack
+                let mut ack = vec![0u8; 17];
+                ack[0] = 0; ack[1] = 0; ack[2] = 8;
+                ack[3] = 6; ack[4] = 1;
+                ack[5..9].copy_from_slice(&stream_id.to_be_bytes());
+                ack[9..17].copy_from_slice(&payload[..8.min(payload.len())]);
+                let _ = stream.write_all(&ack);
+                let _ = stream.flush();
+            }
+            8 => break,
             _ => {}
         }
     }
