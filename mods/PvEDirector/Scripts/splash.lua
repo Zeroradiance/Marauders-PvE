@@ -331,6 +331,44 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showMatchmakingArea(true)
             showRailBack(true)
+            -- one-shot ~8 s after the lobby is up: the state call the vanilla flow makes when the
+            -- service reports the lobby state, plus a definitive dump of the button + parent chain
+            -- (name / visibility / viewport / opacity) so whatever still suppresses the cluster is
+            -- named in the log. Removed once the cluster is verified on screen.
+            if not P.deepDone then
+                P.t2 = (P.t2 or 0) + 1
+                if P.t2 >= 4 then
+                    P.deepDone = true
+                    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+                        if X.valid(mm) then
+                            local ok, err = pcall(function() return mm:UpdateCurrentMatchmakingState(0) end)
+                            X.log(("splash: UpdateCurrentMatchmakingState(0) ok=%s%s"):format(tostring(ok), ok and "" or " " .. tostring(err)))
+                            break
+                        end
+                    end
+                    if not (P.cbtn and X.valid(P.cbtn)) then
+                        for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+                            if X.valid(btn) then P.cbtn = btn break end
+                        end
+                    end
+                    local parts, w = {}, P.cbtn
+                    for _ = 1, 10 do
+                        if not (w and X.valid(w)) then break end
+                        local name = "?"
+                        pcall(function() name = (w:GetFullName():gsub("^%S+%s+", "")):sub(-48) end)
+                        local vis, vp, ro = "?", "?", "?"
+                        pcall(function() vis = tostring(w:IsVisible()) end)
+                        pcall(function() vp = tostring(w:IsInViewport()) end)
+                        pcall(function() ro = tostring(w:GetRenderOpacity()) end)
+                        parts[#parts + 1] = ("%s[vis=%s vp=%s ro=%s]"):format(name, vis, vp, ro)
+                        local parent = nil
+                        pcall(function() parent = w:GetParent() end)
+                        if not (parent and X.valid(parent)) then break end
+                        w = parent
+                    end
+                    X.log("splash: deep state: " .. table.concat(parts, " -> "))
+                end
+            end
         end
         return
     end
