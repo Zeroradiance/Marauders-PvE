@@ -222,14 +222,9 @@ local function vanillaMenuOpen()
     P.menuOpen = true
     for _, mm in ipairs(FindAllOf("SIGIS_MasterMenu_C") or {}) do
         if X.valid(mm) then
-            -- The vanilla chain's own entry: SIGIS_LoginWidget calls LogInSuccess(), which runs on
-            -- into StartMainMenu, and the account layer's social dial (friends/presence over the
-            -- PGOS SDK) lives on that path. StartMainMenu alone builds the menu WITHOUT the dial.
-            -- Call LogInSuccess first so the dial fires against the local backend (vanilla parity:
-            -- the game's own handler, our Rust backend supplying the service).
-            local lok, lerr = pcall(function() mm:LogInSuccess() end)
-            X.log(("splash: MasterMenu LogInSuccess called (the vanilla account-layer dial) ok=%s %s")
-                :format(tostring(lok), lok and "" or tostring(lerr)))
+            -- LogInSuccess() was tried 2026-12-22 (crash UE4CC-...2963C055): the dial runs on the
+            -- account layer and crashes inside nakama-cpp.dll (stack: UE4SS lua -> exe 0x92310f..
+            -- -> nakama-cpp +7c2fc). StartMainMenu alone builds the menu without the dial.
             local ok, err = pcall(function() mm:StartMainMenu() end)
             X.log(("splash: MasterMenu StartMainMenu called (the vanilla post-login menu-open) ok=%s %s")
                 :format(tostring(ok), ok and "" or tostring(err)))
