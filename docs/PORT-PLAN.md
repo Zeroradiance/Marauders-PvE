@@ -851,3 +851,17 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   triggered social flow. No widget hacks (vanilla-parity rule); probes kept
   light after the 2026-12-22 crash (EXCEPTION_ACCESS_VIOLATION @ ~708s during a
   heavy TextBlock scan).
+
+- **Social-layer settle via synthetic nav clicks (2026-12-22 night):** xdotool
+  top-nav clicks land after calibration (tab step ~180px: TRADE@848, PLAY@1028,
+  CONTRACTS@1208, SOCIAL@1388, SETTINGS@1568 at y≈22, left-monitor game). With
+  SOCIAL opened, the guild panel renders fully native (guild "Marauders",
+  captain, officers, crew mates, 13/50) and the bottom GUILD bar shows its
+  label (docs/shot-social-4-small.png, shot-after-social-crop.png); SDK burst
+  `player/set_one_player_kvdata` captured. The SETTINGS tab highlights and
+  dials one request but its panel never renders offline (matches the hidden
+  SIGIS_MatchmakingSettings_Widget finding). MODE/REGION "-" and empty crew
+  slots persist; settings-screen save-write via
+  `SIGIS_MatchmakingSettings_Widget::MatchMakingSettingChanged`/`MatchmakingTypeChanged`
+  (probe v21) rewrites MatchmakeSettings.sav through the game's own path and
+  survives restarts (pvemode slots only manage backend/state.json).
