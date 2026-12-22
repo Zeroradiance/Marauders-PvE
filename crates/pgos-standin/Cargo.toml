@@ -10,3 +10,4 @@ edition = "2021"
 
 [dependencies]
 nakama-protocol = { path = "../nakama-protocol" }
+serde_json = "1"

@@ -161,6 +161,53 @@ fn scan_headers(buf: &[u8]) -> Option<(usize, usize)> {
     Some((pos, clen))
 }
 
+/// Pull a `"key":"value"` string out of a raw request body (probe helper).
+fn json_str_field(raw: &str, key: &str) -> Option<String> {
+    let pat = format!("\"{key}\":\"");
+    let start = raw.find(&pat)? + pat.len();
+    let end = raw[start..].find('"')? + start;
+    Some(raw[start..end].to_string())
+}
+
+/// Gzip member with STORED (uncompressed) deflate blocks — valid on any
+/// inflater, no dep. Enough for the bisection probe.
+fn gzip_stored(data: &[u8]) -> Vec<u8> {
+    let mut out = vec![0x1f, 0x8b, 0x08, 0x00, 0, 0, 0, 0, 0, 0xff];
+    let mut i = 0;
+    while i < data.len() {
+        let n = (data.len() - i).min(65535);
+        out.push(0); // BFINAL=0 BTYPE=00 (stored)
+        out.push((n & 0xff) as u8);
+        out.push((n >> 8) as u8);
+        out.push(!((n & 0xff) as u8));
+        out.push(!((n >> 8) as u8));
+        out.extend_from_slice(&data[i..i + n]);
+        i += n;
+    }
+    out.push(1); // final empty stored block: BFINAL=1, BTYPE=00, LEN=0
+    out.push(0);
+    out.push(0);
+    out.extend_from_slice(&crc32(data).to_le_bytes());
+    out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    out
+}
+
+fn crc32(data: &[u8]) -> u32 {
+    let mut table = [0u32; 256];
+    for i in 0..256u32 {
+        let mut c = i;
+        for _ in 0..8 {
+            c = if c & 1 != 0 { 0xEDB88320 ^ (c >> 1) } else { c >> 1 };
+        }
+        table[i as usize] = c;
+    }
+    let mut crc = 0xFFFF_FFFFu32;
+    for &b in data {
+        crc = table[((crc ^ b as u32) & 0xff) as usize] ^ (crc >> 8);
+    }
+    !crc
+}
+
 fn now_unix() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -236,7 +283,32 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         h2c_probe(stream, log, n);
         return;
     }
-    let body = body_for(&path.split('?').next().unwrap_or(&path));
+    let body_path = path.split('?').next().unwrap_or(&path).to_string();
+    let mut body = body_for(&body_path);
+    // Schema bisection probes (env-gated; default run unchanged):
+    // PGOS_STANDIN_ECHO=1 splices the request's identity fields back into the
+    // auth response (correlate hypothesis); PGOS_STANDIN_GZIP=1 wraps the body
+    // in a gzip member with STORED deflate blocks (no deps) + Content-Encoding.
+    if std::env::var_os("PGOS_STANDIN_ECHO").is_some() && body_path.starts_with("/auth/") {
+        if let Ok(mut v) = serde_json::from_str::<serde_json::Value>(&body) {
+            if let Some(data) = v.get_mut("data").and_then(|d| d.as_object_mut()) {
+                for key in ["account_open_id", "account_id", "secret_id"] {
+                    if let Some(val) = json_str_field(&raw_str, key) {
+                        data.insert(key.to_string(), serde_json::Value::String(val));
+                    }
+                }
+                data.insert("server_time".to_string(), serde_json::json!(stamp));
+            }
+            body = serde_json::to_string(&v).unwrap_or(body);
+        }
+    }
+    let mut encoding = String::new();
+    let mut body_raw: Option<Vec<u8>> = None;
+    if std::env::var_os("PGOS_STANDIN_GZIP").is_some() {
+        let gz = gzip_stored(body.as_bytes());
+        encoding = "Content-Encoding: gzip\r\n".to_string();
+        body_raw = Some(gz);
+    }
     // The client's HTTP manager tags requests with Seq (and the real service answers with the
     // same tag); echo it so responses correlate instead of timing out into the auth retry loop.
     let mut extra = String::new();
@@ -249,14 +321,21 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     if let Some(s) = header_value(&raw_str, "SDKVersion") {
         extra.push_str(&format!("SDKVersion: {}\r\n", s));
     }
-    let resp = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: application/json;charset=UTF-8\r\n{}Content-Length: {}\r\nConnection: close\r\n\r\n{}",
-        extra,
-        body.len(),
-        body
+    let clen = body_raw.as_ref().map_or(body.len(), |g| g.len());
+    let head = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json;charset=UTF-8\r\n{}{}Content-Length: {}\r\nConnection: close\r\n\r\n",
+        extra, encoding, clen
     );
     stream.set_write_timeout(Some(Duration::from_millis(2000))).ok();
-    let _ = stream.write_all(resp.as_bytes());
+    let _ = stream.write_all(head.as_bytes());
+    match &body_raw {
+        Some(g) => {
+            let _ = stream.write_all(g);
+        }
+        None => {
+            let _ = stream.write_all(body.as_bytes());
+        }
+    }
     let _ = stream.flush();
 }
 
