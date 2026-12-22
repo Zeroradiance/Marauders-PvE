@@ -1,0 +1,78 @@
+PvEBridge steps.txt consumer — Lua smoke harness transcript (2026-12-22)
+========================================================================
+
+Harness: stubs the UE4SS surface (pveproject via package.loaded, LoopAsync/RegisterHook/StaticFindObject),
+dofs mods/PvEBridge/Scripts/main.lua from the pvebridge-steps-consumer branch, drives the captured game-thread
+hook through: two fresh lines, a third line after registering PVE_STEPS.dispatch, a REPLACED (shorter) steps.txt,
+and a partial tail without newline (must hold until the newline lands). Interpreter: Lua 5.5.1 (/usr/bin/lua).
+The harness is ephemeral (stdin); this transcript is the receipt.
+
+Command:
+  H=$(mktemp -d) && PVE_BRIDGE="$H/bridge/" HARNESS_DIR="$H" lua - <<'EOF' ... EOF   (source below)
+
+    local H = os.getenv("HARNESS_DIR")
+    package.loaded["pveproject"] = H .. "/proj"
+    os.execute("mkdir -p " .. H .. "/bridge")
+    local loopFn, hooks = nil, {}
+    LoopAsync = function(ms, fn) loopFn = fn; return true end
+    RegisterHook = function(fn, hook) hooks[#hooks + 1] = hook; return true end
+    StaticFindObject = function() return { IsValid = function() return true end } end
+    dofile("<repo>/mods/PvEBridge/Scripts/main.lua")
+    loopFn()
+    assert(#hooks >= 1, "no hooks registered")
+    local tick = hooks[1]
+    local function wait() local t = os.clock() while os.clock() - t < 0.3 do end end
+    local function w(s) local f = io.open(H .. "/bridge/steps.txt", "a") f:write(s); f:close() end
+    w("1000 slot=0 action=21 name=A_Warning_C goal=G_Warning\n")
+    w("1001 slot=1 action=7 name=A_Fire_C goal=G_Attack\n")
+    tick()
+    wait()
+    w("1002 slot=0 action=3 name=A_Cover_C goal=G_Cover\n")
+    tick()
+    PVE_STEPS.dispatch = function(s) print("DISPATCHED " .. s.raw) end
+    wait()
+    w("1003 slot=2 action=9 name=A_Patrol_C goal=G_Patrol\n")
+    tick()
+    local f = io.open(H .. "/bridge/steps.txt", "w")
+    f:write("2000 slot=3 action=1 name=A_Idle_C goal=G_Idle\n")
+    f:close()
+    wait()
+    tick()
+    w("2001 slot=4 action=2 name=A_Hold_C goal=G_Hold")   -- no trailing newline
+    wait()
+    tick()
+    w("\n")
+    wait()
+    tick()
+    print("HARNESS DONE")
+  EOF
+
+stdout (abridged to the step surface):
+
+  [PvEBridge] PvEBridge loaded
+  [PvEBridge] game-thread hook on .../MainPlayerController_C:ReceiveTick
+  [PvEBridge] game-thread hook on .../MM_CoreMissions_C:ReceiveTick
+  [PvEBridge] step slot=0 action=21 name=A_Warning_C goal=G_Warning
+  [PvEBridge] step slot=1 action=7 name=A_Fire_C goal=G_Attack
+  [PvEBridge] step slot=0 action=3 name=A_Cover_C goal=G_Cover
+  [PvEBridge] step slot=2 action=9 name=A_Patrol_C goal=G_Patrol
+  DISPATCHED 1003 slot=2 action=9 name=A_Patrol_C goal=G_Patrol
+  [PvEBridge] step slot=3 action=1 name=A_Idle_C goal=G_Idle
+  DISPATCHED 2000 slot=3 action=1 name=A_Idle_C goal=G_Idle
+  [PvEBridge] step slot=4 action=2 name=A_Hold_C goal=G_Hold
+  DISPATCHED 2001 slot=4 action=2 name=A_Hold_C goal=G_Hold
+  HARNESS DONE
+
+bridge/out.txt:
+
+  01:33:24 PvEBridge loaded
+  01:33:24 step slot=0 action=21 name=A_Warning_C goal=G_Warning
+  01:33:24 step slot=1 action=7 name=A_Fire_C goal=G_Attack
+  01:33:24 step slot=0 action=3 name=A_Cover_C goal=G_Cover
+  01:33:24 step slot=2 action=9 name=A_Patrol_C goal=G_Patrol
+  01:33:25 step slot=3 action=1 name=A_Idle_C goal=G_Idle
+  01:33:25 step slot=4 action=2 name=A_Hold_C goal=G_Hold
+
+Verdict: every behavior held — each fresh line consumed exactly once (no dupes across polls), dispatch invoked
+only for lines that arrived after registration, the replaced shorter file restarted consumption at 0, and the
+partial tail was held until its newline landed (step slot=4 logged once, after the newline).

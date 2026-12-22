@@ -5,12 +5,21 @@
 --   find <Class>      list live objects of a class
 --   join [host[:port]] [name] [n]   co-op: join a listen host (PNAME sent Base64, as the host requires)
 --   anything else     run as an Unreal console command
+-- Also consumes bridge/steps.txt: the execution queue the host-side pve-bridge daemon appends
+-- to (one fresh bot action start per line). Fresh lines are logged and handed to PVE_STEPS.dispatch.
 -- Per-instance bridge dir so two game copies (co-op host + client) don't share cmd/out files.
 -- Set PVE_BRIDGE=<dir>/ in the launching environment; defaults to the single-instance bridge.
 local PROJECT = require("pveproject") -- the install folder (".../MaraudersPvE/"), written by scripts/mode.ps1
 local BRIDGE = os.getenv("PVE_BRIDGE") or PROJECT .. "bridge/"
 if not BRIDGE:match("[/\\]$") then BRIDGE = BRIDGE .. "/" end
 local CMD, OUT = BRIDGE .. "cmd.txt", BRIDGE .. "out.txt"
+local STEPS = BRIDGE .. "steps.txt"
+
+-- Execution-queue dispatch surface. The host-side pve-bridge daemon appends a line to
+-- steps.txt whenever a bot brain starts an action; fresh lines are logged and handed to
+-- PVE_STEPS.dispatch. dispatch stays nil until the exe-side action execution surface is
+-- reverse-engineered; set it through the `lua` bridge command to hook execution in.
+PVE_STEPS = PVE_STEPS or { dispatch = nil }
 
 -- Backend: native/pvenet.dll logs the game's WinHTTP traffic to capture/winhttp-*.jsonl while bridge/capture_on
 -- exists, and sends Nakama to the local stand-in (backend/nakama_standin.py) while bridge/offline_backend exists.
@@ -191,6 +200,50 @@ local function poll()
     end
 end
 
+-- steps.txt lines look like `<unix> slot=0 action=21 name=A_Warning_C goal=G_Warning`
+-- (pve-bridge appends one per fresh start). Consumed read-only from a byte offset — the
+-- daemon only appends, so nothing is ever renamed or deleted here. A file shorter than
+-- the offset means it was replaced, so consumption restarts at 0.
+local stepsOffset = 0
+
+local function parseStep(line)
+    return {
+        now = line:match("^(%S+)"),
+        slot = tonumber(line:match("slot=(%S+)")),
+        action = tonumber(line:match("action=(%S+)")),
+        name = line:match("name=(%S+)"),
+        goal = line:match("goal=(%S+)"),
+        raw = line,
+    }
+end
+
+local function pollSteps()
+    local f = io.open(STEPS, "r")
+    if not f then return end
+    local size = f:seek("end") or 0
+    if size < stepsOffset then stepsOffset = 0 end
+    f:seek("set", stepsOffset)
+    local text = f:read("a") or ""
+    f:close()
+    local pos = 1
+    while true do
+        local nl = text:find("\n", pos, true)
+        if not nl then break end -- keep the partial tail for the next poll
+        local line = text:sub(pos, nl - 1)
+        pos = nl + 1
+        if line ~= "" then
+            local step = parseStep(line)
+            reply("step slot=" .. tostring(step.slot) .. " action=" .. tostring(step.action)
+                .. " name=" .. tostring(step.name) .. " goal=" .. tostring(step.goal))
+            if type(PVE_STEPS.dispatch) == "function" then
+                local ok, err = xpcall(PVE_STEPS.dispatch, function(e) return tostring(e) end, step)
+                if not ok then reply("step dispatch error: " .. tostring(err)) end
+            end
+        end
+    end
+    stepsOffset = stepsOffset + pos - 1
+end
+
 local function onTick()
     local now = os.clock()
     if now - lastPoll < 0.25 then return end -- several tickers fire per frame
@@ -202,6 +255,8 @@ local function onTick()
     end
     local ok, err = pcall(poll)
     if not ok then reply("poll failed: " .. tostring(err)) end
+    local ok2, err2 = pcall(pollSteps)
+    if not ok2 then reply("steps poll failed: " .. tostring(err2)) end
 end
 
 local TICKERS = {

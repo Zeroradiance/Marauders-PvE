@@ -28,6 +28,18 @@ sequenceDiagram
 | `dump`, `sdk`, `usmap`, `actors` | UE4SS's dumpers |
 | anything else | Run as an Unreal console command |
 
+## Execution queue (steps.txt)
+
+The host-side `pve-bridge` daemon (rust-backend branch) appends one line to `bridge/steps.txt` whenever a bot brain
+starts an action: `<unix-time> slot=<n> action=<id> name=<Blueprint> goal=<Goal>`. The mod consumes fresh lines
+read-only (byte offset; a replaced file restarts at the top), logs each step, and hands it to `PVE_STEPS.dispatch` —
+empty until the exe-side action execution surface is reverse-engineered. Set it through the `lua` command to hook
+execution in:
+
+```lua
+PVE_STEPS.dispatch = function(step) end -- step: now / slot / action / name / goal / raw
+```
+
 ## Careful
 
 **A bad probe crashes the game.** Calling a method on a null or freed object faults inside UE4SS, and `pcall` can't
