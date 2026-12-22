@@ -345,9 +345,19 @@ payload; the enum-22 cb vtable slot 0 pointed at it. So the cb-vtable family is 
 e507c0 tolerates the 4-arg shape, e509b0 does not.
 
 Whitelist fix (73e7d7fe): deliver only when vt0[0] == 0x140e507c0; skip + log everything else
-(`skip delivery enum=%d vt0[0]=%p (not the e507c0 handler)`). Run11 pending. If it stays alive but
-chrome is still absent, the next refinement is per-API delivery shapes recovered from the §3e
-handler decompiles — not reverting to the real dll.
+(`skip delivery enum=%d vt0[0]=%p (not the e507c0 handler)`).
+
+Post-hoc decomp re-read (§3e + full-decomp jsonl) explains BOTH runs: e507c0's whole body is gated
+on p4 != 0 — with our 4th arg 0 it forwards nothing and touches no tree, i.e. run9's 25 clean
+deliveries were NO-OPS; and e509b0 keys its tree on p3, so len-as-p3 derefs a small integer ->
+run10 fault. The real dll's slot-4 wrapper (0x65ee60) forwards the exe's second register arg into
+the internal createCall: the exe hands the callObj at createCall time and expects the dll to
+return it as p4 on completion — e507c0 then forwards the payload via
+`(*(*p4+0x38))->vt[2](sub, payload, &p3)` (the BP-layer delegate) and tree-keys p4.
+
+Run11 = whitelist + p4 = createCall's third arg (stored per Call, pointer-range guarded). If the
+guard holds, the success envelope finally reaches the BP delegate and the online-status/chrome
+path may build; the bridge log names p4 per delivery so a wrong-object fault is attributable.
 
 Logs: bridge/pgosproxy.log (pvlog). Dumps: compatdata/1789480/.../Saved/Crashes/UE4CC-*/
 CrashContext.runtime-xml; exe ImageBase 0x140000000.
