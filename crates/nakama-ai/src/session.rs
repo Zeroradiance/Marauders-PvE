@@ -42,8 +42,10 @@ fn session_atoms(catalog: &AiCatalog) -> AtomTable {
 /// out of the planner — brains then select real goals (phase A) but cannot
 /// start actions yet.
 ///
-/// Tier is an honest gap: the executeGOAP tier table lives in the exe's
-/// action switch, not in the CDO bags, so every action starts at tier 0 and
+/// Tier is an honest gap: the per-action tier value (the field executeGOAP
+/// compares against the controller's current tier) is not in the CDO bags —
+/// and the exe's executeGOAP holds no tier table either, just the priority
+/// gate (MOD-AUDIT.md increment 3) — so every action starts at tier 0 and
 /// the executor's same-tier hold engages after the first start.
 fn brain_planner(catalog: &AiCatalog, atoms: &AtomTable, actions_row: &str) -> Planner {
     let goals = catalog

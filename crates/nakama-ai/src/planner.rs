@@ -27,7 +27,8 @@ pub struct Goal {
 }
 
 /// A bot action: the atoms its effect set covers, its priority, and its tier
-/// (the executeGOAP switch tiers).
+/// (what executeGOAP's priority gate compares against the controller's
+/// current tier — no tier switch exists in the exe, MOD-AUDIT.md inc 3).
 #[derive(Debug, Clone)]
 pub struct Action {
     pub id: u32,
