@@ -355,12 +355,50 @@ the internal createCall: the exe hands the callObj at createCall time and expect
 return it as p4 on completion — e507c0 then forwards the payload via
 `(*(*p4+0x38))->vt[2](sub, payload, &p3)` (the BP-layer delegate) and tree-keys p4.
 
-Run11 = whitelist + p4 = createCall's third arg (stored per Call, pointer-range guarded). If the
-guard holds, the success envelope finally reaches the BP delegate and the online-status/chrome
-path may build; the bridge log names p4 per delivery so a wrong-object fault is attributable.
+Run11 = whitelist + p4 = createCall's third arg (stored per Call, pointer-range guarded).
+Run11 verdict: the whitelist held (every delivery e507c0, zero crashes, zero new dumps) BUT the
+exe passes NO third arg to createCall — `req=0` on all 10+ enums, so p4 stayed 0 and every
+delivery was again a no-op. The exe's request object is built dll-side from the enum (slot-4
+wrapper -> 0x65f950 -> serializer 0x18066efc0), never handed over at createCall or attach; with
+no-op answers the login manager gives up ~6s after main-menu tick and the process exits 5
+(last_game.log shows menu ReceiveTick hooks then silence; the cpprestsdk WinHttp "connection
+reset" line predates it and also occurred on healthy runs). Proxy-lane milestone-1 therefore ends
+here: delivery shapes cannot be completed without the dll-side handle layout. PIVOT to the wire
+lane (t8c): real dll restored in the game folder, raw per-connection capture added to
+pgos-standin, and the dll's own native delivery code becomes the responder instead of our guess.
 
 Logs: bridge/pgosproxy.log (pvlog). Dumps: compatdata/1789480/.../Saved/Crashes/UE4CC-*/
 CrashContext.runtime-xml; exe ImageBase 0x140000000.
+
+### 3o. Wire-lane verdicts + the hybrid gate (run12/run13, 2026-12-22 late)
+
+Real dll restored; stand-in answered on 1.1 with the recovered envelope. Wire facts now firm:
+
+- Transport is plain HTTP/1.1 JSON. The dll's h2c attempt (captured once: preface + SETTINGS +
+  PING, no HEADERS/DATA ever) is passive; after no h2c response it falls back to 1.1 on a fresh
+  connection. h2c is NOT the stall.
+- Acceptance is slow and rare: iter-7 shows the post-auth progression (set_one_player_kvdata x2 +
+  get_group_list x3 at ~30s cadence) landing ~9 min after launch, interleaved with pure auth
+  retries at 90-300s cadence. run12/run13 (fresh captures pgos-wire-run12/13.log) reproduce the
+  single-auth-then-silence pattern inside short windows; the stand-in now answers the moment the
+  body lands (Content-Length scan) — no acceptance change in 3 min, late window pending.
+- The dll contains NO response JSON keys (only the endpoint table, recovered in full: auth/
+  refresh_player_ticket/get_gme_ticket, ~40 player/group/friend/lobby/matchsvr/dsm paths). The
+  response parser lives elsewhere (BP assets in the PgosSDK plugin, per Engine.ini Paths).
+- Hybrid gate (name census, memory marauders-social-layer): the left rail + launch-cluster show
+  gate (FirstLoginToMainMenu_ShowMatchmakingArea) require BOTH the PGOS handshake and the Steam
+  friends side; the user's live friends are Steam-side. Offline runs kill the Steam side, so even
+  a perfect PGOS answer may not light the chrome.
+- Steam surface the exe touches (decomp enumeration, small): SteamInternal_ContextInit,
+  SteamInternal_FindOrCreateUserInterface, SteamAPI_Init/RegisterCallback/RunCallbacks/
+  UnregisterCallback/Shutdown/RestartAppIfNecessary/GetHSteamUser, SteamUser020 (GetSteamID,
+  GetAuthSessionTicket), SteamFriends017 (list/presence/names), SteamUtils009, plus lobby/
+  matchmaking interfaces declared but sparse. The exe's import table is Denuvo-packed against
+  objdump (0 DLL Name lines); Ghidra resolved the imports by name.
+
+Route per user decision (2026-12-22): option 1 = make the game light its OWN chrome; the
+Steam-side shim (own steam_api64.dll or IAT hooks translating to backend RPCs) is part of that
+handshake, mod-rendered chrome deferred as a revisit.
 
 ## 4. Repro
 

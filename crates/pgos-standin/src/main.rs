@@ -145,6 +145,22 @@ fn main() {
     }
 }
 
+/// Header-block end + Content-Length once the blank line is seen, so handle()
+/// can answer as soon as the body lands instead of waiting out the read deadline.
+fn scan_headers(buf: &[u8]) -> Option<(usize, usize)> {
+    let pos = buf.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
+    let head = String::from_utf8_lossy(&buf[..pos]).to_lowercase();
+    let clen = head
+        .lines()
+        .find(|l| l.starts_with("content-length:"))?
+        .split(':')
+        .nth(1)?
+        .trim()
+        .parse::<usize>()
+        .ok()?;
+    Some((pos, clen))
+}
+
 fn now_unix() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -160,13 +176,25 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     stream.set_read_timeout(Some(READ_DEADLINE)).ok();
     let mut buf = vec![0u8; 65536];
     let mut got = 0usize;
+    let mut body_span = None; // (header_end, content_length) once headers parsed
     loop {
+        // Answer the moment the full body has landed: the 2.5s deadline wait
+        // sat at the client's own auth-acceptance window and made acceptance
+        // nondeterministic (some sessions retried auth, some progressed).
+        if let Some((hend, clen)) = body_span {
+            if got >= hend + clen {
+                break;
+            }
+        }
         match stream.read(&mut buf[got..]) {
             Ok(0) => break,
             Ok(k) => {
                 got += k;
                 if got == buf.len() {
                     break;
+                }
+                if body_span.is_none() {
+                    body_span = scan_headers(&buf[..got]);
                 }
                 stream.set_read_timeout(Some(Duration::from_millis(400))).ok();
             }
@@ -399,6 +427,15 @@ mod tests {
             hex(&sha1(b"abc")),
             "a9993e364706816aba3e25717850c26c9cd0d89d"
         );
+    }
+
+    #[test]
+    fn scan_headers_finds_content_length() {
+        let req = b"POST /auth/authentication HTTP/1.1\r\nHost: x\r\nContent-Length: 781\r\n\r\n{\"a\":1}";
+        let (hend, clen) = scan_headers(req).unwrap();
+        assert_eq!(clen, 781);
+        assert_eq!(&req[hend - 4..hend], b"\r\n\r\n");
+        assert!(scan_headers(b"POST /x HTTP/1.1\r\nHost: x\r\n").is_none());
     }
 
     #[test]
