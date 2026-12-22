@@ -960,3 +960,26 @@ orange strip sat under the cluster.
   Log lines: "crew-data refresh called" + "captain view + idle launch state
   set". Backend crew-fill (get_group_list self-crew) remains the vanilla-parity
   end state for the whole cluster; this glue is the offline bridge until then.
+
+**Same night, user reports:** clicking the REGION box opens nothing; the "+"
+boxes open the hire menu (PvE bots) instead of inviting friends; the left social
+rail is still absent.
+
+- **Probe v43:** `Btn_ModeTypeSelect`/`Btn_RegionSelect` read `enabled=false`
+  offline — a click reaches nothing. The game's own idle handler
+  `PGOS_IsMatchmakingLook(false)` (disasm 101205-101290) enables them on the
+  captain path, but its captain branch also needs `PGOS_I_Am_Captain`, unset
+  offline, so the call took the crewmember path. Glue now calls it, re-asserts
+  the Captain idle state, and enables both buttons directly as a logged
+  fallback (log: "MODE/REGION buttons enabled by hand").
+- **Probe v44:** with the buttons enabled, `RunMatchmakingAndRegionSelect(false)`
+  still leaves the page collapsed: the page's region rows are built in the
+  type-select widget's Construct from `GetPingsForMatchMaking` (disasm
+  12199-12350), and the ping list never populates offline — no dial for it
+  reaches the PGOS stand-in or the nakama capture. So the REGION page needs the
+  backend responder's region-ping answer before it can show anything.
+- The "+" → hire-menu wiring is crewlobby.lua's offline crew-fill stand-in
+  (hooked slot presses open the hire page); real invites need the friends/party
+  graph the backend must supply (slice30 social families). The rail is the same
+  missing social handshake. All three fold into the backend PGOS responder
+  workstream: region pings, friends, groups/invites, handshake+push.

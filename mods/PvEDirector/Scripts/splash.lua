@@ -400,10 +400,32 @@ function S.clickPlay()
                 if mmLive then okV = pcall(function() return mmLive:PGOS_CrewOrCaptainView(true) end) end
                 local okS = false
                 if captain then okS = pcall(function() return captain:ChangeMatchmakingState(0) end) end
+                -- The MODE/REGION buttons sit disabled offline (probe v43: enabled=false, so a click
+                -- opens nothing). The game's own idle handler enables them on the captain path:
+                -- PGOS_IsMatchmakingLook(false) -> captain ChangeMatchmakingState(0) +
+                -- Btn_ModeTypeSelect/Btn_RegionSelect SetIsEnabled(true) (disasm 101205-101290).
+                -- Call it, then re-assert the captain idle state (the function takes the crewmember
+                -- path when PGOS_I_Am_Captain is unset), and enable the buttons directly as a logged
+                -- fallback if the game's own call left them disabled.
+                local okL = false
+                if mmLive then okL = pcall(function() return mmLive:PGOS_IsMatchmakingLook(false) end) end
+                if captain then pcall(function() return captain:ChangeMatchmakingState(0) end) end
+                local enabled = false
+                if mmLive and mmLive.Btn_RegionSelect then
+                    local okE, e = pcall(function() return mmLive.Btn_RegionSelect:IsEnabled() end)
+                    enabled = okE and e or false
+                    if not enabled then
+                        pcall(function() mmLive.Btn_ModeTypeSelect:SetIsEnabled(true) end)
+                        pcall(function() mmLive.Btn_RegionSelect:SetIsEnabled(true) end)
+                        X.log("splash: MODE/REGION buttons enabled by hand (the game's idle handler " ..
+                            "did not run with me as captain)")
+                    end
+                end
                 if okV and okS then
                     P.viewSet = true
                     X.log("splash: captain view + idle launch state set " ..
-                        "(the game's own PGOS_CrewOrCaptainView / ChangeMatchmakingState)")
+                        "(the game's own PGOS_CrewOrCaptainView / ChangeMatchmakingState; " ..
+                        "idle-look call " .. tostring(okL) .. ", region btn enabled=" .. tostring(enabled))
                 else
                     X.log("splash: view/state pending okView=" .. tostring(okV) .. " okState=" .. tostring(okS))
                 end
