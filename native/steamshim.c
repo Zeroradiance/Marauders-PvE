@@ -1,0 +1,145 @@
+/*
+ * steamshim — own steam_api64.dll replacement for offline Marauders-PvE.
+ *
+ * Route (user decision 2026-12-22, option 1): the game lights its own chrome;
+ * the Steam side of the social hybrid gate is faked here so the exe's login
+ * manager gets a complete, immediate Steam story offline instead of waiting on
+ * a friends graph that cannot exist without a real Steam connection.
+ *
+ * Export surface = the exact names the exe references (exe-re-specs §3o /
+ * full-decomp census):
+ *   SteamInternal_ContextInit, SteamInternal_FindOrCreateUserInterface,
+ *   SteamAPI_Init, SteamAPI_InitSafe, SteamAPI_Shutdown,
+ *   SteamAPI_RegisterCallback, SteamAPI_UnregisterCallback,
+ *   SteamAPI_RunCallbacks, SteamAPI_GetHSteamUser, SteamAPI_GetHSteamPipe,
+ *   SteamAPI_RestartAppIfNecessary, SteamAPI_IsSteamRunning
+ * and the versioned interfaces the exe asks for by name:
+ *   SteamUser020, SteamFriends017, SteamUtils009, SteamNetworking006,
+ *   SteamMatchMaking009, SteamMatchMakingServers002.
+ *
+ * Vtable slot order is best-effort from the public Steamworks header order;
+ * every un-overridden slot returns 0/empty so a missed method degrades to
+ * "no data" instead of a crash. Slots proven by live playtest get fixed in
+ * place (crash call-site -> exe decomp offset -> SLOT constant below).
+ *
+ * Build: x86_64-w64-mingw32-gcc -shared -O2 -o steam_api64.dll steamshim.c
+ * Swap-in: launcher copies this over Binaries/Win64/steam_api64.dll for the
+ * offline run (backup kept), same pattern as the pgos_config.ini rewrite.
+ */
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+
+#define EXPORT __attribute__((dllexport))
+
+typedef uint64_t CSteamID;
+typedef int HSteamPipe;
+typedef int HSteamUser;
+
+/* The user's Steam id, matching the PGOS auth handshake (76561190000000000). */
+#define SHIM_STEAM_ID 76561190000000000ULL
+
+/* ------------------------------------------------------------------ */
+/* generic responder: every slot we do not model returns 0/empty      */
+/* ------------------------------------------------------------------ */
+
+static uint64_t shim_null(void) { return 0; }
+static bool shim_false(void) { return 0; }
+static bool shim_true(void) { return 1; }
+
+/* GetSteamID(out CSteamID): write the id, return self-pointer-ish true. */
+static void shim_user_get_steam_id(void *self, void *out) {
+    (void)self;
+    if (out) *(uint64_t *)out = SHIM_STEAM_ID;
+}
+
+static HSteamUser shim_user_get_hsteam_user(void *self) { (void)self; return 1; }
+
+/* GetFriendCount(int flags) -> 0 friends (offline truth until the Rust
+ * backend friends RPCs land behind this shim). */
+static int shim_friends_get_friend_count(void *self, int flags) {
+    (void)self; (void)flags; return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* vtables                                                            */
+/* ------------------------------------------------------------------ */
+
+#define VT(n) static void *vt_##n[]
+
+/* SteamUser020 — public header order: GetHSteamUser, BLoggedOn, GetSteamID,
+ * BInit?..; GetAuthSessionTicket sits deeper. Slots unproven: playtest fixes. */
+VT(user) = {
+    [0] = (void *)shim_user_get_hsteam_user, /* GetHSteamUser */
+    [1] = (void *)shim_true,                 /* BLoggedOn */
+    [2] = (void *)shim_user_get_steam_id,    /* GetSteamID */
+};
+
+/* SteamFriends017 — GetFriendCount first in public order. */
+VT(friends) = {
+    [0] = (void *)shim_friends_get_friend_count, /* GetFriendCount */
+};
+
+/* The remaining interfaces: all-null responders for now. */
+VT(utils) = { [0] = (void *)shim_null };
+VT(net) = { [0] = (void *)shim_null };
+VT(mm) = { [0] = (void *)shim_null };
+VT(mmservers) = { [0] = (void *)shim_null };
+
+#define VT_SIZE(a) (sizeof(a) / sizeof((a)[0]))
+
+/* Pad every vtable to 64 slots of shim_null so stray calls land safely. */
+#define PADDED(name, real)                                                   \
+    static void *vt_##name##_full[64];                                       \
+    static void *get_##name(void) {                                          \
+        static int done = 0;                                                 \
+        if (!done) {                                                         \
+            for (int i = 0; i < 64; i++) vt_##name##_full[i] = (void *)shim_null; \
+            for (int i = 0; i < (int)VT_SIZE(real); i++)                     \
+                vt_##name##_full[i] = real[i];                               \
+            done = 1;                                                        \
+        }                                                                    \
+        return vt_##name##_full;                                             \
+    }
+
+PADDED(user, vt_user)
+PADDED(friends, vt_friends)
+PADDED(utils, vt_utils)
+PADDED(net, vt_net)
+PADDED(mm, vt_mm)
+PADDED(mmservers, vt_mmservers)
+
+/* ------------------------------------------------------------------ */
+/* exports                                                            */
+/* ------------------------------------------------------------------ */
+
+EXPORT void *SteamInternal_FindOrCreateUserInterface(HSteamPipe pipe, const char *version) {
+    (void)pipe;
+    if (!version) return get_utils();
+    if (!strcmp(version, "SteamUser020") || !strcmp(version, "SteamUser"))
+        return get_user();
+    if (!strcmp(version, "SteamFriends017") || !strcmp(version, "SteamFriends"))
+        return get_friends();
+    if (!strcmp(version, "SteamUtils009") || !strcmp(version, "SteamUtils"))
+        return get_utils();
+    if (!strcmp(version, "SteamNetworking006")) return get_net();
+    if (!strcmp(version, "SteamMatchMaking009")) return get_mm();
+    if (!strcmp(version, "SteamMatchMakingServers002")) return get_mmservers();
+    return get_utils();
+}
+
+/* The exe hammers ContextInit (88 refs); it is the Steamworks header's
+ * "is the API context up" probe — answer true, keep no state. */
+EXPORT int SteamInternal_ContextInit(void *ctx) { (void)ctx; return 1; }
+
+EXPORT int SteamAPI_Init(void) { return 1; }
+EXPORT int SteamAPI_InitSafe(void) { return 1; }
+EXPORT void SteamAPI_Shutdown(void) {}
+EXPORT int SteamAPI_RegisterCallback(void *cb, int slot) { (void)cb; (void)slot; return 1; }
+EXPORT void SteamAPI_UnregisterCallback(int handle) { (void)handle; }
+EXPORT void SteamAPI_RunCallbacks(void) {}
+EXPORT HSteamUser SteamAPI_GetHSteamUser(void) { return 1; }
+EXPORT HSteamPipe SteamAPI_GetHSteamPipe(void) { return 1; }
+EXPORT int SteamAPI_RestartAppIfNecessary(uint32_t app_id) { (void)app_id; return 0; }
+EXPORT int SteamAPI_IsSteamRunning(void) { return 1; }

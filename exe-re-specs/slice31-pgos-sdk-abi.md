@@ -400,6 +400,41 @@ Route per user decision (2026-12-22): option 1 = make the game light its OWN chr
 Steam-side shim (own steam_api64.dll or IAT hooks translating to backend RPCs) is part of that
 handshake, mod-rendered chrome deferred as a revisit.
 
+### 3p. Wire-lane close + steam shim kick-off (run14, 2026-12-22 night)
+
+- P1 echo probe verdict: SILENT. run14 (PGOS_STANDIN_ECHO=1) recorded exactly one auth across an
+  11-minute window (iter-7 progressed ~9 min in); no kvdata/group, no ws dial, no get_gme_ticket.
+  The echo variant changed nothing; default-body runs (12/13) behave the same.
+- The lobby spinner delay is NOT an external hang: `ss -tn` during the spinner shows zero SYN-SENT
+  and the game process holds no non-loopback TCP sockets. The delay is the exe's internal
+  wait/retry ladder over an unaccepted handshake; when it exhausts, the basic chrome (region)
+  renders from local state — which is what the user sees.
+- Both lanes are config-covered: pgos_config.ini (Binaries/pgos_res) carries socket_base_url
+  ws://127.0.0.1:7352 AND http_base_url http://127.0.0.1:7352 — the WS dial would land on the
+  stand-in, yet never appears. The original backup template uses {lc} wss/https intlgame hosts;
+  title_id is empty in both original and ours.
+- The dll auth-rsp parser (FUN_18033ccf0) reads exactly our nine data fields (is_first_login,
+  player_id, player_ticket, valid_time, session_id, websocket_ticket, voice_app_id, ban_info,
+  account_platform) and tolerates missing keys — the dll-side parse of our envelope is
+  satisfied. The stall is downstream, at the game-side trigger that would issue get_gme_ticket:
+  RealStart (FUN_1807bfb20) only reaches WsConnect after ticket err 0, and WsConnect
+  (FUN_1807c9cc0) builds /wsproxy?player_id=&player_session=&websocket_ticket=&title_region_id=
+  &os=. Neither appears: the exe never gets a completed auth story, so wire-shape bisection is
+  exhausted — the missing acceptance lives in exe/BP state, not in response fields.
+- The exe-side login state leaves no plaintext trace: Saved/Logs (cef3.log) has no login/pgos
+  lines; the Saved/pgos/logs .ploge blobs are byte-identical across runs (static, not a runtime
+  log); game stdout is silent.
+- Steam shim kick-off (option-1 half #2): export surface enumerated from the game's
+  steam_api64.dll strings (standard Steamworks set) plus the exe decomp reference census:
+  SteamInternal_ContextInit (88 refs), SteamInternal_FindOrCreateUserInterface (12),
+  SteamAPI_Init (36) / Shutdown / RegisterCallback / UnregisterCallback / RunCallbacks /
+  GetHSteamUser / RestartAppIfNecessary; versioned interfaces requested by name: SteamUser020,
+  SteamFriends017, SteamUtils009, SteamNetworking006, SteamMatchMaking009,
+  SteamMatchMakingServers002. Scaffold: native/steamshim.c (those exports + versioned vtables,
+  generic null responder for un-modelled slots, CSteamID 76561190000000000); CI target added to
+  native.yml. Vtable slot order is best-effort public-header order; live playtest proves it
+  (crash call-site -> exe decomp offset -> slot fix).
+
 ## 4. Repro
 
 ```sh
