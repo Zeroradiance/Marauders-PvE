@@ -279,9 +279,6 @@ class Folder:
             f.write("\n".join(out) + "\n")
         with open(DIRTY, "w", encoding="utf-8") as f:
             f.write(self.game + "\n")
-        p = chosen_prefix(self.game)
-        if p:
-            ac_off(p)
 
     def online(self):
         # UE4SS.log goes with the rest; keep it first, as the launcher does on Windows: it's the only record of why a
@@ -305,15 +302,11 @@ class Folder:
             shutil.copy2(self.ini_backup, self.ini)
         if os.path.exists(self.intro_backup):
             shutil.copy2(self.intro_backup, self.intro)
-        p = chosen_prefix(self.game)
-        if p:
-            ac_on(p)
 
 
-# Anti-cheat off during offline play (the PvE editions don't run it at all): the shipping exe's Denuvo
-# logic checks for its services/folders and skips them when absent, and in the 2026-12-22 trampoline
-# playtests the AC runtime was the only thing that could scribble over the dial hooks or end the game
-# with a silent exit 5. Renamed for the session, restored when the folder goes back to stock.
+# Unused on purpose: hiding these folders makes Denuvo show "Something went wrong / repair itself /
+# this game has opted to require anti-cheat" and refuse to play (2026-12-22). The real fix is the
+# upstream PvE route of running without Denuvo at all; keep these for that, do not re-enable blind.
 AC_DIRS = [
     os.path.join("drive_c", "Program Files", "Denuvo Anti-Cheat"),
     os.path.join("drive_c", "Program Files (x86)", "EasyAntiCheat_EOS"),

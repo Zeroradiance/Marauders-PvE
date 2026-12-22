@@ -747,7 +747,12 @@ static DWORD WINAPI start(LPVOID p) {
     }
     if (at(flag, sizeof flag, "capture\\pvenet.log")) dbg = fopen(flag, "a");
     mapWsOrdinals(ws); /* after dbg is open so the ordinal map lands in pvenet.log */
-    trampCave = VirtualAlloc(NULL, 256, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    /* OFF by default: the trampoline writes an inline jump into the real ws2_32 entries, and the
+       Denuvo runtime's integrity scan detects exactly that and ends the game (2026-12-22 playtests:
+       every trampoline run died with a silent exit 5, every run without one survived). Enable with
+       bridge\tramp_on only on a build where Denuvo is not watching. */
+    int tramp_on = at(flag, sizeof flag, "bridge\\tramp_on") && GetFileAttributesA(flag) != INVALID_FILE_ATTRIBUTES;
+    trampCave = tramp_on ? VirtualAlloc(NULL, 256, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE) : NULL;
     if (trampCave && rSocketConnect) {
         void *t = installInlineHook(rSocketConnect, hSocketConnect, 12);
         if (t) { rSocketConnect = (int (WSAAPI *)(int, const struct sockaddr *, int))t; logf_("trampoline connect installed\n"); }
