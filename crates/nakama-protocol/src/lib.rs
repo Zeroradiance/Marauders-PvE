@@ -289,6 +289,41 @@ pub mod pgos {
                     ]
                 }
             })).unwrap_or_default(),
+            // Battle/matchmaking feed (the mode/region page's source): the game dials
+            // /dsm/describe_battle with body "null". dll rsp parsers read
+            // battle_data_list + next_offset (FUN_180793510/180721e0) with item
+            // fields battle_session_id / configuration_name / fleet_id / ip_address /
+            // status / max_players / players / fails (FUN_180793600/180792fd0/
+            // 180792c90/1807932c0). Superset of recovered keys; live page is the test.
+            "/dsm/describe_battle" => serde_json::to_string(&json!({
+                "result": 0,
+                "message": "success",
+                "data": {
+                    "next_offset": 0,
+                    "battle_sessions": [],
+                    "world_battle_sessions": [],
+                    "battle_data_list": [{
+                        "battle_session_id": "offline-battle-1",
+                        "battle_created_time": 1797962167,
+                        "created_time": 1797962167,
+                        "last_updated_time": 1797962167,
+                        "configuration_name": "standard",
+                        "fleet_id": "us-east",
+                        "ip_address": "127.0.0.1",
+                        "status": 1,
+                        "status_msg": "active",
+                        "source_type": 0,
+                        "max_players": 4,
+                        "players": [{
+                            "player_id": 1000001,
+                            "player_data": {"display_name": "Freebooter"}
+                        }],
+                        "fails": [],
+                        "brief": {"configuration_name": "standard", "fleet_id": "us-east"},
+                        "detail": {"configuration_name": "standard", "region_id": "us-east"}
+                    }]
+                }
+            })).unwrap_or_default(),
             _ if is_pgos_path(path) => {
                 serde_json::to_string(&json!({"result": 0, "message": "success", "data": {}}))
                     .unwrap_or_default()
