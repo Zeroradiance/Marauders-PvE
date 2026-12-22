@@ -190,6 +190,21 @@ pub mod pgos {
                 }
             }))
             .unwrap_or_default(),
+            // Ticket RPC (builder FUN_180635ae0; rsp parser FUN_18033dcd0 reads
+            // {player_ticket, valid_time, websocket_ticket}). PersistentConn::RealStart
+            // (FUN_1807bfb20) consumes this to reach WsConnect /wsproxy (FUN_1807c9cc0);
+            // err 0 = proceed. The client never emitted this in runs B/7/C/D — if a wire
+            // variant triggers it, answer with the same identity as the auth rsp.
+            "/auth/get_gme_ticket" => serde_json::to_string(&json!({
+                "result": 0,
+                "message": "success",
+                "data": {
+                    "player_ticket": "offline-player-ticket-1",
+                    "valid_time": 2147483647,
+                    "websocket_ticket": "offline-ws-ticket-1"
+                }
+            }))
+            .unwrap_or_default(),
             // The crew fill: a self-crew group list so the game's own group callback settles the
             // lobby natively (vanilla parity). Wire shape recovered from the dll's rsp parsers:
             // data reads group_list / recommend_group_list / next_offset / total_num
@@ -368,6 +383,11 @@ mod tests {
         assert!(v["data"]["recommend_group_list"].as_array().unwrap().is_empty());
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
         assert_eq!(v["result"], 0);
+        // Iteration-8 prep: the ticket RPC answers the FUN_18033dcd0 key set.
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/get_gme_ticket")).unwrap();
+        assert_eq!(v["result"], 0);
+        assert_eq!(v["data"]["player_ticket"], "offline-player-ticket-1");
+        assert_eq!(v["data"]["websocket_ticket"], "offline-ws-ticket-1");
         assert!(!pgos::is_pgos_path("/v2/account/authenticate/steam"));
     }
 
