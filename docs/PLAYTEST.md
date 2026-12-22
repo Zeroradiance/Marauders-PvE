@@ -118,3 +118,26 @@ tests), new code clippy-clean.
   simply never looked after it. Not caused by our offline wiring (same showLobby path as
   the verified session). The mod's own raid-start path (debug menu / test raid) is the
   reliable offline route; the vanilla cluster is cosmetic-only offline.
+
+## Two-UI flicker: root cause from the Kismet dump (2026-12-22 night)
+
+The lobby alternated between the PvE launch cluster (READY / MODE: STANDARD / REGION:
+SOLO 1) and the game's official matchmaking page (REGION PREFERENCE: USA WEST / PLAY
+SOLO). Resolved from the decompiled scripts, not live poking:
+
+- `ue4parse --kismet-disasm` over `pak-test/unpacked/.../SIGISPlugin/Content/Widgets/MainMenu`
+  and `.../ExampleBlueprints` produced fully name-resolved listings
+  (`pak-extracted/functions/mainmenu_kismet_disasm.txt`, `examplebi_kismet_disasm.txt`).
+- `SIGIS_ExampleGameInstance` init binds `RaidHUD.RecommendedRegionReturn`, then calls
+  `LoadRegionSetting`. **With no saved region** it fires the PGOS recommended-region query
+  (`RaidHUD:GetRecommendendRegion`); offline that query fails and the game opens its
+  official region page, which alternates with the cluster the mod re-asserts. **With a
+  saved region** the init logs "Have region saved already" and skips the query entirely.
+- The game's own escape hatch is `SetAndSaveRegionSelect(WhichRegion)` (the region buttons
+  call the same GameInstance function): it saves `SG_RegionSettings` and switches AWS.
+
+Fix chain on `rust-backend`: `695131b8` (one-shot region save), `bc5d03d0` (route through
+`GetOwningPlayerController` — UUserWidget has no `GetGameInstance` — plus game-native
+closers `ForceCloseCrew_RegionSelect` / `FakeGoBackPress_Matchmaking`, all logged),
+`301dd858` (TEMP F9 probe: `SetAndSaveRegionSelect` threw `function: 0x...` and the probe
+pinpoints the failing statement; `SaveRegionSetting`+`SwitchAWSRegion` tried as fallback).
