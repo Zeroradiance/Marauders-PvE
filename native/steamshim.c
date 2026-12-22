@@ -88,6 +88,10 @@ VT(utils) = { [0] = (void *)shim_null };
 VT(net) = { [0] = (void *)shim_null };
 VT(mm) = { [0] = (void *)shim_null };
 VT(mmservers) = { [0] = (void *)shim_null };
+/* pvenet.dll (our IAT hook) CreateInterfaces these at boot (run19 dialog:
+ * "Unable to create interface ISteamApps/ISteamUser/ISteamClient"). */
+VT(apps) = { [0] = (void *)shim_null };
+VT(client) = { [0] = (void *)shim_null };
 
 #define VT_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -111,24 +115,40 @@ PADDED(utils, vt_utils)
 PADDED(net, vt_net)
 PADDED(mm, vt_mm)
 PADDED(mmservers, vt_mmservers)
+PADDED(apps, vt_apps)
+PADDED(client, vt_client)
 
 /* ------------------------------------------------------------------ */
 /* exports                                                            */
 /* ------------------------------------------------------------------ */
 
+/* Prefix dispatch: the real steam_api64 CreateInterface accepts any version
+ * suffix (SteamUser017, SteamFriends015, ...). Longest prefix first. */
+static void *shim_dispatch(const char *version) {
+    if (!version) return get_utils();
+    if (!strncmp(version, "SteamMatchMakingServers", 22)) return get_mmservers();
+    if (!strncmp(version, "SteamMatchMaking", 16)) return get_mm();
+    if (!strncmp(version, "SteamFriends", 12)) return get_friends();
+    if (!strncmp(version, "SteamUser", 9)) return get_user();
+    if (!strncmp(version, "SteamUtils", 10)) return get_utils();
+    if (!strncmp(version, "SteamNetworking", 15)) return get_net();
+    if (!strncmp(version, "SteamApps", 9)) return get_apps();
+    if (!strncmp(version, "SteamClient", 11)) return get_client();
+    return NULL;
+}
+
 EXPORT void *SteamInternal_FindOrCreateUserInterface(HSteamPipe pipe, const char *version) {
     (void)pipe;
-    if (!version) return get_utils();
-    if (!strcmp(version, "SteamUser020") || !strcmp(version, "SteamUser"))
-        return get_user();
-    if (!strcmp(version, "SteamFriends017") || !strcmp(version, "SteamFriends"))
-        return get_friends();
-    if (!strcmp(version, "SteamUtils009") || !strcmp(version, "SteamUtils"))
-        return get_utils();
-    if (!strcmp(version, "SteamNetworking006")) return get_net();
-    if (!strcmp(version, "SteamMatchMaking009")) return get_mm();
-    if (!strcmp(version, "SteamMatchMakingServers002")) return get_mmservers();
-    return get_utils();
+    void *p = shim_dispatch(version);
+    return p ? p : get_utils();
+}
+
+/* The real steam_api64.dll exports CreateInterface; pvenet.dll GetProcs it
+ * and pops "Unable to find procedure CreateInterface" when missing (run19). */
+EXPORT void *CreateInterface(const char *name, int *ok) {
+    void *p = shim_dispatch(name);
+    if (ok) *ok = p ? 1 : 0;
+    return p;
 }
 
 /* The exe hammers ContextInit (88 refs) and derefs the return:
