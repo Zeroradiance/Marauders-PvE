@@ -219,3 +219,96 @@ start/teardown); stage52/53/54 (registries); `stage64-goap-real-impls-3.json` (p
 Increment 3 verdict: the last static-RE gap on the AI lane is closed — planner, executor, lifecycle, registries,
 perception chain and the port's mirror all line up against raw decompiles. The AI lane now has one gate class left
 (runtime, game-machine) and the corrected tier story.
+
+## Increment 4 (2026-12-22): defuse/objective, inventory QoL, lobby label + space FX, crew — every game-side object these lanes touch is in the game's own registries, and the mine CDO numbers match verbatim
+
+Evidence: `mods/PvEDirector/Scripts/defuse.lua`, `invqol.lua`, `lobbylabel.lua`, `spacefx.lua`, `crew.lua`,
+`rivalcrews.lua`, `census.lua`; `pak-extracted/names/names_out/names_census.jsonl` (name registry),
+`media/asset_registry_out/names.json` (asset registry), `functions/functions_out/functions.jsonl` (UFunction
+registry), `misc/cdos_out/.../SubNodeActorMine.json` + `Nuclear_NodeMine.json` + `MineStaticActor.json` (class
+default-object dumps), `assets/saves/items.json`; exe side: `exe-re-specs/disasm/exe_s.txt` (string table: the
+`Server_*` RPCs, `MyShipInside`, `NetOnDeathEvent`, `ServerFireFrigate`, `ControllerHere`),
+`disasm/strings/AwsN_.json`; `docs/internals/SPACE_OBJECT_DEATH.md`; `exe-re-specs/slice23-ai-detail.md`.
+
+### Findings
+
+### 17. Defuse lane: mine classes, functions, properties and loot rows all exist in the game's registries; the space/nuclear blast CDO numbers match the mod's prose verbatim
+
+- **Classes:** `MineStaticActor_C`, `UA_Mine_Spawner_C`, `SubNodeActorMine_C` in the name registry; `Small_NodeMine_C`,
+  `Nuclear_NodeMine_C` in the asset registry. The native parents census.lua watches (`RaidRepActor`,
+  `RaidSubNodeActor`) are in the name registry too — the defuse scans ride on them.
+- **CDO numbers, verbatim:** the `SubNodeActorMine` default CDO carries `Base Damage` 500, `Damage Radius_Inner` 400,
+  `Damage Radius_Maximum` 1500 — the mod's "radial damage 500 within 4 m, falling off to 15 m". `Nuclear_NodeMine`'s
+  CDO: 1000 / 1000 / 2500 — "Base Damage 1000 within 10 m, falling off to 25 m". `MineStaticActor`'s CDO:
+  `Active` = true (the armed default the mod reads and writes), plus `bReplicates`, `MaxLightIntensityAmount`.
+- **Functions:** MineStaticActor has `MultiExpo` (the mod's fail path), `Stop_LightEffect`/`Run_LightEffect`, its two
+  trigger binds (`ProjMine` BeginOverlap + ComponentHit — the two paths the header says both check Active first) and
+  `ExecuteUbergraph_MineStaticActor`. SubNodeActorMine has `ExecuteUbergraph_SubNodeActorMine`, its two trigger binds
+  (Box BeginOverlap + StaticMesh Hit), `ReceiveRadialDamage` + `OnTakeAnyDamage_Event` (the chain-detonation path the
+  header describes), and the `PulsingLight__*`/`MineRotation__*` timeline functions for the components the mod quiets.
+  Property names `Active?`, `Damage Radius_Maximum/Inner`, `PL_Top`, `PL_Bot`, `PointLight`, `SpaceshipToPairTo`,
+  `SalvageSpawn` are all in the name registry; `MyShipInside` is in the exe string table.
+- **Loot rows:** all seven in items.json with dimensions matching the prose — `AP_Mine` 2×1, `Gunpowder` 1×1 max 5,
+  `Fuse` 2×1, `HiGunpowder` 1×2 max 5, `Chemicals` 1×1 max 3, `ToolKit` 1×2, `NuclearMaterial` 3×3 (the "too big for
+  a pocket" gift-box claim). `Server_AwsN_EquippedItemsReturned` is the exe-side RPC debuggive.lua already uses — the
+  give-loot path is the game's own.
+- **Not in the registries (honest note):** the station mine's descriptive numbers (30 cm trigger sphere, 0.25 s delay,
+  60 damage within 2-5 m) and the level-placed counts (33 spawners on Spaceport_01, 15% each) are component/level
+  values the CDO export doesn't carry; their provenance is the mod's own bytecode/runtime notes (2026-11-20). They
+  are descriptive only — the mod reuses the mine's own explosion paths (`MultiExpo`,
+  `ExecuteUbergraph_SubNodeActorMine(15)`, radius stretch) and never reimplements damage. The entry-15 number itself
+  is likewise a prior bytecode read's provenance; `spacefx.lua` records the same flow decompiled 2026-11-18 (kdis.py)
+  in `docs/internals/SPACE_OBJECT_DEATH.md`, and the calls are pcall-wrapped.
+- **Verdict:** grounded. No action. The descriptive numbers get a low-value re-derivation note (B8).
+
+### 18. Inventory QoL rides entirely on the game's own exe-native RPCs; the slot map is a stated assumption
+
+- `Server_MoveItem`, `Server_MergeStack`, `Server_SellItem`, `Server_CtrlClickItem`, `Server_DropInHud`,
+  `Server_RemoveItem` are all in the exe string table (native `UFunction`s on `SIGISInventoryComponent` — the
+  component class is in the name registry); none is in the pak function registry, consistent with exe-native like the
+  AwsN RPCs. The positive claims were verified by hooking a real drag (2026-11-17) and by probing (2026-11-19); the
+  negative claims (`Server_MoveLobbyItem` crashes, `Server_MenuMoveLobbyItem` no-ops) are recorded as don't-use.
+- Widget classes (`InventoryContainerWidget`, `DraggableItemWidget`, `DraggableItemsCanvas`) and `IsShopOpen`/
+  `GetItemType` are in the name registry. The observed enum values (Loot 3, LootEquipment 4, SlotMasterType 0) are
+  runtime observations; the `SLOTS` table mapping items.json types to equipment slots is stated in the file as "an
+  assumption, not seen in game for every type".
+- **Verdict:** grounded. The sort/pack algorithm is the mod's own design over the game's calls (the 300-stash
+  simulation is documented in the file). No action.
+
+### 19. Lobby label + space FX: widget/function claims registry-backed; member names and the native hook have runtime/exe provenance
+
+- `lobbylabel.lua`: widget classes `Crew_LaunchToMatchBtn_SubWidget_C`, `Guide_Widget_C`, `MM_CoreMM_TabBtns_Loadout`,
+  `SIGIS_MainOverlay_C` in the name registry; UFunctions `CoreMM_Tab_Pressed`, `PressedARow`,
+  `ForceCloseTheGuideWidget` in the function registry. `TextBlock_31` is an editor-auto-named widget-tree member — not
+  enumerated in the registries; the mod resolves it at runtime via `StaticFindObject` and logs each relabel, and the
+  "UWidgetTree::Find isn't callable from Lua" workaround matches the UE4SS surface.
+- `spacefx.lua`: the role-gated client-side effect flow is documented in `docs/internals/SPACE_OBJECT_DEATH.md`
+  (kdis.py decompile, 2026-11-18). `Exploder Class` + `Sound_Explode`/`Sound_Triggered` properties are in the
+  SubNodeActorMine CDO; `Mine_Exploder_Child`/`NuclearMine_Exploder_Child` CDOs exist; the native hook target
+  `NetOnDeathEvent` is in the exe string table.
+- **Verdict:** grounded. No action.
+
+### 20. Crew lane: AI orchestration is the mod's own over the game's AI surface; the content lane is design with registry-backed assets
+
+- `crew.lua`: `MoveToLocation`/`StopMovement` in slice23's AI native surface; the navigation calls
+  (`K2_ProjectPointToNavigation`, `K2_GetRandomReachablePointInRadius`) and `BrainComponent`/`LineOfSightTo` are
+  engine natives; `TeamNumber` and `MainHullHealth` in both exe strings and the name registry; `ServerFireFrigate`
+  and the turret's `ControllerHere` (the helm-fire claim's objects) in the exe string table. The gunner/turret logic,
+  nametags and HUD are the mod's own UI over the same `DebugInfo_Widget` host pattern as defuse/debugmenu.
+- `rivalcrews.lua`: content design (crew composition, gear scaling, the Baron streak file). Its asset claims are
+  grounded: `StrikeFrigate_Ship` in items.json; `Ship_CapitalShipFrigate01_Pawn`, `Baron_Head_Skel_01`,
+  `Baron_Body_Skel_01` in the asset registry.
+- **Verdict:** grounded/design. No action.
+
+### Backlog (additions)
+
+| # | Fix | Gate |
+|---|---|---|
+| B8 | Re-derive the station mine's blast numbers / spawner counts from a runtime CDO+component dump, if they ever become load-bearing | only if they become load-bearing (descriptive today) |
+
+Increment 4 verdict: the four lanes audited here — defuse/objective, inventory QoL, lobby label + space FX, crew
+content — have every game-side object they touch (classes, UFunctions, properties, RPCs, item rows) present in the
+game's own registries, and where the game's data is statically extractable (the mine CDOs) the mod's descriptive
+numbers match verbatim. The remaining un-grounded items are component/level values and editor-auto-named widget
+members with documented runtime provenance; none is load-bearing for correctness, because the mod reuses the game's
+own explosion, inventory and movement paths rather than reimplementing them.
