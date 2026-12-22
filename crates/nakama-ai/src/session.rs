@@ -20,8 +20,8 @@ use std::sync::Mutex;
 use serde_json::{json, Value};
 
 use crate::atoms::GoapEvent;
-use crate::catalog::{AiCatalog, LoadoutRow};
-use crate::planner::{Goal, Planner, Step};
+use crate::catalog::{AiCatalog, Condition, LoadoutRow};
+use crate::planner::{Action, Goal, Planner, Step};
 use crate::world::AtomTable;
 
 use super::AiBrain;
@@ -33,12 +33,19 @@ fn session_atoms(catalog: &AiCatalog) -> AtomTable {
     AtomTable::with_extras(&catalog.condition_keys())
 }
 
-/// The planner built from the catalog's real goal rows: each goal's
-/// finishing conditions become its required/cleared desired atoms (the
-/// `Value` polarity). Actions stay empty until the action rule data
-/// (effects/priority/tier) is RE'd — brains then select real goals (phase A)
-/// but cannot start actions yet.
-fn brain_planner(catalog: &AiCatalog, atoms: &AtomTable) -> Planner {
+/// The planner built for one bot: the catalog's real goal rows (each goal's
+/// finishing conditions become its required/cleared desired atoms, the
+/// `Value` polarity) plus the action rules of the bot's archetype. A blueprint
+/// in the archetype's action list becomes a planner `Action` when its rule
+/// data (the CDO dump merged down the super chain) is attached; conditions map
+/// to world-state ids by name. Without rule data the archetype's actions stay
+/// out of the planner — brains then select real goals (phase A) but cannot
+/// start actions yet.
+///
+/// Tier is an honest gap: the executeGOAP tier table lives in the exe's
+/// action switch, not in the CDO bags, so every action starts at tier 0 and
+/// the executor's same-tier hold engages after the first start.
+fn brain_planner(catalog: &AiCatalog, atoms: &AtomTable, actions_row: &str) -> Planner {
     let goals = catalog
         .goals
         .iter()
@@ -67,7 +74,37 @@ fn brain_planner(catalog: &AiCatalog, atoms: &AtomTable) -> Planner {
             })
         })
         .collect();
-    Planner { goals, actions: Vec::new() }
+    let blueprint_names = catalog
+        .archetypes
+        .iter()
+        .find(|a| a.name == actions_row)
+        .map(|a| a.actions.clone())
+        .unwrap_or_default();
+    let actions = blueprint_names
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, name)| {
+            let class = name.trim_end_matches("_C");
+            let rule = catalog.action_rules.iter().find(|r| r.name == class)?;
+            Some(Action {
+                id: idx as u32,
+                name: name.clone(),
+                priority: u16::try_from(rule.priority.max(0)).unwrap_or(0),
+                tier: 0,
+                effects: rule_conditions(atoms, &rule.effects),
+                preconditions: rule_conditions(atoms, &rule.preconditions),
+            })
+        })
+        .collect();
+    Planner { goals, actions }
+}
+
+/// The rule's conditions mapped to world-state ids (unknown keys drop).
+fn rule_conditions(atoms: &AtomTable, conditions: &[Condition]) -> Vec<(u16, bool)> {
+    conditions
+        .iter()
+        .filter_map(|c| atoms.id(&c.key).map(|id| (id, c.satisfied)))
+        .collect()
 }
 
 /// One bot in a raid: its catalog loadout, its brain, and lifecycle state.
@@ -160,17 +197,17 @@ impl RaidAiManager {
     }
 
     /// Open a raid session, spawning one bot per named loadout row. Unknown
-    /// names are rejected, never silently dropped. Brains ride the catalog's
-    /// real goal rows (condition atoms with polarity); action execution stays
-    /// idle until the action rule data (effects/priority/tier) is RE'd — the
-    /// goal selection and lifecycle work either way.
+    /// names are rejected, never silently dropped. Each bot's planner rides the
+    /// catalog's real goal rows (condition atoms with polarity) plus its
+    /// archetype's action rules — with rule data the brain executes actions
+    /// (effects land in the current world); without it, goal selection and
+    /// lifecycle work either way.
     pub fn open(&self, match_id: &str, loadout_names: &[String]) -> Result<usize, String> {
         let mut guard = self.sessions.lock().unwrap();
         if guard.contains_key(match_id) {
             return Err(format!("raid ai session {match_id} already open"));
         }
         let atoms = session_atoms(&self.catalog);
-        let planner = brain_planner(&self.catalog, &atoms);
         let mut bots = Vec::new();
         for (slot, name) in loadout_names.iter().enumerate() {
             let row = self
@@ -179,10 +216,11 @@ impl RaidAiManager {
                 .iter()
                 .find(|r| r.name == *name)
                 .ok_or_else(|| format!("unknown loadout row {name}"))?;
+            let planner = brain_planner(&self.catalog, &atoms, &row.actions_row);
             bots.push(RaidBot {
                 slot: slot as u32,
                 loadout: row.clone(),
-                brain: AiBrain::new(planner.clone(), atoms.clone()),
+                brain: AiBrain::new(planner, atoms.clone()),
                 alive: true,
                 respawn_at: 0,
                 last_step: Step::Idle,
@@ -298,7 +336,7 @@ impl RaidAiManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::{ArchetypeRow, Condition, GoalRow};
+    use crate::catalog::{ArchetypeRow, ActionRule, Condition, GoalRow};
 
     fn row(name: &str, team: i64, captain: bool, respawn: u32) -> LoadoutRow {
         LoadoutRow {
@@ -332,6 +370,7 @@ mod tests {
                 row("Bandit_Rifle", 1, false, 30),
                 row("Bandit_Boss", 2, true, 60),
             ],
+            action_rules: vec![],
         }
     }
 
@@ -404,5 +443,39 @@ mod tests {
         assert_eq!(snap["bots"][0]["last_goal"], "G_Rush");
         // no action rule data yet -> execution stays idle
         assert_eq!(snap["bots"][0]["last_step"], "idle");
+    }
+
+    #[test]
+    fn brains_execute_selected_actions_effects() {
+        let mut cat = catalog();
+        // the Rifleman archetype lists A_Shoot_C; its rule data (CDO bag merged
+        // down the super chain) makes the brain able to execute it
+        cat.action_rules = vec![ActionRule {
+            name: "A_Shoot".to_string(),
+            display: "Shoot".to_string(),
+            duration_secs: 3.0,
+            priority: 1,
+            effects: vec![
+                Condition { key: "Brain_ImIMoving".to_string(), satisfied: true },
+                Condition { key: "K_Quiet".to_string(), satisfied: false },
+            ],
+            preconditions: vec![],
+        }];
+        let m = RaidAiManager::new(cat);
+        m.open("raid-1", &["Bandit_Rifle".to_string()]).unwrap();
+        // perception had K_Quiet on — starting A_Shoot must clear it
+        m.set_atom("raid-1", 0, "K_Quiet", true, true).unwrap();
+        // G_Rush wants Brain_ImIMoving set (K_Quiet not in the desired state)
+        m.set_atom("raid-1", 0, "Brain_ImIMoving", true, false).unwrap();
+        let snap = m.tick("raid-1", 1).unwrap();
+        assert_eq!(snap["bots"][0]["last_goal"], "G_Rush");
+        assert_eq!(snap["bots"][0]["last_step"], "start:0");
+        // the started action's effects landed in the bot's current world
+        let guard = m.sessions.lock().unwrap();
+        let bot = &guard["raid-1"].bots[0];
+        let moving = bot.brain.atoms.id("Brain_ImIMoving").unwrap();
+        let quiet = bot.brain.atoms.id("K_Quiet").unwrap();
+        assert!(bot.brain.current.contains(moving), "set-effect landed");
+        assert!(!bot.brain.current.contains(quiet), "clear-effect landed");
     }
 }

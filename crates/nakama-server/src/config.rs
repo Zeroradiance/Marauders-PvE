@@ -66,6 +66,12 @@ pub struct Config {
     /// (AIGoals / AIActionsTable / MasterAILoadouts). Empty = AI catalog not
     /// loaded. Selectable.
     pub ai_data_dir: String,
+    /// ue4parse `--cdos` dump dir over the action blueprints (AllActions):
+    /// the per-class CDO override bags the catalog merges down the super
+    /// chain into action rules (effects/priority/duration), so brains execute
+    /// actions, not just select goals. Empty = brains select goals only.
+    /// Selectable.
+    pub action_rules_dir: String,
     /// Shared key the raid host / PvEBridge presents as `x-raid-ai-key` on
     /// the raid-AI host API (`/raid-ai/*`). Empty = the surface is disabled
     /// (fail-closed, never open by default). Selectable.
@@ -91,6 +97,7 @@ impl Default for Config {
             steam_publisher_key: String::new(),
             data_dir: "data".to_string(),
             ai_data_dir: String::new(),
+            action_rules_dir: String::new(),
             host_api_key: String::new(),
             edition: Edition::Lite,
             database: DatabaseConfig::default(),
@@ -149,6 +156,7 @@ impl Config {
         cfg.steam_publisher_key = env_str("MARAUDERS_STEAM_PUBLISHER_KEY", &cfg.steam_publisher_key);
         cfg.data_dir = env_str("MARAUDERS_DATA_DIR", &cfg.data_dir);
         cfg.ai_data_dir = env_str("MARAUDERS_AI_DATA_DIR", &cfg.ai_data_dir);
+        cfg.action_rules_dir = env_str("MARAUDERS_ACTION_RULES_DIR", &cfg.action_rules_dir);
         cfg.host_api_key = env_str("MARAUDERS_HOST_API_KEY", &cfg.host_api_key);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
             "full" => Edition::Full,
@@ -185,6 +193,7 @@ mod tests {
         std::env::set_var("MARAUDERS_STEAM_PUBLISHER_KEY", "KEY");
         std::env::set_var("MARAUDERS_DATA_DIR", "/tmp/marauders-data");
         std::env::set_var("MARAUDERS_AI_DATA_DIR", "/tmp/marauders-ai-data");
+        std::env::set_var("MARAUDERS_ACTION_RULES_DIR", "/tmp/marauders-action-rules");
         std::env::set_var("MARAUDERS_HOST_API_KEY", "host-key");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
@@ -198,6 +207,7 @@ mod tests {
         assert_eq!(cfg.steam_publisher_key, "KEY");
         assert_eq!(cfg.data_dir, "/tmp/marauders-data");
         assert_eq!(cfg.ai_data_dir, "/tmp/marauders-ai-data");
+        assert_eq!(cfg.action_rules_dir, "/tmp/marauders-action-rules");
         assert_eq!(cfg.host_api_key, "host-key");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
@@ -210,6 +220,7 @@ mod tests {
         std::env::remove_var("MARAUDERS_STEAM_PUBLISHER_KEY");
         std::env::remove_var("MARAUDERS_DATA_DIR");
         std::env::remove_var("MARAUDERS_AI_DATA_DIR");
+        std::env::remove_var("MARAUDERS_ACTION_RULES_DIR");
         std::env::remove_var("MARAUDERS_HOST_API_KEY");
     }
 }

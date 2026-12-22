@@ -166,17 +166,27 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   `GoalFinishingConditions` becomes required/cleared desired atoms (polarity-aware — a goal
   is disqualified when a negated key is desired), the atom vocabulary extends with the
   tables' `K_*` keys, and snapshots carry the phase-A selected goal (`last_goal`). Action
-  *execution* still waits on action rule data (effects/priority/tier live in the action
-  blueprints, not the tables), so Start steps stay idle until that RE lands. The wire
-  surface landed too (`raid_ai_http.rs`): a
+  *execution* landed on top: ue4parse grew `--cdos` (per-class CDO override bags plus a
+  `super` pointer to the co-located parent blueprint class), and the catalog merges each
+  action's bag down the super chain (UE CDO semantics — the serialized bag holds only what
+  the child overrides, so `A_Fire` inherits `K_Fired`/3s/priority 1 from `00_ActionParent`)
+  into `ActionRule`s, read from `MARAUDERS_ACTION_RULES_DIR` at boot. Each bot's planner is
+  now built per-archetype: the archetype's blueprint list maps (minus `_C`) to rules and
+  their conditions to world-state ids, and the brain applies a started action's effects to
+  its current world — dirtying the next replan (goal progress / plan completion). Tier stays
+  an honest gap: the executeGOAP tier table lives in the exe's action switch, not the CDO
+  bags, so every action starts at tier 0 and the executor's same-tier hold engages after
+  the first start. Live-verified over the host API with the real tables: desired `K_Spoken`
+  made the Raider01 (Rusher) brain select the real `G_Warning`, start action 21, and the
+  next tick idle with no goal — the started action's effects satisfied the desired state.
+  The wire surface landed too (`raid_ai_http.rs`): a
   key-guarded `/raid-ai/*` host API (open/tick/kill/event/atom/list/close on the client
   port; `MARAUDERS_HOST_API_KEY`, fail-closed — disabled with no key, 503 with no catalog)
   that a raid host / PvEBridge drives; verified live over HTTP against the real pak tables
   (3 real loadouts opened, snapshot/kill/event/atom round-tripped, wrong key 401) and
   re-verified with the decoded catalog (desired `K_Fired` made a brain select the real
-  `G_AdvancedAttack`). Next: the PvEBridge side (the mod component that speaks this API) +
-  action rule data (effects/priority/tier from the action blueprints) so brains execute
-  actions too; brain execution through the game's own perception/combat surfaces (ORBIT/SAIN
+  `G_AdvancedAttack`). Next: the PvEBridge side (the mod component that speaks this API);
+  brain execution through the game's own perception/combat surfaces (ORBIT/SAIN
   pattern: server-side decisions, thin client execution; our brain-on-server goes beyond
   both).
 - **Voice decision (own the how):** voice stays on the Vivox SDK, client-side — Vivox is a

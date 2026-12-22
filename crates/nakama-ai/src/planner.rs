@@ -34,7 +34,12 @@ pub struct Action {
     pub name: String,
     pub priority: u16,
     pub tier: u8,
-    pub effects: Vec<u16>,
+    /// World-state atoms the action sets (`true`) or clears (`false`) when
+    /// it runs — coverage counts the set atoms, execution applies both.
+    pub effects: Vec<(u16, bool)>,
+    /// World-state keys the current world must already hold (polarity as in
+    /// the effect table) for the action to be eligible.
+    pub preconditions: Vec<(u16, bool)>,
 }
 
 /// A planned chain, stored goal-first (slice23 §3.2); `executeGOAP` takes the
@@ -111,8 +116,18 @@ impl Planner {
             .iter()
             .enumerate()
             .filter_map(|(idx, action)| {
-                let covered = required.iter().filter(|r| action.effects.contains(r)).count();
-                if covered < required.len() {
+                let covered = required
+                    .iter()
+                    .filter(|r| action.effects.iter().any(|(atom, on)| *on && *atom == **r))
+                    .count();
+                let pre_ok = action.preconditions.iter().all(|(atom, on)| {
+                    if *on {
+                        current.contains(*atom)
+                    } else {
+                        !current.contains(*atom)
+                    }
+                });
+                if covered < required.len() || !pre_ok {
                     return None;
                 }
                 Some((covered as i64, action.id, idx))

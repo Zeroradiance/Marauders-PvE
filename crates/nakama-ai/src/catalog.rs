@@ -11,6 +11,7 @@
 //! object-array support. The loader stays lenient about missing/null fields.
 
 use serde_json::Value;
+use std::collections::HashMap;
 use std::path::Path;
 
 /// One `MasterAILoadouts` row — a bot the raid spawner places.
@@ -30,7 +31,7 @@ pub struct LoadoutRow {
 
 /// One `GoalFinishingConditions` entry: a world-state key and the polarity the
 /// goal demands — `satisfied=true` wants the key set, `false` wants it cleared.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Condition {
     pub key: String,
     pub satisfied: bool,
@@ -52,6 +53,29 @@ pub struct ArchetypeRow {
     pub actions: Vec<String>,
 }
 
+/// One action blueprint's rule data — the CDO default overrides its class
+/// carries (ue4parse `--cdos` dump), merged down the blueprint super chain:
+/// a field the child does not override inherits the parent's value (e.g.
+/// `A_Fire` takes its `effects` from `00_ActionParent`, whose own bag holds
+/// `K_Fired` at 3s / priority 1).
+#[derive(Debug, Clone)]
+pub struct ActionRule {
+    /// Blueprint class stem — the table's action name minus `_C` (`A_Fire`).
+    pub name: String,
+    /// Display `name` property, when set.
+    pub display: String,
+    /// `MaxSecondsForAction` — how long the action runs.
+    pub duration_secs: f64,
+    /// `OrderPriority` — the planner's priority dedupe key.
+    pub priority: i32,
+    /// `effects` — world-state keys the action sets (`true`) or clears
+    /// (`false`) when it runs.
+    pub effects: Vec<Condition>,
+    /// `preconditions` — world-state keys the current world must already
+    /// hold (same polarity) for the action to be eligible.
+    pub preconditions: Vec<Condition>,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct AiCatalog {
     /// `AIGoals` rows (the 55 `G_*` goals with their conditions).
@@ -60,21 +84,33 @@ pub struct AiCatalog {
     pub archetypes: Vec<ArchetypeRow>,
     /// `MasterAILoadouts` rows (spawner composition).
     pub loadouts: Vec<LoadoutRow>,
+    /// Action blueprint rules (effects/priority/duration), merged along the
+    /// super chain; empty until a `--cdos` dump dir is attached.
+    pub action_rules: Vec<ActionRule>,
 }
 
 impl AiCatalog {
     pub fn is_empty(&self) -> bool {
-        self.goals.is_empty() && self.archetypes.is_empty() && self.loadouts.is_empty()
+        self.goals.is_empty()
+            && self.archetypes.is_empty()
+            && self.loadouts.is_empty()
+            && self.action_rules.is_empty()
     }
 
-    /// The deduped, sorted condition keys across all goals — the extra atoms
-    /// the brains' world states carry on top of the `Brain_*` vocabulary.
+    /// The deduped, sorted condition keys across all goals and action rules —
+    /// the extra atoms the brains' world states carry on top of the `Brain_*`
+    /// vocabulary.
     pub fn condition_keys(&self) -> Vec<String> {
         let mut keys: Vec<String> = self
             .goals
             .iter()
             .flat_map(|g| g.conditions.iter().map(|c| c.key.clone()))
             .collect();
+        for rule in &self.action_rules {
+            for condition in rule.effects.iter().chain(rule.preconditions.iter()) {
+                keys.push(condition.key.clone());
+            }
+        }
         keys.sort();
         keys.dedup();
         keys
@@ -160,6 +196,148 @@ pub fn load(dir: &Path) -> Result<AiCatalog, String> {
     Ok(catalog)
 }
 
+/// The per-class override bag from one CDO dump file (`--cdos` JSON): only
+/// the fields a class actually overrides are present.
+#[derive(Debug, Default)]
+struct RuleOverrides {
+    display: Option<String>,
+    duration: Option<f64>,
+    priority: Option<i32>,
+    effects: Option<Vec<Condition>>,
+    preconditions: Option<Vec<Condition>>,
+}
+
+fn rule_conditions(value: &Value) -> Vec<Condition> {
+    value
+        .as_array()
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|c| {
+                    Some(Condition {
+                        key: c.get("name")?.as_str()?.to_string(),
+                        satisfied: c.get("value")?.as_bool()?,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn parse_rule_overrides(props: &Value) -> RuleOverrides {
+    let mut overrides = RuleOverrides::default();
+    if let Some(items) = props.as_array() {
+        for pair in items {
+            let key = pair.get(0).and_then(|v| v.as_str()).unwrap_or("");
+            let value = pair.get(1);
+            match key {
+                "name" => overrides.display = value.and_then(|v| v.as_str()).map(String::from),
+                "MaxSecondsForAction" => overrides.duration = value.and_then(|v| v.as_f64()),
+                "OrderPriority" => {
+                    overrides.priority = value.and_then(|v| v.as_i64()).map(|v| v as i32)
+                }
+                "effects" => overrides.effects = value.filter(|v| !v.is_null()).map(rule_conditions),
+                "preconditions" => {
+                    overrides.preconditions = value.filter(|v| !v.is_null()).map(rule_conditions)
+                }
+                _ => {}
+            }
+        }
+    }
+    overrides
+}
+
+/// Merge one class's overrides over its (recursively merged) super class —
+/// UE CDO semantics: the serialized bag holds only what the child overrides,
+/// so the parent's values fill the rest. `seen` guards super-chain cycles.
+fn merge_rule(
+    class: &str,
+    map: &HashMap<String, (Option<String>, RuleOverrides)>,
+    seen: &mut Vec<String>,
+) -> ActionRule {
+    let mut rule = ActionRule {
+        name: class.to_string(),
+        display: String::new(),
+        duration_secs: 0.0,
+        priority: 0,
+        effects: Vec::new(),
+        preconditions: Vec::new(),
+    };
+    let Some((super_name, own)) = map.get(class) else {
+        return rule;
+    };
+    if seen.iter().any(|s| s == class) {
+        return rule;
+    }
+    seen.push(class.to_string());
+    if let Some(super_class) = super_name {
+        if map.contains_key(super_class) {
+            rule = merge_rule(super_class, map, seen);
+        }
+    }
+    rule.name = class.to_string();
+    if let Some(display) = &own.display {
+        rule.display = display.clone();
+    }
+    if let Some(duration) = own.duration {
+        rule.duration_secs = duration;
+    }
+    if let Some(priority) = own.priority {
+        rule.priority = priority;
+    }
+    if let Some(effects) = &own.effects {
+        rule.effects = effects.clone();
+    }
+    if let Some(preconditions) = &own.preconditions {
+        rule.preconditions = preconditions.clone();
+    }
+    rule
+}
+
+/// Load the action rule data from a ue4parse `--cdos` dump dir (the JSONs
+/// over `RaidGame/Content/AI/Actions/AllActions`): every blueprint class's
+/// CDO override bag, merged down the super chain recorded per package.
+pub fn load_action_rules(dir: &Path) -> Result<Vec<ActionRule>, String> {
+    let entries =
+        std::fs::read_dir(dir).map_err(|e| format!("{}: {}", dir.display(), e))?;
+    let mut map: HashMap<String, (Option<String>, RuleOverrides)> = HashMap::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let stem = match path.file_stem() {
+            Some(s) => s.to_string_lossy().to_string(),
+            None => continue,
+        };
+        if stem == "manifest" {
+            continue;
+        }
+        let text =
+            std::fs::read_to_string(&path).map_err(|e| format!("{}: {}", path.display(), e))?;
+        let doc: Value =
+            serde_json::from_str(&text).map_err(|e| format!("{}: {}", path.display(), e))?;
+        let super_name = doc
+            .get("super")
+            .and_then(|v| v.as_str())
+            .map(|s| s.trim_end_matches("_C").to_string());
+        let props = doc
+            .get("cdos")
+            .and_then(|v| v.as_array())
+            .and_then(|items| items.first())
+            .and_then(|cdo| cdo.get("properties"))
+            .cloned()
+            .unwrap_or(Value::Null);
+        map.insert(stem, (super_name, parse_rule_overrides(&props)));
+    }
+    let mut rules: Vec<ActionRule> = map
+        .keys()
+        .map(|class| merge_rule(class, &map, &mut Vec::new()))
+        .collect();
+    rules.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(rules)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -212,6 +390,46 @@ mod tests {
         assert_eq!(boss.respawn_seconds, 2750);
         assert_eq!(boss.team, 1);
         assert!(!boss.captain);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn action_rules_merge_down_the_super_chain() {
+        let dir =
+            std::env::temp_dir().join(format!("nakama-ai-rules-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("00_ActionParent.json"),
+            r#"{"package":"None","source":"00_ActionParent.json","super":null,"cdos":[{"name":"Default__00_ActionParent_C","class":"00_ActionParent_C","index":13,"outer":0,"size":257,"complete":true,"consumed":257,"properties":[["name","Fire"],["MaxSecondsForAction",3],["OrderPriority",1],["effects",[{"name":"K_Fired","value":true}]]]}]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("A_Fire.json"),
+            r#"{"package":"None","source":"A_Fire.json","super":"00_ActionParent_C","cdos":[{"name":"Default__A_Fire_C","class":"A_Fire_C","index":8,"outer":0,"size":126,"complete":true,"consumed":126,"properties":[["UberGraphFrame",null],["Boned Aimed At",["spine_02"]]]}]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("A_WalkStalker.json"),
+            r#"{"package":"None","source":"A_WalkStalker.json","super":"00_ActionParent_C","cdos":[{"name":"Default__A_WalkStalker_C","class":"A_WalkStalker_C","index":7,"outer":0,"size":471,"complete":true,"consumed":471,"properties":[["name","WalkStalker"],["MaxSecondsForAction",5],["OrderPriority",0],["effects",[{"name":"K_PushedPlayer","value":true},{"name":"K_Stealth","value":false}]]]}]}"#,
+        )
+        .unwrap();
+
+        let rules = load_action_rules(&dir).unwrap();
+        let fire = rules.iter().find(|r| r.name == "A_Fire").unwrap();
+        // inherits the parent's effects + duration; overrides only priority-adjacent fields
+        assert_eq!(
+            fire.effects,
+            vec![Condition { key: "K_Fired".to_string(), satisfied: true }]
+        );
+        assert_eq!(fire.duration_secs, 3.0);
+        assert_eq!(fire.priority, 1);
+        assert_eq!(fire.display, "Fire");
+        // the child's own effects replace the parent's wholesale
+        let stalker = rules.iter().find(|r| r.name == "A_WalkStalker").unwrap();
+        assert_eq!(stalker.effects.len(), 2);
+        assert_eq!(stalker.effects[0].key, "K_PushedPlayer");
+        assert!(!stalker.effects[1].satisfied);
+        assert_eq!(stalker.priority, 0);
         std::fs::remove_dir_all(&dir).ok();
     }
 }

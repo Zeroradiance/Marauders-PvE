@@ -38,6 +38,9 @@ pub struct AiBrain {
     pub last_goal: Option<String>,
     plan: Plan,
     planned_at: u64,
+    /// The current-world version the last replan saw — the world moving
+    /// (an action's effects landing) is itself a dirty trigger.
+    planned_current: u64,
 }
 
 impl AiBrain {
@@ -52,6 +55,7 @@ impl AiBrain {
             last_goal: None,
             plan: Plan::default(),
             planned_at: 0,
+            planned_current: 0,
         }
     }
 
@@ -88,22 +92,44 @@ impl AiBrain {
         self.last_goal = None;
         self.plan = Plan::default();
         self.planned_at = 0;
+        self.planned_current = 0;
     }
 
-    /// One brain tick: replan when the desired state went dirty since the
-    /// last plan (the exe's version dirty check), then step the executor.
+    /// One brain tick: replan when the desired OR current state went dirty
+    /// since the last plan (the exe's version dirty check), step the
+    /// executor, and — when a new action starts — write its effect atoms
+    /// into the current world state. That last part is the execution side of
+    /// the loop: the bot's world actually moves, which dirties the next
+    /// replan (goal progress) or empties the plan once the desired state is
+    /// satisfied.
     pub fn tick(&mut self) -> Step {
-        if self.desired.version() != self.planned_at {
+        if self.desired.version() != self.planned_at
+            || self.current.version() != self.planned_current
+        {
             self.last_goal = self
                 .planner
                 .select_goal(&self.current, &self.desired)
                 .map(|goal| goal.name.clone());
-            if let Some(plan) = self.planner.generate_plan(&self.current, &self.desired) {
-                self.plan = plan;
-            }
+            self.plan = self
+                .planner
+                .generate_plan(&self.current, &self.desired)
+                .unwrap_or_default();
             self.planned_at = self.desired.version();
+            self.planned_current = self.current.version();
         }
-        self.executor.step(&self.plan, &self.planner.actions)
+        let step = self.executor.step(&self.plan, &self.planner.actions);
+        if let Step::Start(id) = step {
+            if let Some(action) = self.planner.actions.iter().find(|a| a.id == id) {
+                for (atom, on) in &action.effects {
+                    if *on {
+                        self.current.set(*atom);
+                    } else {
+                        self.current.clear(*atom);
+                    }
+                }
+            }
+        }
+        step
     }
 }
 
@@ -119,9 +145,9 @@ mod tests {
                 Goal { id: 2, name: "G_Cover".into(), priority: 1, atoms: vec![2], negated: vec![] },
             ],
             actions: vec![
-                Action { id: 10, name: "ShootAimedAtCurrentEnemy".into(), priority: 1, tier: 0, effects: vec![0, 1] },
-                Action { id: 11, name: "SetMoveLunge".into(), priority: 2, tier: 1, effects: vec![0, 1] },
-                Action { id: 12, name: "EQSQueryandMoveToCover".into(), priority: 3, tier: 0, effects: vec![2] },
+                Action { id: 10, name: "ShootAimedAtCurrentEnemy".into(), priority: 1, tier: 0, effects: vec![(0, true), (1, true)], preconditions: vec![] },
+                Action { id: 11, name: "SetMoveLunge".into(), priority: 2, tier: 1, effects: vec![(0, true), (1, true)], preconditions: vec![] },
+                Action { id: 12, name: "EQSQueryandMoveToCover".into(), priority: 3, tier: 0, effects: vec![(2, true)], preconditions: vec![] },
             ],
         }
     }
@@ -223,5 +249,43 @@ mod tests {
         assert_eq!(id1, 1);
         let step = brain.tick();
         assert!(matches!(step, Step::Start(_)), "expected a Start, got {:?}", step);
+    }
+
+    #[test]
+    fn starting_an_action_applies_its_effects_to_current() {
+        let planner = Planner {
+            goals: vec![Goal {
+                id: 1,
+                name: "G_Fire".into(),
+                priority: 1,
+                atoms: vec![0],
+                negated: vec![],
+            }],
+            actions: vec![Action {
+                id: 20,
+                name: "A_Fire".into(),
+                priority: 1,
+                tier: 0,
+                effects: vec![(0, true), (1, false)],
+                preconditions: vec![],
+            }],
+        };
+        let mut brain = AiBrain::new(planner, AtomTable::with_brain_atoms());
+        // perception had atom 1 on — running the action clears it as part of
+        // its effect set (the clear polarity is execution, not just coverage)
+        brain.set_current_atom("Brain_ImIMoving", true);
+        brain.set_desired_atom("Brain_HasToReload", true);
+
+        let step = brain.tick();
+        let Step::Start(started) = step else { panic!("expected Start, got {step:?}") };
+        assert_eq!(started, 20);
+        assert!(brain.current.contains(0), "set-effect landed in the current world");
+        assert!(!brain.current.contains(1), "clear-effect landed in the current world");
+
+        // desired satisfied -> the next tick replans to an empty plan and idles
+        let step = brain.tick();
+        assert_eq!(step, Step::Idle);
+        assert!(brain.plan.steps.is_empty());
+        assert!(brain.last_goal.is_none());
     }
 }

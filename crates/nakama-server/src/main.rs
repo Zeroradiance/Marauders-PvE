@@ -45,8 +45,10 @@ pub struct Server {
     /// Raid-host pool MM allocates matches onto (GameLift-shim allocator).
     pub raid_hosts: Arc<RaidHostRegistry>,
     /// Server-side AI: the raid-AI session manager over the pak AI catalog
-    /// (`MARAUDERS_AI_DATA_DIR`); None when the data dir is unset. A raid
-    /// host / PvEBridge opens sessions on this to run bots server-side.
+    /// (`MARAUDERS_AI_DATA_DIR`, plus the action-rule CDO dump
+    /// `MARAUDERS_ACTION_RULES_DIR` when set); None when the data dir is
+    /// unset. A raid host / PvEBridge opens sessions on this to run bots
+    /// server-side.
     pub raid_ai: Option<Arc<nakama_ai::session::RaidAiManager>>,
     pub runtime: Arc<Runtime>,
     pub console: Arc<ConsoleService>,
@@ -124,12 +126,33 @@ impl Server {
             None
         } else {
             match nakama_ai::catalog::load(std::path::Path::new(&config.ai_data_dir)) {
-                Ok(catalog) => {
+                Ok(mut catalog) => {
+                    if !config.action_rules_dir.is_empty() {
+                        match nakama_ai::catalog::load_action_rules(std::path::Path::new(
+                            &config.action_rules_dir,
+                        )) {
+                            Ok(rules) => {
+                                log.info(&format!(
+                                    "action rules: {} blueprint classes from {}",
+                                    rules.len(),
+                                    config.action_rules_dir
+                                ));
+                                catalog.action_rules = rules;
+                            }
+                            Err(e) => {
+                                log.warn(&format!(
+                                    "action rules not loaded from {} ({e}) — brains select goals only",
+                                    config.action_rules_dir
+                                ));
+                            }
+                        }
+                    }
                     log.info(&format!(
-                        "AI catalog: {} goals / {} archetypes / {} loadouts from {}",
+                        "AI catalog: {} goals / {} archetypes / {} loadouts / {} action rules from {}",
                         catalog.goals.len(),
                         catalog.archetypes.len(),
                         catalog.loadouts.len(),
+                        catalog.action_rules.len(),
                         config.ai_data_dir
                     ));
                     Some(Arc::new(nakama_ai::session::RaidAiManager::new(catalog)))

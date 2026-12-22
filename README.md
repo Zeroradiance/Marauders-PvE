@@ -82,8 +82,15 @@ raid-AI host API (`/raid-ai/*`, `MARAUDERS_HOST_API_KEY`, fail-closed) a raid ho
 PvEBridge drives — verified live over HTTP against the real pak tables. The catalog now
 carries the decoded `GoalFinishingConditions` (the `K_*` world-state keys with each goal's
 polarity) and the archetypes' action-blueprint lists, and brains select real goals from
-them (polarity-aware; live-verified). Action rule data (effects/priority/tier, from the
-action blueprints) and the bridge side come next.
+them (polarity-aware). Action rule data landed: the 66 action blueprints' CDO override
+bags (ue4parse `--cdos`, `MARAUDERS_ACTION_RULES_DIR`), merged down the blueprint super
+chain, give each archetype's actions effects/preconditions/priority — brains now execute
+actions, not just select goals (a started action's effects land in the current world,
+dirtying the next replan; goal progress and plan completion follow), live-verified over
+the host API (`G_Warning` selected → `start:<id>` → effects satisfy the desired state →
+idle). Tier stays an honest gap — the executeGOAP tier table lives in the exe's action
+switch, not the CDO bags, so every action starts at tier 0 and the same-tier hold engages.
+The bridge side comes next.
 Voice stays on the Vivox SDK client-side (decision
 documented in `PORT-PLAN.md`). Editions phase complete.
 See `PORT-PLAN.md` §Status.
