@@ -413,7 +413,13 @@ static struct hostent *(WSAAPI *rGetHostByName)(const char *);
 static struct hostent *WSAAPI hGetHostByName(const char *name) {
     const char *nn = name;
     if (offline && !localName(name)) {
-        if (strstr(name, "nakamacloud.io")) { nn = backendHost; logf_("nakama dns %s -> %s\n", name, backendHost); }
+        if (strstr(name, "nakamacloud.io")) {
+            char mod[MAX_PATH] = ""; HMODULE m;
+            if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                   (LPCSTR)__builtin_return_address(0), &m))
+                GetModuleFileNameA(m, mod, sizeof mod);
+            nn = backendHost; logf_("nakama dns %s -> %s (from %s)\n", name, backendHost, mod[0] ? mod : "?");
+        }
         else {
             blocked(name, __builtin_return_address(0)); WSASetLastError(WSAHOST_NOT_FOUND); return NULL;
         }
@@ -550,8 +556,10 @@ static int patchModule(HMODULE m) {
         /* Matched by the resolved address, not the name: ws2_32 is often imported by ordinal. */
         int isWs = _stricmp(dll, "ws2_32.dll") == 0;
         for (; names->u1.AddressOfData; names++, iat++) {
-            if (isWs && (names->u1.AddressOfData & 0x80000000)) {
-                int h = wsOrdHook[names->u1.AddressOfData & 0xffff] - 1;
+            /* x64 PE: the ordinal flag is bit 63; the 32-bit mask only sees bit 31 and never fires. */
+            unsigned long long ordThunk = names->u1.AddressOfData;
+            if (isWs && (ordThunk & 0x8000000000000000ULL || (ordThunk & 0x80000000u))) {
+                int h = wsOrdHook[(unsigned)ordThunk & 0xffff] - 1;
                 if (h >= 0 && iat->u1.Function != (ULONG_PTR)HOOKS[h].hook) {
                     DWORD prot;
                     if (VirtualProtect(&iat->u1.Function, sizeof(void *), PAGE_READWRITE, &prot)) {
@@ -569,6 +577,7 @@ static int patchModule(HMODULE m) {
                 iat->u1.Function = (ULONG_PTR)HOOKS[i].hook;
                 VirtualProtect(&iat->u1.Function, sizeof(void *), prot, &prot);
                 n++;
+                logf_("iat-patched %s via %s\n", HOOKS[i].name, dll);
             }
         }
     }
