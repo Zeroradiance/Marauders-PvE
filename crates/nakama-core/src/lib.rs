@@ -17,6 +17,10 @@ pub use tournament::{
     Cron, Tournament, TournamentRecord, TournamentView, OP_BEST, OP_DECREMENT, OP_INCREMENT,
     OP_NO_OVERRIDE, OP_SET, SORT_ASC, SORT_DESC,
 };
+pub mod wallet;
+pub use wallet::{
+    WalletError, WalletLedgerEntry, WalletLedgerPage, WalletUpdate, WalletUpdateResult,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChannelMessage {
@@ -61,6 +65,10 @@ struct CoreState {
     /// tournaments (port of core_tournament.go) + their per-iteration records.
     tournaments: HashMap<String, Tournament>,
     trecs: HashMap<String, Vec<TournamentRecord>>,
+    /// user -> wallet (port of core_wallet.go) + the per-user ledger.
+    wallets: HashMap<String, HashMap<String, i64>>,
+    ledger: HashMap<String, Vec<WalletLedgerEntry>>,
+    ledger_seq: u64,
     notif_counter: AtomicU64,
     clock: AtomicU64,
 }

@@ -249,3 +249,18 @@ Everything above is in scope. Nothing is trimmed; later phases only fill in the 
   category + time windows and id cursors. 12 unit tests green. The 6 `AwsN_*Tournament*` game
   ops stay unregistered until the client payload shapes are grounded (client funcs never
   decompiled) — truthful code-5 misses remain.
+- **Wallet store landed (`nakama-core` `wallet.rs`)** — the port of the oracle's
+  `core_wallet.go`: `wallets_update` as one transaction (per-user FOR UPDATE ordering; a
+  negative balance aborts the whole batch with `WalletNegativeError{user, path, current,
+  amount}`, `current` reflecting the batch's earlier same-user updates, nothing committed);
+  ledger rows carrying changeset + metadata, `update_wallet_ledger` as the jsonb `||` shallow
+  merge (right-side top-level keys win); `ListWalletLedger` newest-first opaque-cursor paging
+  (`after`/`before` exclusive bounds, limit+1 overflow check, cursor-and-filter mismatch or
+  unknown user → invalid cursor). Divergences from the oracle, documented in the file header:
+  monotonic `ledger_seq` as id/create_time/update_time, base64url(JSON) cursors, clean uniform
+  next/prev boundaries, and no user registry (first update creates the wallet instead of
+  skipping absent users). 12 unit tests green — oracle's 41-value list verbatim (sum 984),
+  8-thread concurrent total exact (984×8), deductions to zero, negative-batch abort fidelity,
+  metadata merge, paging both directions, after/before filters, invalid/mismatched cursors,
+  base64url round-trips. Wallet RPCs stay unregistered in `game_rpc` until the purchase/
+  subscription menu wires them — store first, dispatch follows.
