@@ -454,7 +454,9 @@ static int WSAAPI hSocketConnect(int s, const struct sockaddr *sa, int len) {
    GetProcAddress itself and hand back our wrappers for the names we care about. */
 static FARPROC (WINAPI *rGetProcAddress)(HMODULE, LPCSTR);
 static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
-    if (offline && name) {
+    /* The loader hands ordinals as small integers cast to pointers (MAKEINTRESOURCE); only
+       real string pointers may be name-compared. Crash 2026-12-22: reading 0x1 in _stricmp. */
+    if (offline && name && (size_t)name >= 0x10000) {
         if ((!_stricmp(name, "connect") || !_stricmp(name, "WSAConnect")) && rSocketConnect) {
             logf_("GetProcAddress(%s) -> hooked\n", name);
             return (FARPROC)hSocketConnect;
