@@ -50,15 +50,23 @@ static void *h_attach(void *self, void *cb, void *unused)
     if (!cb) return 0;
     /* Delivery attempt 1: vt[0](cb, body, len, 0), synchronous on the game thread. */
     void *vt0 = *(void **)cb;
-    /* enum 0x19's second argument is not an object — its "vtable" reads as wchar garbage
-       (0x006d006100000002, §3b) and dereferencing it crashed run9 at attach. The real per-API
-       cb vtables are exe .rdata (0x14425xxxx); deliver only inside that range, log+skip else. */
     if ((uintptr_t)vt0 < 0x100000000ull || (uintptr_t)vt0 >= 0x200000000ull) {
+        /* enum 0x19's second argument is not an object — its "vtable" reads as wchar garbage
+           (0x006d006100000002, §3b); run9 died dereferencing it. */
         pvlog("skip delivery enum=%d vtbl=%p (outside exe range)", c->enum_v, vt0);
         return 0;
     }
     void (*fn)(void *, const char *, int, void *) =
         *(void (**)(void *, const char *, int, void *))vt0;
+    /* Run10 anatomy: the string-payload shape (cb, json, len, 0) is tolerated by the
+       FUN_140e507c0 handler family (25 deliveries clean) but FUN_140e509b0 — slot-0 of
+       some per-API cbs, sig (this, p2, p3) per §3e — faults at +0x13 on it (exe+e509c3,
+       UE4CC-...4AC62328). Deliver ONLY to the known-good handler until the other
+       families' shapes are recovered; log every skip so the next run narrows them. */
+    if ((uintptr_t)fn != 0x140e507c0ull) {
+        pvlog("skip delivery enum=%d vt0[0]=%p (not the e507c0 handler)", c->enum_v, (void *)fn);
+        return 0;
+    }
     pvlog("deliver enum=%d vt0[0]=%p body=%s", c->enum_v, (void *)fn, BODY);
     fn(cb, BODY, (int)strlen(BODY), 0);
     return 0;
