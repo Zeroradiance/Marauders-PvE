@@ -347,4 +347,42 @@ if RegisterKeyBind and Key and Key.F8 then
     end)
 end
 
+-- TEMP diagnostic (F9): step-by-step probe of the region-save path, because the one-shot in
+-- clickPlay threw "function: 0x..." somewhere and the Lua log can't see which statement.
+if RegisterKeyBind and Key and Key.F9 then
+    RegisterKeyBind(Key.F9, function()
+        local step = "find-mm"
+        local ok, err = pcall(function()
+            local mm = FindFirstOf("SIGIS_MenuMain_C")
+            step = "valid-mm"
+            if not (mm and X.valid(mm)) then error("no MenuMain") end
+            step = "get-pc"
+            local pc = mm:GetOwningPlayerController()
+            step = "valid-pc"
+            if not (pc and X.valid(pc)) then error("no pc") end
+            step = "get-gi"
+            local gi = pc:GetGameInstance()
+            step = "valid-gi"
+            if not (gi and X.valid(gi)) then error("no gi") end
+            step = "call-SetAndSaveRegionSelect"
+            gi:SetAndSaveRegionSelect(0)
+            step = "done"
+        end)
+        X.log(("probe: SetAndSaveRegionSelect stopped at %s ok=%s err=%s"):format(step, tostring(ok), tostring(err)))
+        local ok2, err2 = pcall(function()
+            local mm = FindFirstOf("SIGIS_MenuMain_C")
+            local pc = mm:GetOwningPlayerController()
+            local gi = pc:GetGameInstance()
+            gi:SaveRegionSetting(0)
+            gi:SwitchAWSRegion(0)
+        end)
+        X.log(("probe: SaveRegionSetting+SwitchAWSRegion ok=%s err=%s"):format(tostring(ok2), tostring(err2)))
+        local ok3, err3 = pcall(function()
+            local mm = FindFirstOf("SIGIS_MenuMain_C")
+            return mm:IsMatchMakingView()
+        end)
+        X.log(("probe: IsMatchMakingView ok=%s ret=%s err=%s"):format(tostring(ok3), tostring(err3), tostring(ok3 and "" or err3)))
+    end)
+end
+
 return S
