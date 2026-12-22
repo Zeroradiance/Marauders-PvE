@@ -82,26 +82,35 @@ local function offlineFlag()
 end
 
 -- The native enter-menu step (spawn the lobby character + show the main overlay) never runs when the social
--- handshake stalls or is skipped -- it is tied to the PGOS connection, not to the title click. The overlay object
--- itself exists from world load (gamesettings.lua and outfits.lua reach it the same way), so while the title is
--- dropping, show it ourselves: the top bar and menus appear even when the native step did not run.
+-- handshake stalls or is skipped -- it is tied to the PGOS connection, not to the title click. The instance loaded
+-- with the world was never natively constructed, so showing it draws a blank frame (docs/shot-lobby-white-panel-
+-- 0731.png). The pattern crew.lua/missions.lua/guild.lua already use is the one that works:
+-- WidgetBlueprintLibrary:Create builds a fully constructed widget, then AddToViewport.
+local OVL = "/SIGISPlugin/Widgets/MainMenu/SIGIS_MainOverlay.SIGIS_MainOverlay_C"
 local function showLobby()
     if P.ovShown then return end
+    local pc = require("cache").menuPc()
+    if not (pc and X.valid(pc)) then return end
+    local wbl = X.lib("/Script/UMG.Default__WidgetBlueprintLibrary")
+    local cls = X.lib(OVL)
+    if X.valid(wbl) and X.valid(cls) then
+        local ok, w = pcall(function() return wbl:Create(pc, cls, pc) end)
+        if ok and X.valid(w) then
+            pcall(function() w:AddToViewport(0) end)
+            P.ovShown = true
+            X.log("splash: lobby overlay created + shown (mod)")
+            return
+        end
+        X.log("splash: overlay create failed: " .. tostring(w))
+    end
+    -- fallback: the unconstructed instance, better than nothing
     for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
         local name = X.valid(w) and w:GetFullName():gsub("^%S+ ", "")
         if name and name:find("Transient", 1, true) then
             pcall(function() w:SetVisibility(0) end)
             pcall(function() w:AddToViewport(0) end)
-            -- the instance was never natively constructed (enter-menu skipped), so its brushes and
-            -- textures were never set up: run Construct so the lobby art gets built, not a white box
-            local ok, err = pcall(function() w:NativeConstruct() end)
             P.ovShown = true
-            X.log("splash: lobby overlay shown by mod (construct " .. (ok and "ok" or tostring(err)) .. ")")
-            local tab = StaticFindObject(name .. ".WidgetTree.MM_CoreMM_TabBtns_1")
-            local pg = FindFirstOf("PgosOverlay_BP_C")
-            X.log(("splash: diag tab=%s pgosVis=%s"):format(
-                (tab and tab:IsValid()) and "ok" or "missing",
-                pg and tostring(pg:GetVisibility()) or "none"))
+            X.log("splash: lobby overlay shown by mod (native enter-menu did not run)")
             return
         end
     end
