@@ -428,17 +428,25 @@ mod tests {
         }
         stream.write_all(&frame).unwrap();
 
-        // server answers with an unmasked text frame
-        let mut head = [0u8; 2];
-        reader.read_exact(&mut head).unwrap();
-        let mut len = (head[1] & 0x7f) as usize;
-        if len == 126 {
-            let mut e = [0u8; 2];
-            reader.read_exact(&mut e).unwrap();
-            len = u16::from_be_bytes(e) as usize;
+        // server pushes the NRtClient handshake (binary frame) right after the
+        // 101, then answers with the routed text frame — skip anything binary.
+        let mut body = Vec::new();
+        loop {
+            let mut head = [0u8; 2];
+            reader.read_exact(&mut head).unwrap();
+            let op = head[0] & 0x0f;
+            let mut len = (head[1] & 0x7f) as usize;
+            if len == 126 {
+                let mut e = [0u8; 2];
+                reader.read_exact(&mut e).unwrap();
+                len = u16::from_be_bytes(e) as usize;
+            }
+            body = vec![0u8; len];
+            reader.read_exact(&mut body).unwrap();
+            if op == 0x1 {
+                break;
+            }
         }
-        let mut body = vec![0u8; len];
-        reader.read_exact(&mut body).unwrap();
         let env: Envelope = serde_json::from_slice(&body).unwrap();
         assert_eq!(env.cid, "1");
         assert_eq!(env.code, 1); // join ack

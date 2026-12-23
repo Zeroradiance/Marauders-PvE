@@ -150,12 +150,22 @@ upscaling, native settings control plane).
      `format=protobuf` + NRtClientProtocol_Protobuf vftable); the static-OpenSSL lane honors
      SSL_CERT_FILE, so the Wine/SChannel CA path is moot for it. Profile pull (POST /v2/storage)
      unblocks when the client proceeds past the handshake.
-   - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
-     storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
-     NEVER read by nakama-server — so the offline client logs in with empty playerstats
-     (GetPlayersLevel=0 despite the save). Save-authority wiring (backend serves the save's
-     playerstats/gifts) is the parity path to native tab data; then the XP-for-level-50 curve
-     is unknown and must be calibrated empirically via GetPlayersLevel before any seed ask.
+   - boot5 (2026-12-24): settle-404 root-caused (manual backend restart lacked the launcher env:
+     MARAUDERS_SAVES_DIR/MARAUDERS_SAVE_STATE/MARAUDERS_HOST_STEAM_ID) — relaunch with the env
+     contract gives pvecp settle 200s and the top-bar GIFT. NRtClient RE landed: the client waits
+     for a SERVER-FIRST match handshake Response (MatchData f1, match_id f2, presences f3 with
+     user_id/status/handle/platform/online/invisible/avatar/userdata); ws.rs now pushes that
+     envelope (hand-rolled protobuf codec, 113 tests green) unprompted after the 101 and logs a
+     wire-walk of any inbound binary frame. boot5 telemetry: REST flow advances (steam auth ->
+     GET /v2/storage/public -> /v2/account -> getbuildinfo -> /ws?format=protobuf) but the client
+     STILL sends zero frames after the push -> receive-path schema/gate mismatch. Focused RE
+     sub-session (nrtparse) dispatched on the WS receive handler + PGOS OnWsMsgReceived.
+   - Save-authority state (updated 2026-12-24): `backend/state.json` IS imported into the host
+     account's storage at boot (MARAUDERS_SAVE_STATE) and the saves API is live when
+     MARAUDERS_SAVES_DIR is set (settle 200s on boot5). Remaining gap: the client's own profile
+     pull (POST /v2/storage write-back) is gated behind the realtime socket completing; the
+     XP-for-level-50 curve is unknown and must be calibrated empirically via GetPlayersLevel
+     before any seed ask.
 
 ## Standing rules
 

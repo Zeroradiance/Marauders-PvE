@@ -363,3 +363,22 @@ Follow-up 7 — TLS1.2-pinned terminator variant (2026-12-23, exp19-21 + boots 2
   callback / first message); the JSON-only ws.rs router is a parity gap once the client speaks.
 - side note: `Saved/pgos/logs/clientsdk_*.ploge` are the client SDK's ENCRYPTED logs — timestamp
   only, no readable content; dead end as evidence.
+
+Follow-up 8 — boot5 (2026-12-24): settle-404 fix + server-first handshake push:
+- settle-404 root cause: the manual backend restart lacked the launcher env contract
+  (MARAUDERS_SAVES_DIR=<repo>/backend/saves, MARAUDERS_SAVE_STATE=<repo>/backend/state.json,
+  MARAUDERS_HOST_STEAM_ID, ports). Relaunch with the env -> `settle tally posted (status 200)`
+  in pvecp_native.log and GIFT back in the top bar.
+- NRtClient RE (g1 report): client sends nothing until the server pushes a match handshake
+  Response (MatchData f1 / match_id f2 / presences f3). ws.rs gained `handshake_envelope` +
+  `write_binary_frame` + `proto_walk` (hand-rolled protobuf wire codec, no new deps) and now
+  pushes the envelope unprompted after the 101; inbound binary frames get a wire-walk log and a
+  join-response. 113 tests green.
+- boot5 telemetry: REST flow advances further than boot4 (steam authenticate -> GET
+  /v2/storage/public -> GET /v2/account -> rpc getbuildinfo -> GET /ws?format=protobuf -> our
+  85B push). Client STILL zero frames afterwards -> the push's schema/gate doesn't match the
+  receive path. Focused RE sub-session (nrtparse) dispatched on the WS receive handler, the
+  first-frame validation gate, and PGOS OnWsMsgReceived (the lobby-widget consumer).
+- `.ploge` check: NO clientsdk_*.ploge exists anywhere on disk (game tree, compatdata) in the
+  offline boot — the SDK only writes them under its own conditions; decryption stays an RE item,
+  not on the critical path.

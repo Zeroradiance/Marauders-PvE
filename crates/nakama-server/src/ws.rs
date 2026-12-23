@@ -120,6 +120,160 @@ pub fn write_text_frame<W: Write>(w: &mut W, payload: &[u8]) -> std::io::Result<
     w.flush()
 }
 
+pub fn write_binary_frame<W: Write>(w: &mut W, payload: &[u8]) -> std::io::Result<()> {
+    let mut header = vec![0x82u8]; // FIN + binary
+    let len = payload.len();
+    if len < 126 {
+        header.push(len as u8);
+    } else if len < 65536 {
+        header.push(126);
+        header.extend_from_slice(&(len as u16).to_be_bytes());
+    } else {
+        header.push(127);
+        header.extend_from_slice(&(len as u64).to_be_bytes());
+    }
+    w.write_all(&header)?;
+    w.write_all(payload)?;
+    w.flush()
+}
+
+// --- NRtClient protobuf lane (hand-rolled wire codec; offline build, no deps) ---
+
+fn pb_varint(out: &mut Vec<u8>, mut v: u64) {
+    loop {
+        let b = (v & 0x7f) as u8;
+        v >>= 7;
+        if v == 0 {
+            out.push(b);
+            return;
+        }
+        out.push(b | 0x80);
+    }
+}
+
+fn pb_tag(out: &mut Vec<u8>, field: u32, wire: u8) {
+    pb_varint(out, ((field as u64) << 3) | wire as u64);
+}
+
+fn pb_str(out: &mut Vec<u8>, field: u32, s: &str) {
+    pb_tag(out, field, 2);
+    pb_varint(out, s.len() as u64);
+    out.extend_from_slice(s.as_bytes());
+}
+
+fn pb_bytes(out: &mut Vec<u8>, field: u32, b: &[u8]) {
+    pb_tag(out, field, 2);
+    pb_varint(out, b.len() as u64);
+    out.extend_from_slice(b);
+}
+
+fn pb_bool(out: &mut Vec<u8>, field: u32, b: bool) {
+    pb_tag(out, field, 0);
+    out.push(b as u8);
+}
+
+fn pb_sub(out: &mut Vec<u8>, field: u32, inner: &[u8]) {
+    pb_tag(out, field, 2);
+    pb_varint(out, inner.len() as u64);
+    out.extend_from_slice(inner);
+}
+
+/// The frame NRtClient waits for before it starts talking: a Response envelope
+/// carrying MatchData (field 1), match_id (2) and our presence (3). Presence
+/// subfields per the decomp of FUN_180186f80 / FUN_18018a3b0 (docs/MASTER-PLAN.md).
+pub fn handshake_envelope(user_id: &str, handle: &str, match_id: &str) -> Vec<u8> {
+    let mut presence = Vec::new();
+    pb_str(&mut presence, 1, user_id);
+    pb_str(&mut presence, 2, "ONLINE");
+    pb_str(&mut presence, 11, handle);
+    pb_str(&mut presence, 12, "steam");
+    pb_bool(&mut presence, 13, true);
+    pb_bool(&mut presence, 14, false);
+    pb_str(&mut presence, 15, "");
+    pb_bytes(&mut presence, 16, &[]);
+    let mut msg = Vec::new();
+    pb_sub(&mut msg, 1, &[]); // MatchData
+    pb_str(&mut msg, 2, match_id);
+    pb_sub(&mut msg, 3, &presence);
+    msg
+}
+
+fn pb_read_varint(buf: &[u8], mut i: usize) -> Option<(u64, usize)> {
+    let mut v: u64 = 0;
+    let mut shift = 0;
+    loop {
+        let b = *buf.get(i)?;
+        i += 1;
+        v |= ((b & 0x7f) as u64) << shift;
+        if b & 0x80 == 0 {
+            return Some((v, i));
+        }
+        shift += 7;
+        if shift > 63 {
+            return None;
+        }
+    }
+}
+
+/// Compact top-level protobuf walk for telemetry: field numbers, varint values,
+/// and LEN fields as `len:head` hex. Bounded so a garbage frame can't spin.
+pub fn proto_walk(buf: &[u8]) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < buf.len() {
+        let (tag, ni) = match pb_read_varint(buf, i) {
+            Some(x) => x,
+            None => {
+                parts.push(format!("?tail={}", buf.len() - i));
+                break;
+            }
+        };
+        i = ni;
+        let field = tag >> 3;
+        match (tag & 7) as u8 {
+            0 => {
+                let (v, ni) = pb_read_varint(buf, i).unwrap_or((0, i));
+                i = ni;
+                parts.push(format!("f{field}={v}"));
+            }
+            1 => {
+                if i + 8 > buf.len() {
+                    break;
+                }
+                i += 8;
+                parts.push(format!("f{field}=f64"));
+            }
+            2 => {
+                let (len, ni) = pb_read_varint(buf, i).unwrap_or((0, i));
+                i = ni;
+                if len as usize > buf.len() - i {
+                    parts.push(format!("f{field}=len{len}!"));
+                    break;
+                }
+                let head = &buf[i..i + 3usize.min(len as usize)];
+                parts.push(format!("f{field}=len{len}:{head:02x?}"));
+                i += len as usize;
+            }
+            5 => {
+                if i + 4 > buf.len() {
+                    break;
+                }
+                i += 4;
+                parts.push(format!("f{field}=f32"));
+            }
+            w => {
+                parts.push(format!("f{field}=wire{w}"));
+                break;
+            }
+        }
+        if parts.len() >= 8 {
+            parts.push("...".to_string());
+            break;
+        }
+    }
+    parts.join(" ")
+}
+
 pub fn read_frame<R: Read>(reader: &mut BufReader<R>) -> std::io::Result<Option<Frame>> {
     let mut head = [0u8; 2];
     if reader.read_exact(&mut head).is_err() {
@@ -175,6 +329,25 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
 
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut stream = stream;
+    let mut join_replied = false;
+
+    // NRtClient parity: the client sends nothing until the server pushes the
+    // match handshake Response (MatchData + match_id + presence self), so send
+    // it unprompted right after the 101 (decomp FUN_180186f80 lane).
+    let handle = if server.config.host_steam_id.is_empty() {
+        "pve-host".to_string()
+    } else {
+        server.config.host_steam_id.clone()
+    };
+    let uid = if user.is_empty() { handle.clone() } else { user.clone() };
+    let handshake = handshake_envelope(&uid, &handle, "pve-lobby-1");
+    server.log.info(&format!(
+        "ws pushing NRtClient handshake envelope ({}B): {}",
+        handshake.len(),
+        proto_walk(&handshake)
+    ));
+    write_binary_frame(&mut stream, &handshake)?;
+
     loop {
         let frame = match read_frame(&mut reader)? {
             Some(f) => f,
@@ -212,7 +385,18 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
                     write_text_frame(&mut stream, text.as_bytes())?;
                 }
             }
-            _ => {} // binary/continuation frames unused by the spine
+            0x2 => {
+                // NRtClient protobuf lane: log the wire walk, and answer the
+                // first inbound frame (the client's JoinRoom) with the match
+                // handshake again — match_data + presence self + presence map.
+                server.log.info(&format!("ws protobuf frame walk: {}", proto_walk(&frame.payload)));
+                if !join_replied {
+                    join_replied = true;
+                    let again = handshake_envelope(&uid, &handle, "pve-lobby-1");
+                    write_binary_frame(&mut stream, &again)?;
+                }
+            }
+            _ => {} // continuation/close-other frames unused by the spine
         }
     }
     server.log.debug("websocket session closed");
