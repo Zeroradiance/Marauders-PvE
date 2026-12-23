@@ -14,7 +14,11 @@ that could be useful". Surveyed upstream master's md surface; this is what matte
 | `CHANGELOG.md` | Build notes 63-68 | Confirms build 68 (18 Dec) is the latest release and what it changed (fan intro VO, updater fix for builds 63-66). |
 
 ## Follow-ups taken from this survey
-- Launcher parity (user ask): our launcher should show the current build + an update-available
-  indicator like their updater (their `launcher/update.py` checks GitHub releases; ours has neither).
-  Tracked as a todo; source of truth for "latest" = upstream releases/tags; our synced build = 68.
+- Launcher parity (user ask): CLOSED 2026-12-23 — the survey note was backwards; OUR launcher
+  is the one with `launcher/update.py`. Verified live: it checks upstream `releases/latest`,
+  compares `public-test-YYYYMMDD.N` keys, installs release zips (checksums, backups,
+  KEEP-protected player data) and repairs stale deps; the main bar shows
+  "OFFLINE PvE · build <installed>" and lights the update button when a newer build is out.
+  `python launcher/update.py check`: installed public-test-20261218.68 == latest, not behind,
+  no stale dependencies.
 - `OFFLINE_AUDIT.md` gate list = a ready cross-reference for the decomp artifacts workstream.
