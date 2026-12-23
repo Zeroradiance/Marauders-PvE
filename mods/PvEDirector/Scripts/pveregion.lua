@@ -22,6 +22,7 @@ local function trace(s)
     f:close()
 end
 
+local ROWCLASS = "/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C"
 local PRESSED = "/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C:"
     .. "BndEvt__SIGIS_MatchmakingRegion_Subwidget_Btn_MatchmakingSetting_K2Node_ComponentBoundEvent_1_OnButtonPressedEvent__DelegateSignature"
 local NAMES = {
@@ -97,6 +98,49 @@ local function pagesNow(now)
     cacheAt = now + 5
     cachedPages = collectPages()
     return cachedPages
+end
+
+local function setText(t, s)
+    if t and t:IsValid() and t:GetText():ToString() ~= s then t:SetText(FText(s)) end
+end
+
+-- One row: the game's widget, our name, no ping line and no bad-ping warnings (offline every ping
+-- reads 999). Tagged pvregion so onPressed and any future eviction can tell our rows apart.
+local function dress(b, i)
+    setText(b.Txt_RegionName, NAMES[i])
+    pcall(function() b:SetToolTipText(FText(NAMES[i])) end)
+    local btn = b.Btn_MatchmakingSetting
+    if btn and btn:IsValid() and not btn:GetIsEnabled() then btn:SetIsEnabled(true) end
+    if not b:GetIsEnabled() then b:SetIsEnabled(true) end
+    local row = b.Txt_PingValue and b.Txt_PingValue:IsValid() and b.Txt_PingValue:GetParent()
+    if row and row:IsValid() then
+        for c = 0, row:GetChildrenCount() - 1 do
+            local t = row:GetChildAt(c)
+            if t and t:IsValid() then setText(t, "") end
+        end
+    end
+    for _, k in ipairs({ "SizeBox_RegionWarning_Left", "SizeBox_RegionWarning_Left_1", "Border_BadPingArea" }) do
+        local x = b[k]
+        if x and x:IsValid() and x.Visibility ~= 1 then x:SetVisibility(1) end -- Collapsed
+    end
+end
+
+-- Rescue fill. run46 proved the game's own row pipeline never populates offline (PGOS handshake
+-- stalls; wire log shows auth never progressing on the current standin), so without this the page is
+-- black forever. 2s grace: the user gets a working list immediately instead of staring at black.
+local function fill(box)
+    local pc = require("cache").menuPc()
+    local wbl = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
+    local rowClass = StaticFindObject(ROWCLASS)
+    if not (pc and pc:IsValid() and wbl and box and box:IsValid() and rowClass) then return false end
+    for i = 0, 5 do
+        local ok, b = pcall(function() return wbl:Create(pc, rowClass, pc) end)
+        if not ok or not (b and b:IsValid()) then return false end
+        b.pvregion = i
+        box:AddChild(b)
+        dress(b, i)
+    end
+    return true
 end
 
 -- A click on one of our rows: the game's own chain. MatchMakingSettingChanged(AWS_Region) is the
@@ -228,6 +272,25 @@ local function dumpTick()
             end
         end
     end
+    -- which page instances the overlay actually holds, and which is visible on screen
+    for _, ov in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+        if ov:IsValid() then
+            local okV, n = pcall(function() return ov:GetChildrenCount() end)
+            trace("overlay children n=" .. tostring(n))
+            if okV then
+                for i = 0, math.min(n - 1, 19) do
+                    local ok2, c = pcall(function() return ov:GetChildAt(i) end)
+                    if ok2 and c and c:IsValid() then
+                        local cname = "?"
+                        pcall(function() cname = c:GetName():ToString() end)
+                        local cv = "?"
+                        pcall(function() cv = tostring(c:IsVisible()) end)
+                        trace("  ovchild " .. cname .. " vis=" .. cv)
+                    end
+                end
+            end
+        end
+    end
 end
 
 -- Every tick in the lobby (from main.lua): hook the row's pressed event once, and fill the page when it
@@ -237,6 +300,7 @@ local function tickBody()
     if now < tickNext then return end
     tickNext = now + 0.5
     pcall(probeTick)
+    pcall(dumpTick)
     keepRegionButtonClickable()
     if now >= hookAt then
         hookAt = now + 2
@@ -250,6 +314,12 @@ local function tickBody()
         end
     end
     for _, h in ipairs(pagesNow(now)) do
+        -- run48 dump: the visible region list lives on the Crew page; the two Settings widgets are
+        -- hidden decoys (their boxes took my 6-row fills = the phantom "marauders pve list" that
+        -- swapped with the game's list). Only the Crew page is ever a fill target.
+        if h.spec.class ~= "Crew_MatchmakingTypeSelect_Widget_C" then
+            -- decoy: watch-only, never fill
+        else
         -- run43 lesson: IsVisible() stayed false on the page the user actually saw, so the old gate
         -- never filled. The game's own open flag (SIGIS_MainOverlay b_ismatchmakingSettingsOpen,
         -- kismet 426611) is the truth for "region page is open"; IsVisible is just a backup.
@@ -277,10 +347,14 @@ local function tickBody()
             if not st then visStart[key] = { t = now } end
             st = visStart[key]
             st.vis, st.flag, st.n, st.boxOk = vis, flag, n, boxOk
-            -- run46: NO mod fill anymore. The game's own rows (built from our backend's ping list)
-            -- are the one true list; every mod fill collided with them (the "vanilla then marauders
-            -- pve" double-list flash the user kept seeing). The trace now only watches state.
+            -- 15s: the game's own rows land ~3-5s after open (run48 dump); filling sooner is what
+            -- made the two lists swap. Rescue only when they never come.
+            if n == 0 and boxOk and now - st.t > 15 and fill(box) then
+                X.log("pveregion: region page filled (6 rows, " .. h.spec.class .. ")")
+                trace("filled 6 rows into " .. h.spec.class .. " box " .. h.spec.box)
+            end
         end
+        end -- close decoy if/else
     end
 end
 

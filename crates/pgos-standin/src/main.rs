@@ -225,11 +225,11 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     let mut got = 0usize;
     let mut body_span = None; // (header_end, content_length) once headers parsed
     loop {
-        // Answer the moment the full body has landed: the 2.5s deadline wait
-        // sat at the client's own auth-acceptance window and made acceptance
-        // nondeterministic (some sessions retried auth, some progressed).
+        // Answer the moment the full body has landed ONLY with PGOS_STANDIN_FAST=1. The 2.5s
+        // deadline wait is the OLD (pre-1baca08e) behavior and the one the wire log's only
+        // progressing sessions saw; default back to it while bisecting the auth stall.
         if let Some((hend, clen)) = body_span {
-            if got >= hend + clen {
+            if got >= hend + clen && std::env::var_os("PGOS_STANDIN_FAST").is_some() {
                 break;
             }
         }
@@ -309,18 +309,11 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         encoding = "Content-Encoding: gzip\r\n".to_string();
         body_raw = Some(gz);
     }
-    // The client's HTTP manager tags requests with Seq (and the real service answers with the
-    // same tag); echo it so responses correlate instead of timing out into the auth retry loop.
+    // BISECTION: the Seq/ProtoVersion/SDKVersion echo (edeb0f0f) is REMOVED — unexpected response
+    // headers are a prime suspect for the post-restart auth retry loop; the only wire-log sessions
+    // that progressed predate the echo. Connection: close restored (present since 719ffcc8).
     let mut extra = String::new();
-    if let Some(s) = header_value(&raw_str, "Seq") {
-        extra.push_str(&format!("Seq: {}\r\n", s));
-    }
-    if let Some(s) = header_value(&raw_str, "ProtoVersion") {
-        extra.push_str(&format!("ProtoVersion: {}\r\n", s));
-    }
-    if let Some(s) = header_value(&raw_str, "SDKVersion") {
-        extra.push_str(&format!("SDKVersion: {}\r\n", s));
-    }
+    let _ = extra;
     let clen = body_raw.as_ref().map_or(body.len(), |g| g.len());
     let head = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: application/json;charset=UTF-8\r\n{}{}Content-Length: {}\r\nConnection: close\r\n\r\n",

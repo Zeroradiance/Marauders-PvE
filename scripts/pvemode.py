@@ -305,6 +305,11 @@ class Folder:
                 # the file log is ctlog-encrypted; the console leg is plaintext and lands in our
                 # launch stdout, which is the only readable native PGOS trace.
                 line = "log_to_console_enable = 1"
+            elif key == "title_id":
+                # Vanilla ships this EMPTY while the dll falls back to hardcoded 5cxdjr for the wire
+                # headers; the exe-side online-layer enablement is suspected to read the CONFIG value
+                # (slice31 §3h H-ini). Fill it so config and wire agree.
+                line = "title_id = 5cxdjr"
             out.append(line)
         with open(self.ini, "w", encoding="ascii", errors="replace", newline="\r\n") as f:
             f.write("\n".join(out) + "\n")

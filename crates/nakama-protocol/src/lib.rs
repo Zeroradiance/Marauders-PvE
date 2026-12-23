@@ -173,15 +173,19 @@ pub mod pgos {
                 "result": 0,
                 "message": "success",
                 "data": {
-                    "is_first_login": false,
-                    "player_id": 1536701,
+                    // BISECTION: reverted to the 2b3993c0 shape (the last build whose handshake
+                    // progressed past auth on the wire log). Iteration-4/8 edits (false/1536701/
+                    // 2147483647) are the suspects for the post-restart auth loop.
+                    "is_first_login": true,
+                    "player_id": 1000001,
                     "player_ticket": "offline-player-ticket-1",
                     // Iteration 8 2026-12-22: 7200 read as a DURATION; the dll may read it as a
                     // UNIX EXPIRY, in which case 7200 = "expired in 1970" and the client should
                     // emit /auth/get_gme_ticket (the call that never appeared in runs B/7/C/D).
                     // 2147483647 = 2038-01-19: unambiguously alive under either reading
-                    // (i32 max — the json! macro pins plain literals to i32).
-                    "valid_time": 2147483647,
+                    // (i32 max — the json! macro pins plain literals to i32). BISECTION: back to
+                    // 7200 with the 2b3993c0 build; re-raise if the handshake still stalls.
+                    "valid_time": 7200,
                     "session_id": "offline-session-1",
                     "websocket_ticket": "offline-ws-ticket-1",
                     "voice_app_id": "0",
@@ -360,8 +364,8 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(v["result"], 0);
         let d = &v["data"];
-        assert_eq!(d["is_first_login"], false);
-        assert_eq!(d["player_id"], 1536701);
+        assert_eq!(d["is_first_login"], true);
+        assert_eq!(d["player_id"], 1000001);
         assert_eq!(d["player_ticket"], "offline-player-ticket-1");
         assert_eq!(d["session_id"], "offline-session-1");
         assert_eq!(d["account_platform"], 5);
