@@ -124,6 +124,7 @@ local function build(d)
     host, tree, root = UI.host(pcSeen)
     if not host then return end
     local vh = viewHeight(pcSeen)
+    X.log(("pvesocial: bar build vh=%s"):format(tostring(vh))) -- S/X bottom icons never render; trace the anchor
     rail(vh)
     -- Vanilla keeps the page CLOSED until its icon is clicked; offline there is no click path
     -- (HitTestInvisible bar), so parity = strip only. bridge/social_open.txt opens the page for
@@ -154,6 +155,9 @@ function M.frame(pc)
     local d = lines and parse(lines) or seed()
     local s = lines and table.concat(lines, "\n") or "seed"
     if s == sig and host and X.valid(host) then return end
+    -- vh=0 at the first build (viewport not ready) put the bottom gear/exit icons at y=-68
+    -- (off-screen). Don't latch the sig until a build saw a real viewport height; retry next frame.
+    if viewHeight(pcSeen) <= 0 then return end
     sig = s
     local ok, err = pcall(build, d)
     if not ok then X.log("pvesocial: bar build failed: " .. tostring(err)) sig = nil end

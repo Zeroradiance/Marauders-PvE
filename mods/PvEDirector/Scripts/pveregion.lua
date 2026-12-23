@@ -46,6 +46,7 @@ local PAGE_CLASSES = {
 local diagDone = false
 local visStart = {}
 local autoOpenDone = false
+local clusterDone = false
 -- FindAllOf scans are expensive; per-frame they burned CPU (user-reported). 2 Hz is plenty for
 -- fills/hooks; the row-press hook is event-driven and unaffected.
 local tickNext = 0
@@ -99,6 +100,47 @@ local function pagesNow(now)
     cacheAt = now + 5
     cachedPages = collectPages()
     return cachedPages
+end
+
+-- One-shot (bridge/cluster_dump): the bottom cluster's slot label shows the game's fallback
+-- "GUILD" offline while vanilla shows the crew name (docs/shot-vanilla-play-tab-bottom.png).
+-- Walk the overlay tree for the cluster's TextBlocks (text+path) so the real widget can be
+-- targeted with SetText next run.
+local function clusterTick()
+    local f = io.open(X.project .. "bridge/cluster_dump", "r")
+    if not f then return end
+    f:close()
+    if clusterDone then return end
+    clusterDone = true
+    local ov = nil
+    for _, h in ipairs(pagesNow(os.clock())) do
+        if h.ov then ov = h.ov break end
+    end
+    if not ov then trace("cluster: no overlay") return end
+    local function walk(w, depth, path)
+        if depth > 7 then return end
+        local n = 0
+        pcall(function() n = w:GetChildrenCount() end)
+        for i = 1, n do
+            local ok, c = pcall(function() return w:GetChildAt(i - 1) end)
+            if ok and c and X.valid(c) then
+                local okC, cls = pcall(function() return c:GetClass():GetName() end)
+                if okC and cls == "TextBlock" then
+                    local txt = "?"
+                    pcall(function()
+                        local t = c:GetText()
+                        txt = type(t) == "string" and t or tostring(t)
+                    end)
+                    if txt:find("GUILD") or txt:find("MODE") or txt:find("REGION") or txt:find("START") then
+                        trace(("cluster text=%s at %s"):format(txt, path .. "/" .. i))
+                    end
+                end
+                walk(c, depth + 1, path .. "/" .. i)
+            end
+        end
+    end
+    walk(ov, 0, "ov")
+    trace("cluster: walk done")
 end
 
 local function setText(t, s)
@@ -304,6 +346,7 @@ local function tickBody()
     tickNext = now + 0.5
     pcall(probeTick)
     pcall(dumpTick)
+    pcall(clusterTick)
     keepRegionButtonClickable()
     if now >= hookAt then
         hookAt = now + 2
