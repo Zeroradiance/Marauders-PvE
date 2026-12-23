@@ -45,7 +45,9 @@ build() {
     # UE4SS ABI headers from the reverse-engineering reference; msvcrt CRT matches UE4SS.dll.
     pvesr)    CXX="$CC"; case "$CXX" in *clang) CXX="${CXX%-clang}-clang++";; *gcc) CXX="${CXX%-gcc}-g++";; esac;
               DEPS_INC=""; for d in "$ROOT/../references/ue4ss-re-src/deps/first/"*/include; do DEPS_INC="$DEPS_INC -I$d"; done;
-              $CXX $FLAGS -I"$HERE/pvesr/stub_inc" -I"$ROOT/../references/ue4ss-re-src/UE4SS/include" $DEPS_INC -o "$OUT/pvesr.dll" "$HERE/pvesr/dllmain.cpp" ;;
+              # -static: the game env has no libc++.dll/libunwind.dll; the spike ships with
+              # only UE4SS+kernel32 deps, so the C++ runtime must be baked in.
+              $CXX $FLAGS -static -I"$HERE/pvesr/stub_inc" -I"$ROOT/../references/ue4ss-re-src/UE4SS/include" $DEPS_INC -o "$OUT/pvesr.dll" "$HERE/pvesr/dllmain.cpp" ;;
     # Rust (#664): cargo with the x86_64-pc-windows-gnu target (`rustup target add x86_64-pc-windows-gnu`); links with
     # the same MinGW. Not in "all": CI has no Rust toolchain yet, and the committed pvefast.dll is what ships.
     pvefast)   (cd "$HERE/pvefast" && cargo build -q --release --target x86_64-pc-windows-gnu) &&
