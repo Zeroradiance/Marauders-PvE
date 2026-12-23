@@ -8,25 +8,12 @@ local LOGO = PROJECT .. "assets/menu/logo.png"
 local LOGO_W, LOGO_H = 460, 107 -- the game's logo box was 410x80; it grows upward, the buttons stay put
 local CREDIT = "Marauders is being developed by a small team from the UK. Offline PvE was created via Claude Code and is not affiliated with the original developer and publisher."
 
--- Title-screen hybrid (user report 2026-12-23): offline the game opens the menu overlay at boot, but
--- its menu page (MenuMain) stays hidden, so the game's own tab bar (MM_CoreMM_TabBtns under the main
--- menu overlay) floats over the title screen; vanilla's title has no bar. Collapse the visible live
--- bar copies while no menu page shows; put them back if the game's own flow shows a page. The
--- template copies (path /SIGISPlugin/) are never touched. Throttled to one pass per 3 s.
-local TB = { at = 0 }
-local function titleBarPass(force)
-    local now = os.clock()
-    if not force and now < TB.at then return end
-    TB.at = now + 3
-    local mmVis = false
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
-        local name = ""
-        pcall(function() name = mm:GetFullName() end)
-        if name:find("/Engine/Transient", 1, true) then
-            pcall(function() mmVis = mm:IsVisible() end)
-            break
-        end
-    end
+-- Title-screen bar after a raid (user report 2026-12-23): the return-to-menu leaves the game's tab
+-- bar (MM_CoreMM_TabBtns) up over the bare title screen, and offline the menu page never comes back
+-- (the hybrid: bar over splash, no page). The boot menu-open reaches the real page state -- bar over
+-- the page is vanilla and is never touched -- so the hybrid is only ever the post-raid state: clean
+-- it there (reopenProbe), once per reopen. Template copies (path /SIGISPlugin/) are never touched.
+local function collapseTitleBar()
     local n = 0
     for _, w in ipairs(FindAllOf("MM_CoreMM_TabBtns_C") or {}) do
         local full = ""
@@ -36,15 +23,15 @@ local function titleBarPass(force)
         else
             local vis = true
             pcall(function() vis = w:IsVisible() end)
-            if vis ~= mmVis then
-                pcall(function() w:SetVisibility(mmVis and 0 or 1) end)
+            if vis then
+                pcall(function() w:SetVisibility(1) end)
                 n = n + 1
             end
         end
     end
     if n > 0 then
-        X.log(("splash: title bar pass -- %d tab-bar cop%s -> %s (live MenuMain %s)"):format(
-            n, n == 1 and "y" or "ies", mmVis and "shown" or "collapsed", mmVis and "visible" or "hidden"))
+        X.log(("splash: collapsed %d tab-bar cop%s left over the title screen by the return-to-menu"):format(
+            n, n == 1 and "y" or "ies"))
     end
 end
 
@@ -302,7 +289,6 @@ local function showLobby()
                 tostring(gi and gi:GetFullName():gsub("^%S+ ", "") or "?")))
             vanillaMenuOpen()
             showMatchmakingArea()
-            titleBarPass(true)
             return
         end
         X.log("splash: AfterLoginOpenMainMenu failed: " .. tostring(err) .. " -- building a copy instead")
@@ -392,7 +378,7 @@ local function reopenProbe()
     if hid > 0 then
         X.log(("splash: reopen probe -- hid %d stuck end-match widget(s) (the return-to-menu left them up)"):format(hid))
     end
-    titleBarPass(true)
+    collapseTitleBar()
 end
 
 -- Post-raid black screen (docs/PLAYTEST.md "menu-reload-picks-up-a-dead-world"): after a raid the
@@ -405,7 +391,6 @@ function S.postRaidReopen()
     local now = os.clock()
     if now < (P.prAt or 0) then return end
     P.prAt = now + 1
-    titleBarPass() -- the bar lands a moment after the menu-open; the throttled pass catches it (boot + raids)
     -- The player controller's class is the game's own raid/menu discriminator (quit.lua): MainPlayerController_C
     -- in a raid, MenuPlayerController_C back at the menu. After a raid the game travels to a fresh
     -- menu world but never re-runs the menu-open chain (the black screen), so watch for the flip
