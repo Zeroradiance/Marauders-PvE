@@ -71,6 +71,9 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   (`POST /saves/<id>/settle`, 5 tests in the crate's 107). Remaining: the sender side
   (client tally file + native "/raid-ai talk" POST) and the dedicated-client settle()
   no-op once that path is live end-to-end.
+- **Live host binary is stale:** the running `nakama-server` (PID 3543663, up ~13 h)
+  predates the saves API + settle endpoint — restart it (launcher START SERVER) whenever a
+  session is safe, to serve `/saves/*`.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 

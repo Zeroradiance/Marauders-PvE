@@ -134,3 +134,32 @@ ticks that talk through bridge files, not the VM stack. Consequences:
   debug-menu glue over time.
 - Hook-bound native work remains the ceiling (the pvenet-pattern IAT proxy DLL), not
   planned — the settings surface does not need it.
+
+## Concern 2 design (2026-12-23): the raid-tally sender ("/raid-ai talk")
+
+Purpose: get a client's closed-raid tally to the host's `POST /saves/<id>/settle`
+(dedicated-mode raid settlement, SAVE-AUTHORITY.md). Split follows the door's file-only ABI
+rule — no HTTP in Lua, no upstream edits:
+
+- **Lua side (our main.lua only):** at raid close write `bridge/raid_tally.json` in the
+  server's settle vocabulary — `{outcome, kills: {K_*: n}, loot_count, loot_worth}`.
+  Upstream `raidsummary.lua` / `endscreen.lua` / `killstats.lua` stay untouched (they came
+  in with the build-68 wholesale sync, ec6f0651); the tally is rebuilt from structured
+  reads that are all reachable from main.lua: kills-by-kind via the same
+  `PlayerState.InMatchStats` K_* property read raidsummary does at close (`killstats.onKills`
+  carries only a bare count, so it is not the source), outcome from the per-raid table's
+  `extractedAt` + pawn health (the raid table is main.lua's own; upstream loadout.lua writes
+  `extractedAt` onto it), loot from a StashedItems row count + itemdata pricing. Decision
+  rule: property reads only, never parse the display strings the panels build.
+- **Native side (pvecp, concern 2):** the cp tick notices a fresh `raid_tally.json`,
+  POSTs it to `<BACKEND_URL>/saves/<SAVE_ID>/settle` (both from the concern-1 settings
+  store; `SAVE_ID` + `HOST_API_KEY` get seeded keys like the rest), renames the file to
+  mark it consumed, logs the outcome to `pvecp_native.log`. WinHTTP on the client, one
+  socket, fire-once-per-tally, fail-open (a dead host never stops the game).
+- **After it is live end-to-end:** the client `settle()` upload becomes a no-op on
+  dedicated clients (the host copy is settled, the client copy is a cache) — the last
+  line of lane 7.
+
+Open at implementation time: the save id the client plays (config/linux_save.txt /
+backend/active_save.txt) feeding the `SAVE_ID` key; the WinHTTP client shape (one socket,
+fire-once, rename-on-consume). The Lua-side sources are settled (above).
