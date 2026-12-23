@@ -329,6 +329,17 @@ upscaling, native settings control plane).
     DB; small funcs, RAM-aware, only when the game is not being played) to recover the payload
     keys, then the backend implements the push family + `BuyShipFromShipShop` + owned-ships
     seed in the discovered shape (vanilla parity: backend owns the feed, the game builds the UI).
+    UPSTREAM ANSWER 2026-12-23 night (user: "how does upstream get this?"): they DON'T. Upstream
+    `master` has `backend/nakama_standin.py` (storage echo + settle logic) + `backend/seed.json`
+    (account/cosequipped/inventory/playerstats incl. `shipsleft` = dash-joined DT_ShipInfo rows,
+    `shiprotation` = last-restock date). ZERO shop/ship-shop handling anywhere in their mods,
+    tools, launcher, or docs — their offline build leaves the rotating shop in its default state.
+    Owned ships in their stand-in are inventory objects whose value contains `_Ship-`
+    (stand-in lines 389-400: SET AS ACTIVE SHIP writes equip true). So the grounded owned-ships
+    shape = inventory `_Ship-` items; the shop rotation stays native-gated (restock timer /
+    Client_ pushes) unless the Ghidra lane lands. NEXT EMPIRICAL STEP: capture the game's own
+    ship-item write (hangar SET AS ACTIVE / USE button PUTs the item to /v2/storage) to get a
+    real `_Ship-` value sample, then backend-seed owned ships in that exact shape.
 
 ## Standing rules
 
