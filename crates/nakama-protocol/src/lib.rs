@@ -176,7 +176,14 @@ pub mod pgos {
                     // BISECTION: reverted to the 2b3993c0 shape (the last build whose handshake
                     // progressed past auth on the wire log). Iteration-4/8 edits (false/1536701/
                     // 2147483647) are the suspects for the post-restart auth loop.
-                    "is_first_login": true,
+                    // Iteration 10 2026-12-23: returning player. The iteration-4 note's
+                    // hypothesis untested in the other direction: is_first_login TRUE may
+                    // branch the exe login manager into the character/region flow that
+                    // cannot complete offline, which is the exe-side gate on the online
+                    // layer (and on the ticket/ws hop everything downstream needs). The
+                    // cached identity (save-1 with a character, mylook kvdata writes) says
+                    // RETURNING. One variable this iteration.
+                    "is_first_login": false,
                     "player_id": 1000001,
                     "player_ticket": "offline-player-ticket-1",
                     // Iteration 8 2026-12-22: 7200 read as a DURATION; the dll may read it as a
@@ -372,7 +379,7 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(v["result"], 0);
         let d = &v["data"];
-        assert_eq!(d["is_first_login"], true);
+        assert_eq!(d["is_first_login"], false);
         assert_eq!(d["player_id"], 1000001);
         assert_eq!(d["player_ticket"], "offline-player-ticket-1");
         assert_eq!(d["session_id"], "offline-session-1");
