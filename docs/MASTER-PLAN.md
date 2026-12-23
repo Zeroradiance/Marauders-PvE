@@ -220,9 +220,19 @@ upscaling, native settings control plane).
      dir_eval: pc:GetPlayersLevel() == 0 and GetXPForLevel(0) == 0 in-raid (boot-21) — the native
      call surface works from the mod; the value simply never gets populated offline. (d) The
      subsystem registration FUN_14060f670 writes a small vtable (PTR_FUN_14454f198/144053610 +
-     LAB_140b2c070). Next h3 step: find the native WRITER of the level member (subsystem vtable
-     or session/profile callback), i.e. what online fills it from — then decide backend-owned
-     feed vs save-side seed for s2.
+     LAB_140b2c070). (e) Boot-23 night RE pass: FUN_1408ee0e0 = client init (default host
+     127.0.0.1:443, hardcoded key, createDefaultClient → subsystem+0xfd0) and it registers a 0.1 s
+     pump FUN_1408ee800 (client vtable+0x28); send side = pump + explicit game-API calls. The EXE
+     references named Nakama:: APIs ONLY in that init path; everything later goes through the
+     client handle. The main-menu kismet graph does NOT call storage: its Nakama surface is
+     account/crew pulls (NakamaMyCurrentCrew x49, NakamaAccountInfo_MyAccount x18, NakamaRefresh,
+     NakamaBP_SetPlayerReadyNotReady); the storage reflection surface
+     (NakamaStorageObjectListSIG) exists but no menu graph calls it. nakama-cpp.dll has NAccount
+     but no crew class → crew is a game/PGOS layer over nakama. The EOS ExternalAccountInfo bodies
+     (140c8ca10..cf50) are red herrings. Next h3 step: live wire probe — trigger the game's
+     crew/account pulls (dir_eval → MenuMain crew functions) and watch the backend wire for the
+     endpoints the dll hits, so the Rust backend owns exactly those (backend-owned feed for s2);
+     native level writer re-check afterwards.
    - fps root cause (user challenge, boot-22): the 4-8 fps was NOT a clean machine baseline. Two
      agent artifacts were real and are removed/fixed: bridge/profile_on (my profiler flag, wrote
      multi-MB every 10 s on GameThread) and splash.lua gatePlay's FindAllOf("SIGIS_LoginWidget_C")
