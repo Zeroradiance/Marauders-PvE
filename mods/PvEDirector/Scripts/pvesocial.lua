@@ -55,7 +55,7 @@ local function readLines()
 end
 
 local function parse(lines)
-    local d = { friends = {} }
+    local d = { friends = {}, mail = {} }
     for _, line in ipairs(lines) do
         local k, v = line:match("^([%w_]+)=(.*)$")
         if k == "friend" then
@@ -65,6 +65,9 @@ local function parse(lines)
             -- you=NAME|STATUS|AVATAR_URL (the backend's local-player line)
             local name, status, detail = v:match("^([^|]*)|?([^|]*)|?(.*)$")
             d.you = { name = name or "?", status = status or "OFFLINE", detail = detail or "" }
+        elseif k == "mail" then
+            -- mail=SUBJECT (the backend notification store, newest first)
+            d.mail[#d.mail + 1] = v
         end
     end
     return d
@@ -200,6 +203,19 @@ local function panel(d, vh)
     end
     if #d.friends == 0 then
         text("no friends yet", 12, DIM, px + 20, y + 8)
+    end
+    -- mail section: the backend's notification store, newest first
+    y = y + 12
+    box(px, y - 6, PANEL_W - 20, 1, { R = 0.10, G = 0.10, B = 0.12, A = 1 })
+    text("MAIL", 10, DIM, px + 14, y)
+    y = y + 20
+    if d.mail and #d.mail > 0 then
+        for _, m in ipairs(d.mail) do
+            text(m, 12, BRIGHT, px + 34, y, PANEL_W - 60)
+            y = y + 26
+        end
+    else
+        text("no mail", 10, DIM, px + 34, y, PANEL_W - 60)
     end
 end
 

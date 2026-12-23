@@ -463,4 +463,18 @@ mod tests {
             "accepted edge should appear in the feed: {body}"
         );
     }
+
+    #[test]
+    fn notifications_surface_as_mail_lines() {
+        let mut cfg = Config::test();
+        cfg.host_steam_id = "76561190000000000".to_string();
+        let server = Arc::new(Server::boot(cfg));
+        let host = "steam-76561190000000000".to_string();
+        server.notifications.send(&[host.clone()], "welcome aboard|test", "{}", 1, "", 1);
+        let body = social_feed::build(&server);
+        assert!(
+            body.contains("mail=welcome aboard/test"),
+            "notifications should surface as mail lines: {body}"
+        );
+    }
 }

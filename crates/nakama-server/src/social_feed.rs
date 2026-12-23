@@ -1,8 +1,8 @@
 //! The lobby social feed writer: serializes the friend graph into
 //! `bridge/social.txt`, the plain-text file the PvEDirector mod
 //! (`pvesocial.lua`) reads to draw the left social bar. The mod contract is
-//! `friend=NAME|STATUS|DETAIL` and `you=NAME|STATUS|AVATAR_URL` lines; `#`
-//! comments are skipped and unknown keys ignored.
+//! `friend=NAME|STATUS|DETAIL`, `you=NAME|STATUS|AVATAR_URL` and `mail=SUBJECT`
+//! lines; `#` comments are skipped and unknown keys ignored.
 //!
 //! Path: `MARAUDERS_SOCIAL_FEED` when set, else `<repo>/bridge/social.txt`
 //! derived from the executable (`<repo>/target/release/nakama-server`), else
@@ -98,6 +98,15 @@ pub(crate) fn build(server: &Server) -> String {
             let other = if e.source == *user_id { &e.destination } else { &e.source };
             let status = if online.contains(other) { "ONLINE" } else { "OFFLINE" };
             out.push_str(&format!("friend={}|{}|\n", name_of(other), status));
+        }
+    }
+    // Recent mail: the followed player's newest notifications, so the rail can
+    // show the backend's mail surface (lane 5: mail = backend mail). Newest
+    // first; pipes inside a subject would break the line contract, so they
+    // become slashes.
+    if let Ok(page) = server.notifications.list(user_id, 10, "") {
+        for n in page.notifications.iter().rev() {
+            out.push_str(&format!("mail={}\n", n.subject.replace('|', "/")));
         }
     }
     out

@@ -61,7 +61,8 @@ upscaling, native settings control plane).
    (`masterstartfunction` landed); friends/invites = Steam-side shim (`steam_api64` DLL or IAT
    translation to backend RPCs) + PGOS nakama friends/crew ops; chat = DMs + crew chat
    (nakama channels landed); paper = announcements; mail = backend mail (notifications/mailbox
-   landed); cog = local settings. Gate correction 2026-12-23: the "game builds the rail
+   landed); cog = local settings. Mail wired 2026-12-23: notification store → `mail=` lines
+   → MAIL section in the panel. Gate correction 2026-12-23: the "game builds the rail
    itself" wire gate is CLOSED (wire lane verdict, HANDOFF.md — the exe never asks post-auth
    offline); the rail stays feed-based (pvesocial.lua from `bridge/social.txt`); a vanilla
    exe-built rail needs dll-internal pgosproxy RE (slice31 §3b/§3c), deprioritized. The
