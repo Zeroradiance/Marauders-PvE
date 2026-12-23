@@ -302,6 +302,33 @@ upscaling, native settings control plane).
     hangar screen is actually opened (main menu is mouse-only — Enter does nothing; synthetic
     pointer warps unreliable -> user clicks PLAY to trigger). Evidence:
     native/cppmod-spike/spike2-observations-2026-12-23.log.
+    Shop feed FOUND 2026-12-23 night (user report: shop panel reads "SHIP SHOP / RESTOCK IN
+    ... / NONE FOR SALE / WAIT TILL RESTOCK"; user's read confirmed — the shop stock is
+    server-owned). Evidence chain: (a) spike v2 live log has ZERO GetShips /
+    GetAvailbleShipsToBuy / ship-RPC calls even with the ship page open — the page sits in
+    its widget empty-state default; (b) exe string table names the feed: server->client pushes
+    `ClientShowShopInventory` / `Client_AddShopItem` / `Client_RemoveShopItem`, native
+    `GetAvailbleShipsToBuy` (-316 on MenuPlayerController_C) returns the local cache member
+    `CurrentShipsAvailible` (FName-adjacent to `Refreshshipshop`), buys go through
+    `BuyShipFromShipShop`, restock clock via `AwsN_GetServerTimeShop` (already registered in
+    game_rpc.rs), `ENakItemAction::BuyShipItem` exists; (c) kismet: the inventory widget's
+    shop refresh calls GetAvailbleShipsToBuy, `length <= 0` shows `SizeBox_NoShipsForSale`,
+    rows read the CLIENT-side `DT_ShipInfo` catalog and price-check `MenuPlayerController.Cash`
+    (so the catalog is vanilla client data; only the "for sale" rotation is backend-owned);
+    (d) backend log: shop-page open bursts storage PUTs + 2x
+    `GET /v2/storage/public?limit=100&user_id=` (public-read channel, route returns
+    permission_read objects — seedable); storage doc has no shop/owned-ships collection and
+    offline owned-ships default to Rustbucket without any server call.
+    BLOCKER (payload shape): the Client_ push handlers are native in the exe; the open
+    framework's reflection API does NOT link against the shipped loader (export table is a
+    different vintage: `ForEachProperty/Function` take no callable and return a
+    `Generator<T>`, `GetClass`/`GetOuter` unexported) — spike v3 reflection-dump attempt
+    failed LNK2019 (run 51437234143; f163bd56/25a6fd2c recorded). h3 push-shape findings file
+    still absent. NEXT: targeted Ghidra decompile of the two push handlers (xref the
+    `Client_AddShopItem` / `ClientShowShopInventory` FName strings in the existing marauders122
+    DB; small funcs, RAM-aware, only when the game is not being played) to recover the payload
+    keys, then the backend implements the push family + `BuyShipFromShipShop` + owned-ships
+    seed in the discovered shape (vanilla parity: backend owns the feed, the game builds the UI).
 
 ## Standing rules
 
