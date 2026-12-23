@@ -185,6 +185,14 @@ pub mod pgos {
                     // 2147483647 = 2038-01-19: unambiguously alive under either reading
                     // (i32 max — the json! macro pins plain literals to i32). BISECTION: back to
                     // 7200 with the 2b3993c0 build; re-raise if the handshake still stalls.
+                    // Iteration 9 2026-12-23: it still stalls (run62 wire: auth -> kvdata -> dsm
+                    // -> group x4 -> auth retry loop). Re-raised per the note above: 7200 as a
+                    // UNIX expiry = expired in 1970 = the session dead the moment it is issued,
+                    // which is exactly the retry pattern. One variable this iteration.
+                    // Iteration 9b 2026-12-23 (run63): raised to 2147483647 the dll went QUIET
+                    // after auth (no kvdata hop at all, run30 wire) — the raise is the poison, so
+                    // 7200 stays (it is the shape the progressing bursts ran on). The retry loop
+                    // is not the expiry; the wall is downstream (group -> ticket/ws hop).
                     "valid_time": 7200,
                     "session_id": "offline-session-1",
                     "websocket_ticket": "offline-ws-ticket-1",
