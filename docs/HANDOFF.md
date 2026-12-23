@@ -58,13 +58,17 @@ continues without the old chat. Keep it updated in the same turn as any state ch
     (zero-arg, 2 s beat) wired into main.lua onTick. Load test passed on the ~13:00 boot: mirror
     carried the settings echo, `pvecp_native.log` logged "settings store read, mirror written
     (changed)". Next native concern = F9/debug-menu glue absorption or /raid-ai talk.
-- **PGOS wire iteration 11** (rich self-crew group fill, 40f9f3aa): VERDICT 2026-12-23 —
-  sample 2's 25-min watcher timed out with ZERO non-auth requests (single auth dial the
-  whole boot); the rich fill has never been observed (run34's group hops pre-date it).
-  dll post-auth progression is boot-nondeterministic. A third boot was relaunched ~13:00
-  (concern-1 load test + third wire sample, watcher bg_98b023d5); if it stays auth-only,
-  the wire route's next lever is the dll-internal RE fallback (slice31 §3b/§3c) or closing
-  the lane.
+- **PGOS wire lane CLOSED (verdict 2026-12-23, run36 third boot):** the third boot stayed
+  auth-only through the 25-min window edge — exactly ONE `POST /auth/authentication` at
+  13:00:13 and zero non-auth requests. With run35 (25-min stall) and run34 (group hops only
+  pre-variant), three samples are exhausted: the exe dials auth once offline and never asks
+  for anything else, so no answer shape the backend returns can move it past auth; the rich
+  group fill was never observed; dll post-auth progression is boot-nondeterministic; and the
+  exe-side LoginPGOS trigger never fires offline (t8d), so wire answers alone can't build the
+  rail. The rail stays feed-based (`bridge/social.txt` → pvesocial.lua); the only documented
+  lever for a vanilla exe-built rail is the dll-internal pgosproxy stub-route RE (slice31
+  §3b/§3c, milestone-1 = cb vtable qwords), deprioritized — native RE work, not wire answers.
+  Stop iterating stand-in answers; captures stay gitignored.
 - **Save authority** (lane 7): saves API (c191cc1c) + Play-path switch (65397927) landed;
   START SERVER now passes `MARAUDERS_SAVES_DIR=backend/saves` under remote authority (local
   leaves the surface disabled); host-side raid settlement landed
@@ -72,9 +76,11 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   the same day (concern 2: main.lua tally writer + pvecp settle_talk WinHTTP POST, DLL
   rebuilt; verification markers in NATIVE-CONTROL-PLANE.md) — pending live verification on
   the next raid. Remaining after that: the dedicated-client settle() no-op.
-- **Live host binary is stale:** the running `nakama-server` (PID 3543663, up ~13 h)
-  predates the saves API + settle endpoint — restart it (launcher START SERVER) whenever a
-  session is safe, to serve `/saves/*`.
+- **Live host binary is stale for the saves lane:** the running `nakama-server`
+  (PID 3543663, up ~13 h) predates today's saves API + settle endpoint (it does include
+  social_feed) — restart it (launcher START SERVER) whenever a session is safe, to serve
+  `/saves/*`. Its stdout is a socket: `backend/server.log` is STALE (Dec 22) — the wire
+  truth for the pgos lane is the standin capture (`capture/pgos-wire-run35.log`).
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 

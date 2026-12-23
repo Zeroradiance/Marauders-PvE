@@ -46,16 +46,22 @@ upscaling, native settings control plane).
    Rust backend answers auth/storage/buildinfo in milliseconds — verified 2026-12-23; the
    wait is for endpoints we have not built). The Dec-22 splash "trio" clears the visible
    spin once but not the dll's pending state (PLAYTEST-2026-12-22.md, "spinner/slow
-   MODE+REGION box is a backend workstream"). Permanent fix = this lane.
+   MODE+REGION box is a backend workstream"). Permanent fix = this lane — BUT the wire-push
+   half is closed as of 2026-12-23 (wire lane verdict, HANDOFF.md: three boots, single auth
+   dial, no non-auth requests; the exe never asks, so no backend push can reach it). The
+   lane's permanent fix is now the feed-based rail (backend graph → `bridge/social.txt` →
+   pvesocial.lua); the spinner/dll-pending state has no wire fix short of dll-internal RE.
 5. **Left-side menu (social rail) actually functional** — wire every rail entry to the backend
    so the game builds its own UI (vanilla parity, no widget hacks): portrait = profile stats
    (`masterstartfunction` landed); friends/invites = Steam-side shim (`steam_api64` DLL or IAT
    translation to backend RPCs) + PGOS nakama friends/crew ops; chat = DMs + crew chat
    (nakama channels landed); paper = announcements; mail = backend mail (notifications/mailbox
-   landed); cog = local settings. Gate to clear first: the backend PGOS social-handshake
-   responder so the game builds the rail itself; the Steam friends half needs our shim/IAT
-   translation (user's choice over a Goldberg fork). Icon textures never load offline —
-   hand-drawn glyphs are the guaranteed path. Feeds lane 4.
+   landed); cog = local settings. Gate correction 2026-12-23: the "game builds the rail
+   itself" wire gate is CLOSED (wire lane verdict, HANDOFF.md — the exe never asks post-auth
+   offline); the rail stays feed-based (pvesocial.lua from `bridge/social.txt`); a vanilla
+   exe-built rail needs dll-internal pgosproxy RE (slice31 §3b/§3c), deprioritized. The
+   Steam friends half needs our shim/IAT translation (user's choice over a Goldberg fork).
+   Icon textures never load offline — hand-drawn glyphs are the guaranteed path. Feeds lane 4.
 6. **Matchmaking speed** — capture the live matchmaking click to find the un-answered
    endpoint (backend currently only receives auth pings; pvenet.log shows ws-slot-unmatched).
 7. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; saves API (fetch/upload) AND
