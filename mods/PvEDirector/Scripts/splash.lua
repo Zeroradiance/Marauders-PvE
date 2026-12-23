@@ -298,6 +298,26 @@ local function showLobby()
     end
 end
 
+-- Post-raid black screen (docs/PLAYTEST.md "menu-reload-picks-up-a-dead-world"): after a raid the
+-- game travels back to a fresh main-menu world but never re-runs the menu-open chain, so the
+-- viewport renders black while mod widgets rebuild onto the dead instance. Once the game's own end
+-- screen has been up and then gone, re-run the login's proven menu-open against the new overlay.
+function S.postRaidReopen()
+    if not P.menuOpen then return end
+    local endm = nil
+    for _, w in ipairs(FindAllOf("SIGIS_EndMatch_C") or {}) do
+        if w:GetFullName():find("/Engine/Transient", 1, true) and w:IsVisible() then endm = w break end
+    end
+    if endm then P.raidEndAt = os.clock() return end
+    if not P.raidEndAt then return end
+    if os.clock() - P.raidEndAt < 5 then return end
+    P.raidEndAt = nil
+    P.ovShown = false
+    P.menuOpen = false
+    X.log("splash: post-raid -- re-running the menu-open against the new world")
+    showLobby()
+end
+
 function S.clickPlay()
     if P.done then
         -- The game's own state handler re-hides the launch cluster a few seconds after the one-shot
