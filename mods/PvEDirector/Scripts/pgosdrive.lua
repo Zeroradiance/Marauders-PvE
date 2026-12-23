@@ -127,24 +127,20 @@ scanOnce = function()
     -- API object itself against the game instance and call the execs on IT. (run61's §5 died
     -- silently: a bare FindFirstOf threw inside scanOnce and the pcall in LoopAsync swallowed it,
     -- so nothing after this line -- "== done" included -- ever got written.)
-    local okG, giOrErr = pcall(FindFirstOf, "SIGIS_ExampleGameInstance_C")
-    local gi = okG and giOrErr or nil
-    if not okG then w("  §5 FindFirstOf threw: " .. tostring(giOrErr)) end
-    for _, cname in ipairs({ "/Script/PgosSDKBp.PgosClientAPI_C", "/Script/PgosSDKBp.PgosClientAPI" }) do
-        local okC, ac = pcall(function() return StaticFindObject(cname) end)
-        if okC and ac then
-            w("  api class found: " .. cname)
-            local outer = (gi and gi:IsValid()) and gi or live
-            local okN, op = pcall(function() return NewObject(ac, outer) end)
-            if okN and op and op:IsValid() then
-                w("  PgosClientAPI spawned: " .. dump(op))
-                for _, fn in ipairs({ "GetGmeTicket", "Login", "AutoLogin", "Start" }) do
-                    local okF = pcall(function() return op[fn](op) end)
-                    w(("    %s stick=%s"):format(fn, tostring(okF)))
-                end
-            else
-                w("  PgosClientAPI spawn failed: " .. tostring(op))
+    -- run62 showed NewObject is nil in this UE4SS build, so spawning is dead; call the execs on
+    -- the class default objects instead (they ARE instances; the game's login flow spawns the
+    -- async ops itself when the real exec runs).
+    for _, cdoPath in ipairs({ "/Script/PgosSDKBp.Default__PgosClientAPI_C",
+                               "/Script/PgosSDKBp.Default__PgosClientAPI" }) do
+        local okC, cdo = pcall(function() return StaticFindObject(cdoPath) end)
+        if okC and cdo and cdo:IsValid() then
+            w("  CDO found: " .. cdoPath)
+            for _, fn in ipairs({ "GetGmeTicket", "Login", "AutoLogin", "Start" }) do
+                local okF, errF = pcall(function() return cdo[fn](cdo) end)
+                w(("    %s stick=%s%s"):format(fn, tostring(okF), okF and "" or (" " .. tostring(errF))))
             end
+        else
+            w("  CDO not found: " .. cdoPath)
         end
     end
     w("== done")
