@@ -208,6 +208,19 @@ upscaling, native settings control plane).
      ConnectToEIS) — sanctioned Wayland input path verified live; Rust portal driver is the next
      input item. (e) Gotchas: UE4SS log clock ~62 min behind wall under Wineland; dir_eval.lua is
      the one-shot in-raid eval hook.
+   - h3 addendum (same night, post-report RE pass): the profile/level feed is now localized.
+     (a) The lobby BP (pak-extracted/functions/mainmenu_kismet_disasm.txt) calls
+     GetPlayersLevel + GetXPForLevel as FinalFunctions on SIGISPlayerController; the PRESTIGE-side
+     gate is level >= 10 (GreaterEqual 10 -> Border_GuildCreateBlocker visibility) and the rank
+     text is Conv_IntToText(level+1) with a GetXPForLevel curve. (b) Those names exist NOWHERE in
+     the EXE decomp bodies and nakama-cpp.dll's getLevel/setLevel are NLogSinkInterface (log
+     level) — so the level is game-internal native state, not a nakama export. (c) Live probe via
+     dir_eval: pc:GetPlayersLevel() == 0 and GetXPForLevel(0) == 0 in-raid (boot-21) — the native
+     call surface works from the mod; the value simply never gets populated offline. (d) The
+     subsystem registration FUN_14060f670 writes a small vtable (PTR_FUN_14454f198/144053610 +
+     LAB_140b2c070). Next h3 step: find the native WRITER of the level member (subsystem vtable
+     or session/profile callback), i.e. what online fills it from — then decide backend-owned
+     feed vs save-side seed for s2.
 
 10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
     wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth
