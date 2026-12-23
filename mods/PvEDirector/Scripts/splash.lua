@@ -490,7 +490,20 @@ function S.clickPlay()
     if not (login and X.valid(login)) then return end
     if P.dropUntil > 0 then
         -- the widget's own Tick may put the title back: keep dropping it for a few seconds after the click
-        if now >= P.dropUntil then P.done = true return end
+        if now >= P.dropUntil then
+            P.done = true
+            -- post-done watch: the game can put the title back over the live lobby (its own Tick, or
+            -- a session-lost kick from the unanswered PGOS hop). 1 Hz re-drop so the lobby stays
+            -- visible, and log each catch so we can see what triggers it.
+            if now >= (P.rdwAt or 0) then
+                P.rdwAt = now + 1
+                if login:IsVisible() then
+                    pcall(function() login:SetVisibility(HIDDEN) end)
+                    X.log("splash: title re-appeared over the lobby -- dropped again (post-done watch)")
+                end
+            end
+            return
+        end
         -- The social overlay (PgosOverlay_BP, the live lobby's left icon rail) is kept down only
         -- while the title screen is still up; offline it never re-shows itself, so hiding it for
         -- the whole drop window used to leave the rail missing for good. Once the title is gone

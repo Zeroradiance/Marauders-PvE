@@ -1,0 +1,7 @@
+[package]
+name = "pve-watchdog"
+version = "0.1.0"
+edition = "2021"
+description = "Auto-retry the game's intermittent boot hang: launch via pvemode, watch bridge/heartbeat.txt, kill+relaunch on a stale heartbeat."
+
+[dependencies]
