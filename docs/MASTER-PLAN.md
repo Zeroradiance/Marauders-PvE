@@ -355,6 +355,22 @@ upscaling, native settings control plane).
     "NO CUSTOM SHIPS / 0/3 slots" — consistent with the missing `_Ship-` inventory items.
     Capture hygiene confirmed: `capture/` is git-ignored (.gitignore:9), never tracked, never
     pushed to GitHub.
+    HANDLER TABLE LOCATED 2026-12-23 night via two-hop string xref on the marauders122 Ghidra DB
+    (`scripts/ghidra-query/share/XrefStrings.java`; evidence
+    `exe-re-specs/disasm/shop-xref-2026-12-23.txt`): the exe carries (name_ptr, handler_ptr)
+    pair tables — Client_AddShopItem -> FUN_140a62710 (6-param thunk), Client_RemoveShopItem ->
+    FUN_140a63970 (1 param), ClientShowShopInventory -> 0x1418f3920 (NOT in saved-C sweep or
+    recovery shards; targeted retry needed), BuyShipFromShipShop -> FUN_140a73170 (1 param),
+    GetSecondsTillShipShopRefresh -> FUN_140a764b0 (no params, returns int4). Saved C for 4/5
+    handlers is already banked in the `full-decomp` sweep and shows the UE native-RPC
+    marshalling pattern (per-param type-getter reads -> vtable dispatch). Kismet pins
+    BuyShipFromShipShop's single param = `ShipDTName` (a DT_ShipInfo row name) and reveals native
+    `GetPresigeShipSizeIncrease` (-328 on MenuPlayerController_C — the game's own typo) as the
+    slot-count source the hangar compares against GetShips length; that plus the missing
+    prestige-points key explains the "Slots 0/3" + 0-balance unlock screen. The Client_ push
+    names appear in NO kismet script (pure native notification handlers), so the exact push
+    payload param names remain open; next empirical step = trace the table-reading dispatcher
+    (hop-3 xref) or a live-game UFunction param dump.
 
 ## Standing rules
 
