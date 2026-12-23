@@ -232,6 +232,193 @@ local function settleTick()
     end
 end
 
+-- Chrome settle (Fika pattern, user-sanctioned 2026-12-23: the mod writes the game's OWN widget
+-- fields from our backend's data). The cluster writers only settle when the PGOS flow runs and the
+-- wire lane is closed (slice31 §3i), so the stand-in's display state (bridge/chrome_state.json,
+-- written by pgos-standin) feeds the game's own TextBlocks: value rows (safety net — live probes
+-- show them settling on this build), the GUILD bar label (Crews_isFreebooter_SubWidget,
+-- Txt_GuildOrFreebooter, kismet 363032), and collapse of any visible loading spinner under the
+-- cluster trees. Kill switch: bridge/chrome_settle_off. Trace: region_trace.txt.
+local function readChromeState()
+    local f = io.open(X.project .. "bridge/chrome_state.json", "r")
+    if not f then return {} end
+    local s = f:read("*a")
+    f:close()
+    local t = {}
+    t.guild = s:match('"guild_label"%s*:%s*"([^"]*)"')
+    t.mode = s:match('"mode"%s*:%s*"([^"]*)"')
+    t.region = tonumber(s:match('"region"%s*:%s*(%d+)'))
+    return t
+end
+
+local function widgetText(v)
+    local ok, t = pcall(function()
+        local ft = v:GetText()
+        return ft:ToString()
+    end)
+    return ok and t or nil
+end
+
+-- Collapse any visible loading/throbber/spinner widget under a cluster root (the bottom-UI spinner
+-- the user keeps seeing). Children API is exposed (live probe run66: getChildrenCount userdata).
+local function sweepLoading(w, depth)
+    if depth > 6 then return end
+    local n = 0
+    pcall(function() n = w:GetChildrenCount() end)
+    for i = 0, n - 1 do
+        local c = nil
+        pcall(function() c = w:GetChildAt(i) end)
+        if c and c:IsValid() then
+            local nm, cn = "", ""
+            pcall(function() nm = c:GetName():ToString() end)
+            pcall(function() cn = c:GetClass():GetFName():ToString() end)
+            if nm:find("Loading", 1, true) or nm:find("Throb", 1, true) or nm:find("Spin", 1, true)
+                or cn:find("Throb", 1, true) then
+                local vis = false
+                pcall(function() vis = c:IsVisible() end)
+                if vis then
+                    pcall(function() c:SetVisibility(4) end)
+                    trace("settle: collapsed loading widget " .. nm .. "/" .. cn)
+                end
+            end
+            sweepLoading(c, depth + 1)
+        end
+    end
+end
+
+local chromeNext, chromeTries, chromeDone = 0, 0, false
+local function chromeSettleTick()
+    if chromeDone or os.time() - w0 < 25 then return end
+    local f = io.open(X.project .. "bridge/chrome_settle_off", "r")
+    if f then f:close() return end
+    local now = os.clock()
+    if now < chromeNext then return end
+    chromeNext = now + 4
+    chromeTries = chromeTries + 1
+    if chromeTries > 60 then
+        chromeDone = true
+        trace("chrome settle: 60 tries spent, stopping")
+        return
+    end
+    local st = readChromeState()
+    local wantMode = st.mode or "STANDARD MODE"
+    local wantRegion = NAMES[(st.region or 0) + 1] or NAMES[1]
+    local wantGuild = st.guild or "FREEBOOTER"
+    for _, w in ipairs(FindAllOf("MM_LaunchToMatchMain_C") or {}) do
+        local ok, n = pcall(function() return w:GetFullName() end)
+        if ok and n and n:find("Transient", 1, true) then
+            local cur = widgetText(w.Txt_ModeTypeMessage)
+            if cur ~= wantMode and (cur == "-" or cur == "" or cur == nil) then
+                local okr = pcall(function() w.Txt_ModeTypeMessage:SetText(wantMode) end)
+                trace(("settle mode: %s -> %s ok=%s"):format(tostring(cur), wantMode, tostring(okr)))
+            end
+            cur = widgetText(w.Txt_REGION)
+            if cur ~= wantRegion and (cur == "-" or cur == "" or cur == nil) then
+                local okr = pcall(function() w.Txt_REGION:SetText(wantRegion) end)
+                trace(("settle region: %s -> %s ok=%s"):format(tostring(cur), wantRegion, tostring(okr)))
+            end
+            sweepLoading(w, 0)
+        end
+    end
+    for _, cls in ipairs({ "Crews_isFreebooter_SubWidget_C", "Crew_LaunchToMatchBtn_SubWidget_C" }) do
+        for _, w in ipairs(FindAllOf(cls) or {}) do
+            local ok, n = pcall(function() return w:GetFullName() end)
+            if ok and n and n:find("Transient", 1, true) then
+                if cls == "Crews_isFreebooter_SubWidget_C" then
+                    local v = w.Txt_GuildOrFreebooter
+                    if v and v:IsValid() then
+                        local cur = widgetText(v)
+                        if cur ~= wantGuild then
+                            local okr = pcall(function() v:SetText(wantGuild) end)
+                            trace(("settle guild label: %s -> %s ok=%s"):format(tostring(cur), wantGuild, tostring(okr)))
+                        end
+                    end
+                end
+                sweepLoading(w, 0)
+            end
+        end
+    end
+end
+
+-- Region page accelerator: the page's rows build ~25-27 s after open (async guild-list callback,
+-- run59). First try the game's own settle entry point once per open; if the box is still empty
+-- 1.5 s in, prefill it with the game's own row widget class from our backend region names. When
+-- the game's rows arrive they replace ours (tagged rows removed), so the list never doubles.
+local prefillSeen = {}
+local function regionPrefill(now)
+    local f = io.open(X.project .. "bridge/chrome_settle_off", "r")
+    if f then f:close() return end
+    for _, h in ipairs(pagesNow(now)) do
+        if h.spec.class == "Crew_MatchmakingTypeSelect_Widget_C" then
+            local vis, flag = false, nil
+            pcall(function() vis = h.page:IsVisible() end)
+            if h.ov then pcall(function() flag = h.ov.b_ismatchmakingSettingsOpen end) end
+            if flag ~= true and not vis then
+                prefillSeen[h.spec.class] = nil
+            else
+                local box = h.page[h.spec.box]
+                local okB = false
+                pcall(function() okB = (box ~= nil) and box:IsValid() end)
+                if okB then
+                    local n = 0
+                    pcall(function() n = box:GetChildrenCount() end)
+                    local tagged, game = 0, 0
+                    for i = 0, n - 1 do
+                        local c = nil
+                        pcall(function() c = box:GetChildAt(i) end)
+                        if c and c:IsValid() then
+                            if c.pvregion then tagged = tagged + 1 else game = game + 1 end
+                        end
+                    end
+                    if tagged > 0 and game > 0 then
+                        for i = n - 1, 0, -1 do
+                            local c = nil
+                            pcall(function() c = box:GetChildAt(i) end)
+                            if c and c.pvregion then
+                                pcall(function() box:RemoveChildFromContainer(c) end)
+                            end
+                        end
+                        trace("prefill: game rows arrived; removed our " .. tagged)
+                    elseif n == 0 then
+                        local okN, key = pcall(function() return h.page:GetFullName() end)
+                        key = key or "crewpage"
+                        if not prefillSeen[key] then
+                            prefillSeen[key] = now + 1.5
+                            local okC, eC = pcall(function() h.page:CheckOveralState() end)
+                            trace(("prefill: opened, game CheckOveralState ok=%s%s"):format(tostring(okC),
+                                okC and "" or (" " .. tostring(eC))))
+                        elseif now >= prefillSeen[key] then
+                            prefillSeen[key] = nil
+                            local ok, err = pcall(function()
+                                local pc = FindFirstOf("MainPlayerController_C")
+                                if not pc then
+                                    pc = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+                                        :GetPlayerController(nil, 0)
+                                end
+                                local cls = StaticFindObject("/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/"
+                                    .. "SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C")
+                                local wbl = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
+                                for i = 0, 5 do
+                                    local row = wbl:Create(pc, cls, pc)
+                                    if row and row:IsValid() then
+                                        pcall(function() row.pvregion = i end)
+                                        local tr = row.Txt_RegionName
+                                        if tr and tr:IsValid() then
+                                            tr:SetText(NAMES[i + 1])
+                                        end
+                                        box:AddChild(row)
+                                    end
+                                end
+                            end)
+                            trace(("prefill: built rows ok=%s%s"):format(tostring(ok), ok and "" or (" " .. tostring(err))))
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 -- Diagnostic (run34/37: the page opens black and FindAllOf on the class the disasm names finds
 -- nothing; a UserWidget:Construct hook never fires for subclasses): while bridge/region_probe
 -- exists, log every widget class that calls AddToViewport, so a REGION click reveals the real page
@@ -338,6 +525,8 @@ local function tickBody()
     pcall(dumpTick)
     pcall(clusterTick)
     pcall(settleTick)
+    pcall(chromeSettleTick)
+    pcall(regionPrefill, now)
     keepRegionButtonClickable()
     if now >= hookAt then
         hookAt = now + 2

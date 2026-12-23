@@ -105,6 +105,17 @@ fn header_value(raw: &str, name: &str) -> Option<String> {
     })
 }
 
+/// Display state for the mod's chrome settle (bridge/chrome_state.json): the guild-bar label,
+/// mode and region our backend declares. Written at startup and re-written whenever the client
+/// talks on the group lane, so the mod's widgets are fed from the backend, not hardcoded client
+/// values (Fika pattern: client mod handles chrome, server supplies the data).
+fn write_chrome_state() {
+    let body = r#"{"guild_label":"FREEBOOTER","mode":"STANDARD MODE","region":0}"#;
+    if let Ok(mut f) = File::create("bridge/chrome_state.json") {
+        let _ = f.write_all(body.as_bytes());
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut port: u16 = 7352;
@@ -132,6 +143,7 @@ fn main() {
         std::process::exit(1);
     });
     eprintln!("pgos-standin listening on 127.0.0.1:{port}, log {log_path}");
+    write_chrome_state();
     let seq = Arc::new(AtomicU64::new(0));
     for stream in listener.incoming() {
         match stream {
@@ -284,6 +296,9 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         return;
     }
     let body_path = path.split('?').next().unwrap_or(&path).to_string();
+    if body_path.contains("group") {
+        write_chrome_state();
+    }
     let mut body = body_for(&body_path);
     // Schema bisection probes (env-gated; default run unchanged):
     // PGOS_STANDIN_ECHO=1 splices the request's identity fields back into the
