@@ -30,9 +30,14 @@
 - This box HAS clang + clang-cl, lld-link, ninja; NO msbuild/dotnet/cmake/xwin/mingw-w64.
 - vcxproj targets the v145 MSVC toolset; SR SDKs (FidelityFX, NGX, XeSS, NVAPI, WDK) are
   vendored in-tree; only the four submodules are missing.
-- Blocker: wine headers (`/usr/include/wine/windows`) lack WRL (`wrl/client.h`) which the
-  `com_ptr` code requires → a clang-cl cross-build needs vendored WRL headers first.
-- Rebuild is therefore a later decision, not a blocker for the first measurement.
+- Toolchain RESOLVED 2026-12-24: the portable llvm-mingw toolchain in-repo
+  (`~/Projects/marauders/toolchain/llvm-mingw-20261215...`, clang 23.1.8, target
+  x86_64-w64-windows-gnu) HAS d3d11.h/dxgi.h AND `wrl/client.h` in its sysroot — the WRL blocker
+  was only about wine's headers, not this toolchain. `native/build.sh` already codifies it as the
+  compiler fallback. The rebuild lane compiles HERE: a self-authored UE4SS native SR mod (WRL and
+  raw pointers both available; FSR/FSR4/XeSS SDKs vendored in the Luma clone), or even the patched
+  Luma source via its clang-oriented patch 0001.
+- First-measurement prebuilt door stays retired (Denuvo-hostile across relaunches, above).
 
 ## UnityUpscalerBridge verdict (user hypothesis 2026-12-24)
 - README verified live: finds a Unity game's AA step and hands it to OptiScaler; works on games
