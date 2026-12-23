@@ -31,7 +31,12 @@ upscaling, native settings control plane).
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".
 2. **Native C++ control plane** — extern-C loadlib spike VERIFIED 2026-12-23 (pvecp.dll
-   loads + calls under the live game; the CppUserModBase route stays blocked upstream).
+   loads + calls under the live game). CppUserModBase route UNBLOCKED + LIVE-VERIFIED
+   2026-12-23: C++ spike compiled in CI against the shipped loader vintage (d935b5b
+   headers + vendored UnrealFramework pseudo-headers + imgui v1.89/TextEditor), loaded as
+   Mods/PveNativeSpike/dlls/main.dll, logged `SPIKE: object name = Class
+   /Script/CoreUObject.Object` — native object access proven; porting lanes away from Lua
+   are unlocked (each port deletes its Lua in the same commit).
    Read-pass correction: the loadlib door has no Lua API, so hook-bound concerns
    (splash/post-raid) stay thin Lua; the native port goes hook-free concerns first
    (bridge/settings). Concern 1 (settings store `config/control_plane.txt` +
