@@ -396,6 +396,14 @@ upscaling, native settings control plane).
 - Before touching a system: read upstream `AGENTS.md` / `AI_DESIGN.md` /
   `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` + decomp artifacts + existing
   mod patterns first — AUTOMATICALLY at the start of every work item, not when asked.
+- **DECOMP-FIRST, inside the working turn:** every game-behavior question (UI, state, network,
+  native handlers, payload shapes) is answered from the banked artifacts BEFORE any hypothesis
+  or queued step: grep `exe-re-specs/disasm/full-decomp/` saved C (names appear as WIDE
+  `L"..."` literals — try loose fragments too), `pak-extracted` kismet disasm, names census;
+  trace string→code with `scripts/ghidra-query/share/XrefStrings.java` against the marauders122
+  DB (minutes). New decompile runs only after these are exhausted. (User rebukes 2026-12-22/23:
+  "you should be doing it automatically", "why are you not checking the decomp data while
+  working on our stuff".)
 
 ## Branch map
 
