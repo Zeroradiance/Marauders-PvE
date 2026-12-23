@@ -85,7 +85,18 @@ upscaling, native settings control plane).
    plane + `/raid-ai` bridge wiring. Bridge-wiring check 2026-12-23: wire complete
    server→daemon (pve-bridge ↔ `/raid-ai`, live-verified); the mod-side step consumer /
    feed writer defer until in-game action execution lands (PvEBridge stays the dev bridge);
-   remaining = the settings fields themselves.
+   remaining = the settings fields themselves. User directive 2026-12-23: the F-key surface
+   (F9 debug menu, F10 AI tuning, F11 crew) lives in OUR injector / ReShade-style upscaler —
+   the loader-loaded DLL door (Denuvo tolerates loader-loaded DLLs; the ReShade-style proxy
+   is the upscaling door). Upstream F-key Lua stays only until that UI owns the settings.
+9. **Top-bar vanilla tabs (GIFT / PRESTIGE)** — the bar must carry the vanilla tabs (user
+   2026-12-23: "the top menu should have the gift and prestige ... its what the vanilla game
+   has and we need to have this functionality with our server as well"). Backend grounding
+   already partial: `masterstartfunction` stores the `gifts` collection + seeds `TotalPres`
+   (PORT-PLAN playtest grounding). Remaining: find what gates the client's gift/prestige tab
+   build (decomp artifacts: PGOS account/crew data?), and the responder feeds it so the game
+   builds the tabs itself — vanilla-parity rule, no widget hacks. The DEBUG tab is NOT part of
+   this: it was our pvemenu tab, dropped 2026-12-23 (7456dc40); F9 stays the debug door.
 
 ## Standing rules
 
