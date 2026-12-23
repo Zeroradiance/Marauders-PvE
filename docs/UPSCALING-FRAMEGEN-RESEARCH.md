@@ -265,8 +265,11 @@ Every claim above checked against live sources the same day:
   OptiFG experimental on DX12. Marauders ships none, so OptiScaler alone cannot work (as the table
   above says); viable routes are the UE4-side replacement (Luma pattern) or the screen-percentage /
   sharpen path.
-- **Luma Framework:** original not found via GitHub search; a patched fork of it for another UE4 game
-  exists (the pattern circulates, source unverified). Treated as unverified until located.
+- **Luma Framework (CORRECTED 2026-12-23 late):** upstream EXISTS — `Filippi/Luma-Framework`,
+  1014★ (DX11 modding framework on the ReShade addon system). The earlier "not found" was a bad
+  search query, re-verified against live GitHub search. Patched UE4 reference fork:
+  `matteo-pacini/LumaSongOfHorror` (Linux/Proton-tested on AMD RX 6800 XT, FSR4 INT8 / FSR3 /
+  XeSS upscale + Render Resolution setting), carrying 5 named patches in `patches/`.
 - **Goldberg:** consistent with what we proved locally — the client talks Nakama over redirected
   sockets (pvenet hooks), EOS is dead; GSE is an API-surface reference only, not a foundation. No action.
 
@@ -306,4 +309,24 @@ order, first taken in-raid.
 they fold into this overlay (the upscaler/ReShade/OptiScaler/AMD NR/PvE settings surface) and get
 remapped when it builds. So the game-console keying (UE4SS ships a ConsoleEnabler that grabs F10)
 is not a conflict to solve now: the debug keys move with the overlay, and the console takes a
-fresh key at wiring time.   
+fresh key at wiring time.
+
+## T9 source hunt + route decision (2026-12-23 late, agent)
+
+- **Route A (primary): Luma-Framework UE4 mod + the SR patches.** Upstream
+  `Filippi/Luma-Framework` (1014★, DX11 ReShade-addon modding framework). Reference
+  implementation `matteo-pacini/LumaSongOfHorror`: patched fork, Linux/Proton-tested on an AMD
+  RX 6800 XT, FSR4 (INT8) / FSR3 / XeSS upscale with a Render Resolution setting driving
+  `r.ScreenPercentage` + TAA upsampling — the step-1 path with a real temporal upscaler behind
+  it. Five named patches in the fork's `patches/` (SR upscale below output res, render-res
+  setting, motion-vector padding fix, FSR3 context logging, super-resolution sharpness RCAS).
+  Fits our loader-loaded DLL door (ReShade-addon style) and the RX 7900 XT (FSR4/FSR3 native).
+- **AMDLSS5 (`Wehaveall/AMDLSS5`, 335★): not applicable as-is** — its takeover needs a game that
+  already ships an FSR2/3/3.1 or XeSS input (Marauders ships none). Its Neural Apex frame-gen
+  could stack later on DX12 + a Luma input; not a starting point.
+- **HelixSR (`lonewolf0622/HelixSR`, 1390★)** = the DLSS-model-E compute-shader upscaler AMDLSS
+  wraps; relevant only if Luma's XeSS path underperforms on RDNA3.
+- **Fallback:** FSR1 spatial sharpen through the proxy (easy, lower quality).
+- **Next build step:** clone Luma-Framework, apply the fork's five patches, target UE 4.27 DX11
+  headers, build the addon DLL, load it through the existing UE4SS DLL door, and measure in a
+  raid scene per the test order (first delta alongside the lane-1 raid verify).   
