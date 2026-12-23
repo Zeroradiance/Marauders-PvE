@@ -29,6 +29,16 @@ jobs:
       - name: Fetch Unreal pseudo-headers (vendored set)
         run: git clone --depth 1 https://github.com/ModByDaylight/UnrealFramework.git uf
 
+      - name: Patch vendored TArray bug (3-arg call sites meant CopyItems, not ConstructItems)
+        run: |
+          $p = "$env:GITHUB_WORKSPACE\uf\include\Unreal\TArray.hpp"
+          $t = Get-Content $p -Raw
+          $t = $t.Replace('ConstructItems(GetData() + ArrayNum, Source.GetData(), SourceCount)', 'CopyItems(GetData() + ArrayNum, Source.GetData(), SourceCount)')
+          $t = $t.Replace('ConstructItems(GetData() + Pos, Ptr, Count)', 'CopyItems(GetData() + Pos, Ptr, Count)')
+          $t = $t.Replace('ConstructItems(GetData() + Pos, InitList.begin(), Count)', 'CopyItems(GetData() + Pos, InitList.data(), Count)')
+          Set-Content -Path $p -Value $t -NoNewline
+        shell: pwsh
+
       - name: Fetch third-party headers (imgui v1.89 + ImGuiColorTextEdit)
         run: |
           git clone --depth 1 --branch v1.89 https://github.com/ocornut/imgui.git imgui
