@@ -300,3 +300,15 @@ request over h2 (its ticket fetch is never issued; stall is upstream of WsConnec
 the RST: code 5 (STREAM_CLOSED) — the client's nghttp2 closes its own upgraded stream before
 submitting it; no server-side fix exists. Verdict unchanged: wire lane closed as a verification
 lane; the h2c answer is kept for parity, HTTP/1.1 stays the default path.
+
+Follow-up 5 — realtime lane (2026-12-23, exp11-16): the nakama realtime socket IS reachable by
+the backend now. pvenet's getaddrinfo hook redirects the cloud nakama name to the backend but
+passed svc=443 through, and nakama-cpp's connect rides an unpatched ordinal IAT slot, so the
+redirect only lands on our port if the resolved sockaddr carries it: pvenet now rewrites the
+service to a TLS relay port (7443, `PVE_realtimePort`), where socat terminates TLS and forwards
+plain to the gateway (REST stays plain on 7350). exp11 first-byte probe proved the client speaks
+a TLS ClientHello (16 03 01 ...) the moment the redirect lands; exp16 shows the client reaching
+the relay and aborting the handshake mid-way (socat `unexpected eof`) — consistent with rejecting
+the self-signed cert. Next levers, in order: put the relay CA into the client's trust path
+(Wine prefix store / bundled-OpenSSL CAfile), or RE nakama-cpp's TLS verify config. The lobby
+profile pull (POST /v2/storage) stays gated until the realtime socket completes.

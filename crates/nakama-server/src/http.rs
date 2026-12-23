@@ -3,7 +3,7 @@
 //! `/v2/rpc/{id}` (GET+POST) and `/v2/account/{provider}`. The websocket
 //! upgrade hangs off this same listener.
 
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Cursor, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 
@@ -22,6 +22,12 @@ pub fn spawn(server: Arc<Server>, port: u16) -> std::io::Result<u16> {
         for stream in listener.incoming() {
             match stream {
                 Ok(stream) => {
+                    // pair the no-bytes close with its open time: is the silent
+                    // socket held from the auth burst (waiting for a server
+                    // greeting) or a late probe?
+                    if let Ok(peer) = stream.peer_addr() {
+                        server.log.info(&format!("client port: socket open from {peer}"));
+                    }
                     let srv = server.clone();
                     std::thread::spawn(move || {
                         if let Err(e) = handle(stream, srv.clone()) {
@@ -57,7 +63,7 @@ pub(crate) fn query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
         .find_map(|pair| pair.split_once('=').and_then(|(k, v)| (k == key).then_some(v)))
 }
 
-pub(crate) fn read_request(reader: &mut BufReader<TcpStream>) -> std::io::Result<Option<Request>> {
+pub(crate) fn read_request<R: Read>(reader: &mut BufReader<R>) -> std::io::Result<Option<Request>> {
     let mut line = String::new();
     if reader.read_line(&mut line)? == 0 {
         return Ok(None);
@@ -139,7 +145,28 @@ fn provider_of(name: &str) -> Option<Provider> {
 
 fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     let mut stream = stream;
-    let mut reader = BufReader::new(stream.try_clone()?);
+    // First-byte probe (exp11): a realtime client speaking TLS sits in read_line
+    // with no newline — the ClientHello would stall in the buffer unlogged. Peek
+    // what actually lands before the silent path decides it saw nothing.
+    let mut first = Vec::new();
+    {
+        let mut p = stream.try_clone()?;
+        p.set_read_timeout(Some(std::time::Duration::from_secs(15))).ok();
+        let mut b = [0u8; 64];
+        if let Ok(k) = p.read(&mut b) {
+            first.extend_from_slice(&b[..k]);
+        }
+        p.set_read_timeout(None::<std::time::Duration>).ok();
+    }
+    if !first.is_empty() && !first[0].is_ascii_uppercase() {
+        server.log.info(&format!(
+            "client port: non-HTTP first bytes from realtime dial: {:02x?}",
+            &first[..first.len().min(24)]
+        ));
+    }
+    let mut reader = BufReader::new(
+        Read::chain(Cursor::new(first.clone()), stream.try_clone()?),
+    );
     let req = match read_request(&mut reader)? {
         Some(r) => r,
         // a socket that opens and closes without speaking HTTP is worth a line during playtests:

@@ -129,6 +129,14 @@ upscaling, native settings control plane).
      Lane stays closed as a verification lane: stand-in answers h2 for parity, 1.1 path remains the
      default; one relaunch per answer variant, N≥2 boots per variant (dll post-auth progression is
      boot-nondeterministic).
+   - Realtime socket (2026-12-23, exp11-16): nakama-cpp (websocketpp, TLS) resolves the cloud name
+     through pvenet's getaddrinfo hook; the hook now rewrites svc 443 -> the TLS relay port (7443,
+     socat OPENSSL-LISTEN -> plain gateway) because nakama's connect rides an unpatched ordinal slot
+     and the resolved sockaddr must carry our port. The client now dials us and speaks a TLS
+     ClientHello, but aborts the handshake on the self-signed cert (socat `unexpected eof`). The
+     backend IS the realtime endpoint at the network level; completing it needs client-side cert
+     trust (CA into the client's store, or nakama-cpp verify-config RE). Profile pull (POST
+     /v2/storage) unblocks when this completes.
    - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
      storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
      NEVER read by nakama-server — so the offline client logs in with empty playerstats

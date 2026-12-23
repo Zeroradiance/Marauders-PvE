@@ -371,6 +371,30 @@ static void narrow(const wchar_t *w, char *out, int n) {
     if (w && !WideCharToMultiByte(CP_UTF8, 0, w, -1, out, n, NULL, NULL)) snprintf(out, (size_t)n, "(unconvertible)");
 }
 
+/* The cloud nakama name arrives with the cloud port (443/80). The backend answers on standinPort,
+ * so when redirecting nakamacloud.io -> backend, rewrite the service too: nakama-cpp's raw connect
+ * goes through an ordinal IAT slot pvenet cannot match (ws-slot-unmatched), so the redirect only
+ * lands on our gateway if the resolved sockaddr carries the port we listen on. Non-cloud explicit
+ * ports pass through untouched. */
+/* The realtime socket is TLS (wss), the REST port is plain. exp11 proved the client speaks a TLS
+ * ClientHello (16 03 01 ...) the moment the redirect lands on our port, so the rewritten service
+ * points at the TLS relay (socat 7443 -> plain gateway) instead of the REST port. */
+static int realtimePort = 7443;
+static const char *nakama_svc(const char *svc, char *buf, size_t n) {
+    if (svc && svc[0] && strcmp(svc, "443") && strcmp(svc, "80") &&
+        strcmp(svc, "https") && strcmp(svc, "http"))
+        return svc;
+    snprintf(buf, n, "%d", realtimePort);
+    return buf;
+}
+static const wchar_t *nakama_svc_w(const wchar_t *svc, wchar_t *buf, size_t n) {
+    char s[16] = "";
+    if (svc && !WideCharToMultiByte(CP_UTF8, 0, svc, -1, s, sizeof s, NULL, NULL)) s[0] = 0;
+    if (s[0] && strcmp(s, "443") && strcmp(s, "80")) return svc;
+    swprintf(buf, n, L"%d", realtimePort);
+    return buf;
+}
+
 static INT (WSAAPI *rGetAddrInfo)(PCSTR, PCSTR, const ADDRINFOA *, PADDRINFOA *);
 static INT WSAAPI hGetAddrInfo(PCSTR node, PCSTR svc, const ADDRINFOA *hints, PADDRINFOA *res) {
     PCSTR nn = node;
@@ -387,24 +411,28 @@ static INT WSAAPI hGetAddrInfo(PCSTR node, PCSTR svc, const ADDRINFOA *hints, PA
             blocked(node, __builtin_return_address(0)); WSASetLastError(WSAHOST_NOT_FOUND); return WSAHOST_NOT_FOUND;
         }
     }
-    INT rc = rGetAddrInfo(nn, svc, hints, res);
+    char svcbuf[16];
+    const char *nsvc = nag ? nakama_svc(svc, svcbuf, sizeof svcbuf) : svc;
+    INT rc = rGetAddrInfo(nn, nsvc, hints, res);
     /* What nakama asked for and what it got: a non-zero rc or a family-mismatched result would make
        its transport abort between resolve and dial (the 2026-12-22 stall pattern). */
-    if (nag) logf_("nakama getaddrinfo rc=%d svc=%s hintsfam=%u\n", rc, svc ? svc : "(null)",
-                   hints ? (unsigned)hints->ai_family : 0);
+    if (nag) logf_("nakama getaddrinfo rc=%d svc=%s->%s hintsfam=%u\n", rc, svc ? svc : "(null)",
+                   nsvc ? nsvc : "(null)", hints ? (unsigned)hints->ai_family : 0);
     return rc;
 }
 static INT (WSAAPI *rGetAddrInfoW)(PCWSTR, PCWSTR, const ADDRINFOW *, PADDRINFOW *);
 static INT WSAAPI hGetAddrInfoW(PCWSTR node, PCWSTR svc, const ADDRINFOW *hints, PADDRINFOW *res) {
     char n[NAME_LEN]; narrow(node, n, sizeof n);
     PCWSTR nn = node;
+    int nag = 0;
     if (offline && !localName(node ? n : NULL)) {
-        if (strstr(n, "nakamacloud.io")) { nn = backendHostW; logf_("nakama dns -> %s\n", backendHost); }
+        if (strstr(n, "nakamacloud.io")) { nn = backendHostW; nag = 1; logf_("nakama dns -> %s\n", backendHost); }
         else {
             blocked(n, __builtin_return_address(0)); WSASetLastError(WSAHOST_NOT_FOUND); return WSAHOST_NOT_FOUND;
         }
     }
-    return rGetAddrInfoW(nn, svc, hints, res);
+    wchar_t svcbuf[16];
+    return rGetAddrInfoW(nn, nag ? nakama_svc_w(svc, svcbuf, 16) : svc, hints, res);
 }
 static INT (WSAAPI *rGetAddrInfoExW)(PCWSTR, PCWSTR, DWORD, LPGUID, const ADDRINFOEXW *, PADDRINFOEXW *,
                                      struct timeval *, LPOVERLAPPED, LPLOOKUPSERVICE_COMPLETION_ROUTINE, LPHANDLE);
@@ -413,13 +441,15 @@ static INT WSAAPI hGetAddrInfoExW(PCWSTR node, PCWSTR svc, DWORD ns, LPGUID id, 
                                   LPLOOKUPSERVICE_COMPLETION_ROUTINE cb, LPHANDLE h) {
     char n[NAME_LEN]; narrow(node, n, sizeof n);
     PCWSTR nn = node;
+    int nag = 0;
     if (offline && !localName(node ? n : NULL)) {
-        if (strstr(n, "nakamacloud.io")) { nn = backendHostW; logf_("nakama dns -> %s\n", backendHost); }
+        if (strstr(n, "nakamacloud.io")) { nn = backendHostW; nag = 1; logf_("nakama dns -> %s\n", backendHost); }
         else {
             blocked(n, __builtin_return_address(0)); WSASetLastError(WSAHOST_NOT_FOUND); return WSAHOST_NOT_FOUND;
         }
     }
-    return rGetAddrInfoExW(nn, svc, ns, id, hints, res, to, ov, cb, h);
+    wchar_t svcbuf[16];
+    return rGetAddrInfoExW(nn, nag ? nakama_svc_w(svc, svcbuf, 16) : svc, ns, id, hints, res, to, ov, cb, h);
 }
 static struct hostent *(WSAAPI *rGetHostByName)(const char *);
 static struct hostent *WSAAPI hGetHostByName(const char *name) {
@@ -952,6 +982,8 @@ static DWORD WINAPI start(LPVOID p) {
     char portEnv[16];
     DWORD pl = GetEnvironmentVariableA("PVE_standinPort", portEnv, sizeof portEnv);
     if (pl && pl < sizeof portEnv) { int p = atoi(portEnv); if (p > 0 && p < 65536) standinPort = (INTERNET_PORT)p; }
+    DWORD rl = GetEnvironmentVariableA("PVE_realtimePort", portEnv, sizeof portEnv);
+    if (rl && rl < sizeof portEnv) { int p = atoi(portEnv); if (p > 0 && p < 65536) realtimePort = p; }
     if (offline) logf_("nakama -> backend %s:%u\n", backendHost, (unsigned)standinPort);
     else logf_("nakama -> live\n");
     /* Modules can load later (and the game may load nakama-cpp on demand): re-scan every few seconds. */
