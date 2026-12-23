@@ -17,9 +17,10 @@ ports cause conflicts — so ports are whole-concern, one owner per hook.
 ## The moves
 
 1. **No new Lua.** All new in-game code goes into a C++ UE4SS native mod.
-2. **Whole-concern ports only.** Our offline layer (splash / post-raid + rail/backend bridge
-   first) moves concern-by-concern; each move deletes its Lua in the same commit. Never a
-   half-ported layer fighting Lua over the same hook.
+2. **Whole-concern ports only.** Our offline layer moves concern-by-concern; each move
+   deletes its Lua in the same commit. Never a half-ported layer fighting Lua over the same
+   hook. (2026-12-23 correction: hook-bound concerns — splash / post-raid — cannot move to
+   the loadlib door at all; they stay thin Lua. See the constraint section.)
 3. **Upstream Lua untouched.** Bots / vendors / tuning (~27k upstream lines) stay as-is —
    porting them would break the file-level sync overlay and buys nothing (thin, working,
    not the source of our bugs).
@@ -55,8 +56,8 @@ ports cause conflicts — so ports are whole-concern, one owner per hook.
 ## Spike (first step)
 
 Hello-world C++ UE4SS mod (`cppmods/PvEControlPlane/`), verify it loads under Proton and
-logs (`pvecp_native.log` beside the game + UE4SS.log). Then port concern 1 (splash /
-post-raid) and delete `splash.lua` in the same commit.
+logs (`pvecp_native.log` beside the game + UE4SS.log). Port order corrected 2026-12-23 —
+see the constraint section below: hook-free concerns first.
 
 **Toolchain finding (2026-12-23):** the shipped UE4SS.dll exports MSVC-mangled C++ symbols
 (`??0CppUserModBase@RC@@QEAA@XZ`) with a 16-bit-wchar_t `StringViewType` — a mod MUST be
@@ -97,3 +98,19 @@ number (the first build returned 42) is read as "N values on the stack" → Lua 
 export cannot push a value back; the convention for this spike is return 0 and let the
 call's proof live in `pvecp_native.log`. Any real control-plane export must respect this
 shape (or go through the Rust bridge instead).
+
+## Constraint (read-pass, 2026-12-23): hook-bound concerns stay thin Lua
+
+The loadlib door has **no Lua API on the C side**: exports are `lua_CFunction`s, reading
+arguments and pushing return values needs `lua_*` symbols, and UE4SS exports none. The
+production exports confirm the shape repo-wide — `pveBodies()` and friends are zero-arg
+ticks that talk through bridge files, not the VM stack. Consequences:
+
+- `splash.lua`'s concerns (`gatePlay` / `clickPlay` / `postRaidReopen`) are
+  widget/controller-hook bound. They **cannot run on this door** and stay thin Lua (hooks +
+  delegate calls). The "delete splash.lua in the same commit" idea is cancelled.
+- The native control plane's first whole-concern is the **hook-free logic**: bridge state,
+  settings persistence, `/raid-ai` talk (MASTER-PLAN lane 8), absorbing the F9 /
+  debug-menu glue over time.
+- Hook-bound native work remains the ceiling (the pvenet-pattern IAT proxy DLL), not
+  planned — the settings surface does not need it.

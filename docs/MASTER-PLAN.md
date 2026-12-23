@@ -31,9 +31,10 @@ upscaling, native settings control plane).
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".
 2. **Native C++ control plane** — extern-C loadlib spike VERIFIED 2026-12-23 (pvecp.dll
-   loads + calls under the live game; the CppUserModBase route stays blocked upstream);
-   next = whole-concern ports of our offline layer, deleting Lua per concern. See
-   NATIVE-CONTROL-PLANE.md.
+   loads + calls under the live game; the CppUserModBase route stays blocked upstream).
+   Read-pass correction: the loadlib door has no Lua API, so hook-bound concerns
+   (splash/post-raid) stay thin Lua; the native port goes hook-free concerns first
+   (bridge/settings). See NATIVE-CONTROL-PLANE.md.
 3. **T9 upscaling step 1** — screen-percentage / sharpen path (no injection needed); concrete
    test order in UPSCALING-FRAMEGEN-RESEARCH.md.
 4. **Backend social + account lane** — username/password registration, avatar in the rail,
