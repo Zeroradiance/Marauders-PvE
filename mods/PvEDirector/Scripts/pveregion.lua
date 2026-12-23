@@ -286,9 +286,13 @@ local function sweepLoading(w, depth)
     end
 end
 
+-- Gate at w0+60 (run67 crash: AV inside UE4SS 43 s after start, at lobby entry — widget churn
+-- window). No child-walk sweeps and no native ubergraph calls from Lua here: pcall does not
+-- protect against a native access violation on a half-destroyed widget, only direct field reads
+-- on the two known cluster instances and the isFreebooter label.
 local chromeNext, chromeTries, chromeDone = 0, 0, false
 local function chromeSettleTick()
-    if chromeDone or os.time() - w0 < 25 then return end
+    if chromeDone or os.time() - w0 < 60 then return end
     local f = io.open(X.project .. "bridge/chrome_settle_off", "r")
     if f then f:close() return end
     local now = os.clock()
@@ -317,7 +321,6 @@ local function chromeSettleTick()
                 local okr = pcall(function() w.Txt_REGION:SetText(wantRegion) end)
                 trace(("settle region: %s -> %s ok=%s"):format(tostring(cur), wantRegion, tostring(okr)))
             end
-            sweepLoading(w, 0)
         end
     end
     for _, cls in ipairs({ "Crews_isFreebooter_SubWidget_C", "Crew_LaunchToMatchBtn_SubWidget_C" }) do
@@ -334,7 +337,6 @@ local function chromeSettleTick()
                         end
                     end
                 end
-                sweepLoading(w, 0)
             end
         end
     end
@@ -384,10 +386,8 @@ local function regionPrefill(now)
                         key = key or "crewpage"
                         if not prefillSeen[key] then
                             prefillSeen[key] = now + 1.5
-                            local okC, eC = pcall(function() h.page:CheckOveralState() end)
-                            trace(("prefill: opened, game CheckOveralState ok=%s%s"):format(tostring(okC),
-                                okC and "" or (" " .. tostring(eC))))
-                        elseif now >= prefillSeen[key] then
+                            trace("prefill: opened, box empty; rows at +1.5s")
+                        elseif now >= prefillSeen[key] and os.time() - w0 > 70 then
                             prefillSeen[key] = nil
                             local ok, err = pcall(function()
                                 local pc = FindFirstOf("MainPlayerController_C")
