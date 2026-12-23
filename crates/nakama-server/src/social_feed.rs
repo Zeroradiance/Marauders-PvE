@@ -1,8 +1,8 @@
 //! The lobby social feed writer: serializes the friend graph into
 //! `bridge/social.txt`, the plain-text file the PvEDirector mod
 //! (`pvesocial.lua`) reads to draw the left social bar. The mod contract is
-//! `friend=NAME|STATUS|DETAIL`, `you=NAME|STATUS|AVATAR_URL` and `mail=SUBJECT`
-//! lines; `#` comments are skipped and unknown keys ignored.
+//! `friend=NAME|STATUS|DETAIL`, `you=NAME|STATUS|AVATAR_URL`, `mail=SUBJECT`
+//! and `news=LINE` lines; `#` comments are skipped and unknown keys ignored.
 //!
 //! Path: `MARAUDERS_SOCIAL_FEED` when set, else `<repo>/bridge/social.txt`
 //! derived from the executable (`<repo>/target/release/nakama-server`), else
@@ -107,6 +107,18 @@ pub(crate) fn build(server: &Server) -> String {
     if let Ok(page) = server.notifications.list(user_id, 10, "") {
         for n in page.notifications.iter().rev() {
             out.push_str(&format!("mail={}\n", n.subject.replace('|', "/")));
+        }
+    }
+    // Announcements ("paper", lane 5): the operator's `announcement` console
+    // setting, one `news=` line per non-empty line. The host writes it through
+    // the console (dashboard or the api key); the mod ignores unknown keys, so
+    // an older panel simply skips the section.
+    if let Some(news) = server.console.setting("announcement") {
+        for line in news.lines() {
+            let line = line.trim();
+            if !line.is_empty() {
+                out.push_str(&format!("news={}\n", line.replace('|', "/")));
+            }
         }
     }
     out

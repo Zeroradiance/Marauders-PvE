@@ -55,7 +55,7 @@ local function readLines()
 end
 
 local function parse(lines)
-    local d = { friends = {}, mail = {} }
+    local d = { friends = {}, mail = {}, news = {} }
     for _, line in ipairs(lines) do
         local k, v = line:match("^([%w_]+)=(.*)$")
         if k == "friend" then
@@ -68,6 +68,9 @@ local function parse(lines)
         elseif k == "mail" then
             -- mail=SUBJECT (the backend notification store, newest first)
             d.mail[#d.mail + 1] = v
+        elseif k == "news" then
+            -- news=LINE (the backend's announcement console setting)
+            d.news[#d.news + 1] = v
         end
     end
     return d
@@ -216,6 +219,19 @@ local function panel(d, vh)
         end
     else
         text("no mail", 10, DIM, px + 34, y, PANEL_W - 60)
+    end
+    -- news section: the backend's announcement setting (console), top to bottom
+    y = y + 12
+    box(px, y - 6, PANEL_W - 20, 1, { R = 0.10, G = 0.10, B = 0.12, A = 1 })
+    text("NEWS", 10, DIM, px + 14, y)
+    y = y + 20
+    if d.news and #d.news > 0 then
+        for _, n in ipairs(d.news) do
+            text(n, 12, BRIGHT, px + 34, y, PANEL_W - 60)
+            y = y + 26
+        end
+    else
+        text("no news", 10, DIM, px + 34, y, PANEL_W - 60)
     end
 end
 

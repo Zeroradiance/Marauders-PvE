@@ -494,4 +494,19 @@ mod tests {
             "notifications should surface as mail lines: {body}"
         );
     }
+
+    #[test]
+    fn announcement_setting_surfaces_as_news_lines() {
+        let mut cfg = Config::test();
+        cfg.host_steam_id = "76561190000000000".to_string();
+        cfg.console_password = "pw".to_string();
+        let server = Server::boot(cfg);
+        let token = server.console.login("admin", "pw").unwrap();
+        server.console
+            .set_setting(&token, "announcement", "welcome|aboard\npatch 2 today")
+            .unwrap();
+        let body = social_feed::build(&server);
+        assert!(body.contains("news=welcome/aboard"), "pipes escaped: {body}");
+        assert!(body.contains("news=patch 2 today"), "{body}");
+    }
 }

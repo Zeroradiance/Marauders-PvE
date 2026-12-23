@@ -111,7 +111,13 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   proven; no dead plumbing added). Lane 5 slice landed the same day: the backend's
   notification store now surfaces as `mail=SUBJECT` lines in the feed (newest first, pipes
   escaped) and pvesocial.lua draws a MAIL section in the friends panel (test
-  `notifications_surface_as_mail_lines`; crate at 111). The 13:32 restart picked up saves +
+  `notifications_surface_as_mail_lines`; crate at 111). Lane 5 paper slice landed the
+  same day: the console `announcement` setting surfaces as `news=` lines in the
+  feed and a NEWS section in the friends panel (unguarded console `setting()` read;
+  test `announcement_setting_surfaces_as_news_lines`; crate at 113) — the live
+  binary predates it and needs a restart once an announcement is actually set.
+  Chat deferred (channels landed backend-side but nothing writes them offline);
+  cog stays local (native CP store). The 13:32 restart picked up saves +
   seed; a second restart (13:37, PID 1733157) made the live binary mail-capable —
   `backend/server.pid`/`server.log` point at it. It still predates the console apiKey
   increment (`5f5e67f1`), which is disabled by default (empty env); restart whenever a

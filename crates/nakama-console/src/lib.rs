@@ -225,6 +225,12 @@ impl ConsoleService {
             .ok_or_else(|| ConsoleError::NotFound("setting"))
     }
 
+    /// Unguarded public read for surfaces like the social feed (the
+    /// announcement is public by nature). Admin callers keep `get_setting`.
+    pub fn setting(&self, key: &str) -> Option<String> {
+        self.state.lock().unwrap().settings.get(key).cloned()
+    }
+
     // --- audit (console_audit) ---
 
     pub fn audit_log(&self, token: &str) -> Result<Vec<AuditEntry>, ConsoleError> {
