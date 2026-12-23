@@ -142,9 +142,14 @@ upscaling, native settings control plane).
      (`scripts/openssl-tls12.conf` via OPENSSL_CONF) rejects 1.3 / accepts 1.2; the client's
      517 B CH lane closes on the TLS1.2 flight after ~7 retries; a flight byte-compare proved the
      s_server vs socat flights structurally identical, so the completing pure-1.2 lane seen once
-     (exp19) was client-side boot nondeterminism. Next levers: SSL_CERT_FILE trust lever for the
-     static-OpenSSL lane (boot3); CA into the Wine/SChannel trust path; RE the verify lambda.
-     Profile pull (POST /v2/storage) unblocks when this completes.
+     (exp19) was client-side boot nondeterminism. `SSL_CERT_FILE=<backend cert>` (boot3-4) fixes
+     the flight close (it was cert rejection): TLS1.2 completes and the WS upgrade reaches the
+     gateway, 101 goes out, connection stays open — but the client then sends zero frames (boot4
+     gateway telemetry) and the lobby stays establishing. Remaining lever: RE what NRtClient
+     expects from the server right after the handshake (decomp FUN_18018a3b0: connect builds
+     `format=protobuf` + NRtClientProtocol_Protobuf vftable); the static-OpenSSL lane honors
+     SSL_CERT_FILE, so the Wine/SChannel CA path is moot for it. Profile pull (POST /v2/storage)
+     unblocks when the client proceeds past the handshake.
    - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
      storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
      NEVER read by nakama-server — so the offline client logs in with empty playerstats

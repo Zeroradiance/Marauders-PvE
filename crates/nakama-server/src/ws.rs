@@ -180,6 +180,14 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
             Some(f) => f,
             None => break,
         };
+        // playtest telemetry: every inbound frame lands in the server log so the
+        // realtime lane's client behavior (opcode + payload head) is verifiable
+        server.log.info(&format!(
+            "ws frame op=0x{:x} len={} head={:02x?}",
+            frame.opcode,
+            frame.payload.len(),
+            &frame.payload[..frame.payload.len().min(48)]
+        ));
         match frame.opcode {
             0x8 => break, // close
             0x9 => {
@@ -194,7 +202,10 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
                 // text frame = a Nakama envelope
                 let env: Envelope = match serde_json::from_slice(&frame.payload) {
                     Ok(e) => e,
-                    Err(_) => continue,
+                    Err(e) => {
+                        server.log.info(&format!("ws text frame not a JSON envelope: {e}"));
+                        continue;
+                    }
                 };
                 for out in server.router.route(&user, env) {
                     let text = serde_json::to_string(&out).unwrap_or_default();

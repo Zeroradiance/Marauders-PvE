@@ -349,6 +349,17 @@ Follow-up 7 — TLS1.2-pinned terminator variant (2026-12-23, exp19-21 + boots 2
   completing pure-1.2 lane was client-side per-boot nondeterminism, not server-induced.
 - boot2: invalid sample — game stuck pre-lobby (Wine SEH traces in linux_launch.log, no nakama dial
   for 2.5 min).
-- boot3 (in flight): pinned socat + `SSL_CERT_FILE=<backend cert>` — the trust lever for the
-  statically linked OpenSSL lane (set_default_verify_paths honours SSL_CERT_FILE). Result appended
-  after the boot.
+- boot3 (pinned socat + `SSL_CERT_FILE=<backend cert>` — the trust lever for the statically
+  linked OpenSSL lane; set_default_verify_paths honours SSL_CERT_FILE): the TLS1.2 lane COMPLETES —
+  CH -> flight -> ClientKeyExchange(P-256) -> session ticket -> encrypted app data both ways, and
+  `GET /ws?token=…&format=protobuf` reaches the gateway (`capture/realtime-probe.log`,
+  `capture/shot-boot3-lobby.png`). The flight-close was cert rejection; trust fixes the transport.
+- boot4 (same lever + inbound-frame telemetry in the gateway, `ws.rs`): the WS upgrade again
+  reaches the gateway, the 101 goes out (probe s2c 158 B record), the connection stays established
+  — but the client sends ZERO frames afterwards and the lobby stays in establishing. The post-101
+  stall is therefore the client's NRtClient state machine, not our frames. Decomp FUN_18018a3b0
+  confirms the connect URL + `format=protobuf` + the NRtClientProtocol_Protobuf vftable. Next
+  lever: RE what NRtClient expects from the server right after the handshake (on-connected
+  callback / first message); the JSON-only ws.rs router is a parity gap once the client speaks.
+- side note: `Saved/pgos/logs/clientsdk_*.ploge` are the client SDK's ENCRYPTED logs — timestamp
+  only, no readable content; dead end as evidence.
