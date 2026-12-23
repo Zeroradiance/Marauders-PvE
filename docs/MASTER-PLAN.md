@@ -229,10 +229,18 @@ upscaling, native settings control plane).
      NakamaBP_SetPlayerReadyNotReady); the storage reflection surface
      (NakamaStorageObjectListSIG) exists but no menu graph calls it. nakama-cpp.dll has NAccount
      but no crew class → crew is a game/PGOS layer over nakama. The EOS ExternalAccountInfo bodies
-     (140c8ca10..cf50) are red herrings. Next h3 step: live wire probe — trigger the game's
-     crew/account pulls (dir_eval → MenuMain crew functions) and watch the backend wire for the
-     endpoints the dll hits, so the Rust backend owns exactly those (backend-owned feed for s2);
-     native level writer re-check afterwards.
+     (140c8ca10..cf50) are red herrings. (f) Boot-25 wire probe (SSL_CERT_FILE restored — the
+     boot-23/24 relaunches had dropped it and the realtime lane died on cert rejection; the witness
+     showed 517B ClientHello → server flight → c2s eof on those boots): with the cert env back, the
+     WS upgrade completes, ws.rs pushes land, and for the first time the client SENDS app-data
+     frames. Yet firing the game's own crew/account pulls (FORCE_CrewDataUpdate_NoCaptainCheck /
+     PGOS_RefreshMyCurrentCrewInfo / New_RefreshCrewInfo_OldSystem, all ok=true) produces ZERO
+     client-originated REST/RPC traffic, dead session or live. The client's data flow is push-only:
+     the backend-owned feed for s2/PRESTIGE must be server-push envelopes on the open realtime
+     session (or storage the client reads once at boot), not endpoints it asks for. Next h3 step:
+     identify which realtime oneof/notification shape the PGOS layer uses for profile/level sync
+     (nrtparse / pgos OnWsMsgReceived handlers), then ws.rs pushes the seeded level-50 XP in that
+     shape.
    - fps root cause (user challenge, boot-22): the 4-8 fps was NOT a clean machine baseline. Two
      agent artifacts were real and are removed/fixed: bridge/profile_on (my profiler flag, wrote
      multi-MB every 10 s on GameThread) and splash.lua gatePlay's FindAllOf("SIGIS_LoginWidget_C")
