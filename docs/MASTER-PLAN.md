@@ -340,6 +340,21 @@ upscaling, native settings control plane).
     Client_ pushes) unless the Ghidra lane lands. NEXT EMPIRICAL STEP: capture the game's own
     ship-item write (hangar SET AS ACTIVE / USE button PUTs the item to /v2/storage) to get a
     real `_Ship-` value sample, then backend-seed owned ships in that exact shape.
+    Prestige slot-unlock screen captured 2026-12-23 (user clicked the + on Slots 0/3): popup
+    "SHIP SLOTS PRESTIGE UNLOCKS — Spend Prestige Points To Permanently Increase Your Ship
+    Storage Slots", balance 0, three "1 EXTRA SHIP SLOT" cards at 5/10/20 pts. Kismet:
+    `PrestigeUnlocks_Widget::RefreshPrestigePointsMenu` sets `Txt_AvailablePrestigePoints` from
+    native `GetPrestige` (-64 on the controller); UNLOCK buttons call `UnlockPrestigeUnlock`
+    (-66); rows come from the client-side `DT_PrestigeUnlockInfo` catalog; `SIGIS_MainOverlay`
+    owns `CalculateAndGiveNextLevelPrestigePoints` + `PrestigePointsCurve` (prestige XP curve).
+    Balance reads 0 because our storage carries NO prestige key (`playerstats.points`=9 is a
+    different stat) — another backend-owned account surface in this lane / lobby-parity feed.
+    Same capture: shop restock timer renders "***" while the feed is empty (client cannot
+    compute a countdown without `CurrentShipsAvailible`), and MY SHIPS draws the active-ship
+    detail card (RUSTBUCKET, from the loadout) while the owned/custom list stays
+    "NO CUSTOM SHIPS / 0/3 slots" — consistent with the missing `_Ship-` inventory items.
+    Capture hygiene confirmed: `capture/` is git-ignored (.gitignore:9), never tracked, never
+    pushed to GitHub.
 
 ## Standing rules
 
