@@ -89,7 +89,8 @@ static auto owner_is_ship_widget(UObject* context) -> bool {
 static auto cpp_type_of(FProperty* prop) -> std::wstring {
     if (prop == nullptr) { return L"<null>"; }
     auto type = prop->GetCPPType();
-    return std::wstring(type.GetData());
+    // FString::operator* yields the const TCHAR* view (no public GetData).
+    return std::wstring(*type);
 }
 
 static auto dump_params(UFunction* fn, const wchar_t* tag) -> void {
