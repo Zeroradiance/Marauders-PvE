@@ -132,9 +132,18 @@ BOOL WINAPI DllMain(HMODULE h, DWORD reason, LPVOID) {
         g_realGetProc = (PFN_GetProcAddress)GetProcAddress(
             GetModuleHandleA("kernel32.dll"), "GetProcAddress");
         plog("PVESR: dll attached; real GetProcAddress=%p\n", (void*)g_realGetProc);
-        if (g_realGetProc) {
+        // IAT patching crashed a boot (crash_2026_12_23_23_48_27.dmp); gated behind a
+        // bridge file so the door can be A/B'd without rebuilds. Off = mod loads, no hook.
+        bool iat_on = false;
+        if (FILE* f = fopen("/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pvesr_iat_on.txt", "r")) {
+            iat_on = true;
+            fclose(f);
+        }
+        if (iat_on && g_realGetProc) {
             bool ok = patch_iat_getproc(GetModuleHandleA(nullptr));
             plog("PVESR: IAT patch %s\n", ok ? "OK" : "FAILED");
+        } else {
+            plog("PVESR: IAT patch gated off\n");
         }
     }
     return TRUE;
