@@ -3,6 +3,7 @@
 **As of 2026-12-23.** The whole-project picture: what works, what is open, in what order.
 Backend port detail stays in [`PORT-PLAN.md`](PORT-PLAN.md) (authoritative for the backend);
 the in-game/native plan lives in [`NATIVE-CONTROL-PLANE.md`](NATIVE-CONTROL-PLANE.md).
+**Cold-start handoff (read this first if a session died): [`HANDOFF.md`](HANDOFF.md).**
 
 ## Goal (unchanged)
 

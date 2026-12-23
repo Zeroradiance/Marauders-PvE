@@ -1,0 +1,39 @@
+name: cppmod-build
+
+# Builds the native UE4SS C++ control-plane mod with MSVC on windows-latest.
+# MSVC is mandatory: the shipped UE4SS.dll exports MSVC-mangled C++ symbols.
+on:
+  push:
+    paths:
+      - "cppmods/**"
+      - ".github/workflows/cppmod-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone UE4SS source (pinned)
+        run: |
+          git clone --quiet https://github.com/UE4SS-RE/RE-UE4SS.git ue4ss-src
+          git -C ue4ss-src config --global url."https://github.com/".insteadOf "git@github.com:"
+          git -C ue4ss-src checkout --quiet b35c8f212044dd8159ccc5c6e43f878280230a69
+          git -C ue4ss-src submodule update --init --depth 1
+
+      - name: Register our mod in their cppmods tree
+        run: |
+          Copy-Item -Recurse cppmods/PvEControlPlane ue4ss-src/cppmods/PvEControlPlane
+          Add-Content ue4ss-src/cppmods/CMakeLists.txt "add_subdirectory(`"PvEControlPlane`")"
+
+      - name: Configure
+        run: cmake -S ue4ss-src -B build
+
+      - name: Build the mod target
+        run: cmake --build build --config Release --target PvEControlPlane
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PvEControlPlane
+          path: "**/PvEControlPlane.dll"

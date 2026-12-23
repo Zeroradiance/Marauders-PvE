@@ -54,6 +54,13 @@ ports cause conflicts — so ports are whole-concern, one owner per hook.
 
 ## Spike (first step)
 
-Hello-world C++ UE4SS mod built with llvm-mingw; verify it loads under Proton and logs in
-UE4SS.log. Then port concern 1 (splash / post-raid) and delete `splash.lua` in the same
-commit.
+Hello-world C++ UE4SS mod (`cppmods/PvEControlPlane/`), verify it loads under Proton and
+logs (`pvecp_native.log` beside the game + UE4SS.log). Then port concern 1 (splash /
+post-raid) and delete `splash.lua` in the same commit.
+
+**Toolchain finding (2026-12-23):** the shipped UE4SS.dll exports MSVC-mangled C++ symbols
+(`??0CppUserModBase@RC@@QEAA@XZ`) with a 16-bit-wchar_t `StringViewType` — a mod MUST be
+built with MSVC against the same UE4SS headers. The llvm-mingw route for the C++ mod is a
+dead end (mingw stays fine for the extern-C proxy DLLs: pvenet / pvepatch). Builds happen
+in CI (`.github/workflows/cppmod-build.yml`, windows-latest + MSVC, pinned UE4SS commit
+b35c8f2); the artifact DLL is downloaded into the game's Mods folder for the load test.
