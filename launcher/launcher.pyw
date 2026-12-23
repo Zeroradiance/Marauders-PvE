@@ -1084,6 +1084,8 @@ class App(tk.Tk):
             env = {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}
             env.update({"MARAUDERS_SOCKET_PORT": str(vals["socket"]), "MARAUDERS_CONSOLE_PORT": str(vals["console"]),
                         "MARAUDERS_PUNCH_PORT": str(vals["punch"])})
+            if saves.authority() == "remote":
+                env["MARAUDERS_SAVES_DIR"] = saves.SAVES
             try:
                 os.makedirs(SERVER_DIR, exist_ok=True)
                 log = open(SERVER_LOG, "a", encoding="utf-8")

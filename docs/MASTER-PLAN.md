@@ -60,6 +60,7 @@ upscaling, native settings control plane).
    endpoint (backend currently only receives auth pings; pvenet.log shows ws-slot-unmatched).
 7. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; saves API (fetch/upload) AND
    the launcher Play-path switch landed 2026-12-23 (headless-tested roundtrip + fail-open);
+   START SERVER now passes MARAUDERS_SAVES_DIR=backend/saves under remote authority;
    remaining = server-side raid settlement.
 8. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
    plane + `/raid-ai` bridge wiring.

@@ -65,6 +65,9 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   (concern-1 load test + third wire sample, watcher bg_98b023d5); if it stays auth-only,
   the wire route's next lever is the dll-internal RE fallback (slice31 §3b/§3c) or closing
   the lane.
+- **Save authority** (lane 7): saves API (c191cc1c) + Play-path switch (65397927) landed;
+  START SERVER now passes `MARAUDERS_SAVES_DIR=backend/saves` under remote authority (local
+  leaves the surface disabled). Remaining: server-side raid settlement.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 

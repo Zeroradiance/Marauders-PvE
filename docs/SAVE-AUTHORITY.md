@@ -51,4 +51,7 @@ in the crate's 105.
 on fetch failure (noted to `backend/last_remote_error.txt` — a dead host must not stop the game);
 `settle()` hands the settled profile back to the host (the local copy stays a cache). Headless-
 tested against a live throwaway server: roundtrip (host copy fetched, edited profile uploaded
-back) and the fail-open fallback both pass. Remaining: server-side raid settlement.
+back) and the fail-open fallback both pass. The launcher's START SERVER also passes
+`MARAUDERS_SAVES_DIR=<repo>/backend/saves` when authority is remote, so a locally started
+host serves its own slot directory as the authority surface; local authority leaves the
+surface disabled (404). Remaining: server-side raid settlement.
