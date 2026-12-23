@@ -65,9 +65,19 @@
   the five SR patches are the exact hook spec. The rebuild lane (MSVC toolchain; clang-cl blocked
   by missing WRL headers) becomes primary.
 
+## Scaffold pointers (for the UE4SS native SR mod build)
+- UE4SS native ABI headers: `references/ue4ss-re-src/UE4SS/include/Mod/CppUserModBase.hpp`
+- Live native-door proof: `native/cppmod-spike/` (built DLL + observation log; widget hooks fired
+  in the lobby through the Denuvo-tolerated door)
+- Build recipe pattern: `native/build.sh` (portable llvm-mingw fallback line)
+- Hook spec: `third-party/luma-patches/0001-0005` + the UE integration
+  `third-party/Luma-Framework/Source/Games/Unreal Engine/main.cpp`
+- FSR/FSR4/XeSS SDKs vendored in the Luma clone (in-tree per sub-session recon)
+- Load door: existing UE4SS dwmapi-proxy deployment (same slot the spike loaded through)
+
 ## Next steps
-1. Inspect the addon's ini/keys for FSR4/FSR3/XeSS selection + Render Resolution setting.
-2. Deploy the door carefully into the game bin (removable), boot to lobby, screenshot-verify,
-   then measure in-raid alongside the lane-1 raid verify.
-3. Rebuild lane (clang-cl + vendored WRL, or Windows box) only if the prebuilt UE integration
-   misses Marauders' post-process layout or the patch settings prove insufficient.
+1. Scaffold + build the UE4SS native SR mod (render-res setting, upscale-below-output-res,
+   sharpness RCAS per the patch spec) with the portable llvm-mingw toolchain.
+2. Load through the UE4SS door, boot to lobby, screenshot-verify; measure in-raid alongside the
+   lane-1 raid verify (FPS + screenshots with mod off/on).
+3. Keep the prebuilt ReShade-proxy door retired; stock remains the safe fallback at all times.
