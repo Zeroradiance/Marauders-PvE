@@ -18,11 +18,13 @@ jobs:
 
       - name: Fetch RE-UE4SS sources at d935b5b (exact shipped SHA)
         run: |
+          $full = (Invoke-RestMethod "https://api.github.com/repos/UE4SS-RE/RE-UE4SS/commits/d935b5b").sha
           git init ue4ss-src
           Set-Location ue4ss-src
           git remote add origin https://github.com/UE4SS-RE/RE-UE4SS.git
-          git fetch --depth 1 origin d935b5b
+          git fetch --depth 1 origin $full
           git checkout --force FETCH_HEAD
+          git rev-parse HEAD
 
       - name: Fetch Unreal pseudo-headers (vendored set)
         run: git clone --depth 1 https://github.com/ModByDaylight/UnrealFramework.git uf
