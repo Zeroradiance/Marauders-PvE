@@ -188,6 +188,9 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     // websocket upgrade on the same client port (Nakama serves REST + WS from one port)
     let upgrade = header(&req.headers, "upgrade").unwrap_or("").to_lowercase();
     if upgrade == "websocket" {
+        // playtest telemetry: the client's exact handshake headers — subprotocol
+        // negotiation is a suspect for the post-101 send-side silence
+        server.log.info(&format!("ws upgrade headers: {:?}", req.headers));
         let key = match header(&req.headers, "sec-websocket-key") {
             Some(k) if !k.is_empty() => k.to_string(),
             _ => {

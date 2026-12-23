@@ -180,6 +180,22 @@ upscaling, native settings control plane).
      state from the REST pull — the profile sync rides the realtime session, which the client
      never completes. PRESTIGE and the lobby-establish latency are both downstream of h3
      (nrtparse send-side trigger); the seed is necessary but not sufficient.
+   - boot14-15 (2026-12-24): h3 narrowed by direct RE + live telemetry. (a) WS upgrade headers
+     captured: clean RFC6455, NO Sec-WebSocket-Protocol, UA "Nakama C++ 2.5.0",
+     GET /ws?token=...&status=true&format=protobuf — subprotocol hypothesis dead. (b) The client's
+     receive dispatch (FUN_18018cf90 if/else chain) equals the vendor proto's oneof numbers:
+     11,5,10,14,18,20,23,27,30,31,34,39,42,44,47,48,50 — but NOT match(12), NOT ping(32), NOT
+     channel(2): our earlier match+ping probes were "Unknown message received" -> onTransportError.
+     (c) NRtClient has NO onTransportConnected callback and its send path (FUN_18018af70) is an
+     ungated queue insert: the client's first frame is an explicit game-API call, never a transport
+     event. (d) E1 experiment (boot-15): handshake-only push (dispatched case-14 frame only) —
+     client STILL sends zero frames; unknown-frame/error-state hypothesis dead; the lobby idles
+     silent by design. (e) The client never issues a REST self-storage read (sequence is
+     authenticate -> GET /v2/account -> GET /v2/storage/public -> WS, then silence + settle
+     heartbeats only). (f) The EXE registers a UE "Nakama" subsystem (FUN_14060f670, wide-string
+     L"Nakama") over createDefaultClient boot glue (FUN_1408ede70: NLogger::init + client). Next
+     h3 target: the Nakama subsystem vtable / its BP event surface — what the lobby listens to for
+     profile/level — and the native GetPlayersLevel feed; nrtparse sub-session still open.
 
 10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
     wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth

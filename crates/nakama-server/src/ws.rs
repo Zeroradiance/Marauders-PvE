@@ -372,15 +372,13 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
         proto_walk(&handshake)
     ));
     write_binary_frame(&mut stream, &handshake)?;
-    let m = match_envelope(&uid, &handle, "pve-lobby-1");
-    server.log.info(&format!("ws pushing match envelope ({}B): {}", m.len(), proto_walk(&m)));
-    write_binary_frame(&mut stream, &m)?;
-    // liveness probe: nakama ping (oneof field 32) — a client pong proves the
-    // parse+dispatch lane is alive even when no lobby case is of interest.
-    let mut ping = Vec::new();
-    pb_sub(&mut ping, 32, &[]);
-    server.log.info(&format!("ws pushing ping probe ({}B)", ping.len()));
-    write_binary_frame(&mut stream, &ping)?;
+    // E1 experiment (boot-15): handshake-only push. The client's onTransportMessage
+    // (FUN_18018cf90) has NO dispatch case for match=12 or ping=32, so those frames
+    // fall into "Unknown message received" -> onTransportError -> listener error
+    // callback. If the game's error callback marks the session bad, the lobby never
+    // initiates its first send. Push only the dispatched case-14 frame and observe.
+    let _ = match_envelope;
+    let _ = pb_sub;
 
     loop {
         let frame = match read_frame(&mut reader)? {

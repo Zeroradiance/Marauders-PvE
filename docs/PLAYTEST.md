@@ -413,3 +413,23 @@ Follow-up 10 — boot10-12 (2026-12-24): the XP seed + the page-1 ordering bug:
   carries the collection so pagination stays consistent. curl-verified: page-1 now returns all 10
   playerstats objects incl. xp=211030; 113 tests green.
 - boot12: verifying whether level-50 xp opens the PRESTIGE tab now that the client sees the stats.
+Follow-up 11 — boot14-15 (2026-12-24): WS header capture + E1 handshake-only experiment:
+- New telemetry in http.rs logs every WS upgrade's headers. boot-14 capture: connection Upgrade,
+  host marauderea2.us-east1.nakamacloud.io, sec-websocket-key/version-13, UA "Nakama C++ 2.5.0" —
+  no Sec-WebSocket-Protocol at all, so the 101 needs no subprotocol echo; the stall is app-layer.
+- Full client receive-dispatch chain mapped from FUN_18018cf90: cases 11,5,10,14,18,20,23,27,30,
+  31,34,39,42,44,47,48,50 == vendor realtime.proto oneof numbers. match(12)/ping(32)/channel(2)
+  are NOT dispatched: the boot14 match+ping probes were "Unknown message received" -> onTransportError.
+- NRtClient has no onTransportConnected callback; send path FUN_18018af70 is a plain queue insert
+  (no connection gate) -> the client's first send must be an explicit game-code API call.
+- E1 (boot-15): pushed ONLY the dispatched case-14 handshake envelope (dropped match+ping probes
+  in ws.rs). Result: client still sends zero frames ~60s after the 101. The unknown-frame-poisons-
+  session hypothesis is dead; the lobby idles silent by design — h3's "client sends first frame
+  after handshake" premise does not hold for the lobby flow.
+- REST sequence unchanged: authenticate -> GET /v2/account -> GET /v2/storage/public -> /ws dial;
+  no self-storage read, no RPC POSTs. After the dial: only /saves/settle heartbeats.
+- EXE side: UE "Nakama" subsystem registration found (FUN_14060f670); boot glue FUN_1408ede70
+  (NLogger::init + createDefaultClient). Game stdout does not carry NRtClient lines (no console
+  sink in shipping build) and no UE log file appears under the game folder/prefix.
+- Next h3 targets: Nakama subsystem vtable/BP event surface (profile/level feed into the lobby),
+  native GetPlayersLevel implementation; nrtparse sub-session remains open.
