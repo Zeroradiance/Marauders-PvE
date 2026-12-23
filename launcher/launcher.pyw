@@ -1,6 +1,7 @@
 """Marauders Offline launcher: pick or manage a save and play. Same look as the trailer and the loading screens: Bahnschrift,
 the orange (255,138,36), the title art on the raid backdrop, thin rules and lower-left captions."""
 import ctypes
+import json
 import os
 import queue
 import socket
@@ -65,6 +66,66 @@ SERVER_BIN = os.path.join(ROOT, "target", "release", "nakama-server" + (".exe" i
 SERVER_DIR = os.path.join(ROOT, "backend")
 SERVER_LOG = os.path.join(SERVER_DIR, "server.log")
 SERVER_PID = os.path.join(SERVER_DIR, "server.pid")
+# The server-ops settings store: JSON is the source of truth; the txt files below are compiled
+# views for consumers that cannot parse JSON (pvenet.c reads backend.txt, raidtime.lua reads
+# gate_time.txt). Readers go through load_settings()/save_settings() so an install that still
+# only has the txt files keeps working (read-both fallback).
+SETTINGS_JSON = os.path.join(ROOT, "config", "settings.json")
+
+
+def load_settings():
+    try:
+        with open(SETTINGS_JSON, encoding="utf-8") as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        s = {}
+    if not isinstance(s, dict):
+        s = {}
+    if "backend" not in s:
+        try:
+            with open(BRIDGE_BACKEND, encoding="utf-8") as f:
+                s["backend"] = f.read().strip()
+        except OSError:
+            pass
+    if "ports" not in s:
+        try:
+            with open(BRIDGE_SERVER, encoding="utf-8") as f:
+                for line in f.read().splitlines():
+                    k, _, v = line.partition("=")
+                    if k.strip() in ("socket", "console", "punch"):
+                        s.setdefault("ports", {})[k.strip()] = int(v.strip())
+                    elif k.strip() == "host_steam_id" and v.strip():
+                        s["host_steam_id"] = v.strip()
+        except (OSError, ValueError):
+            pass
+    if "gate_time" not in s:
+        try:
+            with open(GATE_TIME, encoding="utf-8") as f:
+                s["gate_time"] = f.read().strip().lower()
+        except OSError:
+            pass
+    return s
+
+
+def save_settings(s):
+    """Write the JSON store, then compile the legacy txt views from it."""
+    os.makedirs(os.path.dirname(SETTINGS_JSON), exist_ok=True)
+    with open(SETTINGS_JSON, "w", encoding="utf-8") as f:
+        json.dump(s, f, indent=2)
+    ports = s.get("ports") or {}
+    if ports:
+        with open(BRIDGE_SERVER, "w", encoding="utf-8") as f:
+            for k in ("socket", "console", "punch"):
+                if k in ports:
+                    f.write(f"{k}={ports[k]}\n")
+            if s.get("host_steam_id"):
+                f.write(f"host_steam_id={s['host_steam_id']}\n")
+    if s.get("backend"):
+        with open(BRIDGE_BACKEND, "w", encoding="utf-8") as f:
+            f.write(s["backend"] + "\n")
+    if s.get("gate_time"):
+        with open(GATE_TIME, "w", encoding="utf-8") as f:
+            f.write(s["gate_time"] + "\n")
 
 
 def game_folder():
@@ -980,11 +1041,8 @@ class App(tk.Tk):
             fill="x", pady=(10, 0))
         box = entry(d.body, 12, 44)
         box.pack(fill="x", pady=(4, 0))
-        try:
-            with open(BRIDGE_BACKEND, encoding="utf-8") as f:
-                box.insert(0, f.read().strip())
-        except OSError:
-            pass
+        st = load_settings()
+        box.insert(0, st.get("backend", ""))
         tk.Label(d.body, text="Empty, or 127.0.0.1:7350, is this PC's own backend. A friend hosting on a LAN or a "
                  "domain puts that address here, e.g. play.example.com:7350 — their game points at their server, "
                  "yours at yours.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
@@ -1006,15 +1064,10 @@ class App(tk.Tk):
             b.pack(fill="x", pady=(2, 0))
             b.insert(0, str(default))
             ports[key] = b
-        try:
-            with open(BRIDGE_SERVER, encoding="utf-8") as f:
-                for line in f.read().splitlines():
-                    k, _, v = line.partition("=")
-                    if k.strip() in ports:
-                        ports[k.strip()].delete(0, "end")
-                        ports[k.strip()].insert(0, v.strip())
-        except OSError:
-            pass
+        for key, val in (st.get("ports") or {}).items():
+            if key in ports:
+                ports[key].delete(0, "end")
+                ports[key].insert(0, str(val))
 
         status = tk.Label(d.body, text="", bg=PANEL, fg=MUTED, font=font(10), anchor="w")
         status.pack(fill="x", pady=(12, 0))
@@ -1056,24 +1109,10 @@ class App(tk.Tk):
             if not vals:
                 return self.say("Ports must be whole numbers between 1 and 65535.")
             try:
-                os.makedirs(os.path.dirname(BRIDGE_SERVER), exist_ok=True)
-                # keep optional non-port keys (e.g. host_steam_id=) across saves
-                keep = {}
-                try:
-                    with open(BRIDGE_SERVER, encoding="utf-8") as f:
-                        for line in f.read().splitlines():
-                            k, _, v = line.partition("=")
-                            if k.strip() and k.strip() not in vals:
-                                keep[k.strip()] = v.strip()
-                except OSError:
-                    pass
-                with open(BRIDGE_SERVER, "w", encoding="utf-8") as f:
-                    f.write(f"socket={vals['socket']}\nconsole={vals['console']}\npunch={vals['punch']}\n")
-                    for k, v in keep.items():
-                        f.write(f"{k}={v}\n")
-                addr = box.get().strip() or f"127.0.0.1:{vals['socket']}"
-                with open(BRIDGE_BACKEND, "w", encoding="utf-8") as f:
-                    f.write(addr + "\n")
+                st = load_settings()
+                st["ports"] = vals
+                st["backend"] = box.get().strip() or f"127.0.0.1:{vals['socket']}"
+                save_settings(st)
                 saves.set_authority("remote" if auth_var.get() else "local")
             except OSError as e:
                 return self.say(f"Couldn't save the server setting: {e}")
@@ -1098,17 +1137,12 @@ class App(tk.Tk):
                         "MARAUDERS_PUNCH_PORT": str(vals["punch"])})
             if saves.authority() == "remote":
                 env["MARAUDERS_SAVES_DIR"] = saves.SAVES
-            # Optional `host_steam_id=` line in bridge/server.txt: seeds the
-            # backend account at boot so the social feed has a local player
-            # (the game's own auth never reaches the backend offline).
-            try:
-                with open(BRIDGE_SERVER, encoding="utf-8") as f:
-                    for line in f.read().splitlines():
-                        k, _, v = line.partition("=")
-                        if k.strip() == "host_steam_id" and v.strip():
-                            env["MARAUDERS_HOST_STEAM_ID"] = v.strip()
-            except OSError:
-                pass
+            # Optional host_steam_id in the settings store: seeds the backend
+            # account at boot so the social feed has a local player (the game's
+            # own auth never reaches the backend offline).
+            host_sid = load_settings().get("host_steam_id")
+            if host_sid:
+                env["MARAUDERS_HOST_STEAM_ID"] = host_sid
             # The launcher's save state is the offline profile's authority: the
             # backend imports it into the host account's storage at boot.
             env["MARAUDERS_SAVE_STATE"] = os.path.join(ROOT, "backend", "state.json")
@@ -2227,9 +2261,8 @@ class App(tk.Tk):
 
     def read_gate_time(self):
         try:
-            with open(GATE_TIME, encoding="utf-8") as f:
-                return GATE_TIMES.index(f.read().strip().lower())
-        except (OSError, ValueError):
+            return GATE_TIMES.index(load_settings().get("gate_time", "default"))
+        except ValueError:
             return 0
 
     @staticmethod
@@ -2241,7 +2274,9 @@ class App(tk.Tk):
         # when the space gate arrives in the next raid, counted from the start of the raid (raidtime.lua)
         i = self.gate_var.get()
         self.gate_label.config(text=self.gate_time_text(i))
-        self.write_setting(GATE_TIME, GATE_TIMES[i] + "\n")
+        st = load_settings()
+        st["gate_time"] = GATE_TIMES[i]
+        save_settings(st)
 
     @staticmethod
     def raid_conditions():

@@ -174,6 +174,21 @@ upscaling, native settings control plane).
      returns (storage wildcard + caller-own fix; 107 objects verified via curl). Remaining gap:
      the XP-for-level-50 curve is unknown — calibrate empirically via masterstartfunction
      playerstats / GetPlayersLevel, then seed (lane s2) so PRESTIGE shows natively.
+   - boot12-13 (2026-12-24): XP seeded to 211030 (level 50 on the game's own curve) AND the
+     list-order fix landed (playerstats rides the client's single limit=100 page-1). The mod's
+     live probe still reads `GetPlayersLevel()=0`: the client never loads the XP into player
+     state from the REST pull — the profile sync rides the realtime session, which the client
+     never completes. PRESTIGE and the lobby-establish latency are both downstream of h3
+     (nrtparse send-side trigger); the seed is necessary but not sufficient.
+
+10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
+    wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth
+    for the server-ops surface (backend address, socket/console/punch ports, host_steam_id,
+    gate_time); launcher reads via load_settings() (JSON first, txt fallback) and writes via
+    save_settings() which compiles the legacy txt views (bridge/backend.txt for pvenet.c,
+    bridge/server.txt, config/gate_time.txt for raidtime.lua) so C/Lua consumers that cannot
+    parse JSON keep working. Remaining: the pve-bridge wire (steps.txt/out.txt/feed.txt) to
+    JSON-lines with read-both during rollout.
 
 ## Standing rules
 
