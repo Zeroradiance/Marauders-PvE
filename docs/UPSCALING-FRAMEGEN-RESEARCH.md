@@ -300,4 +300,10 @@ no-injection path is the game's own settings-UI slider instead.
 **Product scope (user-set):** an overlay-style upscaler (OptiScaler/ReShade/AMD NR kind) living
 inside the Marauders-PvE settings + F9 + launcher — a build lane, not a cvar toggle. Steps 1-4
 above feed which backend that overlay exposes; measurement stays FPS + screenshot per the test
-order, first taken in-raid.   
+order, first taken in-raid.
+
+**Key absorption (user decision 2026-12-23):** the F9/F10 debug-menu keys are NOT permanent —
+they fold into this overlay (the upscaler/ReShade/OptiScaler/AMD NR/PvE settings surface) and get
+remapped when it builds. So the game-console keying (UE4SS ships a ConsoleEnabler that grabs F10)
+is not a conflict to solve now: the debug keys move with the overlay, and the console takes a
+fresh key at wiring time.   
