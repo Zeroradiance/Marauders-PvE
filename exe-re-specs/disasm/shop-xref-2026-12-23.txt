@@ -1,0 +1,89 @@
+== TARGET Client_AddShopItem : 2 byte hits
+  str@1440e73b0 refs=1
+    hop1 ref from 1440eb4b0 refType=DATA fn=none
+    qwords@1440eb4b0: 00000001440e73b0 0000000140a62710 00000001440e73c8 0000000140a62910 00000001440e73e8 0000000140a62a40 00000001440e7400 0000000140a62b30 
+      qword[0] -> code-candidate 5436765104 (no fn)
+      qword[1] -> code-candidate 5379598096 (no fn)
+      qword[2] -> code-candidate 5436765128 (no fn)
+      qword[3] -> code-candidate 5379598608 (no fn)
+      qword[4] -> code-candidate 5436765160 (no fn)
+      qword[5] -> code-candidate 5379598912 (no fn)
+      qword[6] -> code-candidate 5436765184 (no fn)
+      qword[7] -> code-candidate 5379599152 (no fn)
+  str@1440e3748 refs=1
+    hop1 ref from 14662e196 refType=DATA fn=none
+    qwords@14662e196: 48fdab55ab158d48 27e9ff1c71f40d8d 0000006d98fb4273 42c68b16953eed00 240c8d4800000001 4cc3a20fa1e98148 8d48c3a20fa1898b 48240c8b48082464 
+== TARGET Client_RemoveShopItem : 2 byte hits
+  str@1440e7610 refs=1
+    hop1 ref from 1440eb620 refType=DATA fn=none
+    qwords@1440eb620: 00000001440e7610 0000000140a63970 00000001440e7628 0000000140a63a10 00000001440e7640 0000000140a63af0 00000001440e7660 0000000140a63b10 
+      qword[0] -> code-candidate 5436765712 (no fn)
+      qword[1] -> code-candidate 5379602800 (no fn)
+      qword[2] -> code-candidate 5436765736 (no fn)
+      qword[3] -> code-candidate 5379602960 (no fn)
+      qword[4] -> code-candidate 5436765760 (no fn)
+      qword[5] -> code-candidate 5379603184 (no fn)
+      qword[6] -> code-candidate 5436765792 (no fn)
+      qword[7] -> code-candidate 5379603216 (no fn)
+  str@1440e4f98 refs=1
+    hop1 ref from 1466424c6 refType=DATA fn=none
+    qwords@1466424c6: 48fdaa2acb158d48 f7e9ff1b2f7c0d8d 20e74c4ea6fb412f 4800000000000031 48241c8948243c8b 8d48ff7ffcfd1d8d 1c87480023ee4f9b 8d4824348b4cc324 
+== TARGET ClientShowShopInventory : 2 byte hits
+  str@144601b70 refs=1
+    hop1 ref from 144605df0 refType=DATA fn=none
+    qwords@144605df0: 0000000144601b70 00000001418f3920 0000000144601b88 00000001418f3940 0000000144601ba0 00000001418f39e0 0000000144601bb8 00000001418f39c0 
+      qword[0] -> code-candidate 5442116464 (no fn)
+      qword[1] -> code-candidate 5394872608 (no fn)
+      qword[2] -> code-candidate 5442116488 (no fn)
+      qword[3] -> code-candidate 5394872640 (no fn)
+      qword[4] -> code-candidate 5442116512 (no fn)
+      qword[5] -> code-candidate 5394872800 (no fn)
+      qword[6] -> code-candidate 5442116536 (no fn)
+      qword[7] -> code-candidate 5394872768 (no fn)
+  str@144600898 refs=1
+    hop1 ref from 140684af6 refType=DATA fn=none
+    qwords@140684af6: 4803f7bd9b158d48 c7e9051b257c0d8d cccccccccc013d09 00000001b841cccc 4803f7bdab158d48 a7e9051b25640d8d cccccccccc013d09 00000001b841cccc 
+== TARGET Refreshshipshop : 1 byte hits
+  str@1440c3ea8 refs=1
+    hop1 ref from 1440c2e50 refType=DATA fn=none
+    qwords@1440c2e50: 00000001440c3ea8 0000000000000000 0010000010080000 000000450000001b 000027d800000001 0000000140a37080 00000001440c3eb8 0000000000000000 
+      qword[0] -> code-candidate 5436620456 (no fn)
+      qword[5] -> code-candidate 5379420288 (no fn)
+      qword[6] -> code-candidate 5436620472 (no fn)
+    hop2 ref from 1440c3670 refType=DATA fn=none
+== TARGET CurrentShipsAvailible : 1 byte hits
+  str@1440c3e90 refs=2
+    hop1 ref from 1440c2df8 refType=DATA fn=none
+    qwords@1440c2df8: 00000001440c3e90 0000000000000000 0000000000000000 0000004500000014 0000000000000001 00000001440c3e90 0000000000000000 0010000000000000 
+      qword[0] -> code-candidate 5436620432 (no fn)
+      qword[5] -> code-candidate 5436620432 (no fn)
+    hop2 ref from 1440c3660 refType=DATA fn=none
+    hop1 ref from 1440c2e20 refType=DATA fn=none
+    qwords@1440c2e20: 00000001440c3e90 0000000000000000 0010000000000000 0000004500000016 000027c800000001 0000000000000000 00000001440c3ea8 0000000000000000 
+      qword[0] -> code-candidate 5436620432 (no fn)
+      qword[6] -> code-candidate 5436620456 (no fn)
+    hop2 ref from 1440c3668 refType=DATA fn=none
+== TARGET BuyShipFromShipShop : 1 byte hits
+  str@1440f7ff0 refs=1
+    hop1 ref from 1440fa690 refType=DATA fn=none
+    qwords@1440fa690: 00000001440f7ff0 0000000140a73170 00000001440f8008 0000000140a73200 00000001440f8028 0000000140a732a0 00000001440f8048 0000000140a732d0 
+      qword[0] -> code-candidate 5436833776 (no fn)
+      qword[1] -> code-candidate 5379666288 (no fn)
+      qword[2] -> code-candidate 5436833800 (no fn)
+      qword[3] -> code-candidate 5379666432 (no fn)
+      qword[4] -> code-candidate 5436833832 (no fn)
+      qword[5] -> code-candidate 5379666592 (no fn)
+      qword[6] -> code-candidate 5436833864 (no fn)
+      qword[7] -> code-candidate 5379666640 (no fn)
+== TARGET GetSecondsTillShipShopRefresh : 1 byte hits
+  str@1440f8968 refs=1
+    hop1 ref from 1440facb0 refType=DATA fn=none
+    qwords@1440facb0: 00000001440f8968 0000000140a764b0 00000001440f8988 0000000140a764e0 00000001440f8998 0000000140a76510 00000001440f89a8 0000000140a76540 
+      qword[0] -> code-candidate 5436836200 (no fn)
+      qword[1] -> code-candidate 5379679408 (no fn)
+      qword[2] -> code-candidate 5436836232 (no fn)
+      qword[3] -> code-candidate 5379679456 (no fn)
+      qword[4] -> code-candidate 5436836248 (no fn)
+      qword[5] -> code-candidate 5379679504 (no fn)
+      qword[6] -> code-candidate 5436836264 (no fn)
+      qword[7] -> code-candidate 5379679552 (no fn)
