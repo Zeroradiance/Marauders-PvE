@@ -293,8 +293,11 @@ end
 local chromeNext, chromeTries, chromeDone = 0, 0, false
 local function chromeSettleTick()
     if chromeDone or os.time() - w0 < 60 then return end
-    local f = io.open(X.project .. "bridge/chrome_settle_off", "r")
-    if f then f:close() return end
+    -- OPT-IN (run67/run68: two lobby-entry AVs aligned with the first settle beat; pcall does not
+    -- catch native violations). Touch bridge/chrome_settle_on to arm; default is off.
+    local f = io.open(X.project .. "bridge/chrome_settle_on", "r")
+    if not f then return end
+    f:close()
     local now = os.clock()
     if now < chromeNext then return end
     chromeNext = now + 4
@@ -348,8 +351,11 @@ end
 -- the game's rows arrive they replace ours (tagged rows removed), so the list never doubles.
 local prefillSeen = {}
 local function regionPrefill(now)
-    local f = io.open(X.project .. "bridge/chrome_settle_off", "r")
-    if f then f:close() return end
+    -- OPT-IN (run67/run68: two lobby-entry AVs aligned with the first settle beat; pcall does not
+    -- catch native violations). Touch bridge/chrome_settle_on to arm; default is off.
+    local f = io.open(X.project .. "bridge/chrome_settle_on", "r")
+    if not f then return end
+    f:close()
     for _, h in ipairs(pagesNow(now)) do
         if h.spec.class == "Crew_MatchmakingTypeSelect_Widget_C" then
             local vis, flag = false, nil
