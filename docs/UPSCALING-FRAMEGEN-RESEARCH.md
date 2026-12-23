@@ -265,11 +265,15 @@ Every claim above checked against live sources the same day:
   OptiFG experimental on DX12. Marauders ships none, so OptiScaler alone cannot work (as the table
   above says); viable routes are the UE4-side replacement (Luma pattern) or the screen-percentage /
   sharpen path.
-- **Luma Framework (CORRECTED 2026-12-23 late):** upstream EXISTS — `Filippi/Luma-Framework`,
-  1014★ (DX11 modding framework on the ReShade addon system). The earlier "not found" was a bad
-  search query, re-verified against live GitHub search. Patched UE4 reference fork:
-  `matteo-pacini/LumaSongOfHorror` (Linux/Proton-tested on AMD RX 6800 XT, FSR4 INT8 / FSR3 /
-  XeSS upscale + Render Resolution setting), carrying 5 named patches in `patches/`.
+- **Luma Framework (RESOLVED 2026-12-23): the live owner is `Filippi`→`Filoppi/Luma-Framework`
+  (double p).** Every 404 came from the dead single-p `Filippi` spelling carried by the Song of
+  Horror submodule pin and RenderPilot's manifest. Live repo: 1014★, DX11 ReShade-addon modding
+  framework, HEAD 49d5697 = tag latest-898 (pushed 2026-12-23). Base cloned to
+  `third-party/Luma-Framework/` (nested clone, gitignored); all five SR patches apply CLEANLY via
+  `git am` on top of the fork's submodule-pinned base `8f91e149`; its four submodules (reshade,
+  DKUtil, safetyhook, zydis) are live public repos. The patched UE4 reference fork
+  `matteo-pacini/LumaSongOfHorror` stays the Linux/Proton proof point (AMD RX 6800 XT, FSR4 INT8 /
+  FSR3 / XeSS + Render Resolution setting).
 - **Goldberg:** consistent with what we proved locally — the client talks Nakama over redirected
   sockets (pvenet hooks), EOS is dead; GSE is an API-surface reference only, not a foundation. No action.
 
@@ -327,6 +331,15 @@ fresh key at wiring time.
 - **HelixSR (`lonewolf0622/HelixSR`, 1390★)** = the DLSS-model-E compute-shader upscaler AMDLSS
   wraps; relevant only if Luma's XeSS path underperforms on RDNA3.
 - **Fallback:** FSR1 spatial sharpen through the proxy (easy, lower quality).
-- **Next build step:** clone Luma-Framework, apply the fork's five patches, target UE 4.27 DX11
-  headers, build the addon DLL, load it through the existing UE4SS DLL door, and measure in a
-  raid scene per the test order (first delta alongside the lane-1 raid verify).   
+- **Clone+patch DONE (2026-12-23):** base on pinned `8f91e149` + five SR patches via `git am` in
+  `third-party/Luma-Framework/`. **Next build step:** target UE 4.27 DX11 headers and build the
+  addon DLL (MSVC solution `Luma.sln`; on this Linux box a cross toolchain decision is needed —
+  clang-cl vs a Windows box), load it through the existing UE4SS DLL door, and measure in a raid
+  scene per the test order (first delta alongside the lane-1 raid verify).
+- **DX12 flag = trap, not door (verified 2026-12-23):** the launcher's experimental DX12 toggle
+  (upstream #648; `-dx12` via launch-offline.ps1) forces UE's D3D12 renderer, but Luma hooks the
+  game's DX11 pipeline only — `-dx12` disables it. Luma's FSR4/XeSS run on Luma's OWN private
+  DX11→DX12 interop device (`D3D12Interop.h`, `UseLumaD3D12Interop`), so the game must stay on
+  DX11. On DX12 without Luma there is still no route to ADD an upscaler (OptiScaler needs a
+  shipped one to intercept; the DLSS plugin needs game source + RTX). Keep DX11 for T9; DX12 stays
+  an experimental-renderer fallback only.   

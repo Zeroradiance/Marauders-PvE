@@ -18,3 +18,5 @@ __pycache__/
 data/backend/certs/
 # third-party RE reference clones (headers/forks) stay local, never committed
 references/
+# nested live Luma base clone (upstream source) — local only, never committed
+third-party/Luma-Framework/
