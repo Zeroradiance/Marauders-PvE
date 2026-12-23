@@ -264,7 +264,12 @@ Every claim above checked against live sources the same day:
 - **OptiScaler (README fetched):** replaces upscalers in games that *already* ship DLSS2+/FSR2+/XeSS,
   OptiFG experimental on DX12. Marauders ships none, so OptiScaler alone cannot work (as the table
   above says); viable routes are the UE4-side replacement (Luma pattern) or the screen-percentage /
-  sharpen path.
+  sharpen path. The "add the NVIDIA DLSS plugin, then let OptiScaler convert DLSS→XeSS/FSR" chain
+  (user hypothesis, 2026-12-23) is dead at link 1: the UE4 DLSS plugin is a build-time integration
+  (needs game source or a shipped plugin); no off-the-shelf external injector *creates* DLSS /
+  Streamline wiring in a game that ships none — every proxy/interceptor (OptiScaler, winmm proxies,
+  dlssg-to-fsr3) only replaces calls that already exist. Luma is the door that installs the wiring
+  itself; its XeSS/FSR4 output is the same conversion, minus the DLSS middleman.
 - **Luma Framework (RESOLVED 2026-12-23): the live owner is `Filippi`→`Filoppi/Luma-Framework`
   (double p).** Every 404 came from the dead single-p `Filippi` spelling carried by the Song of
   Horror submodule pin and RenderPilot's manifest. Live repo: 1014★, DX11 ReShade-addon modding
