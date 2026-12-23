@@ -304,6 +304,10 @@ end
 -- screen has been up and then gone, re-run the login's proven menu-open against the new overlay.
 function S.postRaidReopen()
     if not P.menuOpen then return end
+    -- 1 Hz guard: FindAllOf is a full-world scan; at frame rate it eats a core (pgosapi incident)
+    local now = os.clock()
+    if now < (P.prAt or 0) then return end
+    P.prAt = now + 1
     local endm = nil
     for _, w in ipairs(FindAllOf("SIGIS_EndMatch_C") or {}) do
         if w:GetFullName():find("/Engine/Transient", 1, true) and w:IsVisible() then endm = w break end
