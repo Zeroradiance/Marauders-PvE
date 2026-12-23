@@ -97,6 +97,14 @@ upscaling, native settings control plane).
    build (decomp artifacts: PGOS account/crew data?), and the responder feeds it so the game
    builds the tabs itself — vanilla-parity rule, no widget hacks. The DEBUG tab is NOT part of
    this: it was our pvemenu tab, dropped 2026-12-23 (7456dc40); F9 stays the debug door.
+   Vanilla bar composition (user asked 2026-12-23 "does vanilla have settings/quit in that
+   bar?"): NO — vanilla keeps settings (cog) + exit at the BOTTOM OF THE LEFT SOCIAL RAIL
+   (docs/shot-vanilla-friends-panel-rail.png); the top bar is GIFT PRESTIGE|LOADOUT TRADE
+   PLAY CONTRACTS SOCIAL. Our top-bar SETTINGS/QUIT tabs are stand-ins for rail entry points
+   that never build offline; when the backend responder builds the rail, drop them for parity.
+   Same lane owns the bottom spinner / state-establish delay the user reports 2026-12-23:
+   the backend must answer the crew/lobby push endpoints (item 6 / slice30) so the game's own
+   matchmaking state machine settles and the rail draws.
 
 ## Standing rules
 
