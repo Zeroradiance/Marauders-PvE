@@ -83,14 +83,20 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   `GET /saves/save-1/state` 200 — and `bridge/social.txt` carries
   `you=…|ONLINE|`, so the lane-4 seed is verified live. The old stale-socket-log note is
   void; the pgos wire truth remains the standin capture (`capture/pgos-wire-run35.log`,
-  lane closed). The game was in the lobby and never dials the backend offline, so the
-  restart did not touch the running session.
+  lane closed). The game dials nakama once per boot (auth + storage + buildinfo), so the
+  running session's dial already happened against the old server; the next boot's dial hits
+  the new one. The restart did not disrupt the running session (per-request connections,
+  nothing held open).
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 - **Lane 4 step 1 landed (2026-12-23):** host-account seed. `MARAUDERS_HOST_STEAM_ID`
   (config/env) idempotently ensures the host's steam account at boot through the generic
-  Provider::Steam core, so the social feed has a local player instead of "no accounts yet"
-  (the game's auth dial only ever reaches the PGOS stand-in, never nakama-server offline).
+  Provider::Steam core, so the social feed has a local player instead of "no accounts yet".
+  (Correction 2026-12-23: the game DOES dial nakama offline — the old server's final stdout
+  shows per-boot `authenticate/steam` + account/getbuildinfo/getsteaminfo + storage writes +
+  statChangeArray/masterstartfunction/inventory, auth timestamped identically to the pgos
+  stand-in's. The seed's job is therefore not "replace a dead dial" but guaranteeing the
+  anchor account exists before the first dial of a fresh store.)
   The launcher's START SERVER passes an optional `host_steam_id=` line from
   `bridge/server.txt` (save() now preserves non-port keys); the user's line is written on
   this machine (bridge/ is untracked runtime config). Step 2 landed the same day: the
