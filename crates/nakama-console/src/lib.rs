@@ -54,6 +54,9 @@ struct ConsoleState {
     tokens: HashMap<String, String>,
     settings: HashMap<String, String>,
     audit: Vec<AuditEntry>,
+    /// Fika's apiKey parity: a machine-to-machine credential accepted in
+    /// place of a login token (empty = disabled).
+    api_key: String,
 }
 
 pub struct ConsoleService {
@@ -82,6 +85,12 @@ impl ConsoleService {
             .unwrap()
             .users
             .insert(username.to_string(), password.to_string());
+    }
+
+    /// Set the machine-to-machine api key (empty disables it). The key is
+    /// accepted anywhere a login token is, and audits as "api-key".
+    pub fn set_api_key(&self, key: &str) {
+        self.state.lock().unwrap().api_key = key.to_string();
     }
 
     /// Console login -> token.
@@ -115,7 +124,14 @@ impl ConsoleService {
     fn admin(&self, token: &str, action: &str, target: &str) -> Result<String, ConsoleError> {
         let admin = {
             let s = self.state.lock().unwrap();
-            s.tokens.get(token).cloned().ok_or(ConsoleError::Unauthorized)?
+            if let Some(a) = s.tokens.get(token).cloned() {
+                Some(a)
+            } else if !s.api_key.is_empty() && s.api_key == token {
+                Some("api-key".to_string())
+            } else {
+                None
+            }
+            .ok_or(ConsoleError::Unauthorized)?
         };
         let at = SystemTime::now()
             .duration_since(UNIX_EPOCH)

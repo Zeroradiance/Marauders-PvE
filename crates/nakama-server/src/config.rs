@@ -55,6 +55,9 @@ pub struct Config {
     /// Console (admin) credentials — seeded at boot. Selectable.
     pub console_user: String,
     pub console_password: String,
+    /// Machine-to-machine console credential (Fika's apiKey parity): accepted
+    /// anywhere a console login token is. Empty = disabled. Selectable.
+    pub console_api_key: String,
     /// Steam partner credentials for real ticket verification (mirrors Nakama's
     /// social.steam config). Empty = offline steam auth (ids trusted).
     pub steam_app_id: u32,
@@ -103,6 +106,7 @@ impl Default for Config {
             raid_hosts: String::new(),
             console_user: "admin".to_string(),
             console_password: String::new(),
+            console_api_key: String::new(),
             steam_app_id: 0,
             steam_publisher_key: String::new(),
             host_steam_id: String::new(),
@@ -164,6 +168,7 @@ impl Config {
         cfg.raid_hosts = env_str("MARAUDERS_RAID_HOSTS", &cfg.raid_hosts);
         cfg.console_user = env_str("MARAUDERS_CONSOLE_USER", &cfg.console_user);
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
+        cfg.console_api_key = env_str("MARAUDERS_CONSOLE_API_KEY", &cfg.console_api_key);
         cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
         cfg.steam_publisher_key = env_str("MARAUDERS_STEAM_PUBLISHER_KEY", &cfg.steam_publisher_key);
         cfg.host_steam_id = env_str("MARAUDERS_HOST_STEAM_ID", &cfg.host_steam_id);
@@ -211,6 +216,7 @@ mod tests {
         std::env::set_var("MARAUDERS_HOST_API_KEY", "host-key");
         std::env::set_var("MARAUDERS_SAVES_DIR", "/tmp/marauders-saves");
         std::env::set_var("MARAUDERS_HOST_STEAM_ID", "76561190000000000");
+        std::env::set_var("MARAUDERS_CONSOLE_API_KEY", "machine-key");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
@@ -227,6 +233,7 @@ mod tests {
         assert_eq!(cfg.host_api_key, "host-key");
         assert_eq!(cfg.saves_dir, "/tmp/marauders-saves");
         assert_eq!(cfg.host_steam_id, "76561190000000000");
+        assert_eq!(cfg.console_api_key, "machine-key");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_PUNCH_PORT");
@@ -242,5 +249,6 @@ mod tests {
         std::env::remove_var("MARAUDERS_HOST_API_KEY");
         std::env::remove_var("MARAUDERS_SAVES_DIR");
         std::env::remove_var("MARAUDERS_HOST_STEAM_ID");
+        std::env::remove_var("MARAUDERS_CONSOLE_API_KEY");
     }
 }

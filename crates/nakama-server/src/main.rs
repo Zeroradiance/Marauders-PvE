@@ -256,6 +256,10 @@ impl Server {
         };
         let runtime = Arc::new(Runtime::new());
         let console = Arc::new(ConsoleService::new(auth.clone(), storage.clone(), core.clone()));
+        console.set_api_key(&config.console_api_key);
+        if !config.console_api_key.is_empty() {
+            log.info("console api key enabled (machine-to-machine credential)");
+        }
 
         // console admin seeding (Nakama seeds console creds from config too)
         if config.console_password.is_empty() {
@@ -386,6 +390,19 @@ mod tests {
         let server = Server::boot(cfg);
         assert!(server.console.login("admin", "pw").is_ok());
         assert_eq!(server.metrics.get("server_started"), 1);
+    }
+
+    #[test]
+    fn console_api_key_is_a_second_credential() {
+        let mut cfg = Config::test();
+        cfg.console_api_key = "machine-key".to_string();
+        let server = Server::boot(cfg);
+        // the key is accepted in place of a login token on a guarded op
+        assert!(server.console.list_users("machine-key").is_ok());
+        assert!(server.console.list_users("wrong").is_err());
+        // with no key configured, nothing but a login token opens the door
+        let server = Server::boot(Config::test());
+        assert!(server.console.list_users("").is_err());
     }
 
     #[test]
