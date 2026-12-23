@@ -45,7 +45,7 @@ jobs:
 
       - name: Compile the spike
         run: |
-          $inc = @("-I$env:GITHUB_WORKSPACE\ue4ss-src\UE4SS\include", "-I$env:GITHUB_WORKSPACE\uf\include", "-I$env:GITHUB_WORKSPACE\imgui", "-I$env:GITHUB_WORKSPACE\textedit")
+          $inc = @("-I$env:GITHUB_WORKSPACE\ue4ss-src\UE4SS\include", "-I$env:GITHUB_WORKSPACE\uf\include", "-I$env:GITHUB_WORKSPACE\uf\generated_include", "-I$env:GITHUB_WORKSPACE\imgui", "-I$env:GITHUB_WORKSPACE\textedit")
           Get-ChildItem "$env:GITHUB_WORKSPACE\ue4ss-src\deps\first" -Directory | ForEach-Object { $inc += "-I$($_.FullName)\include"; $inc += "-I$($_.FullName)" }
           cl /nologo /LD /std:c++20 /EHsc /DUNICODE /D_UNICODE /DUNREAL_VERSION=427 @inc native\cppmod-spike\dllmain.cpp /Fe:PveNativeSpike.dll ue4ss.lib
 
