@@ -14,6 +14,7 @@ function M.setRaid(r) raid = r end
 
 local launching -- a raid about to load: { pc, at, cmd } (launchMatch)
 local mm -- { at = os.clock() time to launch, map = map name } while an offline search runs
+local autoPressed, autoPressAt -- one-shot auto-press of START MATCHMAKING (autonomy flag)
 local launchShip -- the active ship's table row, from launchMatch to the moment it's aboard
 
 -- Matchmaking ---------------------------------------------------------------------------------------
@@ -293,6 +294,27 @@ end
 -- From main.lua's update: the offline search is over.
 function M.update(pc)
     if mm and os.clock() >= mm.at then launchMatch(pc) end
+    -- Autonomy flag (bridge/auto_play.txt), one-shot per boot: this Wayland session blocks
+    -- synthetic pointer input and xdotool cannot see the native-Wayland game window, so an
+    -- agent cannot press START MATCHMAKING. With the flag present and the lobby visible and
+    -- idle, fire the captain-press path once after AUTO_PRESS_SECONDS. A human press is
+    -- unaffected (pressing during the search cancels it, same as vanilla).
+    local AUTO_PRESS_SECONDS = 45
+    if not autoPressed and not mm and not launching and offlineBackend() then
+        local af = io.open(PROJECT .. "bridge/auto_play.txt")
+        if af then
+            af:close()
+            local lobby = FindFirstOf("SIGIS_MenuMain_C")
+            if valid(lobby) and lobby:IsVisible() then
+                autoPressAt = autoPressAt or os.clock()
+                if os.clock() - autoPressAt >= AUTO_PRESS_SECONDS then
+                    autoPressed = true
+                    log("auto-play: pressing START MATCHMAKING (one-shot)")
+                    onStartMatchmaking("crew captain")(nil, nil, nil)
+                end
+            end
+        end
+    end
     if not mm and not launching then
         local ok, err = pcall(joinPending, pc)
         if not ok then log("co-op join: " .. tostring(err)) end
