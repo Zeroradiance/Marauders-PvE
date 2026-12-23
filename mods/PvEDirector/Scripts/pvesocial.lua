@@ -15,7 +15,6 @@ local ROW = 44
 local DIM = { R = 0.62, G = 0.62, B = 0.66, A = 1 }
 local BRIGHT = { R = 0.92, G = 0.92, B = 0.94, A = 1 }
 local INK = { R = 0.055, G = 0.06, B = 0.07, A = 0.92 }
-local RAILINK = { R = 0.035, G = 0.04, B = 0.05, A = 0.95 }
 
 local X -- log, valid, project, lib
 local host, tree, root
@@ -79,21 +78,43 @@ local function box(x, y, w, h, col)
     return b
 end
 
--- The icon strip: placeholder squares with letters (the game's own icon textures belong to the
--- PgosOverlay plugin the game never builds offline; glyphs in the game font are a font gamble).
+-- The icon strip, styled after the vanilla left bar (docs/shot-vanilla-social-guide.png): a thin
+-- TRANSLUCENT bar with bare pictograms, no opaque letter tiles. The game's own icon textures
+-- belong to the PgosOverlay plugin the game never builds offline, and glyphs in the game font are
+-- a font gamble, so the pictograms are drawn from thin borders (the ui.card primitive set).
 local RAIL_ICONS = { "P", "+", "M", "F", "C" }
+local ICONC = { R = 0.82, G = 0.85, B = 0.90, A = 0.95 }
+local ACCENT = { R = 0.80, G = 0.52, B = 0.30, A = 0.95 }
+local function pic(x, y, g)
+    if g == "+" then
+        box(x + 5, y, 2, 12, ICONC)
+        box(x, y + 5, 12, 2, ICONC)
+    elseif g == "P" then
+        box(x + 3, y, 6, 5, ACCENT)
+        box(x + 1, y + 6, 10, 6, ACCENT)
+    elseif g == "M" then
+        box(x + 1, y, 10, 12, ICONC)
+    elseif g == "F" then
+        box(x, y + 2, 12, 8, ICONC)
+    elseif g == "C" then
+        box(x + 1, y + 1, 10, 8, ICONC)
+        box(x + 2, y + 9, 3, 3, ICONC)
+    elseif g == "S" then
+        box(x + 2, y + 2, 8, 8, ICONC)
+    elseif g == "X" then
+        box(x + 1, y, 2, 12, ICONC)
+        box(x + 3, y + 5, 8, 2, ICONC)
+    end
+end
 local function rail(vh)
-    box(0, 0, RAIL_W, vh, RAILINK)
+    box(0, 0, RAIL_W, vh, { R = 0.01, G = 0.02, B = 0.03, A = 0.55 })
     for i, g in ipairs(RAIL_ICONS) do
-        box(8, 8 + (i - 1) * 40, 24, 24, { R = 0.12, G = 0.12, B = 0.15, A = 1 })
-        text(g, 12, DIM, 16, 12 + (i - 1) * 40, 16)
+        pic(12, 10 + (i - 1) * 40, g)
     end
     -- cog + exit at the bottom, like the reference
     local y = vh - 68
-    box(8, y, 24, 24, { R = 0.12, G = 0.12, B = 0.15, A = 1 })
-    text("S", 12, DIM, 16, y + 4, 16)
-    box(8, y + 32, 24, 24, { R = 0.12, G = 0.12, B = 0.15, A = 1 })
-    text("X", 12, DIM, 16, y + 36, 16)
+    pic(12, y, "S")
+    pic(12, y + 32, "X")
 end
 
 -- The friends page, beside the strip (vanilla: the page opens to the right of the icon bar).
