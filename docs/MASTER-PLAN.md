@@ -118,6 +118,17 @@ upscaling, native settings control plane).
      raid settle; since 12-23 the client stalls getbuildinfo → POST /v2/storage waiting on the dead
      nakama realtime WS). Until that unblocks, level/prestige/gift CONTENT at the lobby stays gated
      even though the backend serves the data.
+   - h2c/PGOS wire (2026-12-23, runs 36-41): the dll's nghttp2 stack sends `Upgrade: h2c` +
+     `HTTP2-Settings` with every request; pgos-standin now honours it (101 → preface → h2 session in
+     `crates/pgos-standin/src/h2.rs`, tests green). Ground truth run40: the client completes the
+     SETTINGS exchange (client SETTINGS + ACK of ours + WINDOW_UPDATE) then RST_STREAMs stream 1
+     WITHOUT ever sending HEADERS — the SDK never submits the request over h2, consistent with the
+     dll RE verdict that its ticket fetch is never issued. run41 decoded the RST: code 5
+     (STREAM_CLOSED) — the client's own nghttp2 kills its upgraded stream before submitting it, so
+     no server-side framing change can complete this lane.
+     Lane stays closed as a verification lane: stand-in answers h2 for parity, 1.1 path remains the
+     default; one relaunch per answer variant, N≥2 boots per variant (dll post-auth progression is
+     boot-nondeterministic).
    - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
      storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
      NEVER read by nakama-server — so the offline client logs in with empty playerstats

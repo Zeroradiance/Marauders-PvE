@@ -291,3 +291,12 @@ Verified 15:36 on a fresh launch (`capture/shot-prestige-check.png`): `TabBtns_P
 GIFT + all other tabs keep the keep-alive. At level 0 the tab is hidden by vanilla gating; making
 the game show it natively is the backend lane (serve the save profile's XP — see MASTER-PLAN
 item 9; note the Rust backend currently never reads `backend/state.json`).
+
+Follow-up 4 — h2c ground truth (2026-12-23, runs 36-41): the PGOS dll's nghttp2 stack dials 7352
+with `Upgrade: h2c` + `HTTP2-Settings`; pgos-standin honours it (101 → preface → h2 session,
+`crates/pgos-standin/src/h2.rs`). run40 capture: client sends preface + SETTINGS + ACK +
+WINDOW_UPDATE, then RST_STREAM on stream 1 with no HEADERS ever — the SDK never submits the
+request over h2 (its ticket fetch is never issued; stall is upstream of WsConnect). run41 decoded
+the RST: code 5 (STREAM_CLOSED) — the client's nghttp2 closes its own upgraded stream before
+submitting it; no server-side fix exists. Verdict unchanged: wire lane closed as a verification
+lane; the h2c answer is kept for parity, HTTP/1.1 stays the default path.

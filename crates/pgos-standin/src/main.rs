@@ -20,6 +20,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod h2;
+
 const READ_DEADLINE: Duration = Duration::from_millis(2500);
 
 // RFC6455 WebSocket handshake, hand-rolled (no sha1/base64 crates in the lock):
@@ -281,18 +283,36 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         }
         let _ = out.flush();
     }
+    // Real h2c: the nghttp2 client's preface lands as the first bytes of the
+    // connection (run36 ground truth). Answer it with a full HTTP/2 session.
+    if buf[..got].starts_with(h2::PREFACE) {
+        h2::session(&mut stream, &buf[..got], log, n, &|p: &str| {
+            if p.contains("group") {
+                write_chrome_state();
+            }
+        });
+        return;
+    }
     if let Some(key) = ws_key {
         ws_handle(stream, &key, log, n);
         return;
     }
-    // The client's nghttp2 stack sends `Upgrade: h2c` on EVERY request. The
-    // 1.1 path demonstrably works (client reads the bodies); the h2c probe
-    // stalls after SETTINGS (no HEADERS), so honouring the upgrade is opt-in:
-    // PGOS_STANDIN_H2C=1 for future frame ground-truth capture.
-    if std::env::var_os("PGOS_STANDIN_H2C").is_some()
+    // The client's nghttp2 stack sends `Upgrade: h2c` on every request and
+    // only proceeds once the upgrade is honoured (run36/37 ground truth): 101
+    // first, then the preface arrives on the same connection and h2::session
+    // takes over. PGOS_STANDIN_H2C_OFF falls back to the old HTTP/1.1 answer.
+    if std::env::var_os("PGOS_STANDIN_H2C_OFF").is_none()
         && header_value(&raw_str, "Upgrade").as_deref() == Some("h2c")
     {
-        h2c_probe(stream, log, n);
+        let _ = stream.write_all(
+            b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: h2c\r\nConnection: Upgrade\r\nHTTP2-Settings: \r\n\r\n",
+        );
+        let _ = stream.flush();
+        h2::session(&mut stream, &[], log, n, &|p: &str| {
+            if p.contains("group") {
+                write_chrome_state();
+            }
+        });
         return;
     }
     let body_path = path.split('?').next().unwrap_or(&path).to_string();
@@ -426,6 +446,7 @@ fn ws_handle(mut stream: TcpStream, key: &str, log: &Arc<Mutex<File>>, n: u64) {
 /// Speak enough HTTP/2 (after 101) to observe what the client's nghttp2 stack
 /// actually sends: preface, SETTINGS, HEADERS (HPACK), DATA. Frames are logged
 /// raw so HPACK support can be written against ground truth.
+#[allow(dead_code)]
 fn h2c_probe(mut stream: TcpStream, log: &Arc<Mutex<File>>, n: u64) {
     let resp = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: h2c\r\nConnection: Upgrade\r\nHTTP2-Settings: \r\n\r\n";
     let _ = stream.write_all(resp.as_bytes());
