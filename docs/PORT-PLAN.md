@@ -1142,3 +1142,14 @@ mod's own matchmaking hooks (launch.lua/mappick.lua).
 UE4SS.log timestamps are UTC (the "18:2x" lines were the 19:2x CET session).
 Shipped tonight: Seq echo, crew envelope on recovered keys, describe_battle
 branch with recovered battle-list keys. Watcher runs for any new dial.
+
+## 2026-12-23: the saves API landed (dedicated save authority, lane 7 first step)
+
+`saves_http.rs` on the client port: `GET/POST /saves/<id>/state` serving
+`<MARAUDERS_SAVES_DIR>/<id>/state.json` — the launcher's `backend/saves/` layout,
+so the host's dir is the one copy of truth (SAVE-AUTHORITY.md). Empty saves_dir =
+disabled (404); `MARAUDERS_HOST_API_KEY` set = the same `x-raid-ai-key` header is
+required; ids outside [A-Za-z0-9_-] rejected so none escapes the dir. 3 live-TCP
+tests green (roundtrip + id guard + key gate) in the crate's 105. Remaining for
+the lane: launcher Play-path switch (pull on Play / upload on settle) and
+server-side raid settlement.

@@ -345,6 +345,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         return Ok(());
     }
 
+    // saves API (dedicated-mode save authority: fetch/upload profile state)
+    if crate::saves_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
     // PGOS social-backend seam (offline client's pgos_client.dll dialing the
     // house stand-in instead of Tencent PGOS)
     if crate::pgos_http::handle(&req, &server, &mut stream) {

@@ -38,6 +38,10 @@ brain — there is one copy of the truth.
 4. **Failure containment.** With server authority, a corrupted client save can no longer corrupt the
    profile, and the `.sav` hang cluster stays quarantined as a client-side nuisance only.
 
-Status: direction locked 2026-12-22; implementation NOT started — no code changes this pass. Next
-code step when picked up: the saves API fetch/upload endpoints in the Rust backend, then the
-launcher Play-path switch.
+Status: direction locked 2026-12-22. First code step landed 2026-12-23: the saves API
+(`crates/nakama-server/src/saves_http.rs`) — `GET/POST /saves/<id>/state` over the client port,
+serving `<MARAUDERS_SAVES_DIR>/<id>/state.json` (the launcher's `backend/saves/` layout). Empty
+`saves_dir` = disabled (404); when `MARAUDERS_HOST_API_KEY` is set the same `x-raid-ai-key`
+header is required; ids outside [A-Za-z0-9_-] are rejected so none can escape the dir. 3 tests
+in the crate's 105. Remaining: the launcher Play-path switch (pull on Play, upload on settle,
+settle() a no-op for dedicated clients) and server-side raid settlement.

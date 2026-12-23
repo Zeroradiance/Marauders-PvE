@@ -76,6 +76,10 @@ pub struct Config {
     /// the raid-AI host API (`/raid-ai/*`). Empty = the surface is disabled
     /// (fail-closed, never open by default). Selectable.
     pub host_api_key: String,
+    /// Dedicated-mode save-authority dir (`<saves_dir>/<id>/state.json`, the
+    /// launcher's `backend/saves/` layout) the saves API serves
+    /// (`/saves/<id>/state`). Empty = the saves API is disabled. Selectable.
+    pub saves_dir: String,
     pub edition: Edition,
     pub database: DatabaseConfig,
 }
@@ -99,6 +103,7 @@ impl Default for Config {
             ai_data_dir: String::new(),
             action_rules_dir: String::new(),
             host_api_key: String::new(),
+            saves_dir: String::new(),
             edition: Edition::Lite,
             database: DatabaseConfig::default(),
         }
@@ -158,6 +163,7 @@ impl Config {
         cfg.ai_data_dir = env_str("MARAUDERS_AI_DATA_DIR", &cfg.ai_data_dir);
         cfg.action_rules_dir = env_str("MARAUDERS_ACTION_RULES_DIR", &cfg.action_rules_dir);
         cfg.host_api_key = env_str("MARAUDERS_HOST_API_KEY", &cfg.host_api_key);
+        cfg.saves_dir = env_str("MARAUDERS_SAVES_DIR", &cfg.saves_dir);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
             "full" => Edition::Full,
             _ => Edition::Lite,
@@ -195,6 +201,7 @@ mod tests {
         std::env::set_var("MARAUDERS_AI_DATA_DIR", "/tmp/marauders-ai-data");
         std::env::set_var("MARAUDERS_ACTION_RULES_DIR", "/tmp/marauders-action-rules");
         std::env::set_var("MARAUDERS_HOST_API_KEY", "host-key");
+        std::env::set_var("MARAUDERS_SAVES_DIR", "/tmp/marauders-saves");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
@@ -209,6 +216,7 @@ mod tests {
         assert_eq!(cfg.ai_data_dir, "/tmp/marauders-ai-data");
         assert_eq!(cfg.action_rules_dir, "/tmp/marauders-action-rules");
         assert_eq!(cfg.host_api_key, "host-key");
+        assert_eq!(cfg.saves_dir, "/tmp/marauders-saves");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_PUNCH_PORT");
@@ -222,5 +230,6 @@ mod tests {
         std::env::remove_var("MARAUDERS_AI_DATA_DIR");
         std::env::remove_var("MARAUDERS_ACTION_RULES_DIR");
         std::env::remove_var("MARAUDERS_HOST_API_KEY");
+        std::env::remove_var("MARAUDERS_SAVES_DIR");
     }
 }
