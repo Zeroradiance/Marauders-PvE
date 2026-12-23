@@ -486,3 +486,33 @@ Follow-up 13 (boot-20/21, 2026-12-23 ~19:00-19:20 wall, user at the screen): two
   under Wineland (boot-21 log said 18:17 while the wall said 19:17); judge freshness by mtime,
   not the log's own stamps. (b) bridge/dir_eval.lua is a live Lua eval hook (dofile + delete +
   write dir_eval.out) — use it for one-shot in-raid dumps instead of restart cycles.
+
+Follow-up 14 (boot-22→24, 2026-12-23 ~19:20-19:50 wall, user at the screen): fps attribution
+closed as agent artifacts — the user was right.
+
+- User challenge: "its not wine or lionux that is causing fps drops its you leaving debugging and
+  lua logs running and tons of them." Verified and accepted; the private memory note that carried
+  the "native remainder" claim was rewritten to carry the user's rule instead.
+- Removed the last debug flags from bridge/: capture_on, pgos_api_dump_on, pgos_drive_on,
+  region_probe, cluster_dump (profile_on / auto_play were removed earlier). The old dumps remain
+  on disk as evidence (profile.txt 3.5 MB, pgos_api_dump.txt 237 KB, region_trace.txt, out.txt)
+  but nothing writes them now.
+- boot-23 clean measurement (zero flags): the mod's own always-on frames line reads
+  "frames: 695 in 10 s ... director avg 5.4 ... scans ... FindAllOf SIGIS_LoginWidget_C x92
+  2512 ms" — menu healthy (~70 ticks/s), mod Lua ~4% of one core, with ONE runaway left:
+  clickPlay's 10 Hz beat reran FindAllOf("SIGIS_LoginWidget_C") whenever the cached loginPath was
+  stale (~25% of GameThread).
+- Fix: splash.lua findLogin() — live(P.loginPath) fast path plus full scans rate-limited to once
+  per 2 s, used at both clickPlay scan sites. luac -p clean. boot-24 (fixed mod) verifies: the
+  frames line's LoginWidget scan count should fall from ~92/10 s to ~5/10 s.
+- The earlier "~5 fps menu / pinned GameThread" boots (20-22) all had instrumentation live
+  (profile_on, auto_play, gatePlay 4 Hz, dump flags). "Native remainder" was an unverified
+  hypothesis and is withdrawn from the plan; the native/exe lane re-opens only if a
+  zero-instrumentation boot still shows saturation.
+- h3 progress in parallel (RE only, no game cost): FUN_1408ee0e0 = client init — default host
+  127.0.0.1, port 443, hardcoded api key, Nakama::createDefaultClient stored at subsystem+0xfd0,
+  and a 0.1 s repeating timer registered with callback FUN_1408ee800 (vtable+0x28 pump on the
+  client handle) — send side = pump + explicit game-API calls. The "authenticate" EXE hits are
+  libcurl string tables / proxy code (red herrings); the StorageObject hits are the BP reflection
+  surface NakamaStorageObjectListSIG / NakamaDeleteStorageObject on /Script/SIGISPlugin — the
+  game's own Blueprint storage-read surface and the natural carrier for the profile/level feed.

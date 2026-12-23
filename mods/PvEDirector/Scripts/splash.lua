@@ -522,6 +522,22 @@ function S.postRaidReopen()
     end
 end
 
+-- FindAllOf("SIGIS_LoginWidget_C") costs ~25-60 ms; clickPlay used to rerun it whenever the cached
+-- loginPath was stale (10 Hz beat = ~92 scans/10 s, a quarter of GameThread; boot-23 frames line).
+-- live(P.loginPath) stays the cheap fast path; full scans are rate-limited to once per 2 s.
+local function findLogin()
+    local login = live(P.loginPath)
+    if login and X.valid(login) then return login end
+    local now = os.clock()
+    if (P.scanAt or 0) > now then return nil end
+    P.scanAt = now + 2
+    for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
+        local ok, n = pcall(function() return w:GetFullName() end)
+        if ok and n:find("/Engine/Transient", 1, true) then return w end
+    end
+    return nil
+end
+
 function S.clickPlay()
     if P.done then
         -- The game's own state handler re-hides the launch cluster a few seconds after the one-shot
@@ -536,13 +552,7 @@ function S.clickPlay()
         -- 2026-12-23: lobby UI over the splash) -- and the PLAY-press watch has to re-arm so
         -- the launch door still works from this title. Returning here also gates the 2 s
         -- keep-alive below, which is what used to restore the cluster over the title.
-        local login = live(P.loginPath)
-        if not login then
-            for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
-                local ok, n = pcall(function() return w:GetFullName() end)
-                if ok and n:find("/Engine/Transient", 1, true) then login = w break end
-            end
-        end
+        local login = findLogin()
         if login and X.valid(login) and login:IsVisible() then
             if not P.titleBackLogged then
                 P.titleBackLogged = true
@@ -697,12 +707,7 @@ function S.clickPlay()
     local now = os.clock()
     if now < P.at then return end
     P.at = now + 0.1
-    local login = live(P.loginPath)
-    if not login then
-        for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
-            if w:GetFullName():find("/Engine/Transient", 1, true) then login = w break end
-        end
-    end
+    local login = findLogin()
     if not (login and X.valid(login)) then return end
     if P.dropUntil > 0 then
         -- the widget's own Tick may put the title back: keep dropping it for a few seconds after the click

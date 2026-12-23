@@ -202,8 +202,10 @@ upscaling, native settings control plane).
      now writes nothing, configured gate counts from a captured baseline at <=1 Hz; verified
      monotonic (3:40 -> 3:36). (b) "2 objectives at spawn" = the game's own two inspect-type raid
      missions (A8_SpaceInvader, K19_LostFound) dumped live via bridge/dir_eval.lua — vanilla
-     parity, o1 lane separate. (c) 8 fps is the machine baseline (4-5 from first menu tick, real
-     RADV GPU, Chromium competing) — T9 upscaling lane owns the fix; user yes/no pending.
+     parity, o1 lane separate. (c) "8 fps is the machine baseline" was WRONG and is withdrawn
+     (2026-12-23 night, user challenge): boot-23 clean-boot measurement shows the menu at ~70
+     ticks/10 s with all debug flags removed; the low-fps boots had agent instrumentation in
+     them. See the fps root-cause bullet below and PLAYTEST Follow-up 14.
      (d) Input lane: XDG portal exposes InputCapture v2 + RemoteDesktop (capabilities 7,
      ConnectToEIS) — sanctioned Wayland input path verified live; Rust portal driver is the next
      input item. (e) Gotchas: UE4SS log clock ~62 min behind wall under Wineland; dir_eval.lua is
@@ -225,15 +227,19 @@ upscaling, native settings control plane).
      agent artifacts were real and are removed/fixed: bridge/profile_on (my profiler flag, wrote
      multi-MB every 10 s on GameThread) and splash.lua gatePlay's FindAllOf("SIGIS_LoginWidget_C")
      at 4 Hz forever (~1/3 of GameThread; its stop condition never fires offline). gatePlay now
-     stops at the raid world / 120 s and runs 1 Hz. Settled menu on boot-22 is STILL ~5 fps with
-     GameThread ~98% (one thread saturated, machine ~70% idle) → a native per-frame cause remains.
-     Boot-22 probes: gpu_busy 13% (GPU idle — not render-bound); sockets loopback-only (no dead
-     official-endpoint retries); eu-stack samples put the spin INSIDE the exe image (memfd
-     wine-image); offset→decomp mapping inconclusive (entry not in shard / wine base assumption).
-     Next: correct the wine PE base, or a gdb batch bt on the GameThread, to name the spinning
-     function. T9 upscaler scope restated by the user: an OVERLAY product (OptiScaler/ReShade/AMD
-     NR kind) living inside the Marauders-PvE settings + F9 + launcher functions — a build lane,
-     not a cvar toggle.
+     stops at the raid world / 120 s and runs 1 Hz. The boot-22 "~5 fps still" reading was taken
+     with instrumentation still present and is WITHDRAWN (user: the drop is me leaving debug/Lua
+     logs running, not wine/linux). boot-23 (2026-12-23 ~19:36 wall): removed the last debug
+     flags (capture_on, pgos_api_dump_on, pgos_drive_on, region_probe, cluster_dump) and measured
+     clean — the mod's own frames line reads ~695 ticks/10 s on the menu, director Lua ~4% of one
+     core. The one remaining hot item was mine: splash.clickPlay's 10 Hz beat reran
+     FindAllOf("SIGIS_LoginWidget_C") whenever the cached loginPath was stale (92 scans/10 s ≈
+     25% of GameThread). Fixed with a 2 s rate-limited findLogin(); boot-24 verifies. Boot-22
+     native-spin probes (gpu_busy 13%, sockets clean, eu-stack inside the exe image) stay an
+     UNVERIFIED hypothesis lane, re-opened only if a zero-instrumentation boot still shows
+     saturation. T9 upscaler scope restated by the user: an OVERLAY product (OptiScaler/ReShade/
+     AMD NR kind) living inside the Marauders-PvE settings + F9 + launcher functions — a build
+     lane, not a cvar toggle.
 
 10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
     wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth
