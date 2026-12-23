@@ -279,6 +279,30 @@ __declspec(dllexport) int pvecp_ping(void *L)
     return 0;
 }
 
+/* Stores seeded before the SAVE_ID / HOST_API_KEY keys existed (concern 2) would skip the
+   settle talk forever — read_store only seeds a missing file. Append the missing keys once,
+   per session; the next beat re-reads the file with them present. */
+static void ensure_keys(void)
+{
+    static int done = 0;
+    if (done) return;
+    int haveSave = 0, haveKey = 0;
+    for (int i = 0; i < nKeys; i++) {
+        if (!strcmp(keys[i].k, "SAVE_ID")) haveSave = 1;
+        if (!strcmp(keys[i].k, "HOST_API_KEY")) haveKey = 1;
+    }
+    if (haveSave && haveKey) return;
+    char path[MAX_PATH];
+    snprintf(path, sizeof path, "%sconfig\\control_plane.txt", project);
+    FILE *f = fopen(path, "a");
+    if (!f) return;
+    done = 1;
+    if (!haveSave) fputs("SAVE_ID=save-1\n", f);
+    if (!haveKey) fputs("HOST_API_KEY=\n", f);
+    fclose(f);
+    logline("control-plane store: added missing keys");
+}
+
 /* Zero-arg tick (main.lua onTick). Owns the settings store + the bridge-state mirror. */
 __declspec(dllexport) int pvecp_cp_tick(void *L)
 {
@@ -288,6 +312,7 @@ __declspec(dllexport) int pvecp_cp_tick(void *L)
     char buf[STORE_MAX];
     if (!read_store(buf, sizeof buf)) return 0;
     parse_store(buf);
+    ensure_keys();
 
     time_t now = time(NULL);
     if (lastBeat && now - lastBeat < BEAT_SECONDS) return 0;
