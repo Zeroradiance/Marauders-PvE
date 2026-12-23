@@ -1,0 +1,43 @@
+# Save authority — as-built, and the dedicated-mode plan
+
+Standing ask (user, 2026-12-22): "shouldnt the saves also be on the server as well if its running
+dedicated? how does Project Fika do it". This doc is the answer, in plain terms: what owns the
+profile today, what Fika does, and what a dedicated host must change.
+
+## As-built (launcher + stand-in, 2026-12-23)
+
+- A save is `backend/saves/<id>/` holding `state.json` (the account: cash, stash, stats) and
+  `meta.json` — see `launcher/saves.py`. The hired crew lives beside it in `backend/crew.lua`.
+- The stand-in always works on `backend/state.json` (`LIVE` in saves.py). Play = the chosen save is
+  copied there (`saves.activate()`); on exit the settled profile is copied back (`settle()` —
+  launcher.pyw: a running game works on backend/state.json and would write over the save otherwise).
+- The game's own `.sav` files (Auth.sav, MatchmakeSettings.sav in the Saved dir) are **client
+  settings only** — region/matchmaking preferences. They are not the profile.
+- The mod reads the profile from state.json (`launch.lua:125`, `guild.lua:134`); pgos-standin writes
+  its display state to `bridge/chrome_state.json`.
+- Known failure vector: `.sav` files written during play feed the intermittent boot-hang cluster
+  (run71/run75, CrashContext GameThread). Remedy today: quarantine (`capture/quarantine-save-run75/`).
+  state.json has never fed a hang — the hang follows the client `.sav` state, root cause still unknown.
+
+## What Fika (SPT) does
+
+The **server** owns the profile. The client boots, pulls its profile from the server, plays, and the
+server settles the raid outcome (kills, XP, stash deltas) authoritatively; the client's local
+profile file is a cache, never the authority. Two clients on a shared host therefore never split
+brain — there is one copy of the truth.
+
+## Dedicated-mode plan (server as authority)
+
+1. **Profile fetch on Play.** The launcher's SERVER section (host:port, already a setting —
+   `bridge/backend.txt`) points the client at the host; Play pulls `state.json` from the host's
+   saves API instead of copying a local file. The host's copy is the one copy of truth.
+2. **Server-side raid settlement.** The host updates the profile when a raid ends (the `/raid-ai`
+   host API already exists, c0832d9; the raid data flows mod-side via killstats/raidsummary). The
+   client mod stops writing the profile on exit; settle() becomes a no-op on dedicated clients.
+3. **Client `.sav` stays settings-only** (already true) and never authoritative.
+4. **Failure containment.** With server authority, a corrupted client save can no longer corrupt the
+   profile, and the `.sav` hang cluster stays quarantined as a client-side nuisance only.
+
+Status: direction locked 2026-12-22; implementation NOT started — no code changes this pass. Next
+code step when picked up: the saves API fetch/upload endpoints in the Rust backend, then the
+launcher Play-path switch.
