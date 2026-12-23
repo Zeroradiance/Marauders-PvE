@@ -161,12 +161,22 @@ fn str_field(payload: &Json, key: &str) -> String {
 }
 
 /// Storage collections in the game's KV list shape: [{key, value}], with
-/// value the stored object as-is (the client stores {"value": "..."} wrappers).
+/// value the stored object as-is. Imported saves carry the game writer's
+/// stringified form ("{\r\n\t\"value\": \"65000\"\r\n}"); the client's record
+/// extractor wants the nested object, so unwrap string rows on the wire.
 fn collection_kv(d: &Deps, user_id: &str, collection: &str) -> Vec<Json> {
     d.storage
         .list(user_id, collection)
         .into_iter()
-        .map(|o| serde_json::json!({"key": o.key, "value": o.value}))
+        .map(|o| {
+            let value = match &o.value {
+                Json::String(s) => {
+                    serde_json::from_str::<Json>(s).unwrap_or_else(|_| o.value.clone())
+                }
+                other => other.clone(),
+            };
+            serde_json::json!({"key": o.key, "value": value})
+        })
         .collect()
 }
 
@@ -925,15 +935,29 @@ mod tests {
         server
             .storage
             .write(&ctx.user_id, "playerstats", "cash", serde_json::json!({"value": "65000"}));
+        // Imported-save form: the game writer's stringified nested JSON.
+        server
+            .storage
+            .write(
+                &ctx.user_id,
+                "playerstats",
+                "points",
+                serde_json::json!("{\r\n\t\"value\": \"42\"\r\n}"),
+            );
 
         let profile = server
             .runtime
             .execute_rpc(&ctx, "masterstartfunction", serde_json::json!({}))
             .unwrap();
         let stats = profile["playerstats"].as_array().unwrap();
-        assert_eq!(stats.len(), 1);
-        assert_eq!(stats[0]["key"], "cash");
-        assert_eq!(stats[0]["value"]["value"], "65000");
+        assert_eq!(stats.len(), 2);
+        let cash = stats.iter().find(|s| s["key"] == "cash").expect("cash row");
+        assert_eq!(cash["value"]["value"], "65000");
+        let points = stats
+            .iter()
+            .find(|s| s["key"] == "points")
+            .expect("points row");
+        assert_eq!(points["value"]["value"], "42");
         assert!(profile["servertime"].as_str().unwrap().parse::<u64>().is_ok());
         assert!(profile["cosequip"].as_array().unwrap().is_empty());
 
