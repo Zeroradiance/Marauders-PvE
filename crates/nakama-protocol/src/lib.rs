@@ -236,15 +236,40 @@ pub mod pgos {
             // three polls; the empty-but-valid list is the discriminator — if the client
             // proceeds (friends/presence/ws dials appear), the fill shape is the poison and
             // gets re-added incrementally.
+            // Iteration 11 2026-12-23: rich self-crew fill re-tried through the free
+            // auth-retry loop (no game relaunch needed — the dll re-dials on its own
+            // cadence, so one stand-in swap = one variant). Empty list and rich fill
+            // each stalled before on different builds; the acceptance rule is the NEXT
+            // request type appearing on the wire (ticket/ws/presence).
             "/group/get_group_list" => serde_json::to_string(&json!({
                 "result": 0,
                 "message": "success",
                 "data": {
-                    "total_num": 0,
+                    "total_num": 1,
                     "next_offset": 0,
                     "has_more": false,
                     "cursor": "",
-                    "group_list": [],
+                    "group_list": [{
+                        "group_brief": {
+                            "group_id": 1000001,
+                            "group_name": "Offline Crew",
+                            "member_num": 1,
+                            "owner_id": 1000001,
+                            "join_type": 0,
+                            "announcement": ""
+                        },
+                        "player_info_map": {
+                            "1000001": {
+                                "player_id": 1000001,
+                                "display_name": "Zeroradiance",
+                                "group_nickname": "",
+                                "joined_time": 1767225600,
+                                "remark": "",
+                                "mute_until": 0,
+                                "operator": 0
+                            }
+                        }
+                    }],
                     "recommend_group_list": []
                 }
             })).unwrap_or_default(),
