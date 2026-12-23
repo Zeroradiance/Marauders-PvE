@@ -105,6 +105,51 @@ static bool patch_iat_getproc(HMODULE exe) {
 }
 
 // ---------------------------------------------------------------------------
+// Inline hook on DXVK's d3d11 export. The exe's own tables are Denuvo-scanned
+// (bisection 2026-12-24), but pvenet proves non-exe module patches survive, so
+// this hooks the SYSTEM module instead. 5-byte E9 jmp; trampoline = the copied
+// original bytes + E9 back. Gated behind bridge/pvesr_hook_on.txt.
+// ---------------------------------------------------------------------------
+static bool g_hook_done = false;
+static bool g_hook_on = false;
+static void* g_trampoline = nullptr;
+
+typedef HRESULT(WINAPI* PFN_CD)(IDXGIAdapter*, D3D_DRIVER_TYPE, HMODULE, UINT,
+                                const D3D_FEATURE_LEVEL*, UINT, UINT,
+                                ID3D11Device**, ID3D11DeviceContext**, UINT);
+
+static HRESULT WINAPI detour_D3D11CreateDevice(
+    IDXGIAdapter* a, D3D_DRIVER_TYPE t, HMODULE m, UINT f,
+    const D3D_FEATURE_LEVEL* fl, UINT n, UINT rl,
+    ID3D11Device** dev, ID3D11DeviceContext** ctx, UINT st) {
+    auto orig = (PFN_CD)g_trampoline;
+    HRESULT hr = orig ? orig(a, t, m, f, fl, n, rl, dev, ctx, st) : E_FAIL;
+    plog("PVESR: D3D11CreateDevice hr=%08x dev=%p\n", (unsigned)hr,
+         dev ? (void*)*dev : nullptr);
+    return hr;
+}
+
+static bool install_inline_hook(void* target, void* detour) {
+    unsigned char orig[5];
+    memcpy(orig, target, 5);
+    void* tramp = VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE,
+                               PAGE_EXECUTE_READWRITE);
+    if (!tramp) return false;
+    memcpy(tramp, orig, 5);
+    long back = (long)((char*)target + 5 - ((char*)tramp + 10));
+    ((unsigned char*)tramp)[5] = 0xE9;
+    memcpy((unsigned char*)tramp + 6, &back, 4);
+    g_trampoline = tramp;
+    DWORD old = 0;
+    if (!VirtualProtect(target, 5, PAGE_READWRITE, &old)) return false;
+    long rel = (long)((char*)detour - ((char*)target + 5));
+    ((unsigned char*)target)[0] = 0xE9;
+    memcpy((unsigned char*)target + 1, &rel, 4);
+    VirtualProtect(target, 5, old, &old);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
 // UE4SS native mod door (same shape the live cppmod-spike shipped through).
 // ---------------------------------------------------------------------------
 class PveSR : public CppUserModBase {
@@ -117,6 +162,21 @@ public:
 
     auto on_unreal_init() -> void override {
         plog("PVESR: mod door alive (on_unreal_init)\n");
+    }
+
+    // d3d11.dll appears only once the game's RHI loads it; poll cheaply per frame.
+    auto on_update() -> void override {
+        if (g_hook_done || !g_hook_on) return;
+        HMODULE h = GetModuleHandleA("d3d11.dll");
+        if (!h) return;
+        g_hook_done = true;
+        void* target = (void*)GetProcAddress(h, "D3D11CreateDevice");
+        if (!target) {
+            plog("PVESR: d3d11.dll loaded but D3D11CreateDevice missing\n");
+            return;
+        }
+        bool ok = install_inline_hook(target, (void*)detour_D3D11CreateDevice);
+        plog("PVESR: inline hook on d3d11 D3D11CreateDevice %s\n", ok ? "OK" : "FAILED");
     }
 };
 
@@ -137,6 +197,10 @@ BOOL WINAPI DllMain(HMODULE h, DWORD reason, LPVOID) {
         bool iat_on = false;
         if (FILE* f = fopen("/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pvesr_iat_on.txt", "r")) {
             iat_on = true;
+            fclose(f);
+        }
+        if (FILE* f = fopen("/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pvesr_hook_on.txt", "r")) {
+            g_hook_on = true;
             fclose(f);
         }
         if (iat_on && g_realGetProc) {
