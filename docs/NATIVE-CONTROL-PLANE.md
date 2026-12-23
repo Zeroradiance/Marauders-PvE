@@ -64,3 +64,7 @@ built with MSVC against the same UE4SS headers. The llvm-mingw route for the C++
 dead end (mingw stays fine for the extern-C proxy DLLs: pvenet / pvepatch). Builds happen
 in CI (`.github/workflows/cppmod-build.yml`, windows-latest + MSVC, pinned UE4SS commit
 b35c8f2); the artifact DLL is downloaded into the game's Mods folder for the load test.
+
+**Submodule caveat:** their `UEPseudo` submodule (pseudo-UE headers the public headers
+include) is private/deleted upstream — CI clones a public third-party mirror for the spike
+(headers only, untrusted; swap if UE4SS ever republishes it). `patternsleuth` is public.

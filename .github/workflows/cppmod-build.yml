@@ -15,12 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Clone UE4SS source (pinned)
+      - name: Clone UE4SS source (pinned) + pseudo-UE headers
         run: |
           git clone --quiet https://github.com/UE4SS-RE/RE-UE4SS.git ue4ss-src
-          git -C ue4ss-src config --global url."https://github.com/".insteadOf "git@github.com:"
           git -C ue4ss-src checkout --quiet b35c8f212044dd8159ccc5c6e43f878280230a69
-          git -C ue4ss-src submodule update --init --depth 1
+          # The UEPseudo submodule (pseudo-UE headers) is private/deleted upstream;
+          # the spike uses a public third-party mirror, headers only. patternsleuth is public.
+          git clone --quiet --depth 1 https://github.com/deadkiller13113/https-github.com-Re-UE4SS-UEPseudo.git ue4ss-src/deps/first/Unreal
+          git clone --quiet --depth 1 https://github.com/trumank/patternsleuth.git ue4ss-src/deps/first/patternsleuth
 
       - name: Register our mod in their cppmods tree
         run: |
