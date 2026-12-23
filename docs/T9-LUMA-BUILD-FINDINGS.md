@@ -44,6 +44,22 @@
 - The UE-side twin already exists and is further along: Luma (hooks DX11 generically) + this
   prebuilt patched UE addon. Verdict: do not adapt the Unity bridge; deploy Luma.
 
+## Door trial verdict (2026-12-24, live boot cycle)
+- Boot 1 (full prebuilt Luma set): tolerated, lobby rendered, but NO ReShade/dxgi log anywhere →
+  the proxy was silently skipped; image unchanged.
+- Adding a `d3d11.dll` proxy variant (dxgi binary renamed): boot crash, exit 66. Removed.
+- Adding `d3dcompiler_47.dll` at game-dir root: boot crash (UE dialog). Removed.
+- Relaunch with the original set: still crashed (exit 3) → crashes tracked relaunch cycles, not
+  the extra files.
+- Stock boot (all Luma files staged out to `dist/staged/`): boots fine to title/lobby.
+- Denuvo Anti-Cheat runtime logs written exactly on the crashed boots; payload obfuscated, not
+  readable.
+- Verdict: the drop-in ReShade-proxy door is unreliable/hostile on this machine across relaunches;
+  stock is always safe. The Luma ROUTE stands, but the carrier shifts to our proven UE4SS native
+  door (dwmapi proxy, Denuvo-tolerated): build the UE-side SR integration as a UE4SS native mod —
+  the five SR patches are the exact hook spec. The rebuild lane (MSVC toolchain; clang-cl blocked
+  by missing WRL headers) becomes primary.
+
 ## Next steps
 1. Inspect the addon's ini/keys for FSR4/FSR3/XeSS selection + Render Resolution setting.
 2. Deploy the door carefully into the game bin (removable), boot to lobby, screenshot-verify,
