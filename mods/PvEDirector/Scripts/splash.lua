@@ -101,14 +101,26 @@ end
 -- PLAY before the game's backend login finishes crashes inside nakama-cpp.dll (a null read under the button's handler).
 -- The 60 s startup video used to cover that window; with it skipped (config/skip_intro.txt) the splash is up ~6 s
 -- before the login. So PLAY stays hidden (layout kept) until the game instance has its Nakama player id. Called every
--- frame from the director's tick; looks at most 4 times a second, and never again once the login is done (it's once
--- per game session).
-local G = { done = false, at = 0 }
+-- frame from the director's tick; looks at most once a second, and never again once the login is done, the raid world
+-- is up, or two minutes have passed (the startup crash window is long gone by then).
+local G = { done = false, at = 0, start = 0 }
 function S.gatePlay()
     if G.done then return end
     local now = os.clock()
+    if G.start == 0 then G.start = now end
+    -- The gate only means something while the menu is on screen. Offline the session never sets
+    -- NakamaPlayerID, so with no stop condition the login-widget scan (FindAllOf, ~63 ms a call)
+    -- ran for the whole session, raid included — a third of GameThread and fps 5 (profile.txt,
+    -- boot-21). Stop when the world is not MainMenu, or two minutes in.
+    if now - G.start > 120 then G.done = true return end
+    if X.valid(G.gi) then
+        local okw, world = pcall(function() return G.gi:GetWorld() end)
+        if okw and X.valid(world) and not world:GetFullName():find("/Maps/MainMenu", 1, true) then
+            G.done = true return
+        end
+    end
     if now < G.at then return end
-    G.at = now + 0.25
+    G.at = now + 1
     if not X.valid(G.gi) then G.gi = FindFirstOf("SIGIS_ExampleGameInstance_C") end
     if not X.valid(G.login) then
         G.login = nil

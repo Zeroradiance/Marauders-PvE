@@ -221,6 +221,16 @@ upscaling, native settings control plane).
      LAB_140b2c070). Next h3 step: find the native WRITER of the level member (subsystem vtable
      or session/profile callback), i.e. what online fills it from — then decide backend-owned
      feed vs save-side seed for s2.
+   - fps root cause (user challenge, boot-22): the 4-8 fps was NOT a clean machine baseline. Two
+     agent artifacts were real and are removed/fixed: bridge/profile_on (my profiler flag, wrote
+     multi-MB every 10 s on GameThread) and splash.lua gatePlay's FindAllOf("SIGIS_LoginWidget_C")
+     at 4 Hz forever (~1/3 of GameThread; its stop condition never fires offline). gatePlay now
+     stops at the raid world / 120 s and runs 1 Hz. Settled menu on boot-22 is STILL ~5 fps with
+     GameThread ~98% (one thread saturated, machine ~70% idle) → a native per-frame cause remains;
+     next probes: per-frame hook frequency, per-frame network timeouts to dead official endpoints,
+     DXVK present path under Wineland. T9 upscaler scope restated by the user: an OVERLAY product
+     (OptiScaler/ReShade/AMD NR kind) living inside the Marauders-PvE settings + F9 + launcher
+     functions — a build lane, not a cvar toggle.
 
 10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
     wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth
