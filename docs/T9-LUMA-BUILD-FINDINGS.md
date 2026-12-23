@@ -81,3 +81,20 @@
 2. Load through the UE4SS door, boot to lobby, screenshot-verify; measure in-raid alongside the
    lane-1 raid verify (FPS + screenshots with mod off/on).
 3. Keep the prebuilt ReShade-proxy door retired; stock remains the safe fallback at all times.
+
+## Built-in cvar path LIVE-VERIFIED 2026-12-24 (the vanilla-parity baseline under the SR mod)
+- The upstream mod already ships the engine's OWN upscaling surface (`mods/PvEDirector/Scripts/
+  upscale.lua`, #628): `r.ScreenPercentage` (render scale 50-100), `r.TemporalAA.Upsampling`
+  (TAAU — UE 4.26 upsamples the resolution scale inside TAA), `r.Tonemapper.Sharpen` 0-2,
+  `r.MotionBlurQuality`. Upstream tested in game 2026-12-05: TAAU at 67% clean where the game's
+  plain spatial upscale speckled; sharpen 0.8 crisped native. Console-only, no third-party files,
+  Denuvo-safe by construction.
+- Saved settings live in `config/ai_tuning.txt` (tab-qualified `Features:ID=value` lines, written
+  by the F10 Features tab / launcher SETTINGS page; the mod re-asserts changed values once a second).
+- Set `Features:RENDER_SCALE=67`, `Features:TAAU=1`, `Features:SHARPEN=0.5` (TAAU had been saved 0)
+  and relaunched via `pvemode.py direct-run`. UE4SS.log (guest clock = UTC, host = CET+1) shows all
+  three applied this boot: `upscale: r.ScreenPercentage 67 / r.TemporalAA.Upsampling 1 /
+  r.Tonemapper.Sharpen 0.5`. Game booted clean to title; capture `capture/sr-67-taaU-lobby.png`.
+- Consequence for the SR mod: the cvar knobs are the game's own and stay vanilla; the native mod's
+  job is the layer the engine lacks — a real FSR-class upscale pass (EASU/RCAS on the below-native
+  buffer) with the presets' quality, i.e. exactly what Luma's UE integration adds over TAAU.
