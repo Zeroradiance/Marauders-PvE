@@ -123,9 +123,8 @@ tests), new code clippy-clean.
   widget(s)") and the verified cycle at 13:29 UTC (raid → user-path exit → lobby renders)
   confirms it. The earlier reopen-chain fix (b262d48a) was necessary but not sufficient.
 - **New user report, open:** the space gate arrives timer is broken in offline raids
-  (2026-12-23). Not yet investigated; next increment finds whether the countdown is driven
-  by local raid state or server/PGOS match state (if the latter, it belongs to the Rust
-  backend per the vanilla-parity rule).
+  (2026-12-23). Updated same day: driver located and partially working on the bridge path;
+  see the "2026-12-23: user reports — gate timer, objectives, title top bar" section below.
 - **Upstream sync (build 68):** the fork's git history is unrelated to upstream (fresh
   repo + copied files), so a git merge is impossible; the sync is file-level. Adopted
   upstream master's `mods/PvEDirector/` wholesale (~27k lines we were missing: tuning,
@@ -179,3 +178,33 @@ lobby stayed on a single UI for 5+ minutes (83/83 logger samples identical; `now
 raid then loaded Spaceport_01 first-person with the director baking cover (`raid1.png`,
 158 fps) — the raid path is verified on build 68. TEMP flip logger removed afterwards; the
 F9 diagnostic probe stays (inert unless pressed).
+
+## 2026-12-23 (UTC 13:3x–14:0x): user reports — gate timer, objectives, title top bar
+
+User reports after the black-screen fix: "the space gate arrives timer is broken as well"
+(clarified: no countdown showing, and the map objectives missing too), and the top menu bar
+showing over the title/splash screen.
+
+- Driver located: `mods/PvEDirector/Scripts/raidtime.lua` — writes `gm.TimeTillEvacSpawn` in
+  the warmup (`config/gate_time.txt`; the file is absent on this install, so the game's own
+  default applies — measured 600 s on Spaceport_01, not the 300 s an older note claimed) and
+  rewrites `Txt_SpacegateTimeArriveIn` every frame. raidtime.lua's header references
+  `docs/internals/SPACE_GATE.md`, which was never committed; this entry stands in for it.
+- Driven-raid evidence (13:39 UTC, `capture/shot-hud-raid.png` + bridge probes): on the
+  bridge-driven raid path the countdown AND its label render — `Txt_SpacegateTimeArriveIn`
+  "10:00" vis=true, `Txt_OxygenText_3` "SPACE GATE ARRIVES IN" vis=true, raid timer
+  `Txt_Timeremaining` "24:50" vis=true; main HUD overlay "In Game Overlay Match" vis=true
+  with `HUD_Main_Widget` vis=true. The user's raid showed no countdown, so their path
+  (PLAY-button flow / previous session) differs from the bridge `raid` verb — next
+  increment: reproduce via the PLAY flow and diff the overlay/viewport steps.
+- Objectives genuinely missing on the driven raid: "RAID MISSIONS" header vis=false,
+  `Txt_NumberOfMissions_1` "0/3" vis=true, no objective rows. The tracker's data flow is
+  server/PGOS-gated; per the vanilla-parity rule the feed belongs host/backend-side (match
+  state the game's own HUD code consumes), not a mod widget hack.
+- Title top bar: the game's own menu tab bar (`MM_CoreMM_TabBtns` under SIGIS_MainOverlay /
+  the GameInstance). Our boot calls the game's own `AfterLoginOpenMainMenu` on the overlay,
+  and offline the menu page (MenuMain) stays hidden — a hybrid: title widget visible, page
+  hidden, bar visible over the title. Vanilla's title has no bar. Fix landed the same day:
+  `splash.lua` `titleBarPass()` collapses the visible live bar copies while no menu page
+  shows and restores them if a page opens (templates under /SIGISPlugin/ never touched);
+  wired from showLobby, reopenProbe and the postRaidReopen tick. `luac -p` clean.

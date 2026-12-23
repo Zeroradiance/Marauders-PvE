@@ -100,10 +100,18 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   exit → menu renders (screenshot in docs/PLAYTEST.md trail). An unguarded bridge probe during
   the hunt AV-crashed the game (null read in UE4SS, upstream #133 family); saves quarantined to
   `capture/quarantine-save-run78/`. Every live probe from here is fully pcall-guarded.
-- **New user report (2026-12-23): the space gate arrives timer is broken in offline raids.**
-  Not yet investigated. Next increment: find what drives the gate-arrival countdown (local raid
-  state vs server/PGOS-provided match state); if service-gated, it belongs to the Rust backend
-  per the vanilla-parity rule, not a mod widget hack. Tracked in PLAYTEST.md.
+- **New user report (2026-12-23): the space gate arrives timer is broken in offline raids;
+  updated same day after investigation.** Driver = mods/PvEDirector/Scripts/raidtime.lua
+  (writes gm.TimeTillEvacSpawn from config/gate_time.txt in the warmup — the file is absent
+  on this install, so the game's own default applies, measured 600 s on Spaceport_01 — and
+  rewrites Txt_SpacegateTimeArriveIn every frame). On a bridge-driven raid the countdown AND
+  its "SPACE GATE ARRIVES IN" label DO render (13:39 UTC evidence, capture/shot-hud-raid.png),
+  so the user's no-countdown raid went through a different path — next: reproduce via the PLAY
+  button flow and diff the steps. Objectives genuinely missing ("RAID MISSIONS" header hidden,
+  0/3 only): server/PGOS-gated data flow → host/backend-side feed per vanilla parity, not a
+  widget hack. Title top bar = the game's MM_CoreMM_TabBtns in the offline hybrid (menu
+  overlay open, MenuMain hidden); fixed via splash.lua titleBarPass() (collapse the bar while
+  no page shows). Full detail in PLAYTEST.md's 2026-12-23 gate/objectives/title-bar section.
 - **Lane 4 step 1 landed (2026-12-23):** host-account seed. `MARAUDERS_HOST_STEAM_ID`
   (config/env) idempotently ensures the host's steam account at boot through the generic
   Provider::Steam core, so the social feed has a local player instead of "no accounts yet".
@@ -160,3 +168,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` + decomp artifacts + existing
   mod patterns first — AUTOMATICALLY at the start of every work item, not when asked.
 - Keep sessions lean; update these docs in the same turn as any change.
+- Config shared across launcher/backend/Lua is JSON (user directive 2026-12-23): migrate the
+  existing line-based stores (gate_time.txt, raid_length.txt, control_plane.txt, ...) with a
+  read-both fallback; no new .txt config stores.
+- Why thin Lua still exists (do not re-derive): the UE4SS C++ mod route is blocked upstream
+  (UEPseudo gone); our extern-C loadlib door has no lua_* symbols, so C exports cannot own
+  widget hooks; hook-bound UI work stays thin Lua until native hooks land
+  (NATIVE-CONTROL-PLANE.md). Upstream Lua stays Lua forever (file-level sync).
