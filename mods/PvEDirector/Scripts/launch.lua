@@ -5,6 +5,7 @@ local Loading = require("loading")
 local PveMapPick = require("mappick") -- the REGION box's map pick
 local Conditions = require("conditions") -- a raid condition's fixed map (#78)
 local Hire = require("hire") -- your crew's wages
+local Splash = require("splash") -- markRaid(): arms the post-raid menu re-open only after a real raid
 local M = {}
 
 local CFG, log, valid, lib, RAID_OPTS, Rivals -- from main.lua (M.init)
@@ -50,6 +51,7 @@ local function onStartMatchmaking(kind)
         local pin = io.open(MAP_PIN, "r")
         if pin then map = pin:read("l") or map pin:close() end
         mm = { at = os.clock() + CFG.MM_SEARCH_SECONDS, map = map, kind = kind }
+        Splash.markRaid()
         log(("matchmaking started (%s, configuration \"%s\"): offline match on %s in %ds")
             :format(kind, name, mm.map, CFG.MM_SEARCH_SECONDS))
     end

@@ -302,6 +302,10 @@ end
 -- game travels back to a fresh main-menu world but never re-runs the menu-open chain, so the
 -- viewport renders black while mod widgets rebuild onto the dead instance. Once the game's own end
 -- screen has been up and then gone, re-run the login's proven menu-open against the new overlay.
+-- launch.lua calls this when an offline raid actually starts; without it the post-raid watch stays
+-- disarmed (the end-screen widget exists even in a raid-free lobby).
+S.markRaid = function() P.raidSeen = true end
+
 function S.postRaidReopen()
     if not P.menuOpen then return end
     -- 1 Hz guard: FindAllOf is a full-world scan; at frame rate it eats a core (pgosapi incident)
@@ -317,13 +321,18 @@ function S.postRaidReopen()
         end
         if endm then break end
     end
-    if endm and not P.raidEndAt then
+    -- The end-screen widget exists from lobby entry onward (the game pre-creates it with the menu
+    -- widgets), so existence alone false-arms at boot -- and each re-open re-armed again, yanking
+    -- the title back over the lobby every 12 s (run77). Only a raid that launch.lua actually
+    -- started this session may arm the watch; the flag clears on re-open so it fires once per raid.
+    if endm and P.raidSeen and not P.raidEndAt then
         P.raidEndAt = now
-        X.log("splash: post-raid watch armed -- end screen seen; menu re-open in 12 s")
+        X.log("splash: post-raid watch armed -- end screen seen after a raid; menu re-open in 12 s")
     end
     if not P.raidEndAt then return end
     if now - P.raidEndAt < 12 then return end
     P.raidEndAt = nil
+    P.raidSeen = false
     P.ovShown = false
     P.menuOpen = false
     X.log("splash: post-raid -- re-running the menu-open against the new world")
