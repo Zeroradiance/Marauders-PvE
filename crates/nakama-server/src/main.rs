@@ -437,5 +437,7 @@ mod tests {
         let body = social_feed::build(&server);
         assert!(body.contains("you="), "feed should follow the seeded host: {body}");
         assert!(!body.contains("no accounts yet"));
+        let you = body.lines().find(|l| l.starts_with("you=")).unwrap();
+        assert_eq!(you.matches('|').count(), 2, "you= carries name|status|avatar: {you}");
     }
 }

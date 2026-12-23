@@ -34,6 +34,7 @@ end
 
 local function seed()
     return {
+        you = { name = "YOU", status = "OFFLINE", detail = "" },
         friends = {
             { name = "ASH", status = "ONLINE", detail = "IN LOBBY" },
             { name = "BEX", status = "OFFLINE", detail = "LAST SEEN YESTERDAY" },
@@ -60,6 +61,10 @@ local function parse(lines)
         if k == "friend" then
             local name, status, detail = v:match("^([^|]*)|?([^|]*)|?(.*)$")
             d.friends[#d.friends + 1] = { name = name or "?", status = status or "OFFLINE", detail = detail or "" }
+        elseif k == "you" then
+            -- you=NAME|STATUS|AVATAR_URL (the backend's local-player line)
+            local name, status, detail = v:match("^([^|]*)|?([^|]*)|?(.*)$")
+            d.you = { name = name or "?", status = status or "OFFLINE", detail = detail or "" }
         end
     end
     return d
@@ -177,7 +182,9 @@ end
 local function panel(d, vh)
     local px = RAIL_W
     box(px, 0, PANEL_W, vh, INK)
-    text("FRIEND PAGE  LAST FRIENDS", 10, DIM, px + 8, 8)
+    local head = "FRIEND PAGE  LAST FRIENDS"
+    if d.you then head = ("FRIEND PAGE  ·  YOU: %s · %s"):format(d.you.name, d.you.status) end
+    text(head, 10, DIM, px + 8, 8)
     box(px, 26, PANEL_W, 26, { R = 0.12, G = 0.12, B = 0.14, A = 1 })
     text("FRIENDS", 12, BRIGHT, px + 14, 32)
     text("BLOCKED", 12, DIM, px + 130, 32)

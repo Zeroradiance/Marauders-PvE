@@ -1,8 +1,8 @@
 //! The lobby social feed writer: serializes the friend graph into
 //! `bridge/social.txt`, the plain-text file the PvEDirector mod
 //! (`pvesocial.lua`) reads to draw the left social bar. The mod contract is
-//! `friend=NAME|STATUS|DETAIL` lines; `#` comments are skipped and unknown
-//! keys ignored.
+//! `friend=NAME|STATUS|DETAIL` and `you=NAME|STATUS|AVATAR_URL` lines; `#`
+//! comments are skipped and unknown keys ignored.
 //!
 //! Path: `MARAUDERS_SOCIAL_FEED` when set, else `<repo>/bridge/social.txt`
 //! derived from the executable (`<repo>/target/release/nakama-server`), else
@@ -82,7 +82,17 @@ pub(crate) fn build(server: &Server) -> String {
     let name_of = |id: &str| -> String {
         server.auth.get_user(id).map(|a| a.username).unwrap_or_else(|_| id.to_string())
     };
-    out.push_str(&format!("you={}\n", name_of(user_id)));
+    let acc = server.auth.get_user(user_id).ok();
+    let me_name = acc
+        .as_ref()
+        .map(|a| a.username.clone())
+        .unwrap_or_else(|| user_id.to_string());
+    let status = if online.contains(user_id) { "ONLINE" } else { "OFFLINE" };
+    let avatar = acc
+        .as_ref()
+        .and_then(|a| a.avatar_url.clone())
+        .unwrap_or_default();
+    out.push_str(&format!("you={}|{}|{}\n", me_name, status, avatar));
     if let Ok(page) = server.friends.list(user_id, 1000, Some(EDGE_STATE_FRIEND), "") {
         for e in page.edges {
             let other = if e.source == *user_id { &e.destination } else { &e.source };

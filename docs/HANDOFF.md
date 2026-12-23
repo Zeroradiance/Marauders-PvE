@@ -89,9 +89,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   (the game's auth dial only ever reaches the PGOS stand-in, never nakama-server offline).
   The launcher's START SERVER passes an optional `host_steam_id=` line from
   `bridge/server.txt` (save() now preserves non-port keys); the user's line is written on
-  this machine (bridge/ is untracked runtime config). Two new tests, crate at 109. Next
-  lane-4 steps: `you=` line carries status/avatar and pvesocial.lua draws the self card;
-  friend seeding through the native friend surface. Live server restart needed to pick it
+  this machine (bridge/ is untracked runtime config). Step 2 landed the same day: the
+  `you=` line now carries `NAME|STATUS|AVATAR_URL` and the friends-panel header shows the
+  self (pvesocial.lua parses `you=`; seed carries one for parity). Crate at 109. Remaining
+  lane-4 step: friend seeding through the native friend surface. Live server restart needed to pick it
   up (the live binary is already stale for the saves lane — one restart covers both).
 
 ## Standing rules (do not re-derive)
