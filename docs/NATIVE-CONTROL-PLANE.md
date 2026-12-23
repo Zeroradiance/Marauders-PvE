@@ -113,8 +113,11 @@ First hook-free whole-concern on the door, per the constraint below. `native/pve
 No Lua logic moved (there was none): tuning.lua (upstream, overlay-synced) keeps its own
 `config/ai_tuning.txt` persistence for the F10 surface; the native store is the control plane's
 own file, so the one-owner rule holds. The F9 / debug-menu glue absorption stays future work.
-Load test pending: next game boot must show the mirror appearing and `pvecp_native.log` logging
-"settings store read, mirror written (changed)".
+
+**Load test VERIFIED 2026-12-23** (boot ~13:00 host): UE4SS.log `control-plane: loaded, ping
+called`; `config/control_plane.txt` seeded; `bridge/cp_state.json` carrying the settings echo
+(`{"ts":...,"ticks":1,"settings":{...}}`); `pvecp_native.log` "pvecp_ping called" + "settings
+store read, mirror written (changed)". The concern works end-to-end under the live game.
 
 ## Constraint (read-pass, 2026-12-23): hook-bound concerns stay thin Lua
 

@@ -53,14 +53,18 @@ continues without the old chat. Keep it updated in the same turn as any state ch
     here — UE4SS exports no lua_* symbols, so a value can't be pushed back). Read-pass
     correction the same day: hook-bound concerns (splash/post-raid) stay thin Lua; the
     first whole-concern is hook-free logic instead.
-  - **Concern 1 in code (2026-12-23):** pvecp.c owns `config/control_plane.txt` (settings
-    store, seeded on first boot) + mirrors it to `bridge/cp_state.json`; `pvecp_cp_tick()`
-    (zero-arg, 2 s beat) wired into main.lua onTick. Load test pending next boot: mirror
-    must appear + `pvecp_native.log` "settings store read, mirror written (changed)".
-- **PGOS wire iteration 11** (rich self-crew group fill, 40f9f3aa): boot sample 2 taken
-  2026-12-23 ~12:23; run34's timeline shows the group hop lands ~24 min after boot, so a
-  25-min watcher on capture/pgos-wire-run35.log decides advance-vs-stall; verdict goes in
-  project memory + this file either way.
+  - **Concern 1 in code + VERIFIED (2026-12-23, a5167667):** pvecp.c owns `config/control_plane.txt`
+    (settings store, seeded on first boot) + mirrors it to `bridge/cp_state.json`; `pvecp_cp_tick()`
+    (zero-arg, 2 s beat) wired into main.lua onTick. Load test passed on the ~13:00 boot: mirror
+    carried the settings echo, `pvecp_native.log` logged "settings store read, mirror written
+    (changed)". Next native concern = F9/debug-menu glue absorption or /raid-ai talk.
+- **PGOS wire iteration 11** (rich self-crew group fill, 40f9f3aa): VERDICT 2026-12-23 —
+  sample 2's 25-min watcher timed out with ZERO non-auth requests (single auth dial the
+  whole boot); the rich fill has never been observed (run34's group hops pre-date it).
+  dll post-auth progression is boot-nondeterministic. A third boot was relaunched ~13:00
+  (concern-1 load test + third wire sample, watcher bg_98b023d5); if it stays auth-only,
+  the wire route's next lever is the dll-internal RE fallback (slice31 §3b/§3c) or closing
+  the lane.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 
