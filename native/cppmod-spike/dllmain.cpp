@@ -4,19 +4,33 @@
 // it has no double-install guard). Logs every Ship-related UObject call
 // (owner + function) plus a raw out-params hexdump after each call, so when
 // the hangar opens we see the game's own GetShips sequence and return shape.
-// API vintage pinned to the shipped loader: UE4SS v3.0.1 Beta #0 (d935b5b) —
-// on_unreal_init is a virtual override at that vintage (no register_* hook).
+// API vintage pinned to the shipped loader: UE4SS v3.0.1 Beta #0 (d935b5b).
+//
+// The shipped DLL does NOT export Hook::Register*Callback (Lua binds them
+// internally), but it DOES export the callback vectors as data symbols. Their
+// element type at this vintage is std::function<void(UObject*,UFunction*,void*)>
+// (confirmed against the shipped export table), which differs from what the
+// current uf master header claims — so we declare the exported members with
+// the shipped types instead of including Hooks.hpp.
 #include <Mod/CppUserModBase.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
-#include <Unreal/Hooks.hpp>
 #include <Unreal/UObject.hpp>
 #include <Unreal/UObjectGlobals.hpp>
 #include <Unreal/UFunction.hpp>
 
+#include <functional>
 #include <unordered_map>
+#include <vector>
 
 using namespace RC;
 using namespace RC::Unreal;
+
+namespace RC::Unreal::Hook {
+    struct StaticStorage {
+        static __declspec(dllimport) std::vector<std::function<void(UObject*, UFunction*, void*)>> ProcessEventPreCallbacks;
+        static __declspec(dllimport) std::vector<std::function<void(UObject*, UFunction*, void*)>> ProcessEventPostCallbacks;
+    };
+}
 
 // GetFullName once per distinct object, not per ProcessEvent call
 // (ProcessEvent fires thousands of times per second; keep the hook thin).
@@ -78,10 +92,10 @@ public:
         // Pre-formatted + argless send: MSVC 14.52 consteval rejects std::format(wstring_view, args)
         std::wstring line = L"SPIKE: object name = " + (obj ? obj->GetFullName() : std::wstring(L"<null>"));
         Output::send<LogLevel::Verbose>(line);
-        // The loader already installed the ProcessEvent detour (UnrealInitializer);
-        // just hang observation callbacks on it.
-        Hook::RegisterProcessEventPreCallback(&on_process_event_pre);
-        Hook::RegisterProcessEventPostCallback(&on_process_event_post);
+        // Push observation callbacks straight into the loader's exported
+        // callback vectors; its ProcessEvent detour is already installed.
+        Hook::StaticStorage::ProcessEventPreCallbacks.emplace_back(&on_process_event_pre);
+        Hook::StaticStorage::ProcessEventPostCallbacks.emplace_back(&on_process_event_post);
         Output::send<LogLevel::Verbose>(L"SPIKE2: observation callbacks registered\n");
     }
 };
