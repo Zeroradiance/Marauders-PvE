@@ -10,14 +10,22 @@ set -e
 TARGET="${1:-pvenative}"
 SUFFIX="$2"
 # The old form `build.sh 2` (suffix only) still builds pvenative2.dll.
-case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
+case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${3:-$HERE}"
 mkdir -p "$OUT"
 if [ -z "$CC" ]; then
-  command -v x86_64-w64-mingw32-gcc >/dev/null || command -v gcc >/dev/null ||
-    export PATH="$PATH:$(ls -d "$LOCALAPPDATA"/Microsoft/WinGet/Packages/BrechtSanders*/mingw64/bin 2>/dev/null | head -1)"
-  if command -v x86_64-w64-mingw32-gcc >/dev/null; then CC=x86_64-w64-mingw32-gcc; else CC=gcc; fi
+  if command -v x86_64-w64-mingw32-gcc >/dev/null; then
+    CC=x86_64-w64-mingw32-gcc
+  elif [ -x "$HOME/Projects/marauders/toolchain/llvm-mingw-20261215-msvcrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang" ]; then
+    # portable llvm-mingw (this PC has no mingw-w64 gcc); host gcc must NOT win —
+    # it would build a Linux object wearing a .dll name.
+    CC="$HOME/Projects/marauders/toolchain/llvm-mingw-20261215-msvcrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang"
+  else
+    command -v gcc >/dev/null ||
+      export PATH="$PATH:$(ls -d "$LOCALAPPDATA"/Microsoft/WinGet/Packages/BrechtSanders*/mingw64/bin 2>/dev/null | head -1)"
+    if command -v x86_64-w64-mingw32-gcc >/dev/null; then CC=x86_64-w64-mingw32-gcc; else CC=gcc; fi
+  fi
 fi
 ROOT="$(cd "$HERE/.." && (pwd -W 2>/dev/null || pwd))/"
 FLAGS="-shared -O2 -Wall -Wextra"
@@ -28,6 +36,8 @@ build() {
     pvepatch)  $CC $FLAGS -o "$OUT/pvepatch.dll" "$HERE/pvepatch.c" ;;
     # WinHTTP hooks: winhttp is reached through the import tables it rewrites (not linked); DNS hooks need ws2_32.
     pvenet)    $CC $FLAGS -o "$OUT/pvenet.dll" "$HERE/pvenet.c" -lws2_32 ;;
+    # Control-plane spike (docs/NATIVE-CONTROL-PLANE.md): extern-C door via package.loadlib.
+    pvecp)     $CC $FLAGS -o "$OUT/pvecp.dll" "$HERE/pvecp.c" ;;
     # Dev helper: needs the repo root baked in for its command/reply files.
     pvenative) $CC $FLAGS -DPVE_ROOT="\"$ROOT\"" -DPREFIX="\"native$SUFFIX\"" -o "$OUT/pvenative$SUFFIX.dll" "$HERE/pvenative.c" ;;
     # Rust (#664): cargo with the x86_64-pc-windows-gnu target (`rustup target add x86_64-pc-windows-gnu`); links with

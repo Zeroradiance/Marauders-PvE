@@ -278,6 +278,17 @@ do
 end
 -- Bot bodies (pvepatch.c, queueBody): a dead bot's body container copies the pose of the bot's ragdoll once it has come
 -- to rest (settleRagdolls below). Called every frame; it takes and returns nothing.
+-- Native control plane (native/pvecp.dll): the door the whole control plane will sit on.
+-- Glue only — the logic lives native/Rust side; this proves load + call.
+do
+    local ok, err = package.loadlib(PROJECT .. "native/pvecp.dll", "*")
+    if ok then
+        local ping = package.loadlib(PROJECT .. "native/pvecp.dll", "pvecp_ping")
+        log("control-plane: loaded, ping -> " .. tostring(ping and ping()))
+    else
+        log("control-plane: pvecp.dll failed to load: " .. tostring(err))
+    end
+end
 local pveBodies = package.loadlib(PATCH_DLL, "pve_bodies")
 local pveBodiesReset = package.loadlib(PATCH_DLL, "pve_bodies_reset")
 local pveRollKit = package.loadlib(PATCH_DLL, "pve_roll_kit") -- (bot, item table, gun, pistol, helmet, armour, bag rows)
