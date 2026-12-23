@@ -400,3 +400,16 @@ Follow-up 9 — boot6-9 (2026-12-24): envelope schema from the real proto + stor
 - boot9: GIFT returns (blinks, as the user reported); PRESTIGE still absent — the lobby RPC
   surface (masterstartfunction/playerstats/guild_getinfo) is fully registered and now fed, so the
   remaining PRESTIGE gate is the XP→level seed lane, not a missing op.
+
+Follow-up 10 — boot10-12 (2026-12-24): the XP seed + the page-1 ordering bug:
+- XP→level curve located in-repo: config/xp_levels.txt (the mod dumps GetXPForLevel(n) from the
+  game, lobby.lua) — level = count of thresholds xp exceeds; level 50 needs xp >= 211030. Seeded
+  xp=211030 into backend/state.json, backend/saves/save-1/state.json AND data/storage.json (the
+  embedded storage seed shadows the save-state import, which only writes missing keys).
+- boot10/11 still showed no PRESTIGE: the client's single `GET /v2/storage/public?limit=100`
+  page-1 covered gifts+inventory only — the list order (user_id, key) put numeric inventory keys
+  ahead of the alphabetic playerstats keys, so xp never reached the client (it does not follow
+  cursors). Fix: list() now ranks collections (playerstats, gifts, cosequipped first); the cursor
+  carries the collection so pagination stays consistent. curl-verified: page-1 now returns all 10
+  playerstats objects incl. xp=211030; 113 tests green.
+- boot12: verifying whether level-50 xp opens the PRESTIGE tab now that the client sees the stats.

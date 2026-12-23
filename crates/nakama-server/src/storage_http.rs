@@ -101,18 +101,31 @@ fn b64url_decode(input: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// The list cursor: base64url(JSON) `{user_id, key}`.
-fn encode_cursor(user_id: &str, key: &str) -> String {
-    let text = json!({"user_id": user_id, "key": key}).to_string();
+/// Profile collections rank ahead of bulk ones in the list order: the client's
+/// single `limit=100` public pull must carry playerstats (the XP the level/PRESTIGE
+/// gate reads) inside the first page, not behind ~90 inventory keys (boot11 2026-12-24).
+fn collection_rank(c: &str) -> u8 {
+    match c {
+        "playerstats" => 0,
+        "gifts" => 1,
+        "cosequipped" => 2,
+        _ => 3,
+    }
+}
+
+/// The list cursor: base64url(JSON) `{user_id, key, collection}`.
+fn encode_cursor(user_id: &str, key: &str, collection: &str) -> String {
+    let text = json!({"user_id": user_id, "key": key, "collection": collection}).to_string();
     b64url_encode(text.as_bytes())
 }
 
-fn decode_cursor(cursor: &str) -> Option<(String, String)> {
+fn decode_cursor(cursor: &str) -> Option<(String, String, String)> {
     let bytes = b64url_decode(cursor)?;
     let v: Value = serde_json::from_slice(&bytes).ok()?;
     let user_id = v.get("user_id")?.as_str()?.to_string();
     let key = v.get("key")?.as_str()?.to_string();
-    Some((user_id, key))
+    let collection = v.get("collection")?.as_str()?.to_string();
+    Some((user_id, key, collection))
 }
 
 fn query_num(query: &str, key: &str) -> Option<i64> {
@@ -372,12 +385,24 @@ fn list(
             .map(|o| (uid.clone(), o))
             .collect(),
     };
-    // The house's keyset order (user_id, key) — the oracle orders by
-    // (read, key, user_id); a documented divergence.
-    candidates.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.key.cmp(&b.1.key)));
+    // Keyset order: collection rank first (profile stats ride the first page),
+    // then user_id, then key — the oracle orders by (read, key, user_id); a
+    // documented divergence.
+    candidates.sort_by(|a, b| {
+        collection_rank(&a.1.collection)
+            .cmp(&collection_rank(&b.1.collection))
+            .then_with(|| a.0.cmp(&b.0))
+            .then_with(|| a.1.key.cmp(&b.1.key))
+    });
     if !cursor.is_empty() {
         match decode_cursor(cursor) {
-            Some((cu, ck)) => candidates.retain(|(u, o)| (u.as_str(), o.key.as_str()) > (cu.as_str(), ck.as_str())),
+            Some((cu, ck, cc)) => candidates.retain(|(u, o)| {
+                (
+                    collection_rank(&o.collection),
+                    u.as_str(),
+                    o.key.as_str(),
+                ) > (collection_rank(&cc), cu.as_str(), ck.as_str())
+            }),
             None => {
                 http::respond(stream, 400, r#"{"error":"Malformed cursor was used."}"#);
                 return;
@@ -388,7 +413,7 @@ fn list(
     let page: Vec<(String, StorageObject)> = candidates.into_iter().take(limit).collect();
     let next_cursor = if has_more {
         let (u, o) = page.last().expect("page non-empty when has_more");
-        encode_cursor(u, &o.key)
+        encode_cursor(u, &o.key, &o.collection)
     } else {
         String::new()
     };
