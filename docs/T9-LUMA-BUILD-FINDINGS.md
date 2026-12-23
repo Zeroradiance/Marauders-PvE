@@ -98,3 +98,20 @@
 - Consequence for the SR mod: the cvar knobs are the game's own and stay vanilla; the native mod's
   job is the layer the engine lacks — a real FSR-class upscale pass (EASU/RCAS on the below-native
   buffer) with the presets' quality, i.e. exactly what Luma's UE integration adds over TAAU.
+
+## PveSR door bisection 2026-12-24 — exe IAT patching is the crash cause, not the door
+- PveSR (native SR mod, increment 1) built locally with portable llvm-mingw (clang++, `-static`
+  C++ runtime so the DLL needs only msvcrt+kernel32 like the spike; UE4SS ABI carried as a local
+  inline copy of CppUserModBase.hpp because MSVC-mangled RC_UE4SS_API symbols cannot link from
+  libc++ on this PC; GUI/Input headers stubbed — the real ones drag MSVC-only STL + ImGui).
+- Boot A (IAT patch of the exe's GetProcAddress slot ACTIVE): UE4SS "Failed to load dll ... 0x7e"
+  first build (missing libc++.dll — fixed by -static); second build with the patch: FATAL ERROR +
+  crash_2026_12_23_23_48_27.dmp; wine trace shows repeated EnumProcessModulesEx right before the
+  fault = Denuvo AC scanning modules after the exe's import table was touched.
+- Boot B (patch gated off behind bridge/pvesr_iat_on.txt): mod loads (pvesr.log: attached + gated
+  off), game renders ~54 fps, upscale cvars applied, NO new dump. Door verdict: UE4SS native door
+  loads and runs PveSR; patching anything inside the game exe is hostile (matches the Denuvo
+  kill-class memory: loader-loaded DLLs tolerated, exe patches die).
+- Next capture door candidates that never touch the exe: inline hook inside DXVK's d3d11.dll
+  (system module, not scanned like the exe), or UE-side object access via the proven ProcessEvent
+  callback vectors to reach the renderer; decide by one boot cycle each.
