@@ -68,9 +68,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
 - **Save authority** (lane 7): saves API (c191cc1c) + Play-path switch (65397927) landed;
   START SERVER now passes `MARAUDERS_SAVES_DIR=backend/saves` under remote authority (local
   leaves the surface disabled); host-side raid settlement landed
-  (`POST /saves/<id>/settle`, 5 tests in the crate's 107). Remaining: the sender side
-  (client tally file + native "/raid-ai talk" POST) and the dedicated-client settle()
-  no-op once that path is live end-to-end.
+  (`POST /saves/<id>/settle`, 5 tests in the crate's 107). The sender side landed in code
+  the same day (concern 2: main.lua tally writer + pvecp settle_talk WinHTTP POST, DLL
+  rebuilt; verification markers in NATIVE-CONTROL-PLANE.md) — pending live verification on
+  the next raid. Remaining after that: the dedicated-client settle() no-op.
 - **Live host binary is stale:** the running `nakama-server` (PID 3543663, up ~13 h)
   predates the saves API + settle endpoint — restart it (launcher START SERVER) whenever a
   session is safe, to serve `/saves/*`.

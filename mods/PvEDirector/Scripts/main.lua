@@ -656,6 +656,12 @@ local function mouseBusy(now)
     return now - (mouse.movedAt or 0) < 0.5
 end
 
+-- Raid-tally sender bookkeeping (concern 2, docs/NATIVE-CONTROL-PLANE.md): filled during a raid
+-- by tallyRead (property reads only), armed at the world edge, written to bridge/raid_tally.json
+-- when the lobby arrives; the native control plane POSTs it to the host's settle endpoint.
+local tally = { kills = {}, loot = nil, readAt = 0, sawExtract = false, sawDeath = false, wantWrite = false }
+local tallyRead, writeTally -- forward (below, after lib)
+
 local function onTick(ctx)
     if pveCpTick then pveCpTick() end -- native control-plane beat: settings store + bridge/cp_state.json
     -- A new world, seen on its first frame: drop everything held from the old one now. update() notices too, but only
@@ -664,6 +670,14 @@ local function onTick(ctx)
     local w = ctx:get():GetWorld()
     local wk = w and w:IsValid() and ("%x %s"):format(w:GetAddress(), w:GetFName():ToString()) or nil
     if wk ~= tick.world then
+        -- Tally sender bookkeeping: leaving a raid for the menu arms the settle write; starting
+        -- a raid from the menu resets the tally; raid-to-raid travel keeps it.
+        local newMenu = (w and w:IsValid() and w:GetFullName():find("/Maps/MainMenu", 1, true) ~= nil) or false
+        if tick.world ~= nil and tick.menu == false and newMenu then
+            tally.wantWrite = true
+        elseif tick.menu == true and not newMenu then
+            tally = { kills = {}, loot = nil, readAt = 0, sawExtract = false, sawDeath = false, wantWrite = false }
+        end
         if tick.world ~= nil and resetRaid then resetRaid(nil) end
         tick.world = wk
         -- Is this world the main menu (the lobby)? Asked once per world. The lobby work below used `not raid.world`, which is
@@ -743,6 +757,11 @@ local function onTick(ctx)
     if LobbyLabel then pcall(LobbyLabel.tick, ctx:get()) end -- START MATCHMAKING label (lobbylabel.lua)
     pcall(KeyHelp.consoleKey) -- the console off F10, the AI settings key (keyhelp.lua)
     if tick.menu then
+        if tally.wantWrite then
+            tally.wantWrite = false
+            local okw, errw = pcall(writeTally)
+            if not okw then log("raid tally: " .. tostring(errw)) end
+        end
         -- The raid summary's panel is made for the lobby's player controller, never for whatever ticks here: in the lobby
         -- that's the MM_CoreMissions_C widget, and a panel "owned" by a widget crashed the game's GC (#499)
         local oksum, errsum = pcall(require("raidsummary").lobby, require("cache").menuPc(), os.clock() - (tick.menuSince or 0)) -- #390
@@ -822,6 +841,8 @@ local function onTick(ctx)
         if not tick.menu then
             ok, err = ppcall("raidsummary", require("raidsummary").frame, ticker)
             if not ok and not raid.summaryFailed then raid.summaryFailed = true log("raid summary: " .. tostring(err)) end
+            local okT, errT = pcall(tallyRead, ticker)
+            if not okT and not tick.tallyErr then tick.tallyErr = true log("raid tally: " .. tostring(errT)) end
         end
         ok, err = ppcall("fov", require("fov").tick, ticker, valid) -- field of view and aim zoom (#328)
         if not ok and not raid.fovFailed then raid.fovFailed = true log("fov failed: " .. tostring(err)) end
@@ -953,6 +974,85 @@ end)
 
 -- ---------------------------------------------------------------------------------------------------
 local function lib(path) return StaticFindObject(path) end
+
+-- Concern 2's client half (docs/NATIVE-CONTROL-PLANE.md): the raid tally in the host's settle
+-- vocabulary. Property reads only, at raidsummary's cadence; the loot snapshot is taken once,
+-- when the raid first shows extracted-or-dead (the same moment raidsummary closes its own).
+tallyRead = function(pc)
+    local now = os.clock()
+    if now - (tally.readAt or 0) < 2 then return end
+    tally.readAt = now
+    if not valid(pc) then return end
+    tally.map = tally.map or (tostring(raid.world or ""):match("/Maps/([%w_]+)") or "?")
+    -- kills by kind, the game's own match stats; StatAmmount is the running total, so last read wins
+    local ps = pc.PlayerState
+    if ps and valid(ps) and ps.InMatchStats then
+        for i = 1, #ps.InMatchStats do
+            local el = ps.InMatchStats[i]
+            local name = el.StatName
+            if type(name) ~= "string" then
+                local ok, s = pcall(function() return name:ToString() end)
+                name = ok and s or ""
+            end
+            if name:sub(1, 2) == "K_" then
+                local a = el.StatAmmount or 0
+                if a > 0 then tally.kills[name] = a end
+            end
+        end
+    end
+    if raid.extractedAt then tally.sawExtract = true end
+    local pawn = pc.Pawn
+    if pawn and valid(pawn) then
+        local ok, dead = pcall(function() return (pawn.Health or 1) <= 0 end)
+        if ok and dead then tally.sawDeath = true end
+    end
+    if (tally.sawExtract or tally.sawDeath) and not tally.loot then
+        local comps
+        local ok = pcall(function() comps = pc:K2_GetComponentsByClass(lib("/Script/SIGISPlugin.SIGISInventoryComponent")) end)
+        if ok and type(comps) == "table" then
+            local inv
+            for i = 1, #comps do
+                local c = comps[i] and comps[i]:get() or nil
+                if valid(c) and c.StashedItems then inv = c break end
+            end
+            if inv then
+                local n, worth = 0, 0
+                inv.StashedItems:ForEach(function(_, e)
+                    if n >= 300 then return true end
+                    local it = e:get()
+                    if valid(it) then
+                        n = n + 1
+                        local row = it.ItemData:ToString()
+                        local st = it.StackAmount
+                        local cnt = type(st) == "number" and st > 0 and st or 1
+                        local r = require("itemdata").get(row)
+                        local price = (r and r.price) or 0
+                        worth = worth + price * ((r and r.stackable == 1) and cnt or 1)
+                    end
+                end)
+                tally.loot = { count = n, worth = worth }
+            end
+        end
+    end
+end
+
+writeTally = function()
+    local outcome = "Left"
+    if tally.sawExtract then outcome = "Extracted" elseif tally.sawDeath then outcome = "Died" end
+    local parts = {}
+    for k, n in pairs(tally.kills) do
+        parts[#parts + 1] = ("\"%s\":%d"):format(k, n)
+    end
+    table.sort(parts)
+    local loot = tally.loot or { count = 0, worth = 0 }
+    local f = io.open(PROJECT .. "bridge/raid_tally.json", "w")
+    if not f then log("raid tally: bridge not writable") return end
+    f:write(("{\"outcome\":\"%s\",\"map\":\"%s\",\"kills\":{%s},\"loot_count\":%d,\"loot_worth\":%d}"):format(
+        outcome, tally.map or "?", table.concat(parts, ","), loot.count, loot.worth))
+    f:close()
+    log(("raid tally: %s written for the host settle endpoint"):format(outcome))
+end
+
 local function navLib() return lib("/Script/NavigationSystem.Default__NavigationSystemV1") end
 local function queryFilter() return lib("/Script/NavigationSystem.NavigationQueryFilter") end
 -- The raid's navmesh, remembered per raid (FindFirstOf scans every object, and bots ask on every move).

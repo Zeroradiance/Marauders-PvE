@@ -10,6 +10,7 @@
 #include <string.h>
 #include <time.h>
 #include <windows.h>
+#include <winhttp.h>
 
 #include "pvecommon.h"
 
@@ -69,6 +70,8 @@ static int read_store(char *buf, size_t n)
               "NAKAMA_PORT=7350\n"
               "PGOS_PORT=7352\n"
               "BOT_MASTER=1\n"
+              "SAVE_ID=save-1\n"
+              "HOST_API_KEY=\n"
               "CP_VERSION=1\n",
               w);
         fclose(w);
@@ -150,6 +153,125 @@ static void write_state(void)
     fclose(f);
 }
 
+/* ANSI -> wide (host, path, headers); 0 on overflow. */
+static int to_w(const char *s, wchar_t *out, size_t n)
+{
+    return MultiByteToWideChar(CP_ACP, 0, s, -1, out, (int)n) != 0;
+}
+
+/* Concern 2 (docs/NATIVE-CONTROL-PLANE.md): the raid-tally sender. main.lua writes a fresh
+   bridge/raid_tally.json at raid close; this POSTs it once to the host's settle endpoint
+   (<BACKEND_URL>/saves/<SAVE_ID>/settle, x-raid-ai-key when the store carries one) and renames
+   it .sent. Fail-open: a dead host or a bad key only logs — the game never waits on this. */
+static void settle_talk(void)
+{
+    char tpath[MAX_PATH];
+    snprintf(tpath, sizeof tpath, "%sbridge\\raid_tally.json", project);
+    FILE *f = fopen(tpath, "rb");
+    if (!f) return;
+    time_t now = time(NULL);
+    static time_t lastTry = 0;
+    if (lastTry && now - lastTry < 30) { fclose(f); return; }
+    lastTry = now;
+
+    static char body[8192];
+    size_t blen = fread(body, 1, sizeof body - 1, f);
+    body[blen] = 0;
+    fclose(f);
+
+    char spath[MAX_PATH];
+    snprintf(spath, sizeof spath, "%s.sent", tpath);
+
+    const char *base = "", *saveid = "", *key = "";
+    for (int i = 0; i < nKeys; i++) {
+        if (!strcmp(keys[i].k, "BACKEND_URL")) base = keys[i].v;
+        else if (!strcmp(keys[i].k, "SAVE_ID")) saveid = keys[i].v;
+        else if (!strcmp(keys[i].k, "HOST_API_KEY")) key = keys[i].v;
+    }
+    if (!saveid[0]) {
+        logline("settle tally skipped (SAVE_ID unset)");
+        rename(tpath, spath);
+        return;
+    }
+
+    /* <scheme>://<host>[:port] — the rest of the URL is our fixed path. */
+    char host[128];
+    int port = 80;
+    const char *p = strstr(base, "://");
+    if (!p) {
+        logline("settle tally failed (BACKEND_URL malformed)");
+        rename(tpath, spath);
+        return;
+    }
+    p += 3;
+    const char *e = strchr(p, '/');
+    size_t hl = e ? (size_t)(e - p) : strlen(p);
+    if (hl >= sizeof host) hl = sizeof host - 1;
+    memcpy(host, p, hl);
+    host[hl] = 0;
+    char *colon = strrchr(host, ':');
+    if (colon && colon != host) {
+        *colon = 0;
+        port = atoi(colon + 1);
+        if (port <= 0 || port > 65535) port = 80;
+    }
+    char path[128];
+    snprintf(path, sizeof path, "/saves/%s/settle", saveid);
+
+    char hdr[256];
+    if (key[0]) {
+        snprintf(hdr, sizeof hdr,
+                 "Content-Type: application/json\r\nx-raid-ai-key: %s\r\n"
+                 "Content-Length: %zu\r\n\r\n",
+                 key, blen);
+    } else {
+        snprintf(hdr, sizeof hdr, "Content-Type: application/json\r\nContent-Length: %zu\r\n\r\n", blen);
+    }
+
+    wchar_t wHost[128], wPath[128], wHdr[256];
+    if (!to_w(host, wHost, 128) || !to_w(path, wPath, 128) || !to_w(hdr, wHdr, 256)) {
+        logline("settle tally failed (wide-convert)");
+        rename(tpath, spath);
+        return;
+    }
+
+    HINTERNET h = WinHttpOpen(NULL, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, NULL, NULL, 0);
+    if (!h) {
+        logline("settle tally failed (WinHttpOpen)");
+        rename(tpath, spath);
+        return;
+    }
+    WinHttpSetTimeouts(h, 5000, 5000, 5000, 5000);
+    HINTERNET c = WinHttpConnect(h, wHost, (INTERNET_PORT)port, 0);
+    int ok = 0;
+    DWORD status = 0;
+    DWORD size = sizeof status;
+    if (c) {
+        HINTERNET r = WinHttpOpenRequest(c, L"POST", wPath, NULL, WINHTTP_NO_REFERER,
+                                         WINHTTP_DEFAULT_ACCEPT_TYPES, 0);
+        if (r) {
+            if (WinHttpSendRequest(r, wHdr, -1, body, (DWORD)blen, (DWORD)blen, 0) &&
+                WinHttpReceiveResponse(r, NULL)) {
+                ok = 1;
+                char msg[96];
+                if (WinHttpQueryHeaders(r, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+                                        WINHTTP_HEADER_NAME_BY_INDEX, &status, &size,
+                                        WINHTTP_NO_HEADER_INDEX)) {
+                    snprintf(msg, sizeof msg, "settle tally posted (status %lu)", (unsigned long)status);
+                } else {
+                    snprintf(msg, sizeof msg, "settle tally posted (status unread)");
+                }
+                logline(msg);
+            }
+            WinHttpCloseHandle(r);
+        }
+        WinHttpCloseHandle(c);
+    }
+    WinHttpCloseHandle(h);
+    if (!ok) logline("settle tally post failed (host unreachable or request error)");
+    rename(tpath, spath);
+}
+
 __declspec(dllexport) int pvecp_ping(void *L)
 {
     (void)L;
@@ -181,5 +303,6 @@ __declspec(dllexport) int pvecp_cp_tick(void *L)
     } else if ((ticks % FRESH_EVERY_TICKS) == 0) {
         write_state();
     }
+    settle_talk();
     return 0;
 }

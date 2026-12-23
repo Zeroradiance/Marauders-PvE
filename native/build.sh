@@ -36,8 +36,9 @@ build() {
     pvepatch)  $CC $FLAGS -o "$OUT/pvepatch.dll" "$HERE/pvepatch.c" ;;
     # WinHTTP hooks: winhttp is reached through the import tables it rewrites (not linked); DNS hooks need ws2_32.
     pvenet)    $CC $FLAGS -o "$OUT/pvenet.dll" "$HERE/pvenet.c" -lws2_32 ;;
-    # Control-plane spike (docs/NATIVE-CONTROL-PLANE.md): extern-C door via package.loadlib.
-    pvecp)     $CC $FLAGS -o "$OUT/pvecp.dll" "$HERE/pvecp.c" ;;
+    # Control plane (docs/NATIVE-CONTROL-PLANE.md): extern-C door via package.loadlib;
+    # concern 2 settles raid tallies over WinHTTP.
+    pvecp)     $CC $FLAGS -o "$OUT/pvecp.dll" "$HERE/pvecp.c" -lwinhttp ;;
     # Dev helper: needs the repo root baked in for its command/reply files.
     pvenative) $CC $FLAGS -DPVE_ROOT="\"$ROOT\"" -DPREFIX="\"native$SUFFIX\"" -o "$OUT/pvenative$SUFFIX.dll" "$HERE/pvenative.c" ;;
     # Rust (#664): cargo with the x86_64-pc-windows-gnu target (`rustup target add x86_64-pc-windows-gnu`); links with
