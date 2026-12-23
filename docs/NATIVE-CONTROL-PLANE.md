@@ -80,3 +80,20 @@ settings surface + bridge talk to the Rust backend over the bridge folder / `/ra
 the thin Lua layer keeps reading what it already reads. If UE4SS ever republishes UEPseudo,
 the CppUserModBase route (CI, MSVC) becomes viable again and the control plane can move
 across whole-concern as planned.
+
+## Spike verified (2026-12-23, extern-C door)
+
+`native/pvecp.c` → `pvecp.dll` (llvm-mingw, `native/build.sh pvecp`), loaded from
+main.lua via `package.loadlib` — the same door pvepatch/pvenet use. Live boot proof:
+UE4SS.log `control-plane: loaded, ping called` + `pvecp_native.log` "pvecp_ping called"
+beside the game (commit 94dbe42d). The hello-world door works; concern 1 (splash/post-raid)
+is the next move.
+
+**ABI finding — how loadlib exports must be shaped:** `package.loadlib` hands the export
+straight to the Lua VM as a C function, so it must follow the `lua_CFunction` shape: takes
+`lua_State*`, pushes its own return values, returns how many it pushed. Returning a plain
+number (the first build returned 42) is read as "N values on the stack" → Lua pops garbage
+(stack underflow). UE4SS statically links Lua and exports **no** `lua_*` symbols, so a C
+export cannot push a value back; the convention for this spike is return 0 and let the
+call's proof live in `pvecp_native.log`. Any real control-plane export must respect this
+shape (or go through the Rust bridge instead).

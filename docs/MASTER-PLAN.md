@@ -30,12 +30,20 @@ upscaling, native settings control plane).
 
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".
-2. **Native C++ control plane** — spike first (hello-world C++ UE4SS mod), then whole-concern
-   ports of our offline layer, deleting Lua per concern. See NATIVE-CONTROL-PLANE.md.
+2. **Native C++ control plane** — extern-C loadlib spike VERIFIED 2026-12-23 (pvecp.dll
+   loads + calls under the live game; the CppUserModBase route stays blocked upstream);
+   next = whole-concern ports of our offline layer, deleting Lua per concern. See
+   NATIVE-CONTROL-PLANE.md.
 3. **T9 upscaling step 1** — screen-percentage / sharpen path (no injection needed); concrete
    test order in UPSCALING-FRAMEGEN-RESEARCH.md.
 4. **Backend social + account lane** — username/password registration, avatar in the rail,
-   friends→crew via the backend graph.
+   friends→crew via the backend graph. This lane also owns the lobby's bottom spinner and
+   the "slow connection" toast: the game's online-gated widgets stay pending until a PGOS
+   crew/lobby push arrives, and our backend has neither those endpoints nor that push (the
+   Rust backend answers auth/storage/buildinfo in milliseconds — verified 2026-12-23; the
+   wait is for endpoints we have not built). The Dec-22 splash "trio" clears the visible
+   spin once but not the dll's pending state (PLAYTEST-2026-12-22.md, "spinner/slow
+   MODE+REGION box is a backend workstream"). Permanent fix = this lane.
 5. **Left-side menu (social rail) actually functional** — wire every rail entry to the backend
    so the game builds its own UI (vanilla parity, no widget hacks): portrait = profile stats
    (`masterstartfunction` landed); friends/invites = Steam-side shim (`steam_api64` DLL or IAT
