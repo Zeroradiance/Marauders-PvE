@@ -242,4 +242,40 @@ All other forks are either minor derivatives (`gbe_fork-plus`, `gbe-steamrt`, `s
 
 ### Summary
 
-GSE is a **reference for the Steam API calls the client makes**, not a networking foundation for a Marauders server. The actual multiplayer infrastructure is Nakama + AWS, which is where the reverse engineering effort should be directed.   
+GSE is a **reference for the Steam API calls the client makes**, not a networking foundation for a Marauders server. The actual multiplayer infrastructure is Nakama + AWS, which is where the reverse engineering effort should be directed.
+
+---
+
+## Verification & research pass (2026-12-23, agent)
+
+Every claim above checked against live sources the same day:
+
+- **Upstream tracker: verified.** #628 open ("Upscaling: sharper scaling than the blurry resolution
+  scale (TAAU / sharpen / FSR), and 5-10 s micro-stutters"), #648 closed ("Launcher: DirectX 12
+  option (-dx12, experimental)"), #636 open ("Modding: test whether UE4SS LogicMods ... mount").
+- **Game binary: no native upscaler, confirmed.** Nothing nvngx/dlss/fsr/xess in `Binaries/Win64`;
+  the exe's import table carries no nvapi/Streamline imports. The only nvapi references in our RE
+  artifacts belong to `GFSDK_Aftermath_Lib` (NVIDIA crash reporting, loads nvapi64.dll at runtime)
+  and vendor-detection strings — not upscaling.
+- **gtfhtngy/dx12-dlss-framegen-injector (README fetched):** winmm.dll proxy + Streamline; proven on
+  UE4.26 (Scarlet Nexus), UE4.25 (Code Vein) and UE5 (Captain Tsubasa) in DX12; auto-detects UE4
+  view-buffer layouts. **NVIDIA hardware only** — on this PC's RX 7900 XT, DLSS FG is out of scope;
+  FSR3-FG would have to come via OptiFG or dlssg-to-fsr3.
+- **OptiScaler (README fetched):** replaces upscalers in games that *already* ship DLSS2+/FSR2+/XeSS,
+  OptiFG experimental on DX12. Marauders ships none, so OptiScaler alone cannot work (as the table
+  above says); viable routes are the UE4-side replacement (Luma pattern) or the screen-percentage /
+  sharpen path.
+- **Luma Framework:** original not found via GitHub search; a patched fork of it for another UE4 game
+  exists (the pattern circulates, source unverified). Treated as unverified until located.
+- **Goldberg:** consistent with what we proved locally — the client talks Nakama over redirected
+  sockets (pvenet hooks), EOS is dead; GSE is an API-surface reference only, not a foundation. No action.
+
+**T9 test order (concrete next steps):**
+1. Cheapest quality win first: the game's own resolution-scale + sharpen path (`r.ScreenPercentage` /
+   TAAU) — no injection needed.
+2. Luma/AMDLSS-style UE4 replacement on DX11 (FSR2 input) — source hunt first (item above).
+3. OptiScaler UE4 spoof path on DX11.
+4. DX12 (`-dx12`, the #648 option) + frame generation: OptiFG (FSR3, AMD-viable) experimental;
+   gtfhtngy's injector only on NVIDIA hardware.
+Each step measured by FPS + screenshot against the current blurry scale; the injectors'
+buffer-layout detection logs decide compatibility.   
