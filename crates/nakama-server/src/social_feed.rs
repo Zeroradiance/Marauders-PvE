@@ -57,7 +57,7 @@ fn run(server: Arc<Server>, stop: mpsc::Receiver<()>) {
 /// The feed follows the local player: the online account with the most
 /// friends, else the account with the most friends, else the lexicographically
 /// largest user id — sorted ascending, last wins, so the pick is deterministic.
-fn build(server: &Server) -> String {
+pub(crate) fn build(server: &Server) -> String {
     let online: HashSet<String> = server.auth.online_user_ids().into_iter().collect();
     let mut cands: Vec<(bool, usize, String, String)> = server
         .auth

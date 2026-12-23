@@ -83,6 +83,16 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   truth for the pgos lane is the standin capture (`capture/pgos-wire-run35.log`).
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
+- **Lane 4 step 1 landed (2026-12-23):** host-account seed. `MARAUDERS_HOST_STEAM_ID`
+  (config/env) idempotently ensures the host's steam account at boot through the generic
+  Provider::Steam core, so the social feed has a local player instead of "no accounts yet"
+  (the game's auth dial only ever reaches the PGOS stand-in, never nakama-server offline).
+  The launcher's START SERVER passes an optional `host_steam_id=` line from
+  `bridge/server.txt` (save() now preserves non-port keys); the user's line is written on
+  this machine (bridge/ is untracked runtime config). Two new tests, crate at 109. Next
+  lane-4 steps: `you=` line carries status/avatar and pvesocial.lua draws the self card;
+  friend seeding through the native friend surface. Live server restart needed to pick it
+  up (the live binary is already stale for the saves lane — one restart covers both).
 
 ## Standing rules (do not re-derive)
 

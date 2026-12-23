@@ -39,7 +39,7 @@ use std::sync::Arc;
 use config::{Config, Edition};
 use logger::{Level, Logger};
 use metrics::Metrics;
-use nakama_auth::{AuthService, SteamConfig};
+use nakama_auth::{AuthService, Provider, SteamConfig};
 use nakama_console::ConsoleService;
 use nakama_core::{
     CoreService, FriendStore, GroupStore, IapRegistryHandle, LeaderboardStore, NotificationStore,
@@ -118,6 +118,24 @@ impl Server {
             );
             Arc::new(AuthService::new())
         };
+        // Offline registration: the game only authenticates against the PGOS
+        // surface, so without a seed the account store stays empty and the
+        // social feed has no local player. Idempotent ensure of the host's
+        // steam account through the same generic Provider::Steam core the
+        // canonical steam route uses when unconfigured.
+        if !config.host_steam_id.is_empty() {
+            match auth.authenticate_with_create(Provider::Steam, &config.host_steam_id, None, true)
+            {
+                Ok(_) => log.info(&format!(
+                    "host account seeded: steam id {} (social feed anchor)",
+                    config.host_steam_id
+                )),
+                Err(e) => log.error(&format!(
+                    "host account seed failed ({}): {}",
+                    config.host_steam_id, e
+                )),
+            }
+        }
         // Storage backend selection: a non-empty DSN is the full edition's
         // real database; otherwise the lite edition's embedded file (memory as
         // last-resort fallback). A full edition that can't reach its database
@@ -400,5 +418,24 @@ mod tests {
         assert!(server.shutdown.trigger());
         assert!(!server.shutdown.trigger());
         assert_eq!(server.metrics.get("server_stopped"), 1);
+    }
+
+    #[test]
+    fn host_steam_id_seeds_the_account_at_boot() {
+        let mut cfg = Config::test();
+        cfg.host_steam_id = "76561190000000000".to_string();
+        let server = Server::boot(cfg);
+        assert_eq!(server.auth.list_users().len(), 1);
+        assert!(server.auth.get_user("steam-76561190000000000").is_ok());
+    }
+
+    #[test]
+    fn seeded_host_gives_the_social_feed_a_local_player() {
+        let mut cfg = Config::test();
+        cfg.host_steam_id = "76561190000000000".to_string();
+        let server = Arc::new(Server::boot(cfg));
+        let body = social_feed::build(&server);
+        assert!(body.contains("you="), "feed should follow the seeded host: {body}");
+        assert!(!body.contains("no accounts yet"));
     }
 }

@@ -1057,8 +1057,20 @@ class App(tk.Tk):
                 return self.say("Ports must be whole numbers between 1 and 65535.")
             try:
                 os.makedirs(os.path.dirname(BRIDGE_SERVER), exist_ok=True)
+                # keep optional non-port keys (e.g. host_steam_id=) across saves
+                keep = {}
+                try:
+                    with open(BRIDGE_SERVER, encoding="utf-8") as f:
+                        for line in f.read().splitlines():
+                            k, _, v = line.partition("=")
+                            if k.strip() and k.strip() not in vals:
+                                keep[k.strip()] = v.strip()
+                except OSError:
+                    pass
                 with open(BRIDGE_SERVER, "w", encoding="utf-8") as f:
                     f.write(f"socket={vals['socket']}\nconsole={vals['console']}\npunch={vals['punch']}\n")
+                    for k, v in keep.items():
+                        f.write(f"{k}={v}\n")
                 addr = box.get().strip() or f"127.0.0.1:{vals['socket']}"
                 with open(BRIDGE_BACKEND, "w", encoding="utf-8") as f:
                     f.write(addr + "\n")
@@ -1086,6 +1098,17 @@ class App(tk.Tk):
                         "MARAUDERS_PUNCH_PORT": str(vals["punch"])})
             if saves.authority() == "remote":
                 env["MARAUDERS_SAVES_DIR"] = saves.SAVES
+            # Optional `host_steam_id=` line in bridge/server.txt: seeds the
+            # backend account at boot so the social feed has a local player
+            # (the game's own auth never reaches the backend offline).
+            try:
+                with open(BRIDGE_SERVER, encoding="utf-8") as f:
+                    for line in f.read().splitlines():
+                        k, _, v = line.partition("=")
+                        if k.strip() == "host_steam_id" and v.strip():
+                            env["MARAUDERS_HOST_STEAM_ID"] = v.strip()
+            except OSError:
+                pass
             try:
                 os.makedirs(SERVER_DIR, exist_ok=True)
                 log = open(SERVER_LOG, "a", encoding="utf-8")

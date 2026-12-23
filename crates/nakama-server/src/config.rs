@@ -59,6 +59,12 @@ pub struct Config {
     /// social.steam config). Empty = offline steam auth (ids trusted).
     pub steam_app_id: u32,
     pub steam_publisher_key: String,
+    /// Host player's steam id, seeded at boot (idempotent). Offline the game
+    /// only authenticates against the PGOS surface, so the account store would
+    /// otherwise stay empty and the social feed would have no local player to
+    /// follow; this is the self-hosted equivalent of that registration.
+    /// Empty = no seed. Selectable.
+    pub host_steam_id: String,
     /// Data directory for the lite edition's embedded storage (and future
     /// on-disk state). Selectable.
     pub data_dir: String,
@@ -99,6 +105,7 @@ impl Default for Config {
             console_password: String::new(),
             steam_app_id: 0,
             steam_publisher_key: String::new(),
+            host_steam_id: String::new(),
             data_dir: "data".to_string(),
             ai_data_dir: String::new(),
             action_rules_dir: String::new(),
@@ -159,6 +166,7 @@ impl Config {
         cfg.console_password = env_str("MARAUDERS_CONSOLE_PASSWORD", &cfg.console_password);
         cfg.steam_app_id = env_u32("MARAUDERS_STEAM_APP_ID", cfg.steam_app_id);
         cfg.steam_publisher_key = env_str("MARAUDERS_STEAM_PUBLISHER_KEY", &cfg.steam_publisher_key);
+        cfg.host_steam_id = env_str("MARAUDERS_HOST_STEAM_ID", &cfg.host_steam_id);
         cfg.data_dir = env_str("MARAUDERS_DATA_DIR", &cfg.data_dir);
         cfg.ai_data_dir = env_str("MARAUDERS_AI_DATA_DIR", &cfg.ai_data_dir);
         cfg.action_rules_dir = env_str("MARAUDERS_ACTION_RULES_DIR", &cfg.action_rules_dir);
@@ -202,6 +210,7 @@ mod tests {
         std::env::set_var("MARAUDERS_ACTION_RULES_DIR", "/tmp/marauders-action-rules");
         std::env::set_var("MARAUDERS_HOST_API_KEY", "host-key");
         std::env::set_var("MARAUDERS_SAVES_DIR", "/tmp/marauders-saves");
+        std::env::set_var("MARAUDERS_HOST_STEAM_ID", "76561190000000000");
         let cfg = Config::from_env();
         assert_eq!(cfg.socket_port, 1234);
         assert_eq!(cfg.console_port, 4321);
@@ -217,6 +226,7 @@ mod tests {
         assert_eq!(cfg.action_rules_dir, "/tmp/marauders-action-rules");
         assert_eq!(cfg.host_api_key, "host-key");
         assert_eq!(cfg.saves_dir, "/tmp/marauders-saves");
+        assert_eq!(cfg.host_steam_id, "76561190000000000");
         std::env::remove_var("MARAUDERS_SOCKET_PORT");
         std::env::remove_var("MARAUDERS_CONSOLE_PORT");
         std::env::remove_var("MARAUDERS_PUNCH_PORT");
@@ -231,5 +241,6 @@ mod tests {
         std::env::remove_var("MARAUDERS_ACTION_RULES_DIR");
         std::env::remove_var("MARAUDERS_HOST_API_KEY");
         std::env::remove_var("MARAUDERS_SAVES_DIR");
+        std::env::remove_var("MARAUDERS_HOST_STEAM_ID");
     }
 }
