@@ -35,6 +35,32 @@ local function collapseTitleBar()
     end
 end
 
+-- Mirror of collapseTitleBar for the page state: the vanilla lobby shows this bar over the menu
+-- page, but the reopen's collapse leaves it down, so a page that comes back after a raid would
+-- lose its tab row. The keep-alive (which only runs with the title down) calls this; the title
+-- state stays clean via collapseTitleBar.
+local function showTitleBar()
+    local n = 0
+    for _, w in ipairs(FindAllOf("MM_CoreMM_TabBtns_C") or {}) do
+        local full = ""
+        pcall(function() full = w:GetFullName() end)
+        if full:find("/SIGISPlugin/", 1, true) or not X.valid(w) then
+            -- template or dead: never touch
+        else
+            local vis = false
+            pcall(function() vis = w:IsVisible() end)
+            if not vis then
+                pcall(function() w:SetVisibility(0) end)
+                n = n + 1
+            end
+        end
+    end
+    if n > 0 then
+        X.log(("splash: re-showed %d tab-bar cop%s for the menu page"):format(
+            n, n == 1 and "y" or "ies"))
+    end
+end
+
 function S.init(ctx) X = ctx end
 
 -- True once the live login widget has both. Widgets aren't kept between calls: they go with their world.
@@ -172,6 +198,7 @@ local function showMatchmakingArea(quiet)
         if not (parent and X.valid(parent)) then break end
         w = parent
     end
+    if P.mmHidden then hidden = true end
     if not hidden then return end
     local now = os.clock()
     if now < (P.reAt2 or 0) then return end
@@ -194,6 +221,7 @@ local function showMatchmakingArea(quiet)
             pcall(function() mm:SetVisibility(0) end)
         end
     end
+    P.mmHidden = nil
     P.restoreCount = (P.restoreCount or 0) + 1
     if P.restoreCount <= 3 then
         X.log(("splash: launch cluster restored via the game's own show call (#%d)"):format(P.restoreCount))
@@ -329,6 +357,46 @@ local function showLobby()
     end
 end
 
+-- Vanilla parity (user 2026-12-23): the post-raid splash is the bare title; the bottom-left
+-- launch cluster lives in the live MenuMain and the social rail in PgosOverlay_BP -- both belong
+-- to the menu page. The reopen's own showLobby() re-shows the cluster (FirstLogin... restore path),
+-- so collapse the page chrome once here, same shape as collapseTitleBar: live transient copies
+-- only, templates under /SIGISPlugin/ never touched. The PLAY-press watch (clickPlay) re-exposes
+-- the lobby when the player wants it again.
+local function collapseBottomChrome()
+    local n = 0
+    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+        local full = ""
+        pcall(function() full = mm:GetFullName() end)
+        if X.valid(mm) and full:find("/Engine/Transient", 1, true) then
+            local vis = true
+            pcall(function() vis = mm:IsVisible() end)
+            if vis then
+                pcall(function() mm:SetVisibility(2) end)
+                -- tell showMatchmakingArea the page chrome is down on purpose, so its keep-alive
+                -- restores the chain instead of early-returning on a "nothing hidden" walk; the
+                -- stale cached button (old world) must not gate the walk either.
+                P.mmHidden = true
+                P.cbtn = nil
+                n = n + 1
+            end
+        end
+    end
+    local pgos = FindFirstOf("PgosOverlay_BP_C")
+    if X.valid(pgos) then
+        local vis = true
+        pcall(function() vis = pgos:IsVisible() end)
+        if vis then
+            pcall(function() pgos:SetVisibility(2) end)
+            n = n + 1
+        end
+    end
+    if n > 0 then
+        X.log(("splash: collapsed %d lobby chrome cop%s (MenuMain/rail) left over the title by the return-to-menu")
+            :format(n, n == 1 and "y" or "ies"))
+    end
+end
+
 -- One-shot post-raid probe (black screen 2026-12-23): the re-open logged ok=true while the overlay
 -- and MenuMain both read visible, yet the viewport stayed black. Seconds after the re-open, log the
 -- world's UI instances so the next raid says which half is broken (menu chain vs renderer). Once per
@@ -379,6 +447,7 @@ local function reopenProbe()
         X.log(("splash: reopen probe -- hid %d stuck end-match widget(s) (the return-to-menu left them up)"):format(hid))
     end
     collapseTitleBar()
+    collapseBottomChrome()
 end
 
 -- Post-raid black screen (docs/PLAYTEST.md "menu-reload-picks-up-a-dead-world"): after a raid the
@@ -438,6 +507,29 @@ function S.clickPlay()
         -- does nothing -- no fade replay, no view closing -- which is what stopped the bottom UI
         -- flashing every cycle.
         local now0 = os.clock()
+        -- Post-raid the game puts the bare title back over the fresh menu world (vanilla's
+        -- post-match screen). While that title is up the lobby chrome (bottom launch cluster +
+        -- social rail) must stay down -- they belong to the menu page, not the title (user
+        -- 2026-12-23: lobby UI over the splash) -- and the PLAY-press watch has to re-arm so
+        -- the launch door still works from this title. Returning here also gates the 2 s
+        -- keep-alive below, which is what used to restore the cluster over the title.
+        local login = live(P.loginPath)
+        if not login then
+            for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
+                local ok, n = pcall(function() return w:GetFullName() end)
+                if ok and n:find("/Engine/Transient", 1, true) then login = w break end
+            end
+        end
+        if login and X.valid(login) and login:IsVisible() then
+            if not P.titleBackLogged then
+                P.titleBackLogged = true
+                X.log("splash: bare title back over the post-raid menu -- lobby chrome stays down, PLAY-press watch re-armed")
+            end
+            P.dropUntil = 0
+            P.done = false
+            return
+        end
+        P.titleBackLogged = nil
         -- One-shot, from the Kismet dump (examplebi_kismet_disasm.txt): the GameInstance init
         -- binds RaidHUD.RecommendedRegionReturn and then, with NO saved region, fires the PGOS
         -- recommended-region query; offline that query fails and the game opens its official
@@ -487,6 +579,7 @@ function S.clickPlay()
         end
         if now0 >= (P.reAt or 0) then
             P.reAt = now0 + 2
+            showTitleBar()
             showMatchmakingArea(true)
             showRailBack(true)
             -- Offline the PGOS crew/lobby push never arrives, so the game's own crew-data

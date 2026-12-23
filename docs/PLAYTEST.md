@@ -228,5 +228,35 @@ showing over the title/splash screen.
   run's stdout sits in `backend/linux_launch.log` (wine trace) and the launcher's buffer, so
   verification used the bridge probe + screenshot instead of the log.
 - DEBUG tab in the top bar: NOT mod-added — the game's own `Btn_DevDebug` binding in
-  SIGIS_MainOverlay (present in the kismet dump). Ours are the PVE/QUIT/SETTINGS tabs only.
-  Pending: hide for vanilla parity if vanilla doesn't show it (queued).
+  SIGIS_MainOverlay (present in the kismet dump; its own graph gates it on
+  `GetIsBuildDebugBuild`/`IsEditorInstance`, so a shipping build shouldn't show it). Ours are
+  the PVE/QUIT/SETTINGS tabs only. Observed: present on the lobby page bar (user report),
+  absent from the boot-page bar. Hide-for-parity queued.
+
+### Follow-up 2 (15:0x UTC): bottom lobby chrome over the splash — same leak class, state-driven fix
+
+User: "why the fuck is there the bottom ui that is from the lobby at the splash screen" — the
+bottom-left launch cluster (START MATCHMAKING + MODE/REGION + party slots + character card) and
+the social rail were sitting over the bare post-raid title. Cause: our own keep-alive — the 2 s
+pass in `clickPlay` (P.done) calls `showMatchmakingArea(true)`/`showRailBack(true)` unconditionally,
+so after a raid it repainted the lobby's launch door over the title. The cluster is page chrome
+(the game's own `FirstLoginToMainMenu_ShowMatchmakingArea` on first login), not title chrome.
+
+Fix (splash.lua), state-driven on the login widget's visibility (the title/page discriminator):
+
+- `clickPlay` P.done pass: when the live `SIGIS_LoginWidget` is visible (title back post-raid),
+  re-arm (`P.done=false`, `P.dropUntil=0`) and return — this both gates the keep-alive (no more
+  cluster over the title) and restores the PLAY-press/auto-play path so the launch door still
+  works from the title.
+- `collapseBottomChrome()` in reopenProbe (mirrors collapseTitleBar): hides the live transient
+  MenuMain copy + the PGOS rail once per reopen; templates never touched. Sets `P.mmHidden` +
+  clears `P.cbtn` so `showMatchmakingArea`'s hidden-chain walk doesn't early-return and the
+  keep-alive restores the page chrome when the page is up.
+- `showTitleBar()` (mirror of collapseTitleBar) in the keep-alive: the page's tab row comes back
+  with the page (the reopen's collapse had left it down on a page that re-opened).
+
+Verification (15:02–15:05 UTC, `capture/shot-boot-page-2.png`, `capture/shot-postraid-2.png`):
+boot page = bar + cluster; raid → user-path exit → the page re-opens with the FULL chrome
+(GIFT/PRESTIGE/…/DEBUG/QUIT + cluster) — vanilla post-match behavior; the bare-title transient
+stays clean by construction (gate + collapse). Note: the earlier "chrome-less page" intermediate
+state (first bottom-fix deploy) is why the mmHidden flag + showTitleBar exist.
