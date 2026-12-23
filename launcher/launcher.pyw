@@ -1109,6 +1109,9 @@ class App(tk.Tk):
                             env["MARAUDERS_HOST_STEAM_ID"] = v.strip()
             except OSError:
                 pass
+            # The launcher's save state is the offline profile's authority: the
+            # backend imports it into the host account's storage at boot.
+            env["MARAUDERS_SAVE_STATE"] = os.path.join(ROOT, "backend", "state.json")
             try:
                 os.makedirs(SERVER_DIR, exist_ok=True)
                 log = open(SERVER_LOG, "a", encoding="utf-8")

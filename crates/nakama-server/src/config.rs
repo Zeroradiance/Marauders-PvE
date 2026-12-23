@@ -89,6 +89,10 @@ pub struct Config {
     /// launcher's `backend/saves/` layout) the saves API serves
     /// (`/saves/<id>/state`). Empty = the saves API is disabled. Selectable.
     pub saves_dir: String,
+    /// Launcher save state (the offline save's `state.json`): imported at boot
+    /// into the host account's storage so the offline client sees the saved
+    /// profile. Empty = no import. Selectable.
+    pub save_state_path: String,
     pub edition: Edition,
     pub database: DatabaseConfig,
 }
@@ -115,6 +119,7 @@ impl Default for Config {
             action_rules_dir: String::new(),
             host_api_key: String::new(),
             saves_dir: String::new(),
+            save_state_path: String::new(),
             edition: Edition::Lite,
             database: DatabaseConfig::default(),
         }
@@ -177,6 +182,7 @@ impl Config {
         cfg.action_rules_dir = env_str("MARAUDERS_ACTION_RULES_DIR", &cfg.action_rules_dir);
         cfg.host_api_key = env_str("MARAUDERS_HOST_API_KEY", &cfg.host_api_key);
         cfg.saves_dir = env_str("MARAUDERS_SAVES_DIR", &cfg.saves_dir);
+        cfg.save_state_path = env_str("MARAUDERS_SAVE_STATE", &cfg.save_state_path);
         cfg.edition = match env_str("MARAUDERS_EDITION", "lite").as_str() {
             "full" => Edition::Full,
             _ => Edition::Lite,

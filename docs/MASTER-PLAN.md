@@ -111,6 +111,13 @@ upscaling, native settings control plane).
      single writer = the game's gate. First attempt keyed on `Txt_Main` text was dead code
      (`tostring(FText)` = "FText: <ptr>", never the label). Live: `TabBtns_Prestige=1` stable
      across probes, no blink; other tabs keep the re-show.
+   - Closed 2026-12-23: `guild_getinfo` registered (answers empty `group_list` = the kismet
+     not-in-guild default; kills the Guild-text blink retry storm); boot now imports the launcher
+     save (`MARAUDERS_SAVE_STATE`) so the host account serves the saved profile (107 objects).
+   - Remaining on this lane: the lobby never pulls the profile (`masterstartfunction` fires only at
+     raid settle; since 12-23 the client stalls getbuildinfo → POST /v2/storage waiting on the dead
+     nakama realtime WS). Until that unblocks, level/prestige/gift CONTENT at the lobby stays gated
+     even though the backend serves the data.
    - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
      storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
      NEVER read by nakama-server — so the offline client logs in with empty playerstats

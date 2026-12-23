@@ -773,6 +773,14 @@ pub fn register_all(server: &crate::Server) {
                 .unwrap_or_default(),
         }))
     });
+    reg!("guild_getinfo", |_d, _ctx, _payload| {
+        // The guild UI polls this on lobby entry (kismet: the guild callback
+        // reads `group_list`; length <= 0 takes the stable "not in guild"
+        // default). A 400 left the widget stuck in its loading state until the
+        // client retried — the Guild-text blink the user saw 2026-12-23. An
+        // empty group_list is the well-formed not-in-guild answer.
+        Ok(serde_json::json!({"group_list": []}))
+    });
 }
 
 /// Ops deliberately NOT registered yet, and what blocks each. The runtime

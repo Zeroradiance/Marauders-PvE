@@ -123,13 +123,17 @@ impl Server {
         // social feed has no local player. Idempotent ensure of the host's
         // steam account through the same generic Provider::Steam core the
         // canonical steam route uses when unconfigured.
+        let mut host_user: Option<String> = None;
         if !config.host_steam_id.is_empty() {
             match auth.authenticate_with_create(Provider::Steam, &config.host_steam_id, None, true)
             {
-                Ok(_) => log.info(&format!(
-                    "host account seeded: steam id {} (social feed anchor)",
-                    config.host_steam_id
-                )),
+                Ok(session) => {
+                    host_user = Some(session.user_id.clone());
+                    log.info(&format!(
+                        "host account seeded: steam id {} (social feed anchor)",
+                        config.host_steam_id
+                    ));
+                }
                 Err(e) => log.error(&format!(
                     "host account seed failed ({}): {}",
                     config.host_steam_id, e
@@ -171,6 +175,51 @@ impl Server {
                 }
             }
         };
+        // Offline save authority: the launcher's save state carries the player's
+        // profile (playerstats/gifts/cosequipped/inventory). The lite edition
+        // starts with empty storage, so without this the client logs in at level
+        // 0 despite the save (user report 2026-12-23). Missing keys only — live
+        // storage stays authoritative for anything a session writes.
+        if let (Some(user), true) = (host_user.as_deref(), !config.save_state_path.is_empty()) {
+            if let Ok(text) = std::fs::read_to_string(&config.save_state_path) {
+                if let Ok(doc) = serde_json::from_str::<serde_json::Value>(&text) {
+                    if let Some(collections) = doc.get("storage").and_then(|v| v.as_object()) {
+                        let mut imported = 0usize;
+                        for (collection, entries) in collections {
+                            if collection == "public" {
+                                continue; // server-wide, not per-user
+                            }
+                            if let Some(entries) = entries.as_object() {
+                                for (key, entry) in entries {
+                                    if storage.read(&user, collection, key).is_some() {
+                                        continue;
+                                    }
+                                    // The save stores the game's {"value": "..."}
+                                    // wrapper as a JSON string; the client wants
+                                    // the parsed object (collection_kv shape).
+                                    let value = match entry.get("value") {
+                                        Some(serde_json::Value::String(s)) => {
+                                            serde_json::from_str::<serde_json::Value>(s)
+                                                .unwrap_or(serde_json::Value::String(s.clone()))
+                                        }
+                                        Some(v) => v.clone(),
+                                        None => serde_json::Value::Null,
+                                    };
+                                    storage.write(&user, collection, key, value);
+                                    imported += 1;
+                                }
+                            }
+                        }
+                        if imported > 0 {
+                            log.info(&format!(
+                                "save-state import: {imported} object(s) from {} for {}",
+                                config.save_state_path, user
+                            ));
+                        }
+                    }
+                }
+            }
+        }
         let core = Arc::new(CoreService::new());
         let iap_registry = Arc::new(IapRegistryHandle::new());
         let purchases = Arc::new(PurchaseStore::with_registry(iap_registry.clone()));

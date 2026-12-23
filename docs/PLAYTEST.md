@@ -263,6 +263,23 @@ boot page = bar + cluster; raid → user-path exit → the page re-opens with th
 stays clean by construction (gate + collapse). Note: the earlier "chrome-less page" intermediate
 state (first bottom-fix deploy) is why the mmHidden flag + showTitleBar exist.
 
+Follow-up 4 — lobby symptoms (user report 2026-12-23 ~15:30): "gift takes a long time to appear",
+"prestige is not showing at all", "the Guild text at the bottom ui also blinks and flashes", "same
+thing with the spinning circle". Findings + fixes, all verified on the 15:46 boot
+(`capture/shot-symptoms-check.png`):
+- Guild blink root cause: the backend did not register `guild_getinfo`; every client call got 400 and
+  the widget retried (~6x/boot). Fixed: RPC registered, answers `{"group_list": []}` — the kismet guild
+  callback takes the stable "not in guild" default at length <= 0. Next boot: one call, cluster settles.
+- Backend save-profile gap fixed: nakama-server lite storage never read the launcher's save, so the
+  offline account logged in with empty stats. Boot now imports `backend/state.json` (MARAUDERS_SAVE_STATE,
+  launcher sets it) into the host account — 107 objects; API shows cash 52743 / xp served.
+- Prestige: hidden by the game's own level gate (see follow-up 3). The lobby never pulls the profile at
+  all: `masterstartfunction` only fires on raid settle; on the Dec-22 boots it fired at login, but since
+  12-23 the client stalls between getbuildinfo and POST /v2/storage while waiting on the dead nakama
+  realtime websocket (same frontier as the spinner; client-side after DNS — the backend cannot answer a
+  socket the client never writes to). The crew cluster settles via settleTick (screenshot: settled, no
+  spinner). XP-curve calibration is blocked by the same lobby pull stall; probe value restored to 4877.
+
 Follow-up 3 — prestige blink (user report 2026-12-23): "prestige keeps blinking or showing and
 going away". Root cause: two writers — the game's own data gate collapses the PRESTIGE tab below
 player level 50 (kismet ~423120, GetPlayersLevel → GreaterEqual 50), and our 2 s keep-alive
