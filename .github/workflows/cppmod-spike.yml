@@ -29,6 +29,11 @@ jobs:
       - name: Fetch Unreal pseudo-headers (vendored set)
         run: git clone --depth 1 https://github.com/ModByDaylight/UnrealFramework.git uf
 
+      - name: Fetch third-party headers (imgui v1.89 + ImGuiColorTextEdit)
+        run: |
+          git clone --depth 1 --branch v1.89 https://github.com/ocornut/imgui.git imgui
+          git clone --depth 1 https://github.com/UE4SS-RE/ImGuiColorTextEdit.git textedit
+
       - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Generate import lib from the shipped DLL
@@ -40,8 +45,8 @@ jobs:
 
       - name: Compile the spike
         run: |
-          $inc = @("-I$env:GITHUB_WORKSPACE\ue4ss-src\UE4SS\include", "-I$env:GITHUB_WORKSPACE\uf\include")
-          Get-ChildItem "$env:GITHUB_WORKSPACE\ue4ss-src\deps\first" -Directory | ForEach-Object { $inc += "-I$($_.FullName)" }
+          $inc = @("-I$env:GITHUB_WORKSPACE\ue4ss-src\UE4SS\include", "-I$env:GITHUB_WORKSPACE\uf\include", "-I$env:GITHUB_WORKSPACE\imgui", "-I$env:GITHUB_WORKSPACE\textedit")
+          Get-ChildItem "$env:GITHUB_WORKSPACE\ue4ss-src\deps\first" -Directory | ForEach-Object { $inc += "-I$($_.FullName)\include"; $inc += "-I$($_.FullName)" }
           cl /nologo /LD /std:c++20 /EHsc /DUNICODE /D_UNICODE @inc native\cppmod-spike\dllmain.cpp /Fe:PveNativeSpike.dll ue4ss.lib
 
       - uses: actions/upload-artifact@v4
