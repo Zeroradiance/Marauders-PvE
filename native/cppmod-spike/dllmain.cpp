@@ -12,6 +12,17 @@
 // (confirmed against the shipped export table), which differs from what the
 // current uf master header claims — so we declare the exported members with
 // the shipped types instead of including Hooks.hpp.
+// Pre-define the framework Hooks.hpp include guard: its master declares the
+// callback vectors with raw function-pointer elements, but the shipped loader
+// (d935b5b) holds std::function elements (confirmed against its export table).
+// Skipping their declaration and declaring the shipped shape below keeps the
+// two from colliding AND keeps our view layout-correct. The pinned UEPseudo
+// commit the shipped loader used is no longer publicly fetchable, so master
+// with this guard is the closest safe source for the remaining headers.
+#ifndef RC_UNREAL_HOOKS_HPP
+#define RC_UNREAL_HOOKS_HPP
+#endif
+
 #include <Mod/CppUserModBase.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
 #include <Unreal/UObject.hpp>
