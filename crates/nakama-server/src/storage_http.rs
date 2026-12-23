@@ -345,13 +345,18 @@ fn list(
     // The oracle's branches: no owner → public objects across all users; owner is
     // the caller → all of the caller's own; owner is someone else → their public
     // objects.
+    // The game's profile pull hits `/v2/storage/public?limit=100&user_id=` —
+    // "public" there is a wildcard endpoint (all collections), not a collection
+    // name; the save-imported profile objects are owner-only, so the no-owner
+    // branch must also return the caller's own objects.
+    let wildcard = collection == "public";
     let mut candidates: Vec<(String, StorageObject)> = match &user_id {
         None => server
             .storage
             .list_all("")
             .into_iter()
-            .filter(|(_, o)| o.collection == collection)
-            .filter(|(_, o)| o.permission_read.unwrap_or(true))
+            .filter(|(_, o)| wildcard || o.collection == collection)
+            .filter(|(owner, o)| o.permission_read.unwrap_or(true) || owner == caller)
             .collect(),
         Some(uid) if uid == caller => server
             .storage

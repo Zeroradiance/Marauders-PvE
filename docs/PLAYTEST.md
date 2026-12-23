@@ -382,3 +382,21 @@ Follow-up 8 — boot5 (2026-12-24): settle-404 fix + server-first handshake push
 - `.ploge` check: NO clientsdk_*.ploge exists anywhere on disk (game tree, compatdata) in the
   offline boot — the SDK only writes them under its own conditions; decryption stays an RE item,
   not on the critical path.
+
+Follow-up 9 — boot6-9 (2026-12-24): envelope schema from the real proto + storage pull fix:
+- The first handshake push (guessed field numbers) drew total silence. The decomp of
+  NRtClient::onTransportMessage (FUN_18018cf90) dispatches on the envelope's oneof FIELD NUMBER
+  and drops unknown/empty cases; the authoritative schema is
+  references/nakama/.../rtapi/realtime.proto: Envelope{cid=1, match_data=14},
+  MatchData{match_id=1, presence=2, op_code=3, data=4, reliable=5}, UserPresence{1..4},
+  Match{1,2,4,5,6}. ws.rs now pushes envelope(match_data) + envelope(match) + a ping probe (f32).
+- boot6-9 telemetry: the probes go out; the client STILL sends zero frames (no pong, no join) —
+  the receive-side dispatch is proven, the client's send-side trigger is not; nrtparse RE open.
+- Storage pull fix: the client's profile pull `GET /v2/storage/public?limit=100&user_id=` was
+  (a) 401 without a session (now: token path verified) and (b) treated "public" as a collection
+  name + filtered owner-only objects out — the 107 save-imported host objects never came back.
+  Fixed: "public" = wildcard over all collections, and the no-owner branch also returns the
+  caller's own objects. curl-verified: gifts/inventory/etc. now ride back.
+- boot9: GIFT returns (blinks, as the user reported); PRESTIGE still absent — the lobby RPC
+  surface (masterstartfunction/playerstats/guild_getinfo) is fully registered and now fed, so the
+  remaining PRESTIGE gate is the XP→level seed lane, not a missing op.

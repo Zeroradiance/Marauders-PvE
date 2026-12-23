@@ -178,24 +178,49 @@ fn pb_sub(out: &mut Vec<u8>, field: u32, inner: &[u8]) {
     out.extend_from_slice(inner);
 }
 
-/// The frame NRtClient waits for before it starts talking: a Response envelope
-/// carrying MatchData (field 1), match_id (2) and our presence (3). Presence
-/// subfields per the decomp of FUN_180186f80 / FUN_18018a3b0 (docs/MASTER-PLAN.md).
+/// The frame NRtClient waits for before it starts talking. Must parse as a
+/// nakama `Envelope` with the `match_data` oneof case set (field 14,
+/// rtapi/realtime.proto) — onTransportMessage (decomp FUN_18018cf90) dispatches
+/// on the envelope's oneof field number and drops unknown/empty cases, which is
+/// why the first attempt (no oneof set) drew total silence.
 pub fn handshake_envelope(user_id: &str, handle: &str, match_id: &str) -> Vec<u8> {
+    // UserPresence (realtime.proto): user_id=1, session_id=2, username=3, persistence=4
     let mut presence = Vec::new();
     pb_str(&mut presence, 1, user_id);
-    pb_str(&mut presence, 2, "ONLINE");
-    pb_str(&mut presence, 11, handle);
-    pb_str(&mut presence, 12, "steam");
-    pb_bool(&mut presence, 13, true);
-    pb_bool(&mut presence, 14, false);
-    pb_str(&mut presence, 15, "");
-    pb_bytes(&mut presence, 16, &[]);
-    let mut msg = Vec::new();
-    pb_sub(&mut msg, 1, &[]); // MatchData
-    pb_str(&mut msg, 2, match_id);
-    pb_sub(&mut msg, 3, &presence);
-    msg
+    pb_str(&mut presence, 2, "sess-1");
+    pb_str(&mut presence, 3, handle);
+    pb_bool(&mut presence, 4, true);
+    // MatchData: match_id=1, presence=2, op_code=3, data=4, reliable=5
+    let mut md = Vec::new();
+    pb_str(&mut md, 1, match_id);
+    pb_sub(&mut md, 2, &presence);
+    pb_bool(&mut md, 5, true);
+    // Envelope: cid=1 + oneof match_data=14
+    let mut env = Vec::new();
+    pb_str(&mut env, 1, "1");
+    pb_sub(&mut env, 14, &md);
+    env
+}
+
+/// Envelope{match=12} describing our one-player lobby match (rtapi/realtime.proto:
+/// match_id=1, authoritative=2, size=4, presences=5, self=6).
+pub fn match_envelope(user_id: &str, handle: &str, match_id: &str) -> Vec<u8> {
+    let mut presence = Vec::new();
+    pb_str(&mut presence, 1, user_id);
+    pb_str(&mut presence, 2, "sess-1");
+    pb_str(&mut presence, 3, handle);
+    pb_bool(&mut presence, 4, true);
+    let mut m = Vec::new();
+    pb_str(&mut m, 1, match_id);
+    pb_bool(&mut m, 2, false);
+    pb_tag(&mut m, 4, 0);
+    pb_varint(&mut m, 1);
+    pb_sub(&mut m, 5, &presence);
+    pb_sub(&mut m, 6, &presence);
+    let mut env = Vec::new();
+    pb_str(&mut env, 1, "1");
+    pb_sub(&mut env, 12, &m);
+    env
 }
 
 fn pb_read_varint(buf: &[u8], mut i: usize) -> Option<(u64, usize)> {
@@ -347,6 +372,15 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
         proto_walk(&handshake)
     ));
     write_binary_frame(&mut stream, &handshake)?;
+    let m = match_envelope(&uid, &handle, "pve-lobby-1");
+    server.log.info(&format!("ws pushing match envelope ({}B): {}", m.len(), proto_walk(&m)));
+    write_binary_frame(&mut stream, &m)?;
+    // liveness probe: nakama ping (oneof field 32) — a client pong proves the
+    // parse+dispatch lane is alive even when no lobby case is of interest.
+    let mut ping = Vec::new();
+    pb_sub(&mut ping, 32, &[]);
+    server.log.info(&format!("ws pushing ping probe ({}B)", ping.len()));
+    write_binary_frame(&mut stream, &ping)?;
 
     loop {
         let frame = match read_frame(&mut reader)? {

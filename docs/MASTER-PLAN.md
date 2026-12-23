@@ -114,10 +114,11 @@ upscaling, native settings control plane).
    - Closed 2026-12-23: `guild_getinfo` registered (answers empty `group_list` = the kismet
      not-in-guild default; kills the Guild-text blink retry storm); boot now imports the launcher
      save (`MARAUDERS_SAVE_STATE`) so the host account serves the saved profile (107 objects).
-   - Remaining on this lane: the lobby never pulls the profile (`masterstartfunction` fires only at
-     raid settle; since 12-23 the client stalls getbuildinfo → POST /v2/storage waiting on the dead
-     nakama realtime WS). Until that unblocks, level/prestige/gift CONTENT at the lobby stays gated
-     even though the backend serves the data.
+   - Remaining on this lane (boot9, 2026-12-24): the lobby profile pull now rides the storage
+     wildcard/caller-own fix (`GET /v2/storage/public` returns the 107 imported objects), GIFT is
+     back (blinks), and the lobby RPC surface (masterstartfunction/playerstats/guild_getinfo) is
+     fully registered — so the remaining PRESTIGE gate is the game's own level-50 XP seed lane
+     (s2), not a missing op.
    - h2c/PGOS wire (2026-12-23, runs 36-41): the dll's nghttp2 stack sends `Upgrade: h2c` +
      `HTTP2-Settings` with every request; pgos-standin now honours it (101 → preface → h2 session in
      `crates/pgos-standin/src/h2.rs`, tests green). Ground truth run40: the client completes the
@@ -150,6 +151,13 @@ upscaling, native settings control plane).
      `format=protobuf` + NRtClientProtocol_Protobuf vftable); the static-OpenSSL lane honors
      SSL_CERT_FILE, so the Wine/SChannel CA path is moot for it. Profile pull (POST /v2/storage)
      unblocks when the client proceeds past the handshake.
+   - boot6-9 (2026-12-24): receive-side schema proven from the real proto —
+     references/nakama/.../rtapi/realtime.proto Envelope oneof field numbers, and the decomp of
+     NRtClient::onTransportMessage (FUN_18018cf90) dispatches on that field number, dropping
+     empty/unknown oneofs silently (why the first guessed-schema push drew nothing). ws.rs now
+     pushes proto-correct match_data + match envelopes + a ping probe; boot6-9 telemetry: probes
+     go out, client STILL sends zero frames — the send-side trigger is the open unknown; the
+     nrtparse RE sub-session is on it.
    - boot5 (2026-12-24): settle-404 root-caused (manual backend restart lacked the launcher env:
      MARAUDERS_SAVES_DIR/MARAUDERS_SAVE_STATE/MARAUDERS_HOST_STEAM_ID) — relaunch with the env
      contract gives pvecp settle 200s and the top-bar GIFT. NRtClient RE landed: the client waits
@@ -160,12 +168,12 @@ upscaling, native settings control plane).
      GET /v2/storage/public -> /v2/account -> getbuildinfo -> /ws?format=protobuf) but the client
      STILL sends zero frames after the push -> receive-path schema/gate mismatch. Focused RE
      sub-session (nrtparse) dispatched on the WS receive handler + PGOS OnWsMsgReceived.
-   - Save-authority state (updated 2026-12-24): `backend/state.json` IS imported into the host
-     account's storage at boot (MARAUDERS_SAVE_STATE) and the saves API is live when
-     MARAUDERS_SAVES_DIR is set (settle 200s on boot5). Remaining gap: the client's own profile
-     pull (POST /v2/storage write-back) is gated behind the realtime socket completing; the
-     XP-for-level-50 curve is unknown and must be calibrated empirically via GetPlayersLevel
-     before any seed ask.
+   - Save-authority state (updated 2026-12-24 boot9): `backend/state.json` IS imported into the
+     host account's storage at boot (MARAUDERS_SAVE_STATE) and the saves API is live when
+     MARAUDERS_SAVES_DIR is set (settle 200s on boot5). The client's lobby profile pull now
+     returns (storage wildcard + caller-own fix; 107 objects verified via curl). Remaining gap:
+     the XP-for-level-50 curve is unknown — calibrate empirically via masterstartfunction
+     playerstats / GetPlayersLevel, then seed (lane s2) so PRESTIGE shows natively.
 
 ## Standing rules
 
