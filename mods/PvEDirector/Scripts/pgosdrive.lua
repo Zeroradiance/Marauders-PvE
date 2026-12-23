@@ -124,8 +124,12 @@ scanOnce = function()
 
     -- 5. the exec shotgun missed because the ticket exec lives on the real PgosClientAPI class,
     -- not the subsystems (PgosClientAPIGetGmeTicket is just its BP async-proxy class). Spawn the
-    -- API object itself against the game instance and call the execs on IT.
-    local gi = FindFirstOf("SIGIS_ExampleGameInstance_C")
+    -- API object itself against the game instance and call the execs on IT. (run61's §5 died
+    -- silently: a bare FindFirstOf threw inside scanOnce and the pcall in LoopAsync swallowed it,
+    -- so nothing after this line -- "== done" included -- ever got written.)
+    local okG, giOrErr = pcall(FindFirstOf, "SIGIS_ExampleGameInstance_C")
+    local gi = okG and giOrErr or nil
+    if not okG then w("  §5 FindFirstOf threw: " .. tostring(giOrErr)) end
     for _, cname in ipairs({ "/Script/PgosSDKBp.PgosClientAPI_C", "/Script/PgosSDKBp.PgosClientAPI" }) do
         local okC, ac = pcall(function() return StaticFindObject(cname) end)
         if okC and ac then

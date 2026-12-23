@@ -198,6 +198,40 @@ local function keepRegionButtonClickable()
     end
 end
 
+-- Early settle (Fika pattern, user-sanctioned 2026-12-23: the mod triggers the game's OWN writers and
+-- the backend answers): splash's crew-refresh triple ran once during the title phase, but the lobby
+-- spawns its own MenuMain and its MODE/REGION + crew slots sit at "-" while the lobby waits out the
+-- dead nakama realtime socket (~60s). The same triple (the game's own functions) re-fires at the
+-- live lobby instance on a 3s beat, 5 tries max, so the cluster settles without the wait. The data
+-- behind it is the savegame + the PGOS stand-in's answers: our backend, not a fake. Kill switch:
+-- bridge/early_settle_off.
+local settleNext, settleDone, settleTries = 0, false, 0
+local function settleTick()
+    if settleDone or os.time() - w0 < 20 then return end
+    local f = io.open(X.project .. "bridge/early_settle_off", "r")
+    if f then f:close() return end
+    local now = os.clock()
+    if now < settleNext then return end
+    settleNext = now + 3
+    settleTries = settleTries + 1
+    if settleTries > 5 then
+        settleDone = true
+        trace("settle: 5 tries spent, stopping")
+        return
+    end
+    for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+        local okN, n = pcall(function() return w:GetFullName() end)
+        if okN and n:find("Transient", 1, true) then
+            local ok1, e1 = pcall(function() return w:FORCE_CrewDataUpdate_NoCaptainCheck() end)
+            local ok2, e2 = pcall(function() return w:PGOS_RefreshMyCurrentCrewInfo() end)
+            local ok3, e3 = pcall(function() return w:New_RefreshCrewInfo_OldSystem() end)
+            trace(("settle try %d: ok=%s,%s,%s%s"):format(settleTries, tostring(ok1), tostring(ok2),
+                tostring(ok3), (ok1 and ok2 and ok3) and "" or (" " .. tostring(e1 or e2 or e3))))
+            break
+        end
+    end
+end
+
 -- Diagnostic (run34/37: the page opens black and FindAllOf on the class the disasm names finds
 -- nothing; a UserWidget:Construct hook never fires for subclasses): while bridge/region_probe
 -- exists, log every widget class that calls AddToViewport, so a REGION click reveals the real page
@@ -303,6 +337,7 @@ local function tickBody()
     pcall(probeTick)
     pcall(dumpTick)
     pcall(clusterTick)
+    pcall(settleTick)
     keepRegionButtonClickable()
     if now >= hookAt then
         hookAt = now + 2

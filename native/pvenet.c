@@ -439,6 +439,68 @@ static struct hostent *WSAAPI hGetHostByName(const char *name) {
     return rGetHostByName(nn);
 }
 
+/* ---- first-bytes capture: what the realtime socket would actually say -------------------------- */
+/* run61: nakama resolves marauderea2.us-east1.nakamacloud.io -> backend (rc=0, svc=443) then never
+   reaches ANY hooked dial path: its transport stalls between resolve and connect. If it ever writes
+   on a socket it holds -- created itself or dialled through the gate -- the first bytes settle TLS
+   (16 03 xx ClientHello) vs a plain WS GET vs nothing at all, which decides whether the backend can
+   ever complete the realtime lane. Track those sockets; log each one's first send (or first
+   failure). Read-only logging; nothing is modified. */
+#define MAX_TRACK 64
+typedef struct { SOCKET s; int logged; int errored; } Trk;
+static Trk trks[MAX_TRACK];
+static int trkN;
+static void trackSocket(int s) {
+    for (int i = 0; i < trkN; i++) if (trks[i].s == s) return;
+    if (trkN < MAX_TRACK) { trks[trkN].s = s; trkN++; }
+}
+static Trk *findTrk(int s) { for (int i = 0; i < trkN; i++) if (trks[i].s == s) return &trks[i]; return NULL; }
+static void logFirstBytes(const char *what, int s, const char *buf, int n) {
+    if (!buf || n <= 0) return;
+    Trk *t = findTrk(s);
+    if (!t || t->logged) return;
+    t->logged = 1;
+    if (n > 64) n = 64;
+    char hx[132], as[68];
+    for (int i = 0; i < n; i++) {
+        sprintf(hx + (size_t)i * 2, "%02x", (unsigned char)buf[i]);
+        as[i] = (buf[i] >= 0x20 && buf[i] < 0x7f) ? buf[i] : '.';
+    }
+    hx[(size_t)n * 2] = 0; as[n] = 0;
+    logf_("%s firstbytes s=%lld n=%d hex=%s ascii=%s\n", what, (long long)s, n, hx, as);
+}
+static int (WSAAPI *rWsaSend)(int, LPWSABUF, DWORD, LPDWORD, DWORD, void *, void *);
+static int WSAAPI hWsaSend(int s, LPWSABUF bufs, DWORD nb, LPDWORD sent, DWORD flags, void *ov, void *cr) {
+    int rc = rWsaSend(s, bufs, nb, sent, flags, ov, cr);
+    if (bufs && nb > 0) logFirstBytes("wsasend", s, (const char *)bufs[0].buf, (int)bufs[0].len);
+    Trk *t = findTrk(s);
+    if (rc != 0 && t && !t->errored) {
+        t->errored = 1;
+        logf_("wsasend FAIL s=%lld err=%ld (tracked socket)\n", (long long)s, (long)WSAGetLastError());
+    }
+    return rc;
+}
+static int (WSAAPI *rSend)(int, const char *, int, int);
+static int WSAAPI hSend(int s, const char *buf, int len, int flags) {
+    int rc = rSend(s, buf, len, flags);
+    logFirstBytes("send", s, buf, len);
+    return rc;
+}
+static SOCKET (WSAAPI *rWsaSocketW)(int, int, int, void *, unsigned, unsigned);
+static SOCKET WSAAPI hWsaSocketW(int af, int type, int proto, void *pi, unsigned grp, unsigned flags) {
+    SOCKET s = rWsaSocketW(af, type, proto, pi, grp, flags);
+    if (s != INVALID_SOCKET && af == AF_INET) {
+        char mod[MAX_PATH] = ""; HMODULE m;
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (LPCSTR)__builtin_return_address(0), &m)) GetModuleFileNameA(m, mod, sizeof mod);
+        if (strstr(mod, "nakama-cpp")) {
+            trackSocket(s);
+            logf_("nakama socket created s=%lld type=%d (tracked for firstbytes)\n", (long long)s, type);
+        }
+    }
+    return s;
+}
+
 /* ---- offline: rewrite the raw-socket port nakama-cpp dials -------------------------------------- */
 /* The realtime socket calls connect() with the live cloud's port (443); our backend listens on the
    configured one. The DNS hooks above land the address on the backend; this rewrites the port too.
@@ -462,6 +524,8 @@ static int gateConnect(int s, const struct sockaddr *sa, int len, LPCSTR ret, st
         GetModuleFileNameA(m, mod, sizeof mod);
     int from_nakama = strstr(mod, "nakama-cpp") != NULL;
     logf_("connect from %s %s:%u\n", mod[0] ? mod : "?", ip, want);
+    if (from_nakama || want == (unsigned)standinPort ||
+        (!strcmp(ip, backendHost) && (want == 443 || want == 80))) trackSocket(s);
     /* Only the cloud's ports (443/80) or nakama-cpp itself get rewritten; pgos's own loopback
        probes on random ephemeral ports pass through untouched (2026-12-22: rewriting them
        sent them to the backend, which closed them with no bytes, breaking the probe). */
@@ -562,6 +626,9 @@ static FARPROC WINAPI hGetProcAddress(HMODULE h, LPCSTR name) {
             logf_("GetProcAddress(%s) -> hooked\n", name);
             return (FARPROC)hTerminateProcess;
         }
+        if (!_stricmp(name, "WSASend") && rWsaSend) return (FARPROC)hWsaSend;
+        if (!_stricmp(name, "send") && rSend) return (FARPROC)hSend;
+        if (!_stricmp(name, "WSASocketW") && rWsaSocketW) return (FARPROC)hWsaSocketW;
         if (!_stricmp(name, "getaddrinfo") && rGetAddrInfo) return (FARPROC)hGetAddrInfo;
         if (!_stricmp(name, "GetAddrInfoW") && rGetAddrInfoW) return (FARPROC)hGetAddrInfoW;
         if (!_stricmp(name, "GetAddrInfoExW") && rGetAddrInfoExW) return (FARPROC)hGetAddrInfoExW;
@@ -599,6 +666,9 @@ static Hook HOOKS[] = {
     { "ws2_32.dll", "gethostbyname", hGetHostByName, (void **)&rGetHostByName },
     { "ws2_32.dll", "connect", hSocketConnect, (void **)&rSocketConnect },
     { "ws2_32.dll", "WSAConnect", hWsaConnect, (void **)&rWsaConnect },
+    { "ws2_32.dll", "WSASend", hWsaSend, (void **)&rWsaSend },
+    { "ws2_32.dll", "send", hSend, (void **)&rSend },
+    { "ws2_32.dll", "WSASocketW", hWsaSocketW, (void **)&rWsaSocketW },
     { "kernel32.dll", "GetProcAddress", hGetProcAddress, (void **)&rGetProcAddress },
     { "kernel32.dll", "ExitProcess", hExitProcess, (void **)&rExitProcess },
     { "kernel32.dll", "TerminateProcess", hTerminateProcess, (void **)&rTerminateProcess },
