@@ -291,6 +291,17 @@ upscaling, native settings control plane).
     `FindFirstOf`, `HookProcessEvent`, `UObject::ProcessEvent` all exported -> spike v2 = live
     observe/dump the ship list through the native door (ProcessEvent hook logs the game's own
     GetShips sequence when the hangar opens; backend then seeds the discovered source).
+    Spike v2 LIVE 2026-12-23 (dll ce7947fe): the loader installs the ProcessEvent detour itself
+    at startup (UnrealInitializer.cpp:485); the mod pushes pre/post callbacks into the EXPORTED
+    callback vectors — shipped element type is `std::function` per the export table, while uf
+    master drifted to raw-pointer declarations and the pinned UEPseudo commit is no longer
+    publicly fetchable, so the mod skips their Hooks.hpp via its include guard and declares the
+    shipped shape. Boot pre-builds and OBSERVES the hangar widget family (SIGIS_ShipWidget_C
+    StarterShip, SIGIS_ShipAttachmentSlots/Row, SIGIS_ShipStatsRow_SubWiget Stat1-7,
+    SIGIS_ShipShopWidget) but `GetShips` has NOT fired yet: the list refresh runs when the
+    hangar screen is actually opened (main menu is mouse-only — Enter does nothing; synthetic
+    pointer warps unreliable -> user clicks PLAY to trigger). Evidence:
+    native/cppmod-spike/spike2-observations-2026-12-23.log.
 
 ## Standing rules
 
