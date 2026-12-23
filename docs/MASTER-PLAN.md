@@ -371,6 +371,18 @@ upscaling, native settings control plane).
     names appear in NO kismet script (pure native notification handlers), so the exact push
     payload param names remain open; next empirical step = trace the table-reading dispatcher
     (hop-3 xref) or a live-game UFunction param dump.
+    PARAM TYPES DECODED 2026-12-23 night (banked saved-C, no new runs): the handler type-getters
+    are UE property singletons — FUN_141c2a250=L"FStrProperty", FUN_141c29d80=L"FNameProperty",
+    FUN_141c298b0=L"FIntProperty", FUN_141c2a300=L"FStructProperty" — so Client_AddShopItem reads
+    (FString, FName, int, int, FString, Struct) positionally from the payload stream;
+    Client_RemoveShopItem=(FString); BuyShipFromShipShop=(FName); GetSecondsTillShipShopRefresh
+    =() -> int. masterstartfunction parser FUN_140915320 (banked) reads keys servertime,
+    raidertime, prestige, cosequip, playerstats, gifts — our reply already carries all six;
+    "prestige" must be an ARRAY of 80-byte records (5 wide-string fields; consumer FUN_14093ca00
+    keys one field "presunlocks"); our empty {} = zero unlocks, consistent with the 0-point
+    screen. OPEN for backend work: the six-push payload key names (dispatcher trace) and the
+    prestige-record field meanings (for seeding real slot unlocks); both have concrete next
+    probes in the banked saved-C.
 
 ## Standing rules
 
