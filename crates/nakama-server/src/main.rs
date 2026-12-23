@@ -440,4 +440,27 @@ mod tests {
         let you = body.lines().find(|l| l.starts_with("you=")).unwrap();
         assert_eq!(you.matches('|').count(), 2, "you= carries name|status|avatar: {you}");
     }
+
+    #[test]
+    fn accepted_friend_edge_shows_up_in_the_feed() {
+        let mut cfg = Config::test();
+        cfg.host_steam_id = "76561190000000000".to_string();
+        let server = Arc::new(Server::boot(cfg));
+        let host = "steam-76561190000000000".to_string();
+        let buddy = server
+            .auth
+            .authenticate(Provider::Custom, "buddy-1", Some("Buddy"))
+            .unwrap()
+            .user_id;
+        let exists = |id: &str| server.auth.get_user(id).is_ok();
+        // the oracle's two-step: request inserts a pending pair, the target's
+        // own add flips both edges to FRIEND (the feed's only visible state)
+        server.friends.add(&host, &[buddy.clone()], "{}", "host", 1, &exists);
+        server.friends.add(&buddy, &[host.clone()], "{}", "Buddy", 2, &exists);
+        let body = social_feed::build(&server);
+        assert!(
+            body.contains("friend=Buddy|"),
+            "accepted edge should appear in the feed: {body}"
+        );
+    }
 }

@@ -76,11 +76,15 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   the same day (concern 2: main.lua tally writer + pvecp settle_talk WinHTTP POST, DLL
   rebuilt; verification markers in NATIVE-CONTROL-PLANE.md) — pending live verification on
   the next raid. Remaining after that: the dedicated-client settle() no-op.
-- **Live host binary is stale for the saves lane:** the running `nakama-server`
-  (PID 3543663, up ~13 h) predates today's saves API + settle endpoint (it does include
-  social_feed) — restart it (launcher START SERVER) whenever a session is safe, to serve
-  `/saves/*`. Its stdout is a socket: `backend/server.log` is STALE (Dec 22) — the wire
-  truth for the pgos lane is the standin capture (`capture/pgos-wire-run35.log`).
+- **Live host restarted 2026-12-23 ~13:32 (PID 1716512, `backend/server.pid` fixed):**
+  current binary with the saves API + settle + host-account seed
+  (`MARAUDERS_SAVES_DIR=backend/saves`, `MARAUDERS_HOST_STEAM_ID=76561190000000000`).
+  `backend/server.log` is live again — "host account seeded: steam id …" +
+  `GET /saves/save-1/state` 200 — and `bridge/social.txt` carries
+  `you=…|ONLINE|`, so the lane-4 seed is verified live. The old stale-socket-log note is
+  void; the pgos wire truth remains the standin capture (`capture/pgos-wire-run35.log`,
+  lane closed). The game was in the lobby and never dials the backend offline, so the
+  restart did not touch the running session.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 - **Lane 4 step 1 landed (2026-12-23):** host-account seed. `MARAUDERS_HOST_STEAM_ID`
@@ -91,8 +95,11 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   `bridge/server.txt` (save() now preserves non-port keys); the user's line is written on
   this machine (bridge/ is untracked runtime config). Step 2 landed the same day: the
   `you=` line now carries `NAME|STATUS|AVATAR_URL` and the friends-panel header shows the
-  self (pvesocial.lua parses `you=`; seed carries one for parity). Crate at 109. Remaining
-  lane-4 step: friend seeding through the native friend surface. Live server restart needed to pick it
+  self (pvesocial.lua parses `you=`; seed carries one for parity). Step 3: the accepted
+  friend edge flows through the native friend surface into the feed (test: request+accept
+  flips the pair to FRIEND, `friend=Buddy|` appears) — crate at 110. Registration's native
+  surface (email/username password cores) already exists in `account_http`. Remaining
+  lane-4: the crew side of friends→crew. Live server restart needed to pick it
   up (the live binary is already stale for the saves lane — one restart covers both).
 
 ## Standing rules (do not re-derive)

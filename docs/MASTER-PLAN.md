@@ -51,10 +51,11 @@ upscaling, native settings control plane).
    dial, no non-auth requests; the exe never asks, so no backend push can reach it). The
    lane's permanent fix is now the feed-based rail (backend graph → `bridge/social.txt` →
    pvesocial.lua); the spinner/dll-pending state has no wire fix short of dll-internal RE.
-   Steps 1-2 landed 2026-12-23: host-account seed (`MARAUDERS_HOST_STEAM_ID`, launcher
-   passthrough from `bridge/server.txt`) + `you=NAME|STATUS|AVATAR_URL` with the self in
-   the friends-panel header; crate at 109 tests; next = friend seeding via the native
-   friend surface.
+   Steps 1-3 landed 2026-12-23: host-account seed (`MARAUDERS_HOST_STEAM_ID`, launcher
+   passthrough from `bridge/server.txt`), `you=NAME|STATUS|AVATAR_URL` with the self in
+   the friends-panel header, and the accepted friend edge flowing native-surface→feed
+   (test); crate at 110 tests; registration's native password cores already exist in
+   `account_http`; remaining = the crew side of friends→crew.
 5. **Left-side menu (social rail) actually functional** — wire every rail entry to the backend
    so the game builds its own UI (vanilla parity, no widget hacks): portrait = profile stats
    (`masterstartfunction` landed); friends/invites = Steam-side shim (`steam_api64` DLL or IAT
