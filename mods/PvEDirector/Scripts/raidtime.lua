@@ -70,6 +70,7 @@ function M.update()
             if not X.valid(gm) then return end
             raid.gateSet = true
             local want = gateWanted()
+            raid.gateDefault, raid.gateWant = want == nil, want
             if not want then return end
             gm.TimeTillEvacSpawn = want
             X.log(("space gate: set to arrive %d s into the raid (the game's own is 300 s; read back %s, %.0f s left)")
@@ -133,6 +134,7 @@ end
 -- Every frame of a raid once the gate is set: the countdown shows when the gate really arrives.
 function M.frame()
     if not raid or not raid.gateSet then return end
+    if raid.gateDefault then return end -- the game's own countdown is the true one; overwriting it made digits alternate
     local now = os.clock()
     local list = raid.gateTexts
     local good = list ~= nil and #list > 0
@@ -163,7 +165,16 @@ function M.frame()
     if not X.valid(gm) or gs.EvacSpawned then return end
     local left = gs.RemainingTime
     if left <= (gm.WarmupTime or 15) + 1 then return end -- warmup: the clock isn't the raid's yet
-    local arrive = math.max(0, gm.TimeTillEvacSpawn - (gm.RoundTime - left))
+    -- The game decrements TimeTillEvacSpawn itself, so re-reading it every frame produced a second, differently-moving
+    -- countdown that alternated with the HUD's own rewrite (digits glitching up and down, boot-20 playtest). Count down
+    -- from our own baseline instead, and write at most once a second so even a configured gate never fights the HUD.
+    if not raid.gateArriveT0 then
+        raid.gateArriveT0 = now
+        raid.gateArrive0 = math.max(0, (raid.gateWant or 300) - math.max(0, gm.RoundTime - left))
+    end
+    local arrive = math.max(0, raid.gateArrive0 - (now - raid.gateArriveT0))
+    if raid.gateWriteAt and now - raid.gateWriteAt < 1 then return end
+    raid.gateWriteAt = now
     local text = ("%02d:%02d"):format(arrive // 60, arrive % 60)
     for _, w in ipairs(list) do
         if w:GetText():ToString() ~= text then w:SetText(FText(text)) end

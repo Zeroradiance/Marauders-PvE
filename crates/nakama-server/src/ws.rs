@@ -372,13 +372,15 @@ pub fn handle_upgrade(stream: TcpStream, server: Arc<Server>, token: Option<&str
         proto_walk(&handshake)
     ));
     write_binary_frame(&mut stream, &handshake)?;
-    // E1 experiment (boot-15): handshake-only push. The client's onTransportMessage
-    // (FUN_18018cf90) has NO dispatch case for match=12 or ping=32, so those frames
-    // fall into "Unknown message received" -> onTransportError -> listener error
-    // callback. If the game's error callback marks the session bad, the lobby never
-    // initiates its first send. Push only the dispatched case-14 frame and observe.
-    let _ = match_envelope;
-    let _ = pb_sub;
+    // E1 reverted (boot-16): handshake-only drew zero client frames AND lost the
+    // GIFT tab that the 3-push config showed at boot-13, so keep the full probe set.
+    let m = match_envelope(&uid, &handle, "pve-lobby-1");
+    server.log.info(&format!("ws pushing match envelope ({}B): {}", m.len(), proto_walk(&m)));
+    write_binary_frame(&mut stream, &m)?;
+    let mut ping = Vec::new();
+    pb_sub(&mut ping, 32, &[]);
+    server.log.info(&format!("ws pushing ping probe ({}B)", ping.len()));
+    write_binary_frame(&mut stream, &ping)?;
 
     loop {
         let frame = match read_frame(&mut reader)? {

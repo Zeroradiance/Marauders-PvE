@@ -453,3 +453,36 @@ Follow-up 12 — boot16-19 (2026-12-23): E1 reverted + the raid-flow driver land
   MAP_PIN forcing a map) and this path converge on the same launchMatch console open; the
   difference is map selection (pool vs pin) and the trigger (auto-press vs bridge step).
 - boot-19 capture: capture/shot-boot19-raid.png (aboard ship, raid timer 02:55, rivals moving).
+
+Follow-up 13 (boot-20/21, 2026-12-23 ~19:00-19:20 wall, user at the screen): two reports closed.
+
+- Spacegate digit glitch: "SPACE GATE ARRIVES IN" digits alternated up/down while counting.
+  Cause: raidtime.lua M.frame() recomputed the arrival from gm.TimeTillEvacSpawn every frame,
+  but the game decrements TimeTillEvacSpawn itself, so our value moved at a different rate than
+  the HUD's own ~1 Hz rewrite and the two writers alternated on screen. Fix: with the gate at
+  "default" (the config here) the game's own countdown is the true one, so the mod no longer
+  writes the text at all; with a configured gate it counts down from its own captured baseline
+  (not the game's moving timer) and writes at most once a second. boot-21 verified: 3:40 -> 3:36
+  across 3 s, monotonic, single source (capture/shot-boot21-gate.png, shot-boot21-gate2.png).
+- "2 objectives at spawn": the game's own raid mission system assigns two type-5 (inspect)
+  objectives on this map at spawn — tags A8_SpaceInvader and K19_LostFound (dumped live via
+  bridge/dir_eval.lua: GetAllMissionsForRaid). The space-gate countdown beside them is the HUD's
+  vanilla evac timer (remaining minus 20 min; a 25-min raid shows ~5:00 from spawn). Both are
+  vanilla-parity behavior, not backend-pushed; the o1 lane (backend RAID MISSIONS feed) is
+  separate and still open.
+- 8 fps report: NOT the debug/logging. The mod logs ~3 lines/10 s; the in-game counter reads
+  FPS 8 and the mod's own samples read 4-5 from the first menu tick of boot-20, before any raid
+  and before the auto-press driver existed. The renderer is the real GPU (RADV/Vulkan shader
+  cache in the process maps, not llvmpipe/swrast); the desktop Chromium instances also burn
+  1-2 cores. Baseline perf on this machine is the T9 upscaling lane's problem (the mod already
+  has the hooks: r.TemporalAA.Upsampling + r.ScreenPercentage via features.lua). Decision
+  deferred to the user (one yes/no).
+- Wayland input: the user asked about the XDG Remote Desktop Portal. Verified live: the Desktop
+  portal exposes org.freedesktop.portal.RemoteDesktop AND org.freedesktop.portal.InputCapture
+  (version 2, SupportedCapabilities 7 = keyboard+pointer+touch, ConnectToEIS socket). That is
+  the sanctioned compositor-level input path (no root, no uinput); the Rust driver for it is
+  the next input-lane item. Until then the mod auto-press remains the raid driver.
+- Environment gotchas: (a) the game's UE4SS log timestamps run ~62 min behind the wall clock
+  under Wineland (boot-21 log said 18:17 while the wall said 19:17); judge freshness by mtime,
+  not the log's own stamps. (b) bridge/dir_eval.lua is a live Lua eval hook (dofile + delete +
+  write dir_eval.out) — use it for one-shot in-raid dumps instead of restart cycles.

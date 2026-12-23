@@ -196,6 +196,18 @@ upscaling, native settings control plane).
      L"Nakama") over createDefaultClient boot glue (FUN_1408ede70: NLogger::init + client). Next
      h3 target: the Nakama subsystem vtable / its BP event surface — what the lobby listens to for
      profile/level — and the native GetPlayersLevel feed; nrtparse sub-session still open.
+   - boot20-21 (2026-12-23 evening, user at the screen): playtest closed two user reports
+     (PLAYTEST Follow-up 13). (a) Spacegate digit glitch: raidtime.lua was fighting the HUD's own
+     ~1 Hz rewrite with a value recomputed from the game's moving TimeTillEvacSpawn; default gate
+     now writes nothing, configured gate counts from a captured baseline at <=1 Hz; verified
+     monotonic (3:40 -> 3:36). (b) "2 objectives at spawn" = the game's own two inspect-type raid
+     missions (A8_SpaceInvader, K19_LostFound) dumped live via bridge/dir_eval.lua — vanilla
+     parity, o1 lane separate. (c) 8 fps is the machine baseline (4-5 from first menu tick, real
+     RADV GPU, Chromium competing) — T9 upscaling lane owns the fix; user yes/no pending.
+     (d) Input lane: XDG portal exposes InputCapture v2 + RemoteDesktop (capabilities 7,
+     ConnectToEIS) — sanctioned Wayland input path verified live; Rust portal driver is the next
+     input item. (e) Gotchas: UE4SS log clock ~62 min behind wall under Wineland; dir_eval.lua is
+     the one-shot in-raid eval hook.
 
 10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
     wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth
