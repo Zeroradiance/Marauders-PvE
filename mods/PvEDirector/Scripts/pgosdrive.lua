@@ -103,5 +103,23 @@ scanOnce = function()
             w("  op spawn failed: " .. tostring(operr))
         end
     end
+
+    -- 4. exec shotgun on the live subsystems (run59 proved they exist; find which execs stick,
+    -- and fire the login/ticket ones so the wire shows whatever hop they trigger)
+    for _, o in ipairs(subs) do
+        local okO, valid = pcall(function() return o:IsValid() end)
+        if okO and valid then
+            local cn = "?"
+            pcall(function() cn = o:GetClass():GetName() end)
+            local stuck = {}
+            for _, fn in ipairs({ "GetGmeTicket", "AutoLogin", "LoginPGOS", "Start",
+                                  "StartPersistentConn", "GetMyGroupList", "GetFriendList",
+                                  "DescribeMatchmaking", "GetCurrentMatchmakings", "GetMyPresence" }) do
+                local okC = pcall(function() o[fn](o) end)
+                if okC then stuck[#stuck + 1] = fn end
+            end
+            w(("  %s execs stick: %s"):format(cn, table.concat(stuck, ",")))
+        end
+    end
     w("== done")
 end
