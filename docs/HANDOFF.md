@@ -87,8 +87,14 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   running session's dial already happened against the old server; the next boot's dial hits
   the new one. The restart did not disrupt the running session (per-request connections,
   nothing held open).
-- **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
-  in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
+- **Post-raid black screen: FAILED live once, root-caused, refixed (2026-12-23 raid).** Marker 1
+  (`raid ended (controller back to menu); menu re-open in 6 s settle`) fired; marker 2
+  (`post-raid -- re-running the menu-open`) never did, and the screen stayed black. Root cause:
+  the reopen countdown sat AFTER the `MenuPlayerController_C` branch, which returns every tick
+  while the controller is a menu controller — the check was unreachable. Countdown moved inside
+  the branch (splash.lua `postRaidReopen`, luac -p clean). Needs a game restart to load; confirm
+  with one more raid (marker 2 must appear ~6 s after marker 1). Documented family: PLAYTEST.md
+  "menu-reload-picks-up-a-dead-world" (issue #133).
 - **Lane 4 step 1 landed (2026-12-23):** host-account seed. `MARAUDERS_HOST_STEAM_ID`
   (config/env) idempotently ensures the host's steam account at boot through the generic
   Provider::Steam core, so the social feed has a local player instead of "no accounts yet".

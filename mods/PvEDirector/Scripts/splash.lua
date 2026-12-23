@@ -321,19 +321,23 @@ function S.postRaidReopen()
         return
     end
     if cls == "MenuPlayerController_C" then
+        -- The countdown must fire from INSIDE this branch: it returns every tick while the
+        -- controller is a menu controller, so a reopen check placed after it can never run
+        -- (that ordering is why the black screen survived the earlier fix attempts).
+        if P.reopenAt and now >= P.reopenAt then
+            P.reopenAt = nil
+            P.ovShown = false
+            P.menuOpen = false
+            X.log("splash: post-raid -- re-running the menu-open against the new world")
+            showLobby()
+            return
+        end
         if P.inRaidNow and not P.reopenAt then
             P.inRaidNow = false
             P.reopenAt = now + 6
             X.log("splash: raid ended (controller back to menu); menu re-open in 6 s settle")
         end
         return
-    end
-    if P.reopenAt and now >= P.reopenAt then
-        P.reopenAt = nil
-        P.ovShown = false
-        P.menuOpen = false
-        X.log("splash: post-raid -- re-running the menu-open against the new world")
-        showLobby()
     end
 end
 
