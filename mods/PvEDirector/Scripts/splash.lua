@@ -255,7 +255,11 @@ local function showLobby()
         if ok then
             P.ovShown = true
             P.ovObj = ov -- kept for the settings-view close in showMatchmakingArea
-            X.log("splash: AfterLoginOpenMainMenu called -- the game's own menu-open")
+            -- identity in the log: the 2026-12-23 black screen survived an ok=true open, so the
+            -- next one has to say WHICH instance was opened
+            X.log(("splash: AfterLoginOpenMainMenu called on %s (gi %s) -- the game's own menu-open"):format(
+                tostring(ov:GetFullName():gsub("^%S+ ", "")),
+                tostring(gi and gi:GetFullName():gsub("^%S+ ", "") or "?")))
             vanillaMenuOpen()
             showMatchmakingArea()
             return
@@ -298,6 +302,30 @@ local function showLobby()
     end
 end
 
+-- One-shot post-raid probe (black screen 2026-12-23): the re-open logged ok=true while the overlay
+-- and MenuMain both read visible, yet the viewport stayed black. Seconds after the re-open, log the
+-- world's UI instances so the next raid says which half is broken (menu chain vs renderer). Once per
+-- raid, everything pcall-guarded.
+local function reopenProbe()
+    local lines = {}
+    for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+        local n, vis = "?", false
+        pcall(function() n = w:GetFullName():gsub("^%S+ ", "") vis = w:IsVisible() end)
+        lines[#lines + 1] = ("%s visible=%s"):format(n, tostring(vis))
+    end
+    local mmVis = "none"
+    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+        local n = ""
+        pcall(function() n = mm:GetFullName() end)
+        if n:find("Transient", 1, true) then
+            pcall(function() mmVis = tostring(mm:IsVisible()) end)
+            break
+        end
+    end
+    X.log(("splash: reopen probe -- overlays[%d]: %s | live MenuMain visible=%s"):format(
+        #lines, table.concat(lines, ", "), tostring(mmVis)))
+end
+
 -- Post-raid black screen (docs/PLAYTEST.md "menu-reload-picks-up-a-dead-world"): after a raid the
 -- game travels back to a fresh main-menu world but never re-runs the menu-open chain, so the
 -- viewport renders black while mod widgets rebuild onto the dead instance. Once the game's own end
@@ -330,6 +358,12 @@ function S.postRaidReopen()
             P.menuOpen = false
             X.log("splash: post-raid -- re-running the menu-open against the new world")
             showLobby()
+            P.reopenProbe = now + 5
+            return
+        end
+        if P.reopenProbe and now >= P.reopenProbe then
+            P.reopenProbe = nil
+            reopenProbe()
             return
         end
         if P.inRaidNow and not P.reopenAt then

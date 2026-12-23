@@ -98,6 +98,22 @@ tests), new code clippy-clean.
   rate while the mod keeps ticking and the backend idles — menu widgets rebuilt, so
   it's the menu-reload-picks-up-a-dead-world family (issue #133 comments). Evidence:
   `shot-offline-post-raid-black.png`, UE4SS.log 07:38:48–07:39:30 UTC.
+- **2026-12-23 follow-up (black screen survives the reopen fix):** b262d48a made both
+  markers fire, the re-open logged ok=true — and the menu still never came back. Live
+  probes of the black state (bridge): exactly one transient SIGIS_MainOverlay_C
+  ("In Game Overlay Menu") reading visible=true, live MenuMain reading visible=true,
+  viewport black; `gi:GetInGameOverlay()` returns none. Forcing SetVisibility+
+  AddToViewport on that overlay, creating a fresh overlay on the current player
+  controller, re-adding at z=100, and `r.SetRes` all changed nothing — while the raid
+  world and the engine loading screen render fine. So what's dead post-raid is the menu
+  world's viewport/UI present layer, not the menu-open chain the mod re-runs. splash.lua
+  now logs the opened instance's identity and runs a one-shot post-reopen visibility
+  probe.
+- **Crash during that probing:** an unguarded bridge lua chunk (bare `pc:GetWorld()` on a
+  possibly-stale controller in the black state) AV-crashed the game — null read inside
+  UE4SS, single-frame stack — the same family as upstream #133 (Lua touching dead raid
+  objects during teardown). Saves quarantined to `capture/quarantine-save-run78/`.
+  Lesson re-confirmed: every live probe is fully pcall-guarded.
 - **Upstream sync (build 68):** the fork's git history is unrelated to upstream (fresh
   repo + copied files), so a git merge is impossible; the sync is file-level. Adopted
   upstream master's `mods/PvEDirector/` wholesale (~27k lines we were missing: tuning,
