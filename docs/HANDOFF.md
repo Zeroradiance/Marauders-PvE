@@ -87,14 +87,23 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   running session's dial already happened against the old server; the next boot's dial hits
   the new one. The restart did not disrupt the running session (per-request connections,
   nothing held open).
-- **Post-raid black screen: FAILED live once, root-caused, refixed (2026-12-23 raid).** Marker 1
-  (`raid ended (controller back to menu); menu re-open in 6 s settle`) fired; marker 2
-  (`post-raid -- re-running the menu-open`) never did, and the screen stayed black. Root cause:
-  the reopen countdown sat AFTER the `MenuPlayerController_C` branch, which returns every tick
-  while the controller is a menu controller — the check was unreachable. Countdown moved inside
-  the branch (splash.lua `postRaidReopen`, luac -p clean). Needs a game restart to load; confirm
-  with one more raid (marker 2 must appear ~6 s after marker 1). Documented family: PLAYTEST.md
-  "menu-reload-picks-up-a-dead-world" (issue #133).
+- **Post-raid black screen: ROOT-CAUSED + FIXED + VERIFIED (2026-12-23).** Two layers. Layer 1
+  (earlier fix, b262d48a): the reopen countdown sat AFTER the `MenuPlayerController_C` branch,
+  which returns every tick — unreachable; moved inside the branch. That made marker 2 fire but
+  the screen stayed black. Layer 2 (the real one, 3c7d5ab9): the user's exit is
+  `ClientReturnToMainMenuWithTextReason`, and the game's own return-to-menu opens the end-match
+  view (`SIGIS_EndMatch_C`, transient, inside the menu overlay's WidgetTree) on the menu world;
+  offline its data and close flow never run, so the full-screen widget stays up over the lobby —
+  the black. A console-only travel never opens EndMatch, which is why that cycle rendered; hiding
+  the transient copies live brought the menu back; splash.lua's post-reopen probe now hides them
+  (logged "hid 2 stuck end-match widget(s)"). Verified end-to-end 13:29 UTC: raid → user-path
+  exit → menu renders (screenshot in docs/PLAYTEST.md trail). An unguarded bridge probe during
+  the hunt AV-crashed the game (null read in UE4SS, upstream #133 family); saves quarantined to
+  `capture/quarantine-save-run78/`. Every live probe from here is fully pcall-guarded.
+- **New user report (2026-12-23): the space gate arrives timer is broken in offline raids.**
+  Not yet investigated. Next increment: find what drives the gate-arrival countdown (local raid
+  state vs server/PGOS-provided match state); if service-gated, it belongs to the Rust backend
+  per the vanilla-parity rule, not a mod widget hack. Tracked in PLAYTEST.md.
 - **Lane 4 step 1 landed (2026-12-23):** host-account seed. `MARAUDERS_HOST_STEAM_ID`
   (config/env) idempotently ensures the host's steam account at boot through the generic
   Provider::Steam core, so the social feed has a local player instead of "no accounts yet".

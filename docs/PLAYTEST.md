@@ -114,6 +114,18 @@ tests), new code clippy-clean.
   UE4SS, single-frame stack — the same family as upstream #133 (Lua touching dead raid
   objects during teardown). Saves quarantined to `capture/quarantine-save-run78/`.
   Lesson re-confirmed: every live probe is fully pcall-guarded.
+- **RESOLVED 2026-12-23 (3c7d5ab9):** the black is the game's own end-match view. The user's
+  exit (`ClientReturnToMainMenuWithTextReason`, the pause menu's Main Menu and the QUIT
+  tab's raid path) opens `SIGIS_EndMatch_C` on the menu overlay; offline its data and close
+  flow never run, so the full-screen widget covers the lobby. A console-only travel never
+  opens it (that cycle rendered fine), and hiding the transient copies live brought the
+  menu back. splash.lua's post-reopen probe now hides them ("hid 2 stuck end-match
+  widget(s)") and the verified cycle at 13:29 UTC (raid → user-path exit → lobby renders)
+  confirms it. The earlier reopen-chain fix (b262d48a) was necessary but not sufficient.
+- **New user report, open:** the space gate arrives timer is broken in offline raids
+  (2026-12-23). Not yet investigated; next increment finds whether the countdown is driven
+  by local raid state or server/PGOS match state (if the latter, it belongs to the Rust
+  backend per the vanilla-parity rule).
 - **Upstream sync (build 68):** the fork's git history is unrelated to upstream (fresh
   repo + copied files), so a git merge is impossible; the sync is file-level. Adopted
   upstream master's `mods/PvEDirector/` wholesale (~27k lines we were missing: tuning,
