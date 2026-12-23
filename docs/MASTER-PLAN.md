@@ -76,7 +76,10 @@ upscaling, native settings control plane).
    host-side raid settlement landed (POST /saves/<id>/settle, 5 tests in the crate's
    107); remaining = the sender side + the dedicated-client settle() no-op.
 8. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
-   plane + `/raid-ai` bridge wiring.
+   plane + `/raid-ai` bridge wiring. Bridge-wiring check 2026-12-23: wire complete
+   server→daemon (pve-bridge ↔ `/raid-ai`, live-verified); the mod-side step consumer /
+   feed writer defer until in-game action execution lands (PvEBridge stays the dev bridge);
+   remaining = the settings fields themselves.
 
 ## Standing rules
 

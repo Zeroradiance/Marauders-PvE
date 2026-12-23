@@ -109,7 +109,19 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   notification store now surfaces as `mail=SUBJECT` lines in the feed (newest first, pipes
   escaped) and pvesocial.lua draws a MAIL section in the friends panel (test
   `notifications_surface_as_mail_lines`; crate at 111). The 13:32 restart picked up saves +
-  seed; another restart is needed for the mail lines (the live binary predates them).
+  seed; a second restart (13:37, PID 1733157) made the live binary mail-capable —
+  `backend/server.pid`/`server.log` point at it. It still predates the console apiKey
+  increment (`5f5e67f1`), which is disabled by default (empty env); restart whenever a
+  key is set.
+- **Lane 8 bridge-wiring check (2026-12-23):** the `/raid-ai` wire is complete
+  server→daemon — `pve-bridge` owns the session (open/tick/close), writes fresh brain
+  starts into the bridge folder's `steps.txt` (deduped per slot), and drains `feed.txt`
+  perception lines back to the backend (live-verified 2026-12-22, `evidence/`). The
+  mod-side half is deliberately thin: `mods/PvEBridge` is still the RE/dev bridge
+  (cmd.txt/out.txt); its `steps.txt` consumer + `feed.txt` writer wait on in-game action
+  execution (AllActions CDO rules landing in game), so no dead plumbing was added.
+  Lane 8's remaining half is the settings surface itself (native CP + launcher fields
+  for bots/server/upscaler), not the wire.
 
 ## Standing rules (do not re-derive)
 
