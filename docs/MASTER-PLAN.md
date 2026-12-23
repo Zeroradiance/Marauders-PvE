@@ -138,9 +138,13 @@ upscaling, native settings control plane).
      client then retries a second ClientHello (P-256 key_share) and closes, ~7 dials at ~2s then
      gives up. Probe-socket confounder dead: real dials, not no-bytes probes. Decomp: boost lane
      calls set_default_verify_paths + verify callback lambda; WinHTTP lane does real chain
-     validation -> cert trust is live on both lanes. Next levers: TLS1.2-pinned terminator variant;
-     CA into the client's trust path (Wine prefix store); RE the verify lambda. Profile pull
-     (POST /v2/storage) unblocks when this completes.
+     validation -> cert trust is live on both lanes. exp19-21: a TLS1.2-pinned terminator
+     (`scripts/openssl-tls12.conf` via OPENSSL_CONF) rejects 1.3 / accepts 1.2; the client's
+     517 B CH lane closes on the TLS1.2 flight after ~7 retries; a flight byte-compare proved the
+     s_server vs socat flights structurally identical, so the completing pure-1.2 lane seen once
+     (exp19) was client-side boot nondeterminism. Next levers: SSL_CERT_FILE trust lever for the
+     static-OpenSSL lane (boot3); CA into the Wine/SChannel trust path; RE the verify lambda.
+     Profile pull (POST /v2/storage) unblocks when this completes.
    - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
      storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
      NEVER read by nakama-server — so the offline client logs in with empty playerstats

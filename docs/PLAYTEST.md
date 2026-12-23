@@ -330,3 +330,25 @@ order: (1) TLS1.2-pinned terminator variant to test the version-retry signature;
 client's trust path (Wine prefix store for the SChannel/WinHTTP lane); (3) RE the boost verify
 lambda's operator() body. The lobby profile pull (POST /v2/storage) stays gated until the
 realtime socket completes.
+
+Follow-up 7 — TLS1.2-pinned terminator variant (2026-12-23, exp19-21 + boots 2-3):
+- exp19 (s_server -tls1_2 witness): on one socket the client sent a GREASE-flavoured CH, got the
+  TLS1.2 flight, replied CCS+CH2 on the same socket; 13 ms later a SEPARATE socket sent a PURE
+  TLS1.2 CH (237 B, no supported_versions/key_share) and COMPLETED (CKE+CCS+Finished, encrypted app
+  bytes both ways). s_server can't carry the WS lane to the gateway, so the lane still ended there.
+- `scripts/openssl-tls12.conf`: OPENSSL_CONF system-default pinning needs the top-level
+  `openssl_conf = openssl_init` key (the first attempt lacked it -> pin silently ignored). With it,
+  socat on 7444 rejects TLS1.3 (alert 70), accepts TLS1.2, and is a raw pipe to 7350.
+- exp20 (pinned socat boot): every dial = 517 B TLS1.3-capable CH -> 1302 B TLS1.2 SH+Cert flight
+  -> client closes immediately (no CH2); ~7-8 retries at ~2 s then gives up. No WS upgrade, no
+  POST /v2/storage.
+- Flight byte-compare: the captured 517 B CH was replayed (via a second witness probe) at
+  s_server -tls1_2 and at the pinned socat (`capture/flight-sserver.bin` vs `flight-socat12.bin`,
+  random-stripped): structurally identical apart from the per-connection server random and the
+  ECDHE ServerKeyExchange. The server flight shape is therefore NOT the differentiator; exp19's
+  completing pure-1.2 lane was client-side per-boot nondeterminism, not server-induced.
+- boot2: invalid sample — game stuck pre-lobby (Wine SEH traces in linux_launch.log, no nakama dial
+  for 2.5 min).
+- boot3 (in flight): pinned socat + `SSL_CERT_FILE=<backend cert>` — the trust lever for the
+  statically linked OpenSSL lane (set_default_verify_paths honours SSL_CERT_FILE). Result appended
+  after the boot.
