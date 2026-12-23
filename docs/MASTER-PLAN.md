@@ -55,7 +55,10 @@ upscaling, native settings control plane).
    passthrough from `bridge/server.txt`), `you=NAME|STATUS|AVATAR_URL` with the self in
    the friends-panel header, and the accepted friend edge flowing native-surface→feed
    (test); crate at 110 tests; registration's native password cores already exist in
-   `account_http`; remaining = the crew side of friends→crew.
+   `account_http`; remaining = the crew side of friends→crew (design pass
+   2026-12-23, `docs/CREW-SIDE-DESIGN.md`: no dead plumbing yet — the
+   invite/accept flip + `crew=` feed lines land together when the co-op leg is
+   proven; offline friend-as-stand-in slots only if asked).
 5. **Left-side menu (social rail) actually functional** — wire every rail entry to the backend
    so the game builds its own UI (vanilla parity, no widget hacks): portrait = profile stats
    (`masterstartfunction` landed); friends/invites = Steam-side shim (`steam_api64` DLL or IAT

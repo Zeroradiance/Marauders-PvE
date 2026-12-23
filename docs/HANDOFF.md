@@ -105,7 +105,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   friend edge flows through the native friend surface into the feed (test: request+accept
   flips the pair to FRIEND, `friend=Buddy|` appears) — crate at 110. Registration's native
   surface (email/username password cores) already exists in `account_http`. Remaining
-  lane-4: the crew side of friends→crew. Lane 5 slice landed the same day: the backend's
+  lane-4: the crew side of friends→crew (design pass 2026-12-23,
+  `docs/CREW-SIDE-DESIGN.md` — game crew RPCs already backend-side; the
+  invite/accept flip + `crew=` feed lines land together when the co-op leg is
+  proven; no dead plumbing added). Lane 5 slice landed the same day: the backend's
   notification store now surfaces as `mail=SUBJECT` lines in the feed (newest first, pipes
   escaped) and pvesocial.lua draws a MAIL section in the friends panel (test
   `notifications_surface_as_mail_lines`; crate at 111). The 13:32 restart picked up saves +
