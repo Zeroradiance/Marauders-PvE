@@ -1,14 +1,14 @@
--- pveregion.lua: the lobby's REGION PREFERENCE page.
+-- pveregion.lua: the lobby's REGION PREFERENCE page. WATCH-ONLY.
 -- Vanilla: clicking REGION opens the game's own page (Crew_MatchmakingTypeSelect_Widget) and lists the
--- matchmaking regions. The rows are made from the ping list the PGOS SDK (pgos_client.dll
--- CRegionLatencyMgr) fetches; offline the PGOS handshake stalls at /auth and the list stays empty (the
--- black overlay the user reported 2026-12-22). run44/run45 proved the game's rows DO build offline
--- now — our Rust backend serves the ping list — just slow. Vanilla parity: the game's list is the one
--- true list, so the mod NO LONGER fills rows (every fill collided with the game's slow rows = the
--- "vanilla then marauders pve" double-list flash); it only keeps the REGION button clickable and
--- hands a row press to the game's own chain. Region names are the game's own
--- MatchmakingRegionToPrettyName mapping (kismet disasm 268430): 0 USA EAST, 1 USA WEST, 2 USA SOUTH,
--- 3 EU CENTRAL, 4 ASIA NORTH, 5 ASIA SOUTH.
+-- matchmaking regions; the rows are the game's own picker buttons, and upstream's mappick.lua dresses
+-- them with the map names (SOLO 1..5, DELTA) + RANDOM/CONDITION — that is the single list.
+-- run59 trace: the game's rows DO build offline, ~25-27s after open (the dll's auth state never
+-- settles; the wire shows /auth/authentication retries), then replace the box. The 25s rescue fill
+-- this file used to keep wrote region-name rows (USA EAST.. = the "vanilla servers" in the user's
+-- eyes) and was then replaced by the game's map-dressed rows = the double-list flash. The fill is
+-- GONE (run59); this module only keeps the REGION button clickable and hands a row press to the
+-- game's own chain. Region names are the game's own MatchmakingRegionToPrettyName mapping
+-- (kismet disasm 268430): 0 USA EAST, 1 USA WEST, 2 USA SOUTH, 3 EU CENTRAL, 4 ASIA NORTH, 5 ASIA SOUTH.
 local M = {}
 local X
 
@@ -22,7 +22,6 @@ local function trace(s)
     f:close()
 end
 
-local ROWCLASS = "/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C"
 local PRESSED = "/SIGISPlugin/Widgets/MainMenu/MatchmakingSettings/SIGIS_MatchmakingRegion_Subwidget.SIGIS_MatchmakingRegion_Subwidget_C:"
     .. "BndEvt__SIGIS_MatchmakingRegion_Subwidget_Btn_MatchmakingSetting_K2Node_ComponentBoundEvent_1_OnButtonPressedEvent__DelegateSignature"
 local NAMES = {
@@ -141,49 +140,6 @@ local function clusterTick()
     end
     walk(ov, 0, "ov")
     trace("cluster: walk done")
-end
-
-local function setText(t, s)
-    if t and t:IsValid() and t:GetText():ToString() ~= s then t:SetText(FText(s)) end
-end
-
--- One row: the game's widget, our name, no ping line and no bad-ping warnings (offline every ping
--- reads 999). Tagged pvregion so onPressed and any future eviction can tell our rows apart.
-local function dress(b, i)
-    setText(b.Txt_RegionName, NAMES[i])
-    pcall(function() b:SetToolTipText(FText(NAMES[i])) end)
-    local btn = b.Btn_MatchmakingSetting
-    if btn and btn:IsValid() and not btn:GetIsEnabled() then btn:SetIsEnabled(true) end
-    if not b:GetIsEnabled() then b:SetIsEnabled(true) end
-    local row = b.Txt_PingValue and b.Txt_PingValue:IsValid() and b.Txt_PingValue:GetParent()
-    if row and row:IsValid() then
-        for c = 0, row:GetChildrenCount() - 1 do
-            local t = row:GetChildAt(c)
-            if t and t:IsValid() then setText(t, "") end
-        end
-    end
-    for _, k in ipairs({ "SizeBox_RegionWarning_Left", "SizeBox_RegionWarning_Left_1", "Border_BadPingArea" }) do
-        local x = b[k]
-        if x and x:IsValid() and x.Visibility ~= 1 then x:SetVisibility(1) end -- Collapsed
-    end
-end
-
--- Rescue fill. run46 proved the game's own row pipeline never populates offline (PGOS handshake
--- stalls; wire log shows auth never progressing on the current standin), so without this the page is
--- black forever. 2s grace: the user gets a working list immediately instead of staring at black.
-local function fill(box)
-    local pc = require("cache").menuPc()
-    local wbl = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
-    local rowClass = StaticFindObject(ROWCLASS)
-    if not (pc and pc:IsValid() and wbl and box and box:IsValid() and rowClass) then return false end
-    for i = 0, 5 do
-        local ok, b = pcall(function() return wbl:Create(pc, rowClass, pc) end)
-        if not ok or not (b and b:IsValid()) then return false end
-        b.pvregion = i
-        box:AddChild(b)
-        dress(b, i)
-    end
-    return true
 end
 
 -- A click on one of our rows: the game's own chain. MatchMakingSettingChanged(AWS_Region) is the
@@ -393,13 +349,9 @@ local function tickBody()
             if not st then visStart[key] = { t = now } end
             st = visStart[key]
             st.vis, st.flag, st.n, st.boxOk = vis, flag, n, boxOk
-            -- 25s: run55 dump showed the game's own rows land ~16-17s after open AND clear the box
-            -- (all 8 rows untagged after our fill was replaced). Rescue only when they never come;
-            -- 15s left a 1s window where our rows and the game's mixed = the flash the user hated.
-            if n == 0 and boxOk and now - st.t > 25 and fill(box) then
-                X.log("pveregion: region page filled (6 rows, " .. h.spec.class .. ")")
-                trace("filled 6 rows into " .. h.spec.class .. " box " .. h.spec.box)
-            end
+            -- No rescue fill (run59): the game's own rows DO build ~25-27s after open and replace the
+            -- box; our old region-name fill was the "vanilla servers" list in the user's eyes and the
+            -- double-list flash. The single list is the game's rows dressed by mappick.lua. Watch-only.
         end
         end -- close decoy if/else
     end
