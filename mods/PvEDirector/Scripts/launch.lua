@@ -308,6 +308,7 @@ function M.update(pc)
             local inMenu = valid(world) and world:GetFullName():find("/Maps/MainMenu", 1, true) ~= nil
             local lobby = FindFirstOf("SIGIS_MenuMain_C")
             autoPressAt = autoPressAt or os.clock()
+            autoDiag = autoDiag or autoPressAt
             if os.clock() - autoDiag >= 30 then
                 autoDiag = os.clock()
                 log(("auto-play diag: menu=%s lobby=%s"):format(tostring(inMenu), tostring(valid(lobby))))
