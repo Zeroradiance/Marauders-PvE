@@ -1,0 +1,52 @@
+# T9 Luma build findings (2026-12-24, agent + sub-session 1c260111)
+
+## Source + patch state (banked)
+- Base clone: `third-party/Luma-Framework/` (gitignored), upstream `Filippi/Luma-Framework`
+  (double p; the single-p `Filippi` spelling in the SoH submodule pin + RenderPilot manifest is
+  the dead one that caused every 404).
+- Clone sits on the SoH submodule-pinned base `8f91e149` + the five SR patches applied via
+  `git am` (HEAD `c05db66` "Unreal Engine: Super Resolution Sharpness setting for FSR").
+  Patches also committed in-repo at `third-party/luma-patches/`.
+- Submodules (reshade, DKUtil, safetyhook, zydis) are live public repos, NOT yet initialized.
+
+## Prebuilt carrier (LIVE) — first-measurement path
+- `matteo-pacini/LumaSongOfHorror` v1.2.0 release ships the full patched bundle:
+  `Luma-Unreal Engine.addon` (10.2 MB prebuilt UE addon from the patched fork), `dxgi.dll`
+  (ReShade renamed = proxy door), `d3dcompiler_47.dll`, `libxess.dll` + `libxess_dx11.dll`,
+  `Luma/` shader mounts incl. UE4-specific `Luma_MotionVec_UE4_Decode.hlsl`.
+- Downloaded to `third-party/Luma-Framework/dist/` (gitignored); extract under `dist/extracted/`.
+- Filippi's own `Luma-Unreal_Engine.zip` (~126 MB, tags latest-89x) exists per earlier probes, but
+  the releases API flaps (intermittent 404s on both list and per-tag endpoints); the SoH zip is
+  the reliable carrier and is strictly better (patched build).
+
+## Load door
+- Shipping format (package.ps1 + zip layout): `dxgi.dll` proxy + `.addon` at root + `Luma/`
+  mount, next to the game exe.
+- Repo's UE4SS door is a `dwmapi.dll` proxy (`tools/ue4ss/dwmapi.dll` + UE4SS.dll, deployed by
+  pvemode.py) — a different slot; coexistence plausible. Before deploying: confirm the game bin
+  has no existing `dxgi.dll`; deploy must be removable (no existing file = clean undo).
+
+## Cross-build toolchain (rebuild lane — fallback only)
+- This box HAS clang + clang-cl, lld-link, ninja; NO msbuild/dotnet/cmake/xwin/mingw-w64.
+- vcxproj targets the v145 MSVC toolset; SR SDKs (FidelityFX, NGX, XeSS, NVAPI, WDK) are
+  vendored in-tree; only the four submodules are missing.
+- Blocker: wine headers (`/usr/include/wine/windows`) lack WRL (`wrl/client.h`) which the
+  `com_ptr` code requires → a clang-cl cross-build needs vendored WRL headers first.
+- Rebuild is therefore a later decision, not a blocker for the first measurement.
+
+## UnityUpscalerBridge verdict (user hypothesis 2026-12-24)
+- README verified live: finds a Unity game's AA step and hands it to OptiScaler; works on games
+  that only ship TAA; needs Unity 2019+ with a BepInEx/ASI loader.
+- The PATTERN (find the AA step → hand it to an upscaler, even when the game ships none) is
+  exactly our gap and is vindicated. But the implementation is welded to Unity's managed render
+  pipelines (HDRP/URP/built-in); UE has no such layer — adapting = writing the UE-side hooks from
+  scratch.
+- The UE-side twin already exists and is further along: Luma (hooks DX11 generically) + this
+  prebuilt patched UE addon. Verdict: do not adapt the Unity bridge; deploy Luma.
+
+## Next steps
+1. Inspect the addon's ini/keys for FSR4/FSR3/XeSS selection + Render Resolution setting.
+2. Deploy the door carefully into the game bin (removable), boot to lobby, screenshot-verify,
+   then measure in-raid alongside the lane-1 raid verify.
+3. Rebuild lane (clang-cl + vendored WRL, or Windows box) only if the prebuilt UE integration
+   misses Marauders' post-process layout or the patch settings prove insufficient.
