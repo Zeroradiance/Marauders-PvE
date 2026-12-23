@@ -226,11 +226,14 @@ upscaling, native settings control plane).
      multi-MB every 10 s on GameThread) and splash.lua gatePlay's FindAllOf("SIGIS_LoginWidget_C")
      at 4 Hz forever (~1/3 of GameThread; its stop condition never fires offline). gatePlay now
      stops at the raid world / 120 s and runs 1 Hz. Settled menu on boot-22 is STILL ~5 fps with
-     GameThread ~98% (one thread saturated, machine ~70% idle) → a native per-frame cause remains;
-     next probes: per-frame hook frequency, per-frame network timeouts to dead official endpoints,
-     DXVK present path under Wineland. T9 upscaler scope restated by the user: an OVERLAY product
-     (OptiScaler/ReShade/AMD NR kind) living inside the Marauders-PvE settings + F9 + launcher
-     functions — a build lane, not a cvar toggle.
+     GameThread ~98% (one thread saturated, machine ~70% idle) → a native per-frame cause remains.
+     Boot-22 probes: gpu_busy 13% (GPU idle — not render-bound); sockets loopback-only (no dead
+     official-endpoint retries); eu-stack samples put the spin INSIDE the exe image (memfd
+     wine-image); offset→decomp mapping inconclusive (entry not in shard / wine base assumption).
+     Next: correct the wine PE base, or a gdb batch bt on the GameThread, to name the spinning
+     function. T9 upscaler scope restated by the user: an OVERLAY product (OptiScaler/ReShade/AMD
+     NR kind) living inside the Marauders-PvE settings + F9 + launcher functions — a build lane,
+     not a cvar toggle.
 
 10. **Config JSON migration (j1)** — the user's repeat ask ("why are we still using txt ...
     wouldnt json be better?"). Landed 2026-12-24: `config/settings.json` is the source of truth
