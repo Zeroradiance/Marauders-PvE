@@ -9,7 +9,7 @@
 -- the feed lands). Display-only for now (HitTestInvisible, ui.card #567 precedent).
 local UI = require("ui")
 
-local RAIL_W = 40
+local RAIL_W = 48
 local PANEL_W = 250
 local ROW = 44
 local DIM = { R = 0.62, G = 0.62, B = 0.66, A = 1 }
@@ -107,14 +107,23 @@ local function pic(x, y, g)
     end
 end
 local function rail(vh)
-    box(0, 0, RAIL_W, vh, { R = 0.01, G = 0.02, B = 0.03, A = 0.55 })
+    -- Vanilla proportions (docs/shot-vanilla-play-tab-0755.png): the translucent bar starts
+    -- BELOW the top-menu band; the profile avatar sits in the top-left corner of that band
+    -- (overlapping it, as vanilla does), and the icon pitch is wider than our first attempt.
+    local top = vh * 0.055
+    local pitch = vh * 0.043
+    local cx = (RAIL_W - 12) / 2
+    box(0, top, RAIL_W, vh - top, { R = 0.01, G = 0.02, B = 0.03, A = 0.55 })
+    pic(cx, vh * 0.006, "P")
     for i, g in ipairs(RAIL_ICONS) do
-        pic(12, 10 + (i - 1) * 40, g)
+        if g ~= "P" then
+            pic(cx, top + 10 + (i - 1) * pitch, g)
+        end
     end
     -- cog + exit at the bottom, like the reference
     local y = vh - 68
-    pic(12, y, "S")
-    pic(12, y + 32, "X")
+    pic(cx, y, "S")
+    pic(cx, y + 32, "X")
 end
 
 -- The friends page, beside the strip (vanilla: the page opens to the right of the icon bar).
