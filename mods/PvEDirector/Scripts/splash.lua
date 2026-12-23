@@ -308,13 +308,21 @@ function S.postRaidReopen()
     local now = os.clock()
     if now < (P.prAt or 0) then return end
     P.prAt = now + 1
+    -- existence-only watch: IsVisible() lies on this widget (run76: the end screen was up and the
+    -- visibility-gated watch never armed). Both class-name variants, Transient instances only.
     local endm = nil
-    for _, w in ipairs(FindAllOf("SIGIS_EndMatch_C") or {}) do
-        if w:GetFullName():find("/Engine/Transient", 1, true) and w:IsVisible() then endm = w break end
+    for _, cn in ipairs({ "SIGIS_EndMatch_C", "SIGIS_EndMatch" }) do
+        for _, w in ipairs(FindAllOf(cn) or {}) do
+            if w:GetFullName():find("/Engine/Transient", 1, true) then endm = w break end
+        end
+        if endm then break end
     end
-    if endm then P.raidEndAt = os.clock() return end
+    if endm and not P.raidEndAt then
+        P.raidEndAt = now
+        X.log("splash: post-raid watch armed -- end screen seen; menu re-open in 12 s")
+    end
     if not P.raidEndAt then return end
-    if os.clock() - P.raidEndAt < 5 then return end
+    if now - P.raidEndAt < 12 then return end
     P.raidEndAt = nil
     P.ovShown = false
     P.menuOpen = false
