@@ -187,8 +187,10 @@ upscaling, native settings control plane).
     gate_time); launcher reads via load_settings() (JSON first, txt fallback) and writes via
     save_settings() which compiles the legacy txt views (bridge/backend.txt for pvenet.c,
     bridge/server.txt, config/gate_time.txt for raidtime.lua) so C/Lua consumers that cannot
-    parse JSON keep working. Remaining: the pve-bridge wire (steps.txt/out.txt/feed.txt) to
-    JSON-lines with read-both during rollout.
+    parse JSON keep working. Slice 2 (2026-12-24): the pve-bridge AI wire moved to JSON-lines —
+    `steps.jsonl` (Rust→mod) dual-written beside the `steps.txt` view, `feed.jsonl` (mod→Rust)
+    primary with `feed.txt` read-both fallback; 5 tests green. cmd.txt/out.txt stay text (the
+    send.sh interactive relay, not config).
 
 ## Standing rules
 

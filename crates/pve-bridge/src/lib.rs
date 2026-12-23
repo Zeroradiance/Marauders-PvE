@@ -206,12 +206,24 @@ impl RaidAiBridge {
                 self.last_steps.insert(slot, step.to_string());
                 let goal = bot.get("last_goal").and_then(|v| v.as_str()).unwrap_or("");
                 let name = bot.get("last_action").and_then(|v| v.as_str()).unwrap_or("");
-                let line = format!("{now} slot={slot} action={action} name={name} goal={goal}\n");
-                let path = self.config.bridge_dir.join("steps.txt");
-                if let Err(e) = std::fs::create_dir_all(&self.config.bridge_dir)
-                    .and_then(|_| std::fs::OpenOptions::new().create(true).append(true).open(&path).and_then(|mut f| f.write_all(line.as_bytes())))
-                {
-                    eprintln!("[pve-bridge] cannot write {}: {e}", path.display());
+                // JSON-lines is the store; steps.txt is the legacy text view (dual-written
+                // during rollout so text consumers keep working).
+                let text = format!("{now} slot={slot} action={action} name={name} goal={goal}\n");
+                let js = json!({"now": now, "slot": slot, "action": action, "name": name, "goal": goal})
+                    .to_string() + "\n";
+                if let Err(e) = std::fs::create_dir_all(&self.config.bridge_dir) {
+                    eprintln!("[pve-bridge] cannot write steps: {e}");
+                }
+                for (name, body) in [("steps.txt", text), ("steps.jsonl", js)] {
+                    let path = self.config.bridge_dir.join(name);
+                    if let Err(e) = std::fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(&path)
+                        .and_then(|mut f| f.write_all(body.as_bytes()))
+                    {
+                        eprintln!("[pve-bridge] cannot write {}: {e}", path.display());
+                    }
                 }
             } else if !step.is_empty() {
                 self.last_steps.insert(slot, step.to_string());
@@ -230,52 +242,50 @@ impl RaidAiBridge {
         self.call("event", &json!({ "slot": slot, "event": event }))
     }
 
-    /// Drain the feed file the in-game mod appends to: each line is either
-    /// `event <slot> <Name>` or `atom <slot> <key> <on|off> <current|desired>`.
-    /// Well-formed lines are proxied to the backend and the file is consumed;
-    /// malformed lines are skipped (warned); a backend error stops the drain
-    /// without consuming, so the queue retries on the next tick.
+    /// Drain the feed the in-game mod appends to. `feed.jsonl` is the
+    /// JSON-lines store (one object per line); `feed.txt` is the legacy line
+    /// wire, kept as a read-both fallback during rollout. Well-formed items
+    /// from both are proxied to the backend and both files consumed; malformed
+    /// lines are skipped (warned); a backend error stops the drain without
+    /// consuming, so the queue retries on the next tick.
     pub fn drain_feeds(&self) -> Result<usize, String> {
-        let path = self.config.bridge_dir.join("feed.txt");
-        let text = match std::fs::read_to_string(&path) {
-            Ok(text) => text,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
-            Err(e) => return Err(format!("{}: {e}", path.display())),
-        };
-        let mut proxied = 0;
-        for line in text.lines() {
-            let line = line.trim();
-            if line.is_empty() {
-                continue;
-            }
-            let mut parts = line.split_whitespace();
-            let verb = parts.next().unwrap_or("");
-            let result = match verb {
-                "event" => {
-                    let (Some(slot), Some(event)) = (parts.next(), parts.next()) else {
-                        eprintln!("[pve-bridge] feed: malformed event line skipped: {line}");
-                        continue;
-                    };
-                    self.event(slot_of(slot), event)
-                }
-                "atom" => {
-                    let (Some(slot), Some(key), Some(on), Some(world)) =
-                        (parts.next(), parts.next(), parts.next(), parts.next())
-                    else {
-                        eprintln!("[pve-bridge] feed: malformed atom line skipped: {line}");
-                        continue;
-                    };
-                    self.feed(
-                        slot_of(slot),
-                        key,
-                        on == "on" || on == "true",
-                        world == "current",
-                    )
-                }
-                other => {
-                    eprintln!("[pve-bridge] feed: unknown verb {other:?}, line skipped: {line}");
+        let js_path = self.config.bridge_dir.join("feed.jsonl");
+        let txt_path = self.config.bridge_dir.join("feed.txt");
+        let mut items: Vec<FeedItem> = Vec::new();
+        let mut seen: Vec<std::path::PathBuf> = Vec::new();
+        for (path, is_js) in [(&js_path, true), (&txt_path, false)] {
+            let text = match std::fs::read_to_string(path) {
+                Ok(t) => t,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(e) => return Err(format!("{}: {e}", path.display())),
+            };
+            seen.push(path.clone());
+            for line in text.lines() {
+                let line = line.trim();
+                if line.is_empty() {
                     continue;
                 }
+                let item = if is_js {
+                    match serde_json::from_str::<Value>(line) {
+                        Ok(v) => feed_item_from_json(&v),
+                        Err(e) => {
+                            eprintln!("[pve-bridge] feed: unparsable jsonl line skipped ({e}): {line}");
+                            None
+                        }
+                    }
+                } else {
+                    feed_item_from_line(line)
+                };
+                if let Some(item) = item {
+                    items.push(item);
+                }
+            }
+        }
+        let mut proxied = 0;
+        for item in &items {
+            let result = match item {
+                FeedItem::Event { slot, event } => self.event(*slot, event),
+                FeedItem::Atom { slot, key, on, current } => self.feed(*slot, key, *on, *current),
             };
             if let Err(e) = result {
                 eprintln!("[pve-bridge] feed: {e} — drain stops, queue retries next tick");
@@ -283,7 +293,9 @@ impl RaidAiBridge {
             }
             proxied += 1;
         }
-        std::fs::write(&path, "").map_err(|e| format!("consume {}: {e}", path.display()))?;
+        for path in &seen {
+            std::fs::write(path, "").map_err(|e| format!("consume {}: {e}", path.display()))?;
+        }
         Ok(proxied)
     }
 
@@ -329,6 +341,61 @@ pub fn unix_now() -> u64 {
 /// well-formed integers — this only guards hand-edited lines).
 fn slot_of(slot: &str) -> u32 {
     slot.parse().unwrap_or(0)
+}
+
+/// One proxied feed item, parsed from either the JSON-lines store or the
+/// legacy line wire.
+enum FeedItem {
+    Event { slot: u32, event: String },
+    Atom { slot: u32, key: String, on: bool, current: bool },
+}
+
+fn feed_item_from_json(v: &Value) -> Option<FeedItem> {
+    let slot = v.get("slot")?.as_u64()? as u32;
+    if let Some(event) = v.get("event").and_then(|v| v.as_str()) {
+        return Some(FeedItem::Event { slot, event: event.to_string() });
+    }
+    let key = v.get("key").and_then(|v| v.as_str())?;
+    Some(FeedItem::Atom {
+        slot,
+        key: key.to_string(),
+        on: v.get("on").and_then(|v| v.as_bool()).unwrap_or(false),
+        current: v.get("current").and_then(|v| v.as_bool()).unwrap_or(false),
+    })
+}
+
+/// The legacy line wire: `event <slot> <Name>` or
+/// `atom <slot> <key> <on|off> <current|desired>`.
+fn feed_item_from_line(line: &str) -> Option<FeedItem> {
+    let mut parts = line.split_whitespace();
+    let verb = parts.next().unwrap_or("");
+    match verb {
+        "event" => {
+            let (Some(slot), Some(event)) = (parts.next(), parts.next()) else {
+                eprintln!("[pve-bridge] feed: malformed event line skipped: {line}");
+                return None;
+            };
+            Some(FeedItem::Event { slot: slot_of(slot), event: event.to_string() })
+        }
+        "atom" => {
+            let (Some(slot), Some(key), Some(on), Some(world)) =
+                (parts.next(), parts.next(), parts.next(), parts.next())
+            else {
+                eprintln!("[pve-bridge] feed: malformed atom line skipped: {line}");
+                return None;
+            };
+            Some(FeedItem::Atom {
+                slot: slot_of(slot),
+                key: key.to_string(),
+                on: on == "on" || on == "true",
+                current: world == "current",
+            })
+        }
+        other => {
+            eprintln!("[pve-bridge] feed: unknown verb {other:?}, line skipped: {line}");
+            None
+        }
+    }
 }
 
 #[cfg(test)]
