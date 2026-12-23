@@ -322,8 +322,35 @@ local function reopenProbe()
             break
         end
     end
-    X.log(("splash: reopen probe -- overlays[%d]: %s | live MenuMain visible=%s"):format(
-        #lines, table.concat(lines, ", "), tostring(mmVis)))
+    local emVis = "none"
+    for _, w in ipairs(FindAllOf("SIGIS_EndMatch_C") or {}) do
+        local n = ""
+        pcall(function() n = w:GetFullName() end)
+        if n:find("Transient", 1, true) then
+            pcall(function() emVis = tostring(w:IsVisible()) end)
+            break
+        end
+    end
+    X.log(("splash: reopen probe -- overlays[%d]: %s | live MenuMain visible=%s | EndMatch visible=%s"):format(
+        #lines, table.concat(lines, ", "), tostring(mmVis), tostring(emVis)))
+    -- The game's own return-to-menu (ClientReturnToMainMenuWithTextReason -- the pause menu's Main
+    -- Menu and the QUIT tab's raid path) opens the end-match view on the menu overlay. Offline its
+    -- data and its close flow never run, so the full-screen widget stays up over the lobby: that is
+    -- the black screen (2026-12-23 -- hiding the transient copies live brought the menu back, while
+    -- a console-only travel, which never opens EndMatch, rendered fine). Hide them once, here, by
+    -- the time the settle + re-open have run; the summary had its moment before the menu settled.
+    local hid = 0
+    for _, w in ipairs(FindAllOf("SIGIS_EndMatch_C") or {}) do
+        local n = ""
+        pcall(function() n = w:GetFullName() end)
+        if n:find("Transient", 1, true) then
+            pcall(function() w:SetVisibility(2) end)
+            hid = hid + 1
+        end
+    end
+    if hid > 0 then
+        X.log(("splash: reopen probe -- hid %d stuck end-match widget(s) (the return-to-menu left them up)"):format(hid))
+    end
 end
 
 -- Post-raid black screen (docs/PLAYTEST.md "menu-reload-picks-up-a-dead-world"): after a raid the
