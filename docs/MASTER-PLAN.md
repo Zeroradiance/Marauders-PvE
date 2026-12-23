@@ -249,6 +249,20 @@ upscaling, native settings control plane).
      identify which realtime oneof/notification shape the PGOS layer uses for profile/level sync
      (nrtparse / pgos OnWsMsgReceived handlers), then ws.rs pushes the seeded level-50 XP in that
      shape.
+   - boot26 (2026-12-23 late, autonomous): wire-shape fix + live re-verify. (a) Golden
+     masterstartfunction shape BANKED from upstream backend/seed.json: records {key, value} with
+     value a PARSED object {"value": "..."}; imported saves carry the game writer's stringified
+     form, so the old as-is passthrough silently dropped every row. collection_kv now unwraps
+     string rows (95cfeb6c, 113 tests green). (b) The live backend process carried NO env
+     contract (no MARAUDERS_SAVES_DIR / SAVE_STATE / HOST_STEAM_ID) — relaunched with the
+     launcher's env set. (c) Live boot via bridge/auto_play.txt title-drop: GIFT tab STABLE in
+     the top bar across two captures (no blink); PRESTIGE still absent; bar reads $0 / LVL 0.
+     (d) This boot's client sequence: auth -> storage/public -> account -> WS upgrade -> our
+     pushes -> silence + settle heartbeats only; masterstartfunction NOT called at lobby boot —
+     the wire fix is necessary, not sufficient; the displayed numbers stay downstream of h3.
+     (e) h3 RE dispatched as a sub-session; findings bank to
+     exe-re-specs/h3-profile-feed-findings.md (the doc the pending lane referenced never existed
+     — the earlier nrtparse results were never banked).
    - fps root cause (user challenge, boot-22): the 4-8 fps was NOT a clean machine baseline. Two
      agent artifacts were real and are removed/fixed: bridge/profile_on (my profiler flag, wrote
      multi-MB every 10 s on GameThread) and splash.lua gatePlay's FindAllOf("SIGIS_LoginWidget_C")
