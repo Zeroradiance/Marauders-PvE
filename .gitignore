@@ -16,3 +16,5 @@ tools/
 __pycache__/
 # server runtime state (embedded storage writes here when run from the repo)
 data/backend/certs/
+# third-party RE reference clones (headers/forks) stay local, never committed
+references/
