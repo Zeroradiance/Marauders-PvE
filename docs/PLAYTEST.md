@@ -208,3 +208,25 @@ showing over the title/splash screen.
   `splash.lua` `titleBarPass()` collapses the visible live bar copies while no menu page
   shows and restores them if a page opens (templates under /SIGISPlugin/ never touched);
   wired from showLobby, reopenProbe and the postRaidReopen tick. `luac -p` clean.
+
+### Follow-up (14:5x UTC): title-bar fix rescoped + live-verified
+
+- The first fix misfired at boot: MenuMain is visible in BOTH the hybrid (bar over bare
+  title) and the correct page state (bar over menu page — which the user confirmed is the
+  vanilla-correct look: gift/prestige/loadout/trade/... over the lobby page). Rescoped in
+  900eeec4: `collapseTitleBar()` runs ONLY from reopenProbe (the hybrid is only ever the
+  post-raid-reopen state); boot/showLobby untouched.
+- Live verification cycle (14:49–14:53 UTC): relaunch with 900eeec4 deployed → boot reaches
+  the correct page state (bar over page, untouched) → bridge `raid Spaceport_01` → raid
+  loaded (MainPlayerController + pawn) → user-path exit
+  (`pc:ClientReturnToMainMenuWithTextReason("ESCAPED")`, the pause menu's Main Menu call) →
+  post-reopen title screen CLEAN (`capture/shot-titlebar-verify2.png`: no top bar over the
+  splash). Bridge probe confirms every live `MM_CoreMM_TabBtns_C` copy (GameInstance-side
+  AND In-Game-Overlay-Menu WidgetTree) reports `IsVisible()=false`; /SIGISPlugin/ templates
+  untouched as designed.
+- Note: `backend/last_game.log` only carries the PREVIOUS run (it flushes on exit); the live
+  run's stdout sits in `backend/linux_launch.log` (wine trace) and the launcher's buffer, so
+  verification used the bridge probe + screenshot instead of the log.
+- DEBUG tab in the top bar: NOT mod-added — the game's own `Btn_DevDebug` binding in
+  SIGIS_MainOverlay (present in the kismet dump). Ours are the PVE/QUIT/SETTINGS tabs only.
+  Pending: hide for vanilla parity if vanilla doesn't show it (queued).
