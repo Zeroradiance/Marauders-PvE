@@ -284,6 +284,13 @@ upscaling, native settings control plane).
     ships in the row/save shape the widget reads, game builds the list itself (vanilla parity).
     First RE the ownership source — the kismet builder collapses into ExecuteUbergraph ints.
     Same backend account-data family as item 9 / the h3 push lane.
+    RE progress 2026-12-23: `GetShips` is a native FinalFunction on **MenuPlayerController_C**
+    (kismet 53943: DynamicCast MenuPlayerController_C -> GetShips(-262)); backend `state.json`
+    has `storage.playerstats.shipsleft` but NO owned-ships array; the native GetShips body is not
+    in the decomp shards. Capability confirmed against the shipped DLL export table:
+    `FindFirstOf`, `HookProcessEvent`, `UObject::ProcessEvent` all exported -> spike v2 = live
+    observe/dump the ship list through the native door (ProcessEvent hook logs the game's own
+    GetShips sequence when the hangar opens; backend then seeds the discovered source).
 
 ## Standing rules
 
