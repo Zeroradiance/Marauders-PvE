@@ -47,9 +47,15 @@ scanOnce = function()
     scanned = true
     w("== pgosdrive @" .. os.date("!%Y-%m-%d %H:%M:%S"))
 
-    -- 1. live instances
-    local subs = FindAllOf("PgosSDKBp") or {}
-    w(("PgosSDKBp live instances: %d"):format(#subs))
+    -- 1. live instances (multiple class names: the 0-count verdict may be a name miss, not absence)
+    local subs = {}
+    for _, cname in ipairs({ "PgosSDKBp", "PgosSDKBp_C", "PGOSSubsystem", "PgosSubsystem", "PgosClientAPI" }) do
+        local okF, list = pcall(FindAllOf, cname)
+        local n = (okF and list) and #list or 0
+        w(("FindAllOf(%s) = %d"):format(cname, n))
+        for _, o in ipairs((okF and list) or {}) do subs[#subs + 1] = o end
+    end
+    w(("merged live instances: %d"):format(#subs))
     local live
     for _, o in ipairs(subs) do
         if pcall(function() return o:IsValid() end) and o:IsValid() then live = o break end
