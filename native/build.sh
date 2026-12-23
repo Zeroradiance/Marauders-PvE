@@ -10,7 +10,7 @@ set -e
 TARGET="${1:-pvenative}"
 SUFFIX="$2"
 # The old form `build.sh 2` (suffix only) still builds pvenative2.dll.
-case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
+case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${3:-$HERE}"
 mkdir -p "$OUT"
@@ -41,6 +41,11 @@ build() {
     pvecp)     $CC $FLAGS -o "$OUT/pvecp.dll" "$HERE/pvecp.c" -lwinhttp ;;
     # Dev helper: needs the repo root baked in for its command/reply files.
     pvenative) $CC $FLAGS -DPVE_ROOT="\"$ROOT\"" -DPREFIX="\"native$SUFFIX\"" -o "$OUT/pvenative$SUFFIX.dll" "$HERE/pvenative.c" ;;
+    # SR layer (T9): UE4SS native mod (Luma spec, increment 1 = DX11 device capture).
+    # UE4SS ABI headers from the reverse-engineering reference; msvcrt CRT matches UE4SS.dll.
+    pvesr)    CXX="$CC"; case "$CXX" in *clang) CXX="${CXX%-clang}-clang++";; *gcc) CXX="${CXX%-gcc}-g++";; esac;
+              DEPS_INC=""; for d in "$ROOT/../references/ue4ss-re-src/deps/first/"*/include; do DEPS_INC="$DEPS_INC -I$d"; done;
+              $CXX $FLAGS -I"$HERE/pvesr/stub_inc" -I"$ROOT/../references/ue4ss-re-src/UE4SS/include" $DEPS_INC -o "$OUT/pvesr.dll" "$HERE/pvesr/dllmain.cpp" ;;
     # Rust (#664): cargo with the x86_64-pc-windows-gnu target (`rustup target add x86_64-pc-windows-gnu`); links with
     # the same MinGW. Not in "all": CI has no Rust toolchain yet, and the committed pvefast.dll is what ships.
     pvefast)   (cd "$HERE/pvefast" && cargo build -q --release --target x86_64-pc-windows-gnu) &&
