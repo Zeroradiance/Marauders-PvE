@@ -46,9 +46,11 @@ UI work, so it is ranked separately at the bottom.
 4. **Headless / AI lobby-filling — OPEN, medium.** Fika: `headless.profiles.amount/aliases`,
    `restartAfterAmountOfRaids`, `setLevelToAverageOfLobby`. Our backend has the AI crates (nakama-ai,
    RaidAiManager) but no launcher-visible bot-profile settings. Next increment after server ops.
-5. **Admin parity — OPEN, medium-low.** Fika: `adminIds`, `apiKey`, `webhook` (Discord pings). Ours: console
-   login + web admin dashboard on the console port. Missing: API key for external admin tools, webhook
-   notifications. Later.
+5. **Admin parity — apiKey CLOSED 2026-12-23, webhook OPEN, medium-low.** Fika: `adminIds`, `apiKey`,
+   `webhook` (Discord pings). Ours: console login + web admin dashboard on the console port, and
+   `MARAUDERS_CONSOLE_API_KEY` — a machine-to-machine credential accepted in place of a login token on
+   every admin op (audits as "api-key"; empty = disabled, fail-closed; commit `5f5e67f1`). Missing: webhook
+   notifications — no consumer in our stack needs one; revisit only if a dashboard consumer appears.
 6. **Required/optional mod lists — OPEN, low-medium.** Fika: `mods.required/optional` enforced at connect.
    Ours: the launcher installs a fixed mod set. Only matters when community mods arrive.
 7. **Launcher background — OPEN, cosmetic.** Fika: `background.enable`. Last, if ever.
@@ -73,6 +75,6 @@ playtest; the ordering above is the build order.
 
 1. DONE 2026-12-22: A1–A3 (SERVER section: ports + START/STOP + advertise/listen split).
 2. A4 headless/AI profile settings (launcher field + backend wiring).
-3. A5 apiKey/webhook for the console.
+3. A5 console: apiKey DONE 2026-12-23 (`5f5e67f1`); webhook deferred (no consumer).
 4. B in the order above, after the playtest proves the login leg.
 5. A6/A7 last.
