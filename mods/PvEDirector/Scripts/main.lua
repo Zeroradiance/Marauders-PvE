@@ -279,10 +279,13 @@ end
 -- Bot bodies (pvepatch.c, queueBody): a dead bot's body container copies the pose of the bot's ragdoll once it has come
 -- to rest (settleRagdolls below). Called every frame; it takes and returns nothing.
 -- Native control plane (native/pvecp.dll): the door the whole control plane will sit on.
--- Glue only — the logic lives native/Rust side; this proves load + call.
+-- Glue only — the logic lives native/Rust side; this proves load + call. pveCpTick is concern 1
+-- (hook-free settings store + bridge-state beat, native/pvecp.c), called from onTick below.
+local pveCpTick
 do
     local ok, err = package.loadlib(PROJECT .. "native/pvecp.dll", "*")
     local ping = ok and package.loadlib(PROJECT .. "native/pvecp.dll", "pvecp_ping")
+    if ok then pveCpTick = package.loadlib(PROJECT .. "native/pvecp.dll", "pvecp_cp_tick") end
     if ping then ping() end -- lua_CFunction returns 0; the call's proof is pvecp_native.log
     log("control-plane: " .. (ping and "loaded, ping called" or "failed to load: " .. tostring(err)))
 end
@@ -654,6 +657,7 @@ local function mouseBusy(now)
 end
 
 local function onTick(ctx)
+    if pveCpTick then pveCpTick() end -- native control-plane beat: settings store + bridge/cp_state.json
     -- A new world, seen on its first frame: drop everything held from the old one now. update() notices too, but only
     -- every UPDATE_SECONDS, and until then the per-frame work below (the crew menu, the lobby stands, menus) still held
     -- the old world's freed objects. Keyed on the world's address and name: a new world can reuse the old one's address.

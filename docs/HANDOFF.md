@@ -50,8 +50,17 @@ continues without the old chat. Keep it updated in the same turn as any state ch
     `native/pvecp.dll` loads + calls under the live game (UE4SS.log `control-plane:
     loaded, ping called` + `pvecp_native.log` beside the game). ABI rule: loadlib exports
     must be lua_CFunction-shaped (take lua_State*, return how many values pushed; return 0
-    here — UE4SS exports no lua_* symbols, so a value can't be pushed back). Next: port
-    concern 1 (splash/post-raid) whole-concern, deleting Lua per concern.
+    here — UE4SS exports no lua_* symbols, so a value can't be pushed back). Read-pass
+    correction the same day: hook-bound concerns (splash/post-raid) stay thin Lua; the
+    first whole-concern is hook-free logic instead.
+  - **Concern 1 in code (2026-12-23):** pvecp.c owns `config/control_plane.txt` (settings
+    store, seeded on first boot) + mirrors it to `bridge/cp_state.json`; `pvecp_cp_tick()`
+    (zero-arg, 2 s beat) wired into main.lua onTick. Load test pending next boot: mirror
+    must appear + `pvecp_native.log` "settings store read, mirror written (changed)".
+- **PGOS wire iteration 11** (rich self-crew group fill, 40f9f3aa): boot sample 2 taken
+  2026-12-23 ~12:23; run34's timeline shows the group hop lands ~24 min after boot, so a
+  25-min watcher on capture/pgos-wire-run35.log decides advance-vs-stall; verdict goes in
+  project memory + this file either way.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 

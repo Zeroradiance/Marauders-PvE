@@ -99,6 +99,23 @@ export cannot push a value back; the convention for this spike is return 0 and l
 call's proof live in `pvecp_native.log`. Any real control-plane export must respect this
 shape (or go through the Rust bridge instead).
 
+## Concern 1 landed in code (2026-12-23): settings store + bridge-state mirror
+
+First hook-free whole-concern on the door, per the constraint below. `native/pvecp.c` now owns:
+
+- `config/control_plane.txt` — the settings store (key=value, `#` comments), seeded with defaults
+  on first boot (BACKEND_URL / NAKAMA_PORT / PGOS_PORT / BOT_MASTER / CP_VERSION).
+- `bridge/cp_state.json` — a mirror of the store plus a timestamp and tick count, for the Rust
+  backend / launcher to read. Rewritten on any store change and every ~30 s otherwise.
+- `pvecp_cp_tick()` — the zero-arg export main.lua's `onTick` calls (same shape as `pveBodies()`);
+  the beat is rate-limited to 2 s inside the DLL. Proof of life: the mirror file + the log.
+
+No Lua logic moved (there was none): tuning.lua (upstream, overlay-synced) keeps its own
+`config/ai_tuning.txt` persistence for the F10 surface; the native store is the control plane's
+own file, so the one-owner rule holds. The F9 / debug-menu glue absorption stays future work.
+Load test pending: next game boot must show the mirror appearing and `pvecp_native.log` logging
+"settings store read, mirror written (changed)".
+
 ## Constraint (read-pass, 2026-12-23): hook-bound concerns stay thin Lua
 
 The loadlib door has **no Lua API on the C side**: exports are `lua_CFunction`s, reading

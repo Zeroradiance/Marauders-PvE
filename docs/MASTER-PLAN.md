@@ -34,7 +34,9 @@ upscaling, native settings control plane).
    loads + calls under the live game; the CppUserModBase route stays blocked upstream).
    Read-pass correction: the loadlib door has no Lua API, so hook-bound concerns
    (splash/post-raid) stay thin Lua; the native port goes hook-free concerns first
-   (bridge/settings). See NATIVE-CONTROL-PLANE.md.
+   (bridge/settings). Concern 1 (settings store `config/control_plane.txt` +
+   `bridge/cp_state.json` mirror, `pvecp_cp_tick()` wired into onTick) landed in code
+   2026-12-23; load test pending next boot. See NATIVE-CONTROL-PLANE.md.
 3. **T9 upscaling step 1** — screen-percentage / sharpen path (no injection needed); concrete
    test order in UPSCALING-FRAMEGEN-RESEARCH.md.
 4. **Backend social + account lane** — username/password registration, avatar in the rail,
