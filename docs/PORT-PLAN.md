@@ -1,5 +1,9 @@
 # Nakama → Rust full port — plan
 
+**Whole-project picture (state + open lanes):** [`MASTER-PLAN.md`](MASTER-PLAN.md); the native
+in-game control-plane plan: [`NATIVE-CONTROL-PLANE.md`](NATIVE-CONTROL-PLANE.md). This doc
+remains the authoritative backend port plan.
+
 **Directive (2026-12-21, user):** port Nakama to Rust in full — every subsystem, no shortcuts,
 no subset. Reference source: `~/Projects/marauders/references/nakama` (heroiclabs/nakama, Apache-2.0,
 shallow clone). This doc enumerates the COMPLETE subsystem menu so the port provably covers all of it.

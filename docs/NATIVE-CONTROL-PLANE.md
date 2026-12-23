@@ -1,0 +1,59 @@
+# Native C++ control plane — the away-from-Lua plan
+
+Locked 2026-12-23 (user directive: get away from Lua; new in-game code goes into a C++
+UE4SS native mod; heavy logic is Rust). Concern raised and answered the same day: partial
+ports cause conflicts — so ports are whole-concern, one owner per hook.
+
+## The door (Denuvo facts, verified)
+
+- **Loader-loaded DLLs survive Denuvo:** UE4SS.dll (mod loader), pvenet.dll (IAT hooks),
+  ReShade-style proxy d3d11/dxgi. These are the viable doors.
+- **External injectors / trampolines into protected code die** (exit 5). Folder-hiding
+  hard-fails. Both were tried on 2026-12-22 and reverted.
+- The C++ mod ABI is present in our shipped `tools/ue4ss/UE4SS.dll` (verified via
+  `strings`: `CppUserModBase`, `on_dll_load`, `on_program_start`, `find_mod_by_name`) —
+  native mods load through the same loader path Lua mods use. No new injection needed.
+
+## The moves
+
+1. **No new Lua.** All new in-game code goes into a C++ UE4SS native mod.
+2. **Whole-concern ports only.** Our offline layer (splash / post-raid + rail/backend bridge
+   first) moves concern-by-concern; each move deletes its Lua in the same commit. Never a
+   half-ported layer fighting Lua over the same hook.
+3. **Upstream Lua untouched.** Bots / vendors / tuning (~27k upstream lines) stay as-is —
+   porting them would break the file-level sync overlay and buys nothing (thin, working,
+   not the source of our bugs).
+4. **Lua stays thin, heavy logic is Rust — always.** Both FPS incidents (pgosapi scan,
+   postRaidReopen FindAllOf) were us giving Lua heavy work, not Lua intrinsically.
+
+## Control-plane scope
+
+- One native DLL replaces the F9 / debug-menu hacks (upstream `debugactions.lua`) with a
+  real settings surface: bot settings, server settings, upscaler control, frame-gen.
+- Talks to Rust over the bridge folder (`steps.txt`, `heartbeat.txt`) and the key-guarded
+  `/raid-ai` host API (already landed: `nakama-ai` + `pve-bridge`).
+- Theoretical ceiling, not planned: a Rust proxy DLL in the pvenet.dll pattern
+  (loader-loaded IAT hook). Kept as the ceiling only — the settings surface does not need it.
+
+## Reference designs
+
+- Upstream `AI_DESIGN.md` = the bot-brain reference design (10 Hz first-match-wins decision
+  loop, vision gain-sight, hearing dispersion, suppression, search stages) — mirrored in
+  `crates/nakama-ai` (landed, server-side).
+- Upstream `AGENTS.md` module ownership map: `bots.lua` soldiers, `playareas.lua`,
+  `loadout.lua`, `launch.lua` matchmaking, `space.lua`, `debugactions.lua` (F9 buttons),
+  `rivals.lua` brain; `main.lua` director-only under a 200-locals cap.
+
+## Porting gotchas (from upstream docs — respected)
+
+- Bad probes crash natively — `pcall` cannot catch them; diagnostics must be one-shot guarded.
+- UFunction FString returns are junk through UE4SS — read properties instead.
+- The offline game is authority — `OnRep_*` callbacks never run.
+- Rooted world-owned objects leak the broken world on the next map load (upstream
+  KNOWN_ISSUES #133) — our post-raid re-open must re-run the menu-open chain.
+
+## Spike (first step)
+
+Hello-world C++ UE4SS mod built with llvm-mingw; verify it loads under Proton and logs in
+UE4SS.log. Then port concern 1 (splash / post-raid) and delete `splash.lua` in the same
+commit.

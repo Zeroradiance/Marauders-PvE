@@ -1,0 +1,64 @@
+# Marauders self-host — master plan (state + open lanes)
+
+**As of 2026-12-23.** The whole-project picture: what works, what is open, in what order.
+Backend port detail stays in [`PORT-PLAN.md`](PORT-PLAN.md) (authoritative for the backend);
+the in-game/native plan lives in [`NATIVE-CONTROL-PLANE.md`](NATIVE-CONTROL-PLANE.md).
+
+## Goal (unchanged)
+
+Self-hosted backend + offline PvE "as close to vanilla as possible", plus the extras the
+upstream PvE mod has (bots, vendors, tuning) and our own additions (server-side AI,
+upscaling, native settings control plane).
+
+## What works (verified)
+
+- Boot → lobby through our launcher + backend redirect + UE4SS mod; auto-play drops the
+  title without a physical click.
+- Rust boot watchdog (`crates/pve-watchdog`) replaced the bash stopgap; kills + relaunches
+  on a stale heartbeat, stands down on a healthy boot or normal exit.
+- Splash / post-raid handling on the game's own controller-class flip (afb67879). The
+  post-raid black-screen fix still needs ONE raid in/out to verify (lane 1 below).
+- Backend: full Nakama→Rust port through the editions phase (lite/full), 61 of 78 game RPCs
+  wired with truthful code-5 misses for the rest, server-side AI brain + `/raid-ai` host API
+  + `pve-bridge` daemon. Detail: PORT-PLAN.md.
+- Docs landed: save authority (`SAVE-AUTHORITY.md`), upscaling research
+  (`UPSCALING-FRAMEGEN-RESEARCH.md`), launcher gap audit (`LAUNCHER-GAP-AUDIT.md`),
+  playtest logs (`PLAYTEST-2026-12-22.md`).
+
+## Open lanes, ranked
+
+1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
+   "raid ended (controller back to menu)" then "re-running the menu-open".
+2. **Native C++ control plane** — spike first (hello-world C++ UE4SS mod), then whole-concern
+   ports of our offline layer, deleting Lua per concern. See NATIVE-CONTROL-PLANE.md.
+3. **T9 upscaling step 1** — screen-percentage / sharpen path (no injection needed); concrete
+   test order in UPSCALING-FRAMEGEN-RESEARCH.md.
+4. **Backend social + account lane** — username/password registration, avatar in the rail,
+   friends→crew via the backend graph.
+5. **Matchmaking speed** — capture the live matchmaking click to find the un-answered
+   endpoint (backend currently only receives auth pings; pvenet.log shows ws-slot-unmatched).
+6. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; next code step = backend
+   saves API fetch/upload endpoints, then the launcher Play-path switch.
+7. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
+   plane + `/raid-ai` bridge wiring.
+
+## Standing rules
+
+- All tooling in Rust. No Python, no questions.
+- Docs + commit + push as we go. Push destinations: the Zeroradiance fork only
+  (`rust-backend` / `linux-launcher` / `reverse-engineering`). NEVER push to upstream
+  HaywireHayley/Marauders-PvE.
+- ONE game instance; the agent may launch/close/drive the game autonomously.
+- Vanilla parity: service-gated features belong in the backend, not mod widget hacks.
+  Upstream Lua stays untouched; our sync path is a file-level overlay, never a git merge.
+- Before touching a system: read upstream `AGENTS.md` / `AI_DESIGN.md` /
+  `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` first.
+
+## Branch map
+
+| branch | carries |
+|---|---|
+| `rust-backend` | the backend port + this branch's docs (this repo's default working branch) |
+| `linux-launcher` | game mod, launcher, pvemode scripts (the offline/PvE playtest surface) |
+| `reverse-engineering` | Ghidra decomp artifacts, pak extracts, the 78-RPC specs (orphan branch) |
+| `main` | local-only history, no remote |

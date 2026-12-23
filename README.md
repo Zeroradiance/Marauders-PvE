@@ -22,6 +22,10 @@ This branch is **backend-only**. The rest of the project lives on other branches
 rolling status section. `docs/BACKEND-REFERENCE.md` is the earlier pre-port reference, kept for
 history.
 
+The whole-project picture (state + open lanes + standing rules) is
+**[`docs/MASTER-PLAN.md`](docs/MASTER-PLAN.md)**; the in-game/native plan is
+[`docs/NATIVE-CONTROL-PLANE.md`](docs/NATIVE-CONTROL-PLANE.md).
+
 ## What rides alongside the port
 
 - **Server-side AI** — read the game's real AI from the decomp and run it on the server (AI brain,
@@ -43,6 +47,8 @@ work lands as real fixes to things players report broken or missing.
 | path | what it is |
 |---|---|
 | `docs/PORT-PLAN.md` | the plan + rolling status — start here |
+| `docs/MASTER-PLAN.md` | whole-project state + open lanes — the big picture |
+| `docs/NATIVE-CONTROL-PLANE.md` | the away-from-Lua native C++ control-plane plan |
 | `crates/nakama-protocol/` | shared API request/response + realtime types |
 | `crates/nakama-auth/` | authenticate providers → session → lookup/logout |
 | `crates/nakama-storage/` | keyed object storage (stash / inventories / profile) — memory / embedded file (lite) / postgres (full) backends |
