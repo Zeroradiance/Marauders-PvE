@@ -128,7 +128,9 @@ local function icon(y, g)
         return wbl:Create(pcSeen, StaticFindObject("/Script/UMG.Image"), pcSeen)
     end)
     if not (ok2 and img) then return false end
-    pcall(function() img:SetBrushFromTexture(t) end)
+    -- only claim the slot if the brush actually took; otherwise the pictogram fallback draws
+    local ok3 = pcall(function() img:SetBrushFromTexture(t) end)
+    if not ok3 then return false end
     UI.place(root, img, (RAIL_W - 28) / 2, y, 28, 28)
     return true
 end
