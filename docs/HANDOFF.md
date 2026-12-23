@@ -67,7 +67,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   the lane.
 - **Save authority** (lane 7): saves API (c191cc1c) + Play-path switch (65397927) landed;
   START SERVER now passes `MARAUDERS_SAVES_DIR=backend/saves` under remote authority (local
-  leaves the surface disabled). Remaining: server-side raid settlement.
+  leaves the surface disabled); host-side raid settlement landed
+  (`POST /saves/<id>/settle`, 5 tests in the crate's 107). Remaining: the sender side
+  (client tally file + native "/raid-ai talk" POST) and the dedicated-client settle()
+  no-op once that path is live end-to-end.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 

@@ -61,7 +61,8 @@ upscaling, native settings control plane).
 7. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; saves API (fetch/upload) AND
    the launcher Play-path switch landed 2026-12-23 (headless-tested roundtrip + fail-open);
    START SERVER now passes MARAUDERS_SAVES_DIR=backend/saves under remote authority;
-   remaining = server-side raid settlement.
+   host-side raid settlement landed (POST /saves/<id>/settle, 5 tests in the crate's
+   107); remaining = the sender side + the dedicated-client settle() no-op.
 8. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
    plane + `/raid-ai` bridge wiring.
 

@@ -1149,7 +1149,12 @@ branch with recovered battle-list keys. Watcher runs for any new dial.
 `<MARAUDERS_SAVES_DIR>/<id>/state.json` — the launcher's `backend/saves/` layout,
 so the host's dir is the one copy of truth (SAVE-AUTHORITY.md). Empty saves_dir =
 disabled (404); `MARAUDERS_HOST_API_KEY` set = the same `x-raid-ai-key` header is
-required; ids outside [A-Za-z0-9_-] rejected so none escapes the dir. 3 live-TCP
-tests green (roundtrip + id guard + key gate) in the crate's 105. Remaining for
-the lane: launcher Play-path switch (pull on Play / upload on settle) and
-server-side raid settlement.
+required; ids outside [A-Za-z0-9_-] rejected so none escapes the dir. The lane's
+second step landed the same day: `POST /saves/<id>/settle` books one closed raid's
+tally (raidsummary vocabulary: outcome/kills/loot_count/loot_worth) into the
+authoritative `user.metadata` — Matches/Escapes/Deaths/K_*/Looted/TotalCash
+accumulate the way `statChangeArray`'s apply_stat_deltas does — written tmp+rename
+so the authoritative copy never tears. 5 live-TCP tests green (roundtrip + id
+guard + key gate + settle wiring + tally math) in the crate's 107. Remaining for
+the lane: the sender side (client raid tally reaching the host) and the
+dedicated-client settle() no-op once that path is live end-to-end.

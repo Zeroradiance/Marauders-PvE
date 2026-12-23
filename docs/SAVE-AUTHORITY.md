@@ -42,8 +42,12 @@ Status: direction locked 2026-12-22. First code step landed 2026-12-23: the save
 (`crates/nakama-server/src/saves_http.rs`) — `GET/POST /saves/<id>/state` over the client port,
 serving `<MARAUDERS_SAVES_DIR>/<id>/state.json` (the launcher's `backend/saves/` layout). Empty
 `saves_dir` = disabled (404); when `MARAUDERS_HOST_API_KEY` is set the same `x-raid-ai-key`
-header is required; ids outside [A-Za-z0-9_-] are rejected so none can escape the dir. 3 tests
-in the crate's 105.
+header is required; ids outside [A-Za-z0-9_-] are rejected so none can escape the dir. The
+same surface carries the raid settlement: `POST /saves/<id>/settle` books one closed raid's
+tally (raidsummary vocabulary: outcome/kills/loot) into the authoritative `user.metadata` —
+Matches/Escapes/Deaths/K_*/Looted/TotalCash accumulate the way `statChangeArray`'s
+apply_stat_deltas does — rewritten tmp+rename so the authoritative copy never tears. 5 tests
+in the crate's 107.
 
 **Play-path switch landed 2026-12-23:** `launcher/saves.py` grew the authority concept
 (`config/save_authority.txt`: local|remote; the SERVER dialog checkbox writes it). With remote,
@@ -54,4 +58,7 @@ tested against a live throwaway server: roundtrip (host copy fetched, edited pro
 back) and the fail-open fallback both pass. The launcher's START SERVER also passes
 `MARAUDERS_SAVES_DIR=<repo>/backend/saves` when authority is remote, so a locally started
 host serves its own slot directory as the authority surface; local authority leaves the
-surface disabled (404). Remaining: server-side raid settlement.
+surface disabled (404). The host-side raid settlement landed the same day
+(`POST /saves/<id>/settle`); remaining = the sender side (the client's raid tally reaching
+the host — a bridge tally file the native "/raid-ai talk" concern POSTs) and making the
+client settle() a no-op on dedicated clients once that path is live end-to-end.
