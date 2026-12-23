@@ -19,6 +19,10 @@ SAVES = os.path.join(BACKEND, "saves")
 LIVE = os.path.join(BACKEND, "state.json")
 RAID_COPY = os.path.join(BACKEND, "state.before-last-raid.json")
 ACTIVE = os.path.join(BACKEND, "active_save.txt")
+# Dedicated-mode save authority (docs/SAVE-AUTHORITY.md): "local" (default, this PC's backend/saves) or "remote"
+# (the server at bridge/backend.txt owns the profile; PLAY pulls from its saves API, closing uploads back).
+AUTHORITY = os.path.join(ROOT, "config", "save_authority.txt")
+REMOTE_ERR = os.path.join(BACKEND, "last_remote_error.txt")  # last remote failure, for visibility
 # The mod's crew (hired crewmates, the recruit pool, who died) lives in backend/crew.lua, outside state.json. Each save
 # keeps its own copy as crew.lua, and the stand-in copies it at raid start like the state, so Undo last raid brings back
 # crewmates lost in that raid. A save from before this has no crew.lua: it keeps whatever crew is in play.
@@ -66,6 +70,61 @@ def _copy(src, dst):
     tmp = dst + ".tmp"
     shutil.copyfile(src, tmp)
     os.replace(tmp, dst)
+
+
+def authority():
+    """Who owns the profile: "local" (this PC's backend/saves) or "remote" (the server at bridge/backend.txt)."""
+    try:
+        with open(AUTHORITY, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return "local"
+
+
+def set_authority(mode):
+    with open(AUTHORITY, "w", encoding="utf-8") as f:
+        f.write("remote\n" if mode == "remote" else "local\n")
+
+
+def remote_base():
+    """http://host:port of the save-authority server — the same address the game points at (bridge/backend.txt)."""
+    try:
+        with open(os.path.join(ROOT, "bridge", "backend.txt"), encoding="utf-8") as f:
+            host = f.read().strip()
+    except OSError:
+        return None
+    if not host:
+        return None
+    if "://" not in host:
+        host = "http://" + host
+    return host.rstrip("/")
+
+
+def _remote_call(method, sid, body=None):
+    import urllib.request
+    base = remote_base()
+    if not base:
+        raise ValueError("no server address in bridge/backend.txt")
+    req = urllib.request.Request(base + "/saves/" + sid + "/state", data=body, method=method)
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return r.read()
+
+
+def _copy_remote_state(sid):
+    """The host's copy is the authority: fetch it into LIVE whole-or-not-at-all."""
+    data = _remote_call("GET", sid)
+    tmp = LIVE + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, LIVE)
+
+
+def _remote_note(msg):
+    try:
+        with open(REMOTE_ERR, "w", encoding="utf-8") as f:
+            f.write(msg + "\n")
+    except OSError:
+        pass
 
 
 def _stat(state, key, value):
@@ -255,6 +314,13 @@ def settle():
         meta = _meta(sid)
         meta["played"] = time.time()
         _write(os.path.join(folder, "meta.json"), meta)
+    if authority() == "remote" and os.path.exists(LIVE):
+        # the host keeps the one copy: hand it the settled profile. The local copy above stays a cache.
+        try:
+            with open(LIVE, "rb") as f:
+                _remote_call("POST", sid, f.read())
+        except (OSError, ValueError) as e:
+            _remote_note(f"settle {sid}: upload failed, the host keeps its last copy: {e}")
     os.remove(ACTIVE)
 
 
@@ -276,12 +342,21 @@ def stash_rows(meta):
 
 def activate(sid):
     settle()
-    _copy(os.path.join(SAVES, sid, "state.json"), LIVE)
+    remote = authority() == "remote"
+    if remote:
+        try:
+            _copy_remote_state(sid)  # the host's copy is the authority (SAVE-AUTHORITY.md)
+        except (OSError, ValueError) as e:
+            _remote_note(f"activate {sid}: fetch failed, playing the local copy: {e}")
+            remote = False  # a host that can't be reached must not stop the game; the local slot plays on
+    if not remote:
+        _copy(os.path.join(SAVES, sid, "state.json"), LIVE)
     if os.path.exists(os.path.join(SAVES, sid, SLOT_CREW)):
         _copy(os.path.join(SAVES, sid, SLOT_CREW), CREW)
     if os.path.exists(CREW_RAID_COPY):
         os.remove(CREW_RAID_COPY)
-    rows = stash_rows(_meta(sid))
+    # a remote-only save has no local meta yet; its stash keeps the default height until one is made
+    rows = stash_rows(_meta(sid)) if os.path.exists(os.path.join(SAVES, sid, "meta.json")) else STASH_H
     if rows != STASH_H:
         with open(STASH_ROWS, "w", encoding="utf-8") as f:
             f.write(f"{rows}\n")

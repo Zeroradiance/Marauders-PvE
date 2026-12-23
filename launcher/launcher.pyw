@@ -989,6 +989,11 @@ class App(tk.Tk):
                  "domain puts that address here, e.g. play.example.com:7350 — their game points at their server, "
                  "yours at yours.", bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left",
                  wraplength=wrap(440)).pack(fill="x", pady=(3, 0))
+        auth_var = tk.IntVar(value=1 if saves.authority() == "remote" else 0)
+        tk.Checkbutton(d.body, bg=PANEL, fg=MUTED, font=font(10), anchor="w", justify="left", wraplength=wrap(440),
+                       variable=auth_var, text="Saves live on that server (dedicated mode): PLAY pulls the save from "
+                       "its saves API and closing the game uploads it back — the server keeps the one copy "
+                       "(docs/SAVE-AUTHORITY.md).").pack(fill="x", pady=(8, 0))
         tk.Frame(d.body, bg=LINE, height=1).pack(fill="x", pady=(14, 10))
         tk.Label(d.body, text="If the backend runs on this PC, the ports it listens on (used by START below):",
                  bg=PANEL, fg=TEXT, font=font(12), anchor="w").pack(fill="x")
@@ -1057,6 +1062,7 @@ class App(tk.Tk):
                 addr = box.get().strip() or f"127.0.0.1:{vals['socket']}"
                 with open(BRIDGE_BACKEND, "w", encoding="utf-8") as f:
                     f.write(addr + "\n")
+                saves.set_authority("remote" if auth_var.get() else "local")
             except OSError as e:
                 return self.say(f"Couldn't save the server setting: {e}")
             self.say("Saved: the game reads the address next start; START SERVER reads the ports.")

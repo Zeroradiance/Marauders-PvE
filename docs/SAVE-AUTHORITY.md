@@ -43,5 +43,12 @@ Status: direction locked 2026-12-22. First code step landed 2026-12-23: the save
 serving `<MARAUDERS_SAVES_DIR>/<id>/state.json` (the launcher's `backend/saves/` layout). Empty
 `saves_dir` = disabled (404); when `MARAUDERS_HOST_API_KEY` is set the same `x-raid-ai-key`
 header is required; ids outside [A-Za-z0-9_-] are rejected so none can escape the dir. 3 tests
-in the crate's 105. Remaining: the launcher Play-path switch (pull on Play, upload on settle,
-settle() a no-op for dedicated clients) and server-side raid settlement.
+in the crate's 105.
+
+**Play-path switch landed 2026-12-23:** `launcher/saves.py` grew the authority concept
+(`config/save_authority.txt`: local|remote; the SERVER dialog checkbox writes it). With remote,
+`activate()` pulls the host's `state.json` into LIVE whole-or-not-at-all and plays the local slot
+on fetch failure (noted to `backend/last_remote_error.txt` — a dead host must not stop the game);
+`settle()` hands the settled profile back to the host (the local copy stays a cache). Headless-
+tested against a live throwaway server: roundtrip (host copy fetched, edited profile uploaded
+back) and the fail-open fallback both pass. Remaining: server-side raid settlement.

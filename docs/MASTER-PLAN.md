@@ -58,8 +58,9 @@ upscaling, native settings control plane).
    hand-drawn glyphs are the guaranteed path. Feeds lane 4.
 6. **Matchmaking speed** — capture the live matchmaking click to find the un-answered
    endpoint (backend currently only receives auth pings; pvenet.log shows ws-slot-unmatched).
-7. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; next code step = backend
-   saves API fetch/upload endpoints, then the launcher Play-path switch.
+7. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; saves API (fetch/upload) AND
+   the launcher Play-path switch landed 2026-12-23 (headless-tested roundtrip + fail-open);
+   remaining = server-side raid settlement.
 8. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
    plane + `/raid-ai` bridge wiring.
 
