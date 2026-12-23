@@ -112,16 +112,16 @@ end
 -- paths -- but the extracted asset registry does. Real game texture when it loads, pictogram
 -- otherwise.
 local ICON_TEX = {
-    ["+"] = "Icon_Plus",
-    ["M"] = "Icon_MM_Guide",
-    ["F"] = "Icon_MM_News",
-    ["S"] = "Icon_MM_Settings",
-    ["X"] = "Icon_MM_Exit",
+    ["+"] = "/Game/UI/Textures/Icon_Plus.Icon_Plus",
+    ["M"] = "/Game/UI/Textures/Icon_MM_Guide.Icon_MM_Guide",
+    ["F"] = "/Game/ProMainMenu/Textures/Icons/T_Friends_64x64.T_Friends_64x64",
+    ["S"] = "/Game/UI/Textures/Icon_MM_Settings.Icon_MM_Settings",
+    ["X"] = "/Game/UI/Textures/Icon_MM_Exit.Icon_MM_Exit",
 }
 local function icon(y, g)
     local name = ICON_TEX[g]
     if not name then return false end
-    local ok, t = pcall(StaticFindObject, ("/Game/UI/Textures/" .. name .. "." .. name))
+    local ok, t = pcall(StaticFindObject, name)
     if not (ok and t) then return false end
     local ok2, img = pcall(function()
         local wbl = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
