@@ -34,11 +34,14 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   - Native-mod shape (from `cppmods/KismetDebuggerMod/src/dllmain.cpp` in that source):
     a Windows DLL exporting `start_mod()` / `uninstall_mod()` returning a
     `RC::CppUserModBase` subclass; headers under `UE4SS/include/`.
-  - **Toolchain finding:** UE4SS.dll exports are MSVC-mangled → the C++ mod must build
-    with MSVC; llvm-mingw is a dead end for it (still fine for extern-C DLLs). Build =
-    `.github/workflows/cppmod-build.yml` (windows-latest), pinned UE4SS b35c8f2.
-  - Next: push triggers the workflow; download the `PvEControlPlane` artifact, drop into
-    the game's Mods folder, verify load + log on the next boot.
+  - **Toolchain finding:** UE4SS.dll exports are MSVC-mangled AND their UEPseudo header
+    submodule is private/deleted (empty mirror; binary-only releases) → the CppUserModBase
+    native-mod route is blocked upstream; the ABI shim was rejected (MSVC vs mingw
+    wstring layouts differ). CI workflow removed.
+  - **Pivot:** control plane lives in our own extern-C DLL loaded via Lua
+    `package.loadlib` (the door pvepatch/pvenet already use in production). Next:
+    hello-world control-plane DLL on that door + Rust bridge; verify load + log on the
+    next boot.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 

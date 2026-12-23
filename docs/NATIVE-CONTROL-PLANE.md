@@ -65,6 +65,18 @@ dead end (mingw stays fine for the extern-C proxy DLLs: pvenet / pvepatch). Buil
 in CI (`.github/workflows/cppmod-build.yml`, windows-latest + MSVC, pinned UE4SS commit
 b35c8f2); the artifact DLL is downloaded into the game's Mods folder for the load test.
 
-**Submodule caveat:** their `UEPseudo` submodule (pseudo-UE headers the public headers
-include) is private/deleted upstream — CI clones a public third-party mirror for the spike
-(headers only, untrusted; swap if UE4SS ever republishes it). `patternsleuth` is public.
+**Blocked upstream (2026-12-23, three CI attempts):** the CppUserModBase route cannot be
+built until UE4SS republishes its `UEPseudo` submodule (pseudo-UE headers their public
+headers include). The original submodule URL 404s (private/deleted); the only GitHub
+"mirror" is an EMPTY repo; releases are binary-only. The hand-rolled ABI shim was analyzed
+and rejected: `StringType` is `std::wstring`, and MSVC's wstring layout (48 B, heap past 7
+chars) differs from mingw's (32 B SSO) — the shipped MSVC-built UE4SS reads `ModName` /
+`ModVersion` through MSVC string semantics and would deref a misinterpreted pointer.
+
+**Pivot (2026-12-23):** the control plane moves to the native door we already own and
+prove in production — the loader-loaded extern-C DLLs (pvenet / pvepatch / pvenative /
+pvefast, built with mingw or Rust). Same Denuvo-safe door, no UE4SS ABI dependency. The
+settings surface + bridge talk to the Rust backend over the bridge folder / `/raid-ai`;
+the thin Lua layer keeps reading what it already reads. If UE4SS ever republishes UEPseudo,
+the CppUserModBase route (CI, MSVC) becomes viable again and the control plane can move
+across whole-concern as planned.
