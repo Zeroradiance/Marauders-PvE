@@ -232,6 +232,10 @@ local function vanillaMenuOpen()
     end
 end
 
+-- lobby-open signal for pvesocial: the side rail must only draw once the lobby is exposed,
+-- not on the splash/title screen (user 2026-12-23).
+M.lobbyOpen = function() return P.menuOpen == true end
+
 local function showLobby()
     if P.ovShown then return end
     local ov = nil

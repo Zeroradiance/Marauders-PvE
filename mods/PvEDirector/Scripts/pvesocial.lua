@@ -46,8 +46,8 @@ local function readLines()
     local out = {}
     local fh = io.open(X.project .. "bridge/social.txt", "r")
     if not fh then return nil end
-    for line in fh:lines() do
-        line = line:gsub("%s+$", "")
+    for l in fh:lines() do
+        local line = l:gsub("%s+$", "")
         if line ~= "" and not line:match("^#") then out[#out + 1] = line end
     end
     fh:close()
@@ -147,6 +147,9 @@ end
 
 function M.frame(pc)
     if not (pc and X.valid(pc)) then return end
+    -- lobby-only: the rail must not show on the splash/title screen (user 2026-12-23)
+    local Splash = require("splash")
+    if Splash.lobbyOpen and not Splash.lobbyOpen() then return end
     pcSeen = pc -- the host widget is made with the player controller (ui.lua #499)
     local now = os.clock()
     if now < (nextAt or 0) then return end
