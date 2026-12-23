@@ -268,10 +268,17 @@ upscaling, native settings control plane).
     gate_time); launcher reads via load_settings() (JSON first, txt fallback) and writes via
     save_settings() which compiles the legacy txt views (bridge/backend.txt for pvenet.c,
     bridge/server.txt, config/gate_time.txt for raidtime.lua) so C/Lua consumers that cannot
-    parse JSON keep working. Slice 2 (2026-12-24): the pve-bridge AI wire moved to JSON-lines —
+   parse JSON keep working. Slice 2 (2026-12-24): the pve-bridge AI wire moved to JSON-lines —
     `steps.jsonl` (Rust→mod) dual-written beside the `steps.txt` view, `feed.jsonl` (mod→Rust)
     primary with `feed.txt` read-both fallback; 5 tests green. cmd.txt/out.txt stay text (the
     send.sh interactive relay, not config).
+11. **Hangar owned-ships feed** — user report 2026-12-23: the hangar shows no purchased ships.
+    The game's list builder is `SIGIS_ShipManagement_Widget::Refresh_List`
+    (mainmenu_kismet_disasm.txt:104131); the seeded `backend/loadout.json` carries gear rows but
+    zero `*_Ship` rows and the backend seeds no ship ownership at all. Fix = backend seeds owned
+    ships in the row/save shape the widget reads, game builds the list itself (vanilla parity).
+    First RE the ownership source — the kismet builder collapses into ExecuteUbergraph ints.
+    Same backend account-data family as item 9 / the h3 push lane.
 
 ## Standing rules
 
