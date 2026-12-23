@@ -82,28 +82,46 @@ end
 -- TRANSLUCENT bar with bare pictograms, no opaque letter tiles. The game's own icon textures
 -- belong to the PgosOverlay plugin the game never builds offline, and glyphs in the game font are
 -- a font gamble, so the pictograms are drawn from thin borders (the ui.card primitive set).
-local RAIL_ICONS = { "P", "+", "M", "F", "C" }
-local ICONC = { R = 0.82, G = 0.85, B = 0.90, A = 0.95 }
-local ACCENT = { R = 0.80, G = 0.52, B = 0.30, A = 0.95 }
+-- Vanilla item list (docs/shot-vanilla-play-tab-0755.png left rail): avatar card, three pluses,
+-- guide document, news bubble, friends person, mail envelope; cog + exit pinned to the bottom.
+-- Glyphs are thin-outline silhouettes in the vanilla mid-gray (pixel-measured ~#565656 on screen,
+-- i.e. ~0.09 linear -- the color tables here are interpreted as linear by the engine).
+local RAIL_ICONS = { "+", "+", "+", "M", "N", "F", "E" }
+local ICONC = { R = 0.09, G = 0.09, B = 0.10, A = 1 }
 local function pic(x, y, g)
+    local t = 2
     if g == "+" then
         box(x + 5, y, 2, 12, ICONC)
         box(x, y + 5, 12, 2, ICONC)
-    elseif g == "P" then
-        box(x + 3, y, 6, 5, ACCENT)
-        box(x + 1, y + 6, 10, 6, ACCENT)
+    elseif g == "A" then
+        box(x + 1, y, 10, t, ICONC); box(x + 1, y + 12 - t, 10, t, ICONC)
+        box(x + 1, y, t, 12, ICONC); box(x + 10 - t, y, t, 12, ICONC)
+        box(x + 4, y + 2, 4, 4, ICONC)
+        box(x + 2, y + 8, 8, 3, ICONC)
     elseif g == "M" then
-        box(x + 1, y, 10, 12, ICONC)
+        box(x + 2, y, 9, t, ICONC); box(x + 2, y + 11, 9, t, ICONC)
+        box(x + 2, y, t, 12, ICONC); box(x + 10, y, t, 12, ICONC)
+        box(x + 4, y + 3, 5, 1, ICONC); box(x + 4, y + 6, 5, 1, ICONC); box(x + 4, y + 9, 3, 1, ICONC)
+    elseif g == "N" then
+        box(x + 1, y, 10, t, ICONC); box(x + 1, y, t, 8, ICONC); box(x + 10, y, t, 8, ICONC)
+        box(x + 2, y + 8, 3, 3, ICONC)
     elseif g == "F" then
-        box(x, y + 2, 12, 8, ICONC)
-    elseif g == "C" then
-        box(x + 1, y + 1, 10, 8, ICONC)
-        box(x + 2, y + 9, 3, 3, ICONC)
+        box(x + 4, y + 1, 4, 4, ICONC)
+        box(x + 2, y + 6, 8, 3, ICONC)
+        box(x + 1, y + 9, 10, 2, ICONC)
+    elseif g == "E" then
+        box(x, y + 2, 12, t, ICONC); box(x, y + 9, 12, t, ICONC)
+        box(x, y + 2, t, 8, ICONC); box(x + 11, y + 2, t, 8, ICONC)
+        box(x + 2, y + 3, 2, 1, ICONC); box(x + 4, y + 4, 2, 1, ICONC)
+        box(x + 6, y + 4, 2, 1, ICONC); box(x + 8, y + 3, 2, 1, ICONC)
     elseif g == "S" then
-        box(x + 2, y + 2, 8, 8, ICONC)
+        box(x + 3, y + 3, 6, t, ICONC); box(x + 3, y + 8, 6, t, ICONC)
+        box(x + 3, y + 3, t, 6, ICONC); box(x + 8, y + 3, t, 6, ICONC)
+        box(x + 5, y + 1, 2, 2, ICONC); box(x + 5, y + 9, 2, 2, ICONC)
+        box(x + 1, y + 5, 2, 2, ICONC); box(x + 9, y + 5, 2, 2, ICONC)
     elseif g == "X" then
-        box(x + 1, y, 2, 12, ICONC)
-        box(x + 3, y + 5, 8, 2, ICONC)
+        box(x + 3, y, 8, t, ICONC); box(x + 3, y + 11, 8, t, ICONC); box(x + 3, y, t, 12, ICONC)
+        box(x, y + 5, 8, t, ICONC); box(x + 6, y + 3, 2, 6, ICONC)
     end
 end
 
@@ -112,8 +130,8 @@ end
 -- paths -- but the extracted asset registry does. Real game texture when it loads, pictogram
 -- otherwise.
 local ICON_TEX = {
-    ["+"] = "/Game/UI/Textures/Icon_Plus.Icon_Plus",
     ["M"] = "/Game/UI/Textures/Icon_MM_Guide.Icon_MM_Guide",
+    ["N"] = "/Game/UI/Textures/Icon_MM_News.Icon_MM_News",
     ["F"] = "/Game/ProMainMenu/Textures/Icons/T_Friends_64x64.T_Friends_64x64",
     ["S"] = "/Game/UI/Textures/Icon_MM_Settings.Icon_MM_Settings",
     ["X"] = "/Game/UI/Textures/Icon_MM_Exit.Icon_MM_Exit",
@@ -136,19 +154,18 @@ local function icon(y, g)
 end
 
 local function rail(vh)
-    -- Vanilla proportions (docs/shot-vanilla-play-tab-0755.png): the bar starts BELOW the
-    -- top-menu band; the profile avatar sits in the top-left corner of that band (overlapping
-    -- it, as vanilla does). Bar tint = the game's own top-menu neutral dark, same translucency.
-    local top = vh * 0.055
+    -- the vanilla bar runs from y=0, OVER the top-menu band: its column measures (7,7,7) inside the
+    -- band while the band right of the rail measures (8-10). The avatar sits on top of the bar.
+    local top = 0
     local pitch = vh * 0.043
     local cx = (RAIL_W - 12) / 2
-    box(0, top, RAIL_W, vh - top, { R = 0.055, G = 0.055, B = 0.055, A = 0.85 })
-    pic(cx, vh * 0.006, "P")
+    -- near-black translucent: pixel-measured vanilla bar is ~(7,7,7) on screen with faint scene
+    -- bleed (~0.9 alpha), i.e. ~0.002 linear, NOT the 0.055 that renders as mid-gray
+    box(0, top, RAIL_W, vh - top, { R = 0.002, G = 0.002, B = 0.002, A = 0.88 })
+    pic(cx, vh * 0.006, "A")
     for i, g in ipairs(RAIL_ICONS) do
-        if g ~= "P" then
-            local y = top + 10 + (i - 1) * pitch
-            if not icon(y, g) then pic(cx, y, g) end
-        end
+        local y = vh * 0.07 + (i - 1) * pitch
+        if not icon(y, g) then pic(cx, y, g) end
     end
     -- cog + exit at the bottom, like the reference
     local y = vh - 68
