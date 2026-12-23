@@ -282,12 +282,9 @@ end
 -- Glue only — the logic lives native/Rust side; this proves load + call.
 do
     local ok, err = package.loadlib(PROJECT .. "native/pvecp.dll", "*")
-    if ok then
-        local ping = package.loadlib(PROJECT .. "native/pvecp.dll", "pvecp_ping")
-        log("control-plane: loaded, ping -> " .. tostring(ping and ping()))
-    else
-        log("control-plane: pvecp.dll failed to load: " .. tostring(err))
-    end
+    local ping = ok and package.loadlib(PROJECT .. "native/pvecp.dll", "pvecp_ping")
+    if ping then ping() end -- lua_CFunction returns 0; the call's proof is pvecp_native.log
+    log("control-plane: " .. (ping and "loaded, ping called" or "failed to load: " .. tostring(err)))
 end
 local pveBodies = package.loadlib(PATCH_DLL, "pve_bodies")
 local pveBodiesReset = package.loadlib(PATCH_DLL, "pve_bodies_reset")
