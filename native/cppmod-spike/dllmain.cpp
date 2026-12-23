@@ -21,8 +21,9 @@ public:
 
     auto on_unreal_init() -> void override {
         auto* obj = UObjectGlobals::StaticFindObject<UObject*>(nullptr, nullptr, L"/Script/CoreUObject.Object");
-        Output::send<LogLevel::Verbose>(L"SPIKE: object name = {}\n",
-                                        obj ? obj->GetFullName() : std::wstring(L"<null>"));
+        // Pre-formatted + argless send: MSVC 14.52 consteval rejects std::format(wstring_view, args)
+        std::wstring line = L"SPIKE: object name = " + (obj ? obj->GetFullName() : std::wstring(L"<null>"));
+        Output::send<LogLevel::Verbose>(line);
     }
 };
 
