@@ -433,3 +433,23 @@ Follow-up 11 — boot14-15 (2026-12-24): WS header capture + E1 handshake-only e
   sink in shipping build) and no UE log file appears under the game folder/prefix.
 - Next h3 targets: Nakama subsystem vtable/BP event surface (profile/level feed into the lobby),
   native GetPlayersLevel implementation; nrtparse sub-session remains open.
+
+Follow-up 12 — boot16-19 (2026-12-23): E1 reverted + the raid-flow driver lands:
+- E1 (handshake-only push, boot-15) drew zero client frames AND lost the GIFT tab; boot-16
+  restored the 3-push config (handshake f14 + match f12 + ping f32) and GIFT returned. The
+  probe set stays: even though the NRtClient dispatch ignores 12/32, the lobby-establish
+  behavior at boot-13 was only ever seen with all three pushes.
+- Input fact: the game window is native-Wayland; xdotool cannot see it and no ydotool/wtype
+  exists, so synthetic pointer/keyboard cannot drive the game. The sanctioned driver is the
+  mod's autonomy pattern (bridge/auto_play.txt).
+- launch.lua gained a one-shot auto-press of START MATCHMAKING under the flag: MainMenu world
+  + idle lobby for 45s -> captain-press path (the same entry the button hook uses). boot-17
+  (IsVisible gate) never fired; boot-18 spammed nil-arithmetic (autoDiag init); boot-19
+  (MainMenu-world gate) fired clean: diag menu=true lobby=true at +45s, press, match found
+  Space_Solo_01 1s later, aboard the Rustbucket 22s after the loading veil, rivals active.
+- r1 result: the PLAY flow now reaches a raid end-to-end without any countdown beat between
+  press and load (the offline search is MM_SEARCH_SECONDS=1; the vanilla live-matchmaking
+  countdown is part of the UX the mod replaces). The bridge raid path (steps.jsonl -> mod,
+  MAP_PIN forcing a map) and this path converge on the same launchMatch console open; the
+  difference is map selection (pool vs pin) and the trigger (auto-press vs bridge step).
+- boot-19 capture: capture/shot-boot19-raid.png (aboard ship, raid timer 02:55, rivals moving).
