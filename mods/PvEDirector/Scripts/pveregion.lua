@@ -45,6 +45,7 @@ local PAGE_CLASSES = {
 
 local diagDone = false
 local visStart = {}
+local autoOpenDone = false
 -- FindAllOf scans are expensive; per-frame they burned CPU (user-reported). 2 Hz is plenty for
 -- fills/hooks; the row-press hook is event-driven and unaffected.
 local tickNext = 0
@@ -168,6 +169,8 @@ local function onPressed(ctx)
     X.log(("pveregion: picked %s (region %d, save ok=%s%s)"):format(NAMES[i], i, tostring(okS),
         okS and "" or (" " .. tostring(eS))))
 end
+
+local w0 = os.time()
 
 function M.init(ctx)
     X = ctx
@@ -347,14 +350,29 @@ local function tickBody()
             if not st then visStart[key] = { t = now } end
             st = visStart[key]
             st.vis, st.flag, st.n, st.boxOk = vis, flag, n, boxOk
-            -- 15s: the game's own rows land ~3-5s after open (run48 dump); filling sooner is what
-            -- made the two lists swap. Rescue only when they never come.
-            if n == 0 and boxOk and now - st.t > 15 and fill(box) then
+            -- 25s: run55 dump showed the game's own rows land ~16-17s after open AND clear the box
+            -- (all 8 rows untagged after our fill was replaced). Rescue only when they never come;
+            -- 15s left a 1s window where our rows and the game's mixed = the flash the user hated.
+            if n == 0 and boxOk and now - st.t > 25 and fill(box) then
                 X.log("pveregion: region page filled (6 rows, " .. h.spec.class .. ")")
                 trace("filled 6 rows into " .. h.spec.class .. " box " .. h.spec.box)
             end
         end
         end -- close decoy if/else
+    end
+    -- Verification driver, OFF by default: run55 showed SetVisibility(4) alone reproduces the
+    -- black-page state (modal dim, page never renders — the game's toggle also runs
+    -- RunMatchmakingAndRegionSelect etc.), so it must never fire unbidden. touch
+    -- bridge/region_autoopen to enable the one-shot open for instrumented runs.
+    if not autoOpenDone and os.time() - w0 > 30 and io.open(X.project .. "bridge/region_autoopen") then
+        for _, h in ipairs(pagesNow(now)) do
+            if h.spec.class == "Crew_MatchmakingTypeSelect_Widget_C" then
+                local ok = pcall(function() h.page:SetVisibility(4) end)
+                trace(("auto-open crew page for verification: SetVisibility(4) ok=%s"):format(tostring(ok)))
+                autoOpenDone = true
+                break
+            end
+        end
     end
 end
 

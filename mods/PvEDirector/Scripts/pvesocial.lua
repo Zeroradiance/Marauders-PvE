@@ -125,7 +125,14 @@ local function build(d)
     if not host then return end
     local vh = viewHeight(pcSeen)
     rail(vh)
-    panel(d, vh)
+    -- Vanilla keeps the page CLOSED until its icon is clicked; offline there is no click path
+    -- (HitTestInvisible bar), so parity = strip only. bridge/social_open.txt opens the page for
+    -- verification shots.
+    local open = io.open(X.project .. "bridge/social_open.txt", "r")
+    if open then
+        open:close()
+        panel(d, vh)
+    end
     -- display-only: the bar renders and must not eat lobby clicks (ui.card #567 precedent)
     pcall(function() host:SetVisibility(4) end)
     host:AddToViewport(5000)
