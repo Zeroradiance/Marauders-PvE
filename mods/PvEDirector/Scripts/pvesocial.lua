@@ -106,24 +106,52 @@ local function pic(x, y, g)
         box(x + 3, y + 5, 8, 2, ICONC)
     end
 end
+
+-- The vanilla rail's own item widget injects its icon texture at runtime (kismet
+-- PgosNaviBarItem_BP: SetBrushFromTextureDynamic on a 40x40 SizeBox), so no CDO dump carried the
+-- paths -- but the extracted asset registry does. Real game texture when it loads, pictogram
+-- otherwise.
+local ICON_TEX = {
+    ["+"] = "Icon_Plus",
+    ["M"] = "Icon_MM_Guide",
+    ["F"] = "Icon_MM_News",
+    ["S"] = "Icon_MM_Settings",
+    ["X"] = "Icon_MM_Exit",
+}
+local function icon(y, g)
+    local name = ICON_TEX[g]
+    if not name then return false end
+    local ok, t = pcall(StaticFindObject, ("/Game/UI/Textures/" .. name .. "." .. name))
+    if not (ok and t) then return false end
+    local ok2, img = pcall(function()
+        local wbl = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
+        return wbl:Create(pcSeen, StaticFindObject("/Script/UMG.Image"), pcSeen)
+    end)
+    if not (ok2 and img) then return false end
+    pcall(function() img:SetBrushFromTexture(t) end)
+    UI.place(root, img, (RAIL_W - 28) / 2, y, 28, 28)
+    return true
+end
+
 local function rail(vh)
-    -- Vanilla proportions (docs/shot-vanilla-play-tab-0755.png): the translucent bar starts
-    -- BELOW the top-menu band; the profile avatar sits in the top-left corner of that band
-    -- (overlapping it, as vanilla does), and the icon pitch is wider than our first attempt.
+    -- Vanilla proportions (docs/shot-vanilla-play-tab-0755.png): the bar starts BELOW the
+    -- top-menu band; the profile avatar sits in the top-left corner of that band (overlapping
+    -- it, as vanilla does). Bar tint = the game's own top-menu neutral dark, same translucency.
     local top = vh * 0.055
     local pitch = vh * 0.043
     local cx = (RAIL_W - 12) / 2
-    box(0, top, RAIL_W, vh - top, { R = 0.01, G = 0.02, B = 0.03, A = 0.55 })
+    box(0, top, RAIL_W, vh - top, { R = 0.055, G = 0.055, B = 0.055, A = 0.85 })
     pic(cx, vh * 0.006, "P")
     for i, g in ipairs(RAIL_ICONS) do
         if g ~= "P" then
-            pic(cx, top + 10 + (i - 1) * pitch, g)
+            local y = top + 10 + (i - 1) * pitch
+            if not icon(y, g) then pic(cx, y, g) end
         end
     end
     -- cog + exit at the bottom, like the reference
     local y = vh - 68
-    pic(cx, y, "S")
-    pic(cx, y + 32, "X")
+    if not icon(y, "S") then pic(cx, y, "S") end
+    if not icon(y + 32, "X") then pic(cx, y + 32, "X") end
 end
 
 -- The friends page, beside the strip (vanilla: the page opens to the right of the icon bar).
