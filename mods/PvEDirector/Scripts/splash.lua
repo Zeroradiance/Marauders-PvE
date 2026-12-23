@@ -302,41 +302,39 @@ end
 -- game travels back to a fresh main-menu world but never re-runs the menu-open chain, so the
 -- viewport renders black while mod widgets rebuild onto the dead instance. Once the game's own end
 -- screen has been up and then gone, re-run the login's proven menu-open against the new overlay.
--- launch.lua calls this when an offline raid actually starts; without it the post-raid watch stays
--- disarmed (the end-screen widget exists even in a raid-free lobby).
-S.markRaid = function() P.raidSeen = true end
-
 function S.postRaidReopen()
     if not P.menuOpen then return end
-    -- 1 Hz guard: FindAllOf is a full-world scan; at frame rate it eats a core (pgosapi incident)
+    -- 1 Hz guard (this is a cheap class read, but the tick stays throttled like every other pass)
     local now = os.clock()
     if now < (P.prAt or 0) then return end
     P.prAt = now + 1
-    -- existence-only watch: IsVisible() lies on this widget (run76: the end screen was up and the
-    -- visibility-gated watch never armed). Both class-name variants, Transient instances only.
-    local endm = nil
-    for _, cn in ipairs({ "SIGIS_EndMatch_C", "SIGIS_EndMatch" }) do
-        for _, w in ipairs(FindAllOf(cn) or {}) do
-            if w:GetFullName():find("/Engine/Transient", 1, true) then endm = w break end
+    -- The player controller's class is the game's own raid/menu discriminator (quit.lua): MainPlayerController_C
+    -- in a raid, MenuPlayerController_C back at the menu. After a raid the game travels to a fresh
+    -- menu world but never re-runs the menu-open chain (the black screen), so watch for the flip
+    -- raid->menu and re-open once, after a settle like quit.lua's LEAVE_SETTLE. No widget scan: the
+    -- EndMatch widget pre-exists in a raid-free lobby (run77's title-over-lobby loop came from that).
+    local pc = X.pc and X.pc()
+    if not (pc and X.valid(pc)) then return end
+    local cls = pc:GetClass():GetFName():ToString()
+    if cls == "MainPlayerController_C" then
+        P.inRaidNow = true
+        return
+    end
+    if cls == "MenuPlayerController_C" then
+        if P.inRaidNow and not P.reopenAt then
+            P.inRaidNow = false
+            P.reopenAt = now + 6
+            X.log("splash: raid ended (controller back to menu); menu re-open in 6 s settle")
         end
-        if endm then break end
+        return
     end
-    -- The end-screen widget exists from lobby entry onward (the game pre-creates it with the menu
-    -- widgets), so existence alone false-arms at boot -- and each re-open re-armed again, yanking
-    -- the title back over the lobby every 12 s (run77). Only a raid that launch.lua actually
-    -- started this session may arm the watch; the flag clears on re-open so it fires once per raid.
-    if endm and P.raidSeen and not P.raidEndAt then
-        P.raidEndAt = now
-        X.log("splash: post-raid watch armed -- end screen seen after a raid; menu re-open in 12 s")
+    if P.reopenAt and now >= P.reopenAt then
+        P.reopenAt = nil
+        P.ovShown = false
+        P.menuOpen = false
+        X.log("splash: post-raid -- re-running the menu-open against the new world")
+        showLobby()
     end
-    if not P.raidEndAt then return end
-    if now - P.raidEndAt < 12 then return end
-    P.raidEndAt = nil
-    P.raidSeen = false
-    P.ovShown = false
-    P.menuOpen = false
-    X.log("splash: post-raid -- re-running the menu-open against the new world")
-    showLobby()
 end
 
 function S.clickPlay()

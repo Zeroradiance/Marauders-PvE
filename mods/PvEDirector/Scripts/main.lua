@@ -1174,7 +1174,7 @@ Crew.init({ rivals = Rivals, hire = Hire, AI = AI, lib = lib, voice = Voice, log
 -- Contract / campaign objectives (missions.lua): the contract actors' server half, so hold-area and inspect
 -- objectives count offline.
 Loading.init({ log = log, valid = valid, lib = lib, root = pveRoot })
-Splash.init({ log = log, valid = valid, lib = lib })
+Splash.init({ log = log, valid = valid, lib = lib, pc = function() return Hire.lastPc() end })
 Lobby.init({ log = log, valid = valid, stashRows = pveStashRows })
 PveMapPick = require("mappick") -- (lobbylabel.lua and launch.lua require it too)
 PveMapPick.init({ log = log, valid = valid, project = PROJECT })
