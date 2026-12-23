@@ -294,14 +294,17 @@ end
 -- From main.lua's update: the offline search is over.
 function M.update(pc)
     if mm and os.clock() >= mm.at then launchMatch(pc) end
-    -- Autonomy flag (bridge/auto_play.txt), one-shot per boot: this Wayland session blocks
+    -- Autonomy flag (bridge/auto_raid.txt), one-shot per boot: this Wayland session blocks
     -- synthetic pointer input and xdotool cannot see the native-Wayland game window, so an
     -- agent cannot press START MATCHMAKING. With the flag present and the lobby visible and
     -- idle, fire the captain-press path once after AUTO_PRESS_SECONDS. A human press is
     -- unaffected (pressing during the search cancels it, same as vanilla).
+    -- Flag split 2026-12-23: bridge/auto_play.txt is the TITLE-DROP flag only (splash.lua,
+    -- self-consuming); it used to arm this press too and yanked the user into a raid while they
+    -- were on the hangar page. The raid driver now needs its own flag on purpose.
     local AUTO_PRESS_SECONDS = 45
     if not autoPressed and not mm and not launching and offlineBackend() then
-        local af = io.open(PROJECT .. "bridge/auto_play.txt")
+        local af = io.open(PROJECT .. "bridge/auto_raid.txt")
         if af then
             af:close()
             local world = pc:GetWorld()

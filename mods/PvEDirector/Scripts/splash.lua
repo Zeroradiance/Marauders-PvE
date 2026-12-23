@@ -741,14 +741,18 @@ function S.clickPlay()
     end
     if not login:IsVisible() then return end
     -- Autonomy flag (bridge/auto_play.txt): drop the title without a physical press. This Wayland
-    -- session blocks synthetic pointer warps, so the mod drives the offline flow itself; delete the
-    -- flag to go back to press-only.
+    -- session blocks synthetic pointer warps, so the mod drives the offline flow itself.
+    -- SELF-CONSUMING (deleted after firing, 2026-12-23): it used to stay on disk, and launch.lua's
+    -- 45 s idle auto-press read the SAME file — it yanked the user into a raid while they were on
+    -- the hangar page. The raid driver now lives on bridge/auto_raid.txt (launch.lua + F8), so the
+    -- title flag can never arm a raid. Delete the flag to go back to press-only.
     local af = io.open(PROJECT .. "bridge/auto_play.txt", "r")
     if af then
         af:close()
+        os.remove(PROJECT .. "bridge/auto_play.txt")
         P.loginPath = login:GetFullName():gsub("^%S+ ", "")
         P.dropUntil = now + 30
-        X.log("splash: auto-play (bridge/auto_play.txt) -- title dropped, lobby exposed")
+        X.log("splash: auto-play (bridge/auto_play.txt, self-consumed) -- title dropped, lobby exposed")
         return
     end
     local play = login.MM_GenericSmallBtn01_1
@@ -763,12 +767,13 @@ function S.clickPlay()
     X.log("splash: PLAY pressed -- offline, title dropped, lobby exposed")
 end
 
--- Autonomy flag (bridge/auto_play.txt): F8 runs the debug menu's "Start a test raid" action
+-- Autonomy flag (bridge/auto_raid.txt): F8 runs the debug menu's "Start a test raid" action
 -- directly (the same console command debugactions.lua uses), so the raid flow can be driven
--- keyboard-only on this Wayland session. Inert until the flag file exists.
+-- keyboard-only on this Wayland session. Inert until the flag file exists. (Flag split
+-- 2026-12-23: was auto_play.txt, which is now the self-consuming title-drop flag only.)
 if RegisterKeyBind and Key and Key.F8 then
     RegisterKeyBind(Key.F8, function()
-        local af = io.open(PROJECT .. "bridge/auto_play.txt", "r")
+        local af = io.open(PROJECT .. "bridge/auto_raid.txt", "r")
         if not af then return end
         af:close()
         local ok, err = pcall(function()
