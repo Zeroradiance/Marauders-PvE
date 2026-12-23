@@ -14,7 +14,7 @@ function M.setRaid(r) raid = r end
 
 local launching -- a raid about to load: { pc, at, cmd } (launchMatch)
 local mm -- { at = os.clock() time to launch, map = map name } while an offline search runs
-local autoPressed, autoPressAt -- one-shot auto-press of START MATCHMAKING (autonomy flag)
+local autoPressed, autoPressAt, autoDiag -- one-shot auto-press of START MATCHMAKING (autonomy flag)
 local launchShip -- the active ship's table row, from launchMatch to the moment it's aboard
 
 -- Matchmaking ---------------------------------------------------------------------------------------
@@ -304,14 +304,18 @@ function M.update(pc)
         local af = io.open(PROJECT .. "bridge/auto_play.txt")
         if af then
             af:close()
+            local world = pc:GetWorld()
+            local inMenu = valid(world) and world:GetFullName():find("/Maps/MainMenu", 1, true) ~= nil
             local lobby = FindFirstOf("SIGIS_MenuMain_C")
-            if valid(lobby) and lobby:IsVisible() then
-                autoPressAt = autoPressAt or os.clock()
-                if os.clock() - autoPressAt >= AUTO_PRESS_SECONDS then
-                    autoPressed = true
-                    log("auto-play: pressing START MATCHMAKING (one-shot)")
-                    onStartMatchmaking("crew captain")(nil, nil, nil)
-                end
+            autoPressAt = autoPressAt or os.clock()
+            if os.clock() - autoDiag >= 30 then
+                autoDiag = os.clock()
+                log(("auto-play diag: menu=%s lobby=%s"):format(tostring(inMenu), tostring(valid(lobby))))
+            end
+            if inMenu and os.clock() - autoPressAt >= AUTO_PRESS_SECONDS then
+                autoPressed = true
+                log("auto-play: pressing START MATCHMAKING (one-shot)")
+                onStartMatchmaking("crew captain")(nil, nil, nil)
             end
         end
     end
