@@ -262,3 +262,15 @@ boot page = bar + cluster; raid → user-path exit → the page re-opens with th
 (GIFT/PRESTIGE/…/DEBUG/QUIT + cluster) — vanilla post-match behavior; the bare-title transient
 stays clean by construction (gate + collapse). Note: the earlier "chrome-less page" intermediate
 state (first bottom-fix deploy) is why the mmHidden flag + showTitleBar exist.
+
+Follow-up 3 — prestige blink (user report 2026-12-23): "prestige keeps blinking or showing and
+going away". Root cause: two writers — the game's own data gate collapses the PRESTIGE tab below
+player level 50 (kismet ~423120, GetPlayersLevel → GreaterEqual 50), and our 2 s keep-alive
+`showTitleBar()` re-showed it against that writer → sawtooth. Fix: showTitleBar skips PRESTIGE,
+keyed on the widget name (`TabBtns_Prestige`); single writer = the game's gate. The first attempt
+keyed on `Txt_Main` text was dead code: `tostring(FText)` returns "FText: <ptr>", never the label.
+Verified 15:36 on a fresh launch (`capture/shot-prestige-check.png`): `TabBtns_Prestige=1`
+(Collapsed — the game's level-0 gate) stable across probes 3–6 s apart; no re-show, no blink;
+GIFT + all other tabs keep the keep-alive. At level 0 the tab is hidden by vanilla gating; making
+the game show it natively is the backend lane (serve the save profile's XP — see MASTER-PLAN
+item 9; note the Rust backend currently never reads `backend/state.json`).

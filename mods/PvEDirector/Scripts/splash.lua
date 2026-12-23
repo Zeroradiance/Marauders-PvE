@@ -47,11 +47,22 @@ local function showTitleBar()
         if full:find("/SIGISPlugin/", 1, true) or not X.valid(w) then
             -- template or dead: never touch
         else
-            local vis = false
-            pcall(function() vis = w:IsVisible() end)
-            if not vis then
-                pcall(function() w:SetVisibility(0) end)
-                n = n + 1
+            -- PRESTIGE is owned by the game's own data gate (kismet ~423120: collapsed below
+            -- player level 50 via GetPlayersLevel/CalculatePlayersLevelFromXP); re-showing it
+            -- against that writer was the blink the user saw 2026-12-23. Single writer: the
+            -- level gate decides; the profile seeding (backend playerstats TotalXP) is what
+            -- makes the game show it. Everything else keeps the keep-alive re-show.
+            -- Keyed on the widget name: tostring(GetText()) yields "FText: <ptr>", so a label
+            -- read can never match — the name suffix is what the census proved reliable.
+            if full:find("TabBtns_Prestige", 1, true) then
+                -- skipped on purpose
+            else
+                local vis = false
+                pcall(function() vis = w:IsVisible() end)
+                if not vis then
+                    pcall(function() w:SetVisibility(0) end)
+                    n = n + 1
+                end
             end
         end
     end

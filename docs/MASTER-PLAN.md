@@ -105,6 +105,18 @@ upscaling, native settings control plane).
    Same lane owns the bottom spinner / state-establish delay the user reports 2026-12-23:
    the backend must answer the crew/lobby push endpoints (item 6 / slice30) so the game's own
    matchmaking state machine settles and the rail draws.
+   - Blink fix (verified 2026-12-23 15:36): the game's own gate collapses PRESTIGE below player
+     level 50 (kismet ~423120); our 2 s keep-alive re-showing it against that writer was the
+     sawtooth. showTitleBar now skips PRESTIGE keyed on the widget name (`TabBtns_Prestige`) —
+     single writer = the game's gate. First attempt keyed on `Txt_Main` text was dead code
+     (`tostring(FText)` = "FText: <ptr>", never the label). Live: `TabBtns_Prestige=1` stable
+     across probes, no blink; other tabs keep the re-show.
+   - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
+     storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
+     NEVER read by nakama-server — so the offline client logs in with empty playerstats
+     (GetPlayersLevel=0 despite the save). Save-authority wiring (backend serves the save's
+     playerstats/gifts) is the parity path to native tab data; then the XP-for-level-50 curve
+     is unknown and must be calibrated empirically via GetPlayersLevel before any seed ask.
 
 ## Standing rules
 
