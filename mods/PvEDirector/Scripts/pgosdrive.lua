@@ -121,5 +121,27 @@ scanOnce = function()
             w(("  %s execs stick: %s"):format(cn, table.concat(stuck, ",")))
         end
     end
+
+    -- 5. the exec shotgun missed because the ticket exec lives on the real PgosClientAPI class,
+    -- not the subsystems (PgosClientAPIGetGmeTicket is just its BP async-proxy class). Spawn the
+    -- API object itself against the game instance and call the execs on IT.
+    local gi = FindFirstOf("SIGIS_ExampleGameInstance_C")
+    for _, cname in ipairs({ "/Script/PgosSDKBp.PgosClientAPI_C", "/Script/PgosSDKBp.PgosClientAPI" }) do
+        local okC, ac = pcall(function() return StaticFindObject(cname) end)
+        if okC and ac then
+            w("  api class found: " .. cname)
+            local outer = (gi and gi:IsValid()) and gi or live
+            local okN, op = pcall(function() return NewObject(ac, outer) end)
+            if okN and op and op:IsValid() then
+                w("  PgosClientAPI spawned: " .. dump(op))
+                for _, fn in ipairs({ "GetGmeTicket", "Login", "AutoLogin", "Start" }) do
+                    local okF = pcall(function() return op[fn](op) end)
+                    w(("    %s stick=%s"):format(fn, tostring(okF)))
+                end
+            else
+                w("  PgosClientAPI spawn failed: " .. tostring(op))
+            end
+        end
+    end
     w("== done")
 end
