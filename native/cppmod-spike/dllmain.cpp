@@ -20,7 +20,7 @@ public:
     }
 
     auto on_unreal_init() -> void override {
-        auto* obj = StaticFindObject<UObject*>(nullptr, nullptr, L"/Script/CoreUObject.Object");
+        auto* obj = UObjectGlobals::StaticFindObject<UObject*>(nullptr, nullptr, L"/Script/CoreUObject.Object");
         Output::send<LogLevel::Verbose>(L"SPIKE: object name = {}\n",
                                         obj ? obj->GetFullName() : std::wstring(L"<null>"));
     }
