@@ -115,13 +115,15 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   same day: the console `announcement` setting surfaces as `news=` lines in the
   feed and a NEWS section in the friends panel (unguarded console `setting()` read;
   test `announcement_setting_surfaces_as_news_lines`; crate at 113) — the live
-  binary predates it and needs a restart once an announcement is actually set.
+  host was restarted onto it (PID 1834632), so a set announcement shows without
+  another restart.
   Chat deferred (channels landed backend-side but nothing writes them offline);
   cog stays local (native CP store). The 13:32 restart picked up saves +
-  seed; a second restart (13:37, PID 1733157) made the live binary mail-capable —
-  `backend/server.pid`/`server.log` point at it. It still predates the console apiKey
-  increment (`5f5e67f1`), which is disabled by default (empty env); restart whenever a
-  key is set.
+  seed; a second restart (13:37, PID 1733157) made the live binary mail-capable.
+  A third restart brought the live host
+  to HEAD (`e47d490d`, PID 1834632): the apiKey + news slices are live; the api key
+  stays disabled until `MARAUDERS_CONSOLE_API_KEY` is set, and the feed gains no
+  `news=` lines until the `announcement` setting is written.
 - **Lane 8 bridge-wiring check (2026-12-23):** the `/raid-ai` wire is complete
   server→daemon — `pve-bridge` owns the session (open/tick/close), writes fresh brain
   starts into the bridge folder's `steps.txt` (deduped per slot), and drains `feed.txt`
