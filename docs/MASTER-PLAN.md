@@ -35,11 +35,20 @@ upscaling, native settings control plane).
    test order in UPSCALING-FRAMEGEN-RESEARCH.md.
 4. **Backend social + account lane** — username/password registration, avatar in the rail,
    friends→crew via the backend graph.
-5. **Matchmaking speed** — capture the live matchmaking click to find the un-answered
+5. **Left-side menu (social rail) actually functional** — wire every rail entry to the backend
+   so the game builds its own UI (vanilla parity, no widget hacks): portrait = profile stats
+   (`masterstartfunction` landed); friends/invites = Steam-side shim (`steam_api64` DLL or IAT
+   translation to backend RPCs) + PGOS nakama friends/crew ops; chat = DMs + crew chat
+   (nakama channels landed); paper = announcements; mail = backend mail (notifications/mailbox
+   landed); cog = local settings. Gate to clear first: the backend PGOS social-handshake
+   responder so the game builds the rail itself; the Steam friends half needs our shim/IAT
+   translation (user's choice over a Goldberg fork). Icon textures never load offline —
+   hand-drawn glyphs are the guaranteed path. Feeds lane 4.
+6. **Matchmaking speed** — capture the live matchmaking click to find the un-answered
    endpoint (backend currently only receives auth pings; pvenet.log shows ws-slot-unmatched).
-6. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; next code step = backend
+7. **Dedicated-mode save authority** — plan in SAVE-AUTHORITY.md; next code step = backend
    saves API fetch/upload endpoints, then the launcher Play-path switch.
-7. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
+8. **Settings surface** — bots / server / upscaler / frame-gen settings in the native control
    plane + `/raid-ai` bridge wiring.
 
 ## Standing rules
