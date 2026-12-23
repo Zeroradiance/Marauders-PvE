@@ -1,22 +1,76 @@
-// Native-door proof-of-concept: the smallest CppUserModBase mod that touches a
-// live UE object from native code. If UE4SS loads this and the log shows the
-// object name, the object-bound Lua glue has a native destination.
+// Native-door observation spike v2 (hangar lane, MASTER-PLAN item 11).
+// Rides the ProcessEvent detour the loader ALREADY installs at startup
+// (UnrealInitializer.cpp:485 — HookProcessEvent() must NOT be called again;
+// it has no double-install guard). Logs every Ship-related UObject call
+// (owner + function) plus a raw out-params hexdump after each call, so when
+// the hangar opens we see the game's own GetShips sequence and return shape.
 // API vintage pinned to the shipped loader: UE4SS v3.0.1 Beta #0 (d935b5b) —
 // on_unreal_init is a virtual override at that vintage (no register_* hook).
 #include <Mod/CppUserModBase.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
-#include <Unreal/UObjectGlobals.hpp>
+#include <Unreal/Hooks.hpp>
 #include <Unreal/UObject.hpp>
+#include <Unreal/UObjectGlobals.hpp>
+#include <Unreal/UFunction.hpp>
+
+#include <unordered_map>
 
 using namespace RC;
 using namespace RC::Unreal;
+
+// GetFullName once per distinct object, not per ProcessEvent call
+// (ProcessEvent fires thousands of times per second; keep the hook thin).
+static std::unordered_map<const UFunction*, bool> g_func_interesting{};
+static std::unordered_map<const UObject*, bool> g_owner_interesting{};
+
+static auto func_is_ship_related(UFunction* func) -> bool {
+    if (func == nullptr) { return false; }
+    auto it = g_func_interesting.find(func);
+    if (it != g_func_interesting.end()) { return it->second; }
+    bool yes = func->GetFullName().find(L"Ship") != std::wstring::npos;
+    g_func_interesting.emplace(func, yes);
+    return yes;
+}
+
+static auto owner_is_ship_widget(UObject* context) -> bool {
+    if (context == nullptr) { return false; }
+    auto it = g_owner_interesting.find(context);
+    if (it != g_owner_interesting.end()) { return it->second; }
+    bool yes = context->GetFullName().find(L"ShipManagement") != std::wstring::npos;
+    g_owner_interesting.emplace(context, yes);
+    return yes;
+}
+
+static auto on_process_event_pre(UObject* context, UFunction* func, void* params) -> void {
+    (void)params;
+    if (!func_is_ship_related(func) && !owner_is_ship_widget(context)) { return; }
+    std::wstring line = L"SPIKE2 PRE owner=" + (context ? context->GetFullName() : std::wstring(L"<null>")) + L" func=" + func->GetFullName();
+    Output::send<LogLevel::Verbose>(line);
+}
+
+static auto on_process_event_post(UObject* context, UFunction* func, void* params) -> void {
+    if (params == nullptr) { return; }
+    if (!func_is_ship_related(func) && !owner_is_ship_widget(context)) { return; }
+    // Raw out-param bytes: the GetShips TArray header + data pointer show up
+    // here. Read-only peek, no writes.
+    const unsigned char* bytes = static_cast<const unsigned char*>(params);
+    static const wchar_t* digits = L"0123456789abcdef";
+    std::wstring hex;
+    hex.reserve(128);
+    for (size_t i = 0; i < 64; ++i) {
+        hex.push_back(digits[bytes[i] >> 4]);
+        hex.push_back(digits[bytes[i] & 0xF]);
+    }
+    std::wstring line = L"SPIKE2 POST func=" + func->GetFullName() + L" params=" + hex;
+    Output::send<LogLevel::Verbose>(line);
+}
 
 class PveNativeSpike : public CppUserModBase {
 public:
     PveNativeSpike() : CppUserModBase() {
         ModName = STR("PveNativeSpike");
-        ModVersion = STR("0.1");
-        ModDescription = STR("native door proof-of-concept");
+        ModVersion = STR("0.2");
+        ModDescription = STR("native door observation spike");
     }
 
     auto on_unreal_init() -> void override {
@@ -24,6 +78,11 @@ public:
         // Pre-formatted + argless send: MSVC 14.52 consteval rejects std::format(wstring_view, args)
         std::wstring line = L"SPIKE: object name = " + (obj ? obj->GetFullName() : std::wstring(L"<null>"));
         Output::send<LogLevel::Verbose>(line);
+        // The loader already installed the ProcessEvent detour (UnrealInitializer);
+        // just hang observation callbacks on it.
+        Hook::RegisterProcessEventPreCallback(&on_process_event_pre);
+        Hook::RegisterProcessEventPostCallback(&on_process_event_post);
+        Output::send<LogLevel::Verbose>(L"SPIKE2: observation callbacks registered\n");
     }
 };
 
