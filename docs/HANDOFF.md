@@ -6,6 +6,13 @@ continues without the old chat. Keep it updated in the same turn as any state ch
 
 ## Read first
 
+0. **Step 0 — read-pass, automatic on every work item (fires on its own; user directive
+   2026-12-23: no reminder should ever be needed):** the upstream AI docs for the system in
+   question via the `AGENTS.md` router (`docs/notes/<system>.md`, `KNOWN_ISSUES.md`,
+   `DECISIONS.md`, `docs/internals/`, `OFFLINE_AUDIT.md` for offline gates — they live
+   upstream, fetch via gh or use `docs/UPSTREAM-DOCS-NOTES.md`); the decomp artifacts
+   (`exe-re-specs/` in this tree; Kismet disasm + census on the `reverse-engineering`
+   branch); and the mod's own existing patterns. Read BEFORE the first edit of the item.
 1. [`HANDOFF.md`](HANDOFF.md) (this file) — in-flight state + how to run things
 2. [`MASTER-PLAN.md`](MASTER-PLAN.md) — state, open lanes, standing rules, branch map
 3. [`NATIVE-CONTROL-PLANE.md`](NATIVE-CONTROL-PLANE.md) — the in-game native plan
@@ -38,10 +45,13 @@ continues without the old chat. Keep it updated in the same turn as any state ch
     submodule is private/deleted (empty mirror; binary-only releases) → the CppUserModBase
     native-mod route is blocked upstream; the ABI shim was rejected (MSVC vs mingw
     wstring layouts differ). CI workflow removed.
-  - **Pivot:** control plane lives in our own extern-C DLL loaded via Lua
-    `package.loadlib` (the door pvepatch/pvenet already use in production). Next:
-    hello-world control-plane DLL on that door + Rust bridge; verify load + log on the
-    next boot.
+  - **Pivot + spike VERIFIED (2026-12-23):** control plane lives in our own extern-C DLL
+    loaded via Lua `package.loadlib` (the door pvepatch/pvenet use in production).
+    `native/pvecp.dll` loads + calls under the live game (UE4SS.log `control-plane:
+    loaded, ping called` + `pvecp_native.log` beside the game). ABI rule: loadlib exports
+    must be lua_CFunction-shaped (take lua_State*, return how many values pushed; return 0
+    here — UE4SS exports no lua_* symbols, so a value can't be pushed back). Next: port
+    concern 1 (splash/post-raid) whole-concern, deleting Lua per concern.
 - **Unverified:** post-raid controller-flip fix (afb67879). Needs one raid in/out; markers
   in UE4SS.log: `raid ended (controller back to menu)` then `re-running the menu-open`.
 
@@ -53,5 +63,6 @@ continues without the old chat. Keep it updated in the same turn as any state ch
 - Vanilla parity: backend answers the gating service; no mod widget hacks; upstream Lua
   untouched (sync = file-level overlay, never git merge).
 - Before touching a system: read upstream `AGENTS.md` / `AI_DESIGN.md` /
-  `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` first.
+  `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` + decomp artifacts + existing
+  mod patterns first — AUTOMATICALLY at the start of every work item, not when asked.
 - Keep sessions lean; update these docs in the same turn as any change.

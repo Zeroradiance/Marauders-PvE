@@ -70,7 +70,8 @@ upscaling, native settings control plane).
 - Vanilla parity: service-gated features belong in the backend, not mod widget hacks.
   Upstream Lua stays untouched; our sync path is a file-level overlay, never a git merge.
 - Before touching a system: read upstream `AGENTS.md` / `AI_DESIGN.md` /
-  `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` first.
+  `docs/KNOWN_ISSUES.md` / `docs/notes/` / `docs/internals/` + decomp artifacts + existing
+  mod patterns first — AUTOMATICALLY at the start of every work item, not when asked.
 
 ## Branch map
 
