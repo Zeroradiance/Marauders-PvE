@@ -1,24 +1,31 @@
-// Native-door observation spike v2 (hangar lane, MASTER-PLAN item 11).
+// Native-door observation spike v3 (hangar lane, MASTER-PLAN item 11).
+// v2 proved the ship shop never issues a server call offline (zero ship RPCs
+// in the whole session; the page sits in its empty default state). The exe
+// string table then named the feed: the server pushes the rotating shop
+// inventory via ClientShowShopInventory / Client_AddShopItem, the client's
+// native GetAvailbleShipsToBuy returns the local cache member
+// CurrentShipsAvailible, and buys go through BuyShipFromShipShop. All of
+// these are native UFunctions on the RaidGame module — bodies inside the exe,
+// not in the kismet shards — so their reflection metadata (param names +
+// types, class property/function tables) is the last missing piece for the
+// Rust backend to seed the shop + owned ships in the shape the game parses.
+//
+// Trigger: create bridge/dump_ships.txt (self-consuming). The dump fires on
+// the next ProcessEvent pre-callback and writes SPIKE3 lines to UE4SS.log.
+// (The path is this dev rig's repo bridge dir; the game process is a native
+// Linux process under Proton, so an absolute unix path opens directly.)
+//
 // Rides the ProcessEvent detour the loader ALREADY installs at startup
 // (UnrealInitializer.cpp:485 — HookProcessEvent() must NOT be called again;
-// it has no double-install guard). Logs every Ship-related UObject call
-// (owner + function) plus a raw out-params hexdump after each call, so when
-// the hangar opens we see the game's own GetShips sequence and return shape.
-// API vintage pinned to the shipped loader: UE4SS v3.0.1 Beta #0 (d935b5b).
-//
-// The shipped DLL does NOT export Hook::Register*Callback (Lua binds them
-// internally), but it DOES export the callback vectors as data symbols. Their
-// element type at this vintage is std::function<void(UObject*,UFunction*,void*)>
-// (confirmed against the shipped export table), which differs from what the
-// current uf master header claims — so we declare the exported members with
-// the shipped types instead of including Hooks.hpp.
-// Pre-define the framework Hooks.hpp include guard: its master declares the
-// callback vectors with raw function-pointer elements, but the shipped loader
-// (d935b5b) holds std::function elements (confirmed against its export table).
-// Skipping their declaration and declaring the shipped shape below keeps the
-// two from colliding AND keeps our view layout-correct. The pinned UEPseudo
-// commit the shipped loader used is no longer publicly fetchable, so master
-// with this guard is the closest safe source for the remaining headers.
+// it has no double-install guard). The shipped DLL does NOT export
+// Hook::Register*Callback (Lua binds them internally), but it DOES export the
+// callback vectors as data symbols with std::function elements at this
+// vintage (UE4SS v3.0.1 Beta #0 d935b5b, confirmed against the export table),
+// which differs from uf master's raw-pointer declarations — so we declare the
+// exported members with the shipped types. Pre-define the framework Hooks.hpp
+// include guard to skip their (drifted) declaration; the pinned UEPseudo
+// commit is no longer publicly fetchable, so master + guard is the closest
+// safe source for the remaining headers.
 #ifndef RC_UNREAL_HOOKS_HPP
 #define RC_UNREAL_HOOKS_HPP
 #endif
@@ -28,7 +35,12 @@
 #include <Unreal/UObject.hpp>
 #include <Unreal/UObjectGlobals.hpp>
 #include <Unreal/UFunction.hpp>
+#include <Unreal/UClass.hpp>
+#include <Unreal/UStruct.hpp>
+#include <Unreal/FProperty.hpp>
 
+#include <cstdio>
+#include <fstream>
 #include <functional>
 #include <unordered_map>
 #include <vector>
@@ -42,6 +54,10 @@ namespace RC::Unreal::Hook {
         static __declspec(dllimport) std::vector<std::function<void(UObject*, UFunction*, void*)>> ProcessEventPostCallbacks;
     };
 }
+
+// ---------------------------------------------------------------------------
+// v2 observation (kept): log every Ship-related call + raw out-param peek.
+// ---------------------------------------------------------------------------
 
 // GetFullName once per distinct object, not per ProcessEvent call
 // (ProcessEvent fires thousands of times per second; keep the hook thin).
@@ -66,8 +82,120 @@ static auto owner_is_ship_widget(UObject* context) -> bool {
     return yes;
 }
 
+// ---------------------------------------------------------------------------
+// v3 reflection dump (ship feed shape).
+// ---------------------------------------------------------------------------
+
+static auto cpp_type_of(FProperty* prop) -> std::wstring {
+    if (prop == nullptr) { return L"<null>"; }
+    auto type = prop->GetCPPType();
+    return std::wstring(type.GetData());
+}
+
+static auto dump_params(UFunction* fn, const wchar_t* tag) -> void {
+    if (fn == nullptr) {
+        std::wstring miss = L"SPIKE3 MISS ufunc " + std::wstring(tag);
+        Output::send<LogLevel::Verbose>(miss);
+        return;
+    }
+    std::wstring line = L"SPIKE3 FUNC " + fn->GetFullName() + L" [" + std::wstring(tag) + L"]";
+    fn->ForEachProperty([&line](FProperty* p) -> LoopAction {
+        line += L" | param=" + p->GetFullName() + L" type=" + cpp_type_of(p);
+        return LoopAction::Continue;
+    });
+    Output::send<LogLevel::Verbose>(line);
+}
+
+static auto dump_class(UClass* cls, const wchar_t* tag, bool with_functions) -> void {
+    if (cls == nullptr) {
+        std::wstring miss = L"SPIKE3 MISS class " + std::wstring(tag);
+        Output::send<LogLevel::Verbose>(miss);
+        return;
+    }
+    std::wstring line = L"SPIKE3 CLASS " + cls->GetFullName() + L" [" + std::wstring(tag) + L"]";
+    cls->ForEachProperty([&line](FProperty* p) -> LoopAction {
+        line += L" " + p->GetFullName() + L"=" + cpp_type_of(p) + L";";
+        return LoopAction::Continue;
+    });
+    Output::send<LogLevel::Verbose>(line);
+    std::wstring chain = L"SPIKE3 CLASSCHAIN " + std::wstring(tag) + L":";
+    cls->ForEachPropertyInChain([&chain](FProperty* p) -> LoopAction {
+        std::wstring name = p->GetFullName();
+        if (name.find(L"Ship") != std::wstring::npos || name.find(L"ship") != std::wstring::npos) {
+            chain += L" " + name + L"=" + cpp_type_of(p) + L";";
+        }
+        return LoopAction::Continue;
+    });
+    Output::send<LogLevel::Verbose>(chain);
+    if (with_functions) {
+        std::wstring fl = L"SPIKE3 FUNCTIONS " + std::wstring(tag) + L":";
+        cls->ForEachFunction([&fl](UFunction* f) -> LoopAction {
+            fl += L" " + f->GetFullName();
+            fl += L";";
+            return LoopAction::Continue;
+        });
+        Output::send<LogLevel::Verbose>(fl);
+    }
+}
+
+static void run_ship_dump(UObject* context) {
+    Output::send<LogLevel::Verbose>(L"SPIKE3: dump begin\n");
+    // 1. MenuPlayerController_C: property table, inherited ship members, and
+    //    the full native function list (locates the Client_ RPC owners).
+    auto* pc = UObjectGlobals::StaticFindObject<UClass*>(
+        nullptr, nullptr, L"/Script/RaidGame.MenuPlayerController_C", true);
+    dump_class(pc, L"MenuPlayerController_C", true);
+    // 2. Param shapes of the ship-feed natives + the push/buy RPCs, tried on
+    //    the controller first (the miss lines say where they don't live).
+    const std::wstring pcpath = L"/Script/RaidGame.MenuPlayerController_C.";
+    const wchar_t* targets[] = {
+        L"GetShips",
+        L"GetAvailbleShipsToBuy",
+        L"GetActiveShipID",
+        L"BuyShipFromShipShop",
+        L"Client_AddShopItem",
+        L"ClientShowShopInventory",
+        L"Client_AddItem",
+    };
+    for (const wchar_t* name : targets) {
+        auto* fn = UObjectGlobals::StaticFindObject<UFunction*>(
+            nullptr, nullptr, (pcpath + name).c_str(), true);
+        dump_params(fn, name);
+    }
+    // 3. GameInstance class via the outer chain (server pushes may live there).
+    UObject* cur = context;
+    for (int i = 0; cur != nullptr && i < 40; ++i) {
+        auto* cls = cur->GetClass();
+        if (cls != nullptr && cls->GetFullName().find(L"GameInstance") != std::wstring::npos) {
+            dump_class(cls, L"GameInstance", true);
+            break;
+        }
+        cur = cur->GetOuter();
+    }
+    Output::send<LogLevel::Verbose>(L"SPIKE3: dump end\n");
+}
+
+static bool g_dump_done = false;
+
+static auto maybe_run_dump(UObject* context) -> bool {
+    if (g_dump_done) { return false; }
+    static const char* kFlag =
+        "/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/dump_ships.txt";
+    std::ifstream flag(kFlag);
+    if (!flag.good()) { return false; }
+    g_dump_done = true;
+    std::remove(kFlag);
+    run_ship_dump(context);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// ProcessEvent callbacks.
+// ---------------------------------------------------------------------------
+
 static auto on_process_event_pre(UObject* context, UFunction* func, void* params) -> void {
     (void)params;
+    if (maybe_run_dump(context)) { return; }
     if (!func_is_ship_related(func) && !owner_is_ship_widget(context)) { return; }
     std::wstring line = L"SPIKE2 PRE owner=" + (context ? context->GetFullName() : std::wstring(L"<null>")) + L" func=" + func->GetFullName();
     Output::send<LogLevel::Verbose>(line);
@@ -94,8 +222,8 @@ class PveNativeSpike : public CppUserModBase {
 public:
     PveNativeSpike() : CppUserModBase() {
         ModName = STR("PveNativeSpike");
-        ModVersion = STR("0.2");
-        ModDescription = STR("native door observation spike");
+        ModVersion = STR("0.3");
+        ModDescription = STR("ship feed reflection dump");
     }
 
     auto on_unreal_init() -> void override {
@@ -107,7 +235,7 @@ public:
         // callback vectors; its ProcessEvent detour is already installed.
         Hook::StaticStorage::ProcessEventPreCallbacks.emplace_back(&on_process_event_pre);
         Hook::StaticStorage::ProcessEventPostCallbacks.emplace_back(&on_process_event_post);
-        Output::send<LogLevel::Verbose>(L"SPIKE2: observation callbacks registered\n");
+        Output::send<LogLevel::Verbose>(L"SPIKE3: observation callbacks registered\n");
     }
 };
 
