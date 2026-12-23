@@ -1,0 +1,48 @@
+name: cppmod-spike
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native/cppmod-spike/**"
+      - ".github/workflows/cppmod-spike.yml"
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch UE4SS v3.0.1 runtime (exact vintage of the shipped loader)
+        run: |
+          curl -sL -o ue4ss.zip https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v3.0.1/UE4SS_v3.0.1.zip
+          Expand-Archive -Path ue4ss.zip -DestinationPath ue4ss-v301 -Force
+
+      - name: Fetch RE-UE4SS sources at d935b5b (exact shipped SHA)
+        run: |
+          git init ue4ss-src
+          Set-Location ue4ss-src
+          git remote add origin https://github.com/UE4SS-RE/RE-UE4SS.git
+          git fetch --depth 1 origin d935b5b
+          git checkout --force FETCH_HEAD
+
+      - name: Fetch Unreal pseudo-headers (vendored set)
+        run: git clone --depth 1 https://github.com/ModByDaylight/UnrealFramework.git uf
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Generate import lib from the shipped DLL
+        run: |
+          dumpbin /exports ue4ss-v301\UE4SS.dll > exp.txt
+          $names = Get-Content exp.txt | ForEach-Object { if ($_ -match '^\s+\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+)') { $Matches[1] } }
+          Set-Content -Path ue4ss.def -Value (@("LIBRARY UE4SS", "EXPORTS") + $names)
+          lib /MACHINE:X64 /def:ue4ss.def /out:ue4ss.lib
+
+      - name: Compile the spike
+        run: |
+          $inc = @("-I$env:GITHUB_WORKSPACE\ue4ss-src\UE4SS\include", "-I$env:GITHUB_WORKSPACE\uf\include")
+          Get-ChildItem "$env:GITHUB_WORKSPACE\ue4ss-src\deps\first" -Directory | ForEach-Object { $inc += "-I$($_.FullName)" }
+          cl /nologo /LD /std:c++20 /EHsc /DUNICODE /D_UNICODE ($inc -join ' ') native\cppmod-spike\dllmain.cpp /Fe:PveNativeSpike.dll ue4ss.lib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pve-native-spike
+          path: PveNativeSpike.dll
