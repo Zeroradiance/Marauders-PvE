@@ -129,14 +129,18 @@ upscaling, native settings control plane).
      Lane stays closed as a verification lane: stand-in answers h2 for parity, 1.1 path remains the
      default; one relaunch per answer variant, N≥2 boots per variant (dll post-auth progression is
      boot-nondeterministic).
-   - Realtime socket (2026-12-23, exp11-16): nakama-cpp (websocketpp, TLS) resolves the cloud name
-     through pvenet's getaddrinfo hook; the hook now rewrites svc 443 -> the TLS relay port (7443,
-     socat OPENSSL-LISTEN -> plain gateway) because nakama's connect rides an unpatched ordinal slot
-     and the resolved sockaddr must carry our port. The client now dials us and speaks a TLS
-     ClientHello, but aborts the handshake on the self-signed cert (socat `unexpected eof`). The
-     backend IS the realtime endpoint at the network level; completing it needs client-side cert
-     trust (CA into the client's store, or nakama-cpp verify-config RE). Profile pull (POST
-     /v2/storage) unblocks when this completes.
+   - Realtime socket (2026-12-23, exp11-18): nakama-cpp (TLS) resolves the cloud name through
+     pvenet's getaddrinfo hook; the hook rewrites svc 443 -> the TLS relay port (7443, witness +
+     socat OPENSSL-LISTEN -> plain gateway) because nakama's connect rides an unpatched ordinal
+     slot and the resolved sockaddr must carry our port. exp17-18 witness (`scripts/realtime-probe.rs`,
+     `capture/realtime-probe.log`) ground truth: full TLS1.3-capable ClientHello with correct SNI;
+     relay answers a sane TLS1.3 flight (system s_client completes on 1.3 and 1.2 -> server sane);
+     client then retries a second ClientHello (P-256 key_share) and closes, ~7 dials at ~2s then
+     gives up. Probe-socket confounder dead: real dials, not no-bytes probes. Decomp: boost lane
+     calls set_default_verify_paths + verify callback lambda; WinHTTP lane does real chain
+     validation -> cert trust is live on both lanes. Next levers: TLS1.2-pinned terminator variant;
+     CA into the client's trust path (Wine prefix store); RE the verify lambda. Profile pull
+     (POST /v2/storage) unblocks when this completes.
    - Verified backend gap (2026-12-23): the Rust lite-edition storage is in-memory — no
      storage.json on disk, and `backend/state.json` (the launcher's save state, xp=4877) is
      NEVER read by nakama-server — so the offline client logs in with empty playerstats

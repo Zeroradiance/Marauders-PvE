@@ -312,3 +312,21 @@ the relay and aborting the handshake mid-way (socat `unexpected eof`) — consis
 the self-signed cert. Next levers, in order: put the relay CA into the client's trust path
 (Wine prefix store / bundled-OpenSSL CAfile), or RE nakama-cpp's TLS verify config. The lobby
 profile pull (POST /v2/storage) stays gated until the realtime socket completes.
+
+Follow-up 6 — realtime wire truth (2026-12-23, exp17-18, `capture/realtime-probe.log`): a new
+Rust witness (`scripts/realtime-probe.rs`, 7443 -> relay 7444) replaced socat's ambiguous
+`unexpected eof` with per-direction bytes. Ground truth per dial: client sends a real TLS1.3-
+capable ClientHello (ciphers 1301/1302/1303, x25519 key_share, supported_versions, SNI
+`marauderea2.us-east1.nakamacloud.io`, padded private ext); relay answers ServerHello(TLS1.3,
+1301)+CCS then the encrypted cert flight; client replies CCS + a second ClientHello (same random,
+key_share switched to P-256) and closes, then retries ~7x at ~2s intervals and gives up. The
+probe-socket confounder is DEAD: these are full dials, not no-bytes probes. Control: system
+`openssl s_client` completes against the same relay on TLS1.3 and TLS1.2 (cert chain presented)
+-> server side is sane; the client's TLS stack is the odd one. RE side (decomp nakama-cpp):
+FUN_1801e2960 (boost::asio::ssl lane) calls set_default_verify_paths AND installs a verify
+callback lambda; FUN_1802474a0 (WinHTTP lane) does real chain validation (CertGetCertificateChain
++ chain policy + "Incorrect common name"). So cert trust is live on both lanes. Next levers, in
+order: (1) TLS1.2-pinned terminator variant to test the version-retry signature; (2) CA into the
+client's trust path (Wine prefix store for the SChannel/WinHTTP lane); (3) RE the boost verify
+lambda's operator() body. The lobby profile pull (POST /v2/storage) stays gated until the
+realtime socket completes.
