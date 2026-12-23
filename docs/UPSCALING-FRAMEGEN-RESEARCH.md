@@ -278,4 +278,26 @@ Every claim above checked against live sources the same day:
 4. DX12 (`-dx12`, the #648 option) + frame generation: OptiFG (FSR3, AMD-viable) experimental;
    gtfhtngy's injector only on NVIDIA hardware.
 Each step measured by FPS + screenshot against the current blurry scale; the injectors'
-buffer-layout detection logs decide compatibility.   
+buffer-layout detection logs decide compatibility.
+
+---
+
+## T9 status — boot-25 measurement + console surface (2026-12-23, agent)
+
+**Step 1 baseline (lobby, current scale):** UE4SS.log frames line steady at 1104-1134 per 10 s
+window (~110-113 fps), worst gap ~160-185 ms; the update section eats 535-602 ms of each 10 s
+window and scans ~650-740 ms. The lobby is CPU-bound on the GameThread, so GPU-side changes
+(screen percentage) are NOT observable there — the step-1 delta must be measured in a raid scene,
+on the lane-1 raid in/out verify pass.
+
+**Console surface in the UE4SS Lua sandbox (live probes, boot-25):** no `ExecuteInConsole`,
+`ExecuteConsoleCommand`, `ConsoleManager`, or `Console` global exists. Player controllers ARE
+found (`SIGISPlayerController_C`, `MainPlayerController_C`) and `ConsoleCommand` exists as a
+userdata method, but calling it fails — the pcall error value is a function object (UE4SS sandbox
+quirk), not a message. Open; not needed until the raid-scene measurement, where the sanctioned
+no-injection path is the game's own settings-UI slider instead.
+
+**Product scope (user-set):** an overlay-style upscaler (OptiScaler/ReShade/AMD NR kind) living
+inside the Marauders-PvE settings + F9 + launcher — a build lane, not a cvar toggle. Steps 1-4
+above feed which backend that overlay exposes; measurement stays FPS + screenshot per the test
+order, first taken in-raid.   

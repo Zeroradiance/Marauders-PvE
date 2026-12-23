@@ -38,7 +38,10 @@ upscaling, native settings control plane).
    `bridge/cp_state.json` mirror, `pvecp_cp_tick()` wired into onTick) landed AND load-verified
    2026-12-23. See NATIVE-CONTROL-PLANE.md.
 3. **T9 upscaling step 1** — screen-percentage / sharpen path (no injection needed); concrete
-   test order in UPSCALING-FRAMEGEN-RESEARCH.md.
+   test order in UPSCALING-FRAMEGEN-RESEARCH.md. Step-1 baseline (boot-25, lobby): ~110-113 fps,
+   CPU-bound, so the GPU delta needs a raid scene (lane-1 verify pass); the UE4SS Lua sandbox has
+   no console global and PC:ConsoleCommand calls error (sandbox quirk) — use the game's own
+   settings-UI slider for the raid measurement. Overlay-product scope recorded below (item 9).
 4. **Backend social + account lane** — username/password registration, avatar in the rail,
    friends→crew via the backend graph. This lane also owns the lobby's bottom spinner and
    the "slow connection" toast: the game's online-gated widgets stay pending until a PGOS
