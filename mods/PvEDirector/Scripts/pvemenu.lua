@@ -8,8 +8,9 @@
 local M = {}
 local X -- log, valid (from quit.lua, which ticks this)
 
-local ENTRIES = { { key = "pve", label = "PVE" }, { key = "crew", label = "CREW" }, { key = "ai", label = "SETTINGS" },
-    { key = "debug", label = "DEBUG" } }
+-- No DEBUG tab on the bar (user 2026-12-23: "debug in the top menu, is that supposed to be there?"):
+-- dev chrome on the player's bar; F9 still opens the debug menu, and the PVE chooser keeps CREW/SETTINGS.
+local ENTRIES = { { key = "pve", label = "PVE" }, { key = "crew", label = "CREW" }, { key = "ai", label = "SETTINGS" } }
 local COLLAPSED, VISIBLE = 1, 0 -- ESlateVisibility
 local actions = {}  -- crew, ai, debug: functions (main.lua)
 local tabs = {}     -- key -> { path, down }

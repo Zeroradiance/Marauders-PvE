@@ -227,11 +227,13 @@ showing over the title/splash screen.
 - Note: `backend/last_game.log` only carries the PREVIOUS run (it flushes on exit); the live
   run's stdout sits in `backend/linux_launch.log` (wine trace) and the launcher's buffer, so
   verification used the bridge probe + screenshot instead of the log.
-- DEBUG tab in the top bar: NOT mod-added — the game's own `Btn_DevDebug` binding in
-  SIGIS_MainOverlay (present in the kismet dump; its own graph gates it on
-  `GetIsBuildDebugBuild`/`IsEditorInstance`, so a shipping build shouldn't show it). Ours are
-  the PVE/QUIT/SETTINGS tabs only. Observed: present on the lobby page bar (user report),
-  absent from the boot-page bar. Hide-for-parity queued.
+- DEBUG tab in the top bar: RESOLVED. First read was wrong — the visible tab is OURS
+  (`pvemenu.lua` ENTRIES cloned a bar tab labelled DEBUG as the F9 menu's click door; the game's
+  own `Btn_DevDebug` binding exists in SIGIS_MainOverlay but its graph gates it on
+  `GetIsBuildDebugBuild`/`IsEditorInstance` and it never shows, live copies probed false).
+  User: "debug in the top menu is that supposed to be there?" — no: dropped the DEBUG entry from
+  pvemenu's bar tabs (F9 still opens the debug menu; the PVE chooser keeps CREW/SETTINGS).
+  A first attempt hid `Btn_DevDebug` copies — a no-op against the wrong widget, removed again.
 
 ### Follow-up 2 (15:0x UTC): bottom lobby chrome over the splash — same leak class, state-driven fix
 
