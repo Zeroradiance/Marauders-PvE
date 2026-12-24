@@ -594,6 +594,18 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
     // enable_experimental_overlay=1 is a prime suspect for the "[S_API FAIL] ... create pipe
     // failed" boot blocker. The carrier for our in-game panel is native/pveoverlay (UE4SS tab).
     if let Some(prefix) = prefix {
+        // gbe_reg_restore (the exit settle) rmtree's C:\steamemu, and gbe_reg_point only
+        // writes registry lines — without this the NEXT boot's registry would point at a
+        // folder that does not exist (the 20:21 boot only worked because a stale
+        // C:\steamemu survived). Stage the emu under both names here so the proven 03:12
+        // config is self-contained on every boot.
+        let emu_dir = prefix.join("pfx").join("drive_c").join("steamemu");
+        let _ = fs::create_dir_all(&emu_dir);
+        let emu = gbe_dll_src(app);
+        if emu.is_file() {
+            let _ = copy2(&emu, &emu_dir.join("steamclient64.dll"));
+            let _ = copy2(&emu, &emu_dir.join("steamclient.dll"));
+        }
         gbe_reg_point(app, &prefix);
     }
     app.say("  GBE: steamclient64.dll swapped for the emulator's (steam_api64.dll untouched); steam_settings identity written beside it (real steamclient in backup/)");
