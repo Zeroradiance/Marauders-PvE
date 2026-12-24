@@ -58,8 +58,9 @@ Status 2026-12-24 11:45 (door v2): the "never observed" clause is superseded —
 re-check capture showed the DX11 Debugging Tools window surfacing, and the 11:44 relaunch
 with the v2 DLL (`register_tab` instead of the cross-thread on_update draw; fixes the
 `g.WithinFrameScope` assert) shows the "PvE Options" tab in its tab bar with no assert.
-Tab content renders only when selected (GUI.cpp:179-185), so the options-page v1 render is
-one human click away from confirmation; theory (c) stays parked behind a confirmed door.
+Tab content renders only when selected (GUI.cpp:179-185). CONFIRMED LIVE ~11:55: the user
+clicked the tab and the page renders inside it (test text + proof button), no assert —
+the UE4SS tab is the live carrier for the options surface; theory (c) stays parked.
 
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".

@@ -193,8 +193,11 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   the "PvE Options" tab in the DX11 Debugging Tools tab bar (Console/Live View/Watches/
   Dumpers/BP Mods/PvE Options), no assert dialog, game healthy at title + lobby (~64fps).
   DX11 GUI backend CONFIRMED surfacing (supersedes the 04:40 "never observed" status).
-  Render functions run only on the selected tab (GUI.cpp:179-185) → final content check =
-  one human click on the tab; that click also unblocks the F8–F11 retirement.
+  Render functions run only on the selected tab (GUI.cpp:179-185). Door CONFIRMED LIVE:
+  user clicked the tab (screenshot) — the page renders "door test v2 (tab)" + a
+  "write proof" button inside the tab, no assert, game healthy. F8–F11 retirement and
+  the real settings sections are unblocked behind this tab; identity/save-picker sections
+  still wait on backend feeds.
 
 ## Standing rules (do not re-derive)
 
