@@ -15,7 +15,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+pub mod report;
 pub mod saves;
+pub mod update;
 
 pub const RAID_LENGTHS: &[&str] = &["default", "15", "30", "45", "60", "90", "120", "none"];
 pub const GATE_TIMES: &[&str] = &["default", "instant", "5", "10", "15"];

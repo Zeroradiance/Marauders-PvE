@@ -951,7 +951,7 @@ pub fn delete(root: &Path, sid: &str) -> R<()> {
     std::fs::remove_dir_all(saves_dir(root).join(sid)).map_err(|e| e.to_string())
 }
 
-fn zip_timestamp() -> String {
+pub fn stamp_public() -> String {
     let (y, m, d, h, mi, _) = split_time(now());
     format!("{y:04}{m:02}{d:02}-{h:02}{mi:02}")
 }
@@ -963,7 +963,7 @@ pub fn export(root: &Path, sid: &str, out_dir: Option<&Path>) -> R<PathBuf> {
     if !out.is_dir() {
         out = home();
     }
-    let path = out.join(format!("MaraudersOffline-save-{sid}-{ts}.zip", ts = zip_timestamp()));
+    let path = out.join(format!("MaraudersOffline-save-{sid}-{ts}.zip", ts = stamp_public()));
     let file = std::fs::File::create(&path).map_err(|e| e.to_string())?;
     let mut w = zip::ZipWriter::new(file);
     for f in ["meta.json", "state.json", "crew.lua"] {

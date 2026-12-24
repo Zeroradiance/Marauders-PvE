@@ -270,6 +270,19 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   `FileOptions::<()>::default()`); the crates.io mirror and cargo need `LD_LIBRARY_PATH` cleared;
   the window must launch with WAYLAND_DISPLAY unset or xdotool/spectacle can't see it; PVE_GUI_PAGE
   env picks the start page for screenshot verification (synthetic clicks never land).
+- **Report + update lanes in Rust; launcher clean pass (~13:20).** `report.rs` ports report.py
+  (tail 4MB of logs, scrub home paths/usernames/steam ids/player names, newest crash from
+  LOCALAPPDATA within 3 days -> Desktop zip); `update.rs` ports update.py's check half (ureq ->
+  GitHub releases/latest, build_key public-test-YYYYMMDD.N compare); About carries the "Updates"
+  and "Report a problem" cards. 16 tests green; live check answered public-test-20261218.68 =
+  installed. User verdict on the 13:10 art pass: cluttered — `hangar_vanquisher.png` contains the
+  game's own hangar UI and `backdrop.png` has the MARAUDERS title baked in, ghosting behind cards.
+  Clean pass: ship photo and backdrop dropped (solid-ink window; the logo keeps the branding),
+  "our launcher" stripped from all UI copy, cards alpha 235. Screenshot-verified Home + About.
+  GOTCHA: the pve-gui bin is behind `required-features = ["gui"]` — plain `cargo build -p pve-gui`
+  prints Finished and silently skips the binary; always build `--features gui`. User flagged
+  ydotool (ReimuNotMoe/ydotool) as Wayland-native input for KDE — candidate for driving the game
+  (the SHIFT+TAB verdict) where synthetic X events don't land.
 
 ## Standing rules (do not re-derive)
 

@@ -78,9 +78,8 @@ struct OptionsApp {
     rename_text: String,
     confirm_del: Option<String>,
     import_path: String,
-    bg_tex: Option<egui::TextureHandle>,
+    update_note: String,
     logo_tex: Option<egui::TextureHandle>,
-    ship_tex: Option<egui::TextureHandle>,
     status: String,
 }
 
@@ -164,25 +163,11 @@ impl eframe::App for OptionsApp {
         .into();
         ctx.set_style(style);
 
-        if self.bg_tex.is_none() {
-            // The repo's own art: the loading backdrop paints the whole window, the logo heads
-            // the nav, the ship render dresses the hero. Procedural noise is the fallback.
-            self.bg_tex = Some(
-                load_png_texture(ctx, &self.root, "bg", "assets/loading/backdrop.png").unwrap_or_else(|| {
-                    let px = make_bg_pixels();
-                    ctx.load_texture(
-                        "bg",
-                        egui::ColorImage::from_rgba_unmultiplied([256, 256], &px),
-                        egui::TextureOptions::default(),
-                    )
-                }),
-            );
+        if self.logo_tex.is_none() {
+            // The game's own wordmark heads the nav; the window itself stays solid ink so
+            // the panels read clean — calm beats a busy backdrop.
             self.logo_tex = load_png_texture(ctx, &self.root, "logo", "assets/menu/logo.png");
-            self.ship_tex =
-                load_png_texture(ctx, &self.root, "ship", "assets/menu/hangar_vanquisher.png");
         }
-        let bg_tex = self.bg_tex.clone().expect("just loaded");
-        paint_background(ctx, &bg_tex);
 
         // ---- side nav (Fika's SideNav shape, our colors) ----
         egui::SidePanel::left("nav")
@@ -215,7 +200,6 @@ impl eframe::App for OptionsApp {
                         });
                     }
                 }
-                ui.colored_label(MUTED, "our launcher");
                 ui.add_space(14.0);
                 for (i, (p, label)) in NAV.iter().enumerate() {
                     let active = self.page == *p;
@@ -276,49 +260,20 @@ impl eframe::App for OptionsApp {
 // ---------------------------------------------------------------- pages
 
 fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
-    let ship = app.ship_tex.clone();
     egui::Frame::group(ui.style())
-        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 175))
+        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 235))
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .rounding(10.0)
         .inner_margin(egui::Margin::same(16.0))
         .shadow(card_shadow())
         .show(ui, |ui| {
-            if let Some(ship) = &ship {
-                // The ship render sinks into the right of the hero, behind the title and PLAY.
-                let r = ui.max_rect();
-                let w = r.width() * 0.46;
-                let rect = egui::Rect::from_min_max(
-                    egui::pos2(r.right() - w, r.top()),
-                    egui::pos2(r.right(), r.bottom()),
-                );
-                let [iw, ih] = ship.size();
-                let ia = iw as f32 / ih as f32;
-                let ra = w / r.height();
-                let (u0, v0, u1, v1) = if ia > ra {
-                    let du = (1.0 - ra / ia) / 2.0;
-                    (du, 0.0, 1.0 - du, 1.0)
-                } else {
-                    let dv = (1.0 - ia / ra) / 2.0;
-                    (0.0, dv, 1.0, 1.0 - dv)
-                };
-                ui.painter().image(
-                    ship.id(),
-                    rect,
-                    egui::Rect::from_min_max(egui::pos2(u0, v0), egui::pos2(u1, v1)),
-                    egui::Color32::from_gray(42),
-                );
-            }
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.colored_label(
                         TEXT,
                         egui::RichText::new("Marauders PvE").size(24.0),
                     );
-                    ui.colored_label(
-                        MUTED,
-                        "our launcher — the raid on PLAY, everything else on the left",
-                    );
+                    ui.colored_label(MUTED, "the raid on PLAY — everything else on the left");
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let play = ui.add_sized(
@@ -1044,8 +999,8 @@ fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
         ui.colored_label(MUTED, format!("build {}", read_version(&app.root)));
         ui.colored_label(
             TEXT,
-            "A self-hosted, offline-capable PvE build of Marauders: our launcher, \
-             our Rust backend, bots and raids on your own machine. The settings you \
+            "A self-hosted, offline-capable PvE build of Marauders: one launcher, \
+             one Rust backend, bots and raids on your own machine. The settings you \
              change here are the same files the game and its mod read — nothing is \
              hidden behind us.",
         );
@@ -1058,6 +1013,80 @@ fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
             "Design reference: the Fika launcher's structure (side nav + card pages), \
              colors from the original PvE launcher.",
         );
+    });
+
+    card(ui, "Updates", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Checks the public releases and tells you when a newer build is out. \
+             The request carries nothing about you: no cookies, no tokens.",
+        );
+        ui.add_space(6.0);
+        if ui.button("CHECK FOR UPDATES").clicked() {
+            app.update_note = match pve_gui::update::latest() {
+                None => "No update check — offline or GitHub didn't answer.".to_string(),
+                Some(l) => match pve_gui::update::installed(&app.root) {
+                    Some(have) => {
+                        let behind = pve_gui::update::newer(&l.rel, &have);
+                        format!(
+                            "Installed {have}; latest is {} — {}.",
+                            l.rel.tag,
+                            if behind {
+                                "an update is out (install lands in the next pass)"
+                            } else {
+                                "you are on the newest build"
+                            }
+                        )
+                    }
+                    None => format!(
+                        "This is a dev checkout (no build number); latest is {}.",
+                        l.rel.tag
+                    ),
+                },
+            };
+        }
+        if !app.update_note.is_empty() {
+            ui.add_space(6.0);
+            ui.colored_label(GOOD, &app.update_note);
+        }
+    });
+
+    card(ui, "Report a problem", |ui| {
+        ui.colored_label(
+            MUTED,
+            "One zip on your Desktop with the logs, the newest crash report and the build \
+             number — stripped of anything that identifies you. Attach it to an issue.",
+        );
+        ui.add_space(6.0);
+        if ui.button("BUILD REPORT ZIP").clicked() {
+            let game_folder = {
+                let p = read_setting(&app.root, "game_path.txt");
+                if p.is_empty() {
+                    None
+                } else {
+                    Some(std::path::PathBuf::from(p))
+                }
+            };
+            let save_dir = std::fs::read_to_string(app.root.join("backend/active_save.txt"))
+                .ok()
+                .map(|t| t.trim().to_string())
+                .filter(|t| !t.is_empty())
+                .map(|sid| app.root.join("backend/saves").join(sid));
+            app.status = match pve_gui::report::build(
+                &app.root,
+                game_folder.as_deref(),
+                save_dir.as_deref(),
+                true,
+                None,
+            ) {
+                Ok((path, included)) => format!(
+                    "Report zip ready: {} ({} files)",
+                    path.display(),
+                    included.len()
+                ),
+                Err(e) => format!("Report failed: {e}"),
+            };
+        }
     });
 }
 
@@ -1092,7 +1121,7 @@ fn launcher_visuals() -> egui::Visuals {
 
 fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::group(ui.style())
-        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 175))
+        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 235))
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .inner_margin(egui::Margin::same(14.0))
         .rounding(8.0)
@@ -1107,49 +1136,6 @@ fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
             ui.add_space(8.0);
             body(ui);
         });
-}
-
-// The Fika-grade finish: their launcher paints a background image behind everything and
-// lets panels sit translucent on it. We generate our own texture (no LICENSE in their
-// repo, so no copying their art) — low-contrast noise over the ink, stretched window-wide
-// through absolute coords so both panels share one continuous surface.
-fn make_bg_pixels() -> Vec<u8> {
-    let n = 256;
-    let mut px = Vec::with_capacity(n * n * 4);
-    for y in 0..n {
-        for x in 0..n {
-            let h = ((x as f32 * 12.9898 + y as f32 * 78.233).sin() * 43758.5453).fract();
-            let d = ((h * 255.0) as i32 - 128) as f32 / 24.0;
-            px.push((0x0b as f32 + d * 0.6).clamp(0.0, 255.0) as u8);
-            px.push((0x0d as f32 + d * 0.7).clamp(0.0, 255.0) as u8);
-            px.push((0x10 as f32 + d * 0.9).clamp(0.0, 255.0) as u8);
-            px.push(255);
-        }
-    }
-    px
-}
-
-fn paint_background(ctx: &egui::Context, tex: &egui::TextureHandle) {
-    let screen = ctx.screen_rect();
-    // Cover-fit (like background-size: cover) so the art never stretches, and darken it so the
-    // glass cards stay readable — the same finish Fika's launcher gets from its own backdrop.
-    let [iw, ih] = tex.size();
-    let ia = iw as f32 / ih as f32;
-    let sa = screen.width() / screen.height();
-    let (u0, v0, u1, v1) = if ia > sa {
-        let du = (1.0 - sa / ia) / 2.0;
-        (du, 0.0, 1.0 - du, 1.0)
-    } else {
-        let dv = (1.0 - ia / sa) / 2.0;
-        (0.0, dv, 1.0, 1.0 - dv)
-    };
-    let lp = ctx.layer_painter(egui::LayerId::background());
-    lp.image(
-        tex.id(),
-        screen,
-        egui::Rect::from_min_max(egui::pos2(u0, v0), egui::pos2(u1, v1)),
-        egui::Color32::from_gray(110),
-    );
 }
 
 fn load_png_texture(
@@ -1704,9 +1690,8 @@ fn main() -> eframe::Result<()> {
                 rename_text: String::new(),
                 confirm_del: None,
                 import_path: String::new(),
-                bg_tex: None,
+                update_note: String::new(),
                 logo_tex: None,
-                ship_tex: None,
                 status: String::new(),
             })
         }),
