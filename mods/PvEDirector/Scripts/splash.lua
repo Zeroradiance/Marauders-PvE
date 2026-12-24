@@ -910,6 +910,27 @@ function S.clickPlay()
             end
         end
     end
+    -- Beat recorder (run46): one line per second for 3 min while the title is up, naming any
+    -- watched button that reads hovered or pressed. The click verdict needs this: hover has
+    -- been seen true on Btn_Main but a physical press never has, so the recorder says what
+    -- the buttons actually see during a click instead of another silent guess.
+    if (P.beats or 0) < 180 and os.clock() >= (P.beatAt or 0) then
+        P.beatAt = os.clock() + 1
+        P.beats = P.beats + 1
+        local parts = {}
+        for _, c in ipairs(P.watch or {}) do
+            local o = live(c.path)
+            if o and X.valid(o) then
+                local okP, p = pcall(function() return o:IsPressed() end)
+                local okH, h = pcall(function() return o:IsHovered() end)
+                if (okH and h) or (okP and p) then
+                    parts[#parts + 1] = ("%s p=%s h=%s"):format(c.cn, tostring(okP and p), tostring(okH and h))
+                end
+            end
+        end
+        X.log(("splash: beat %d: %s"):format(P.beats,
+            #parts > 0 and table.concat(parts, " | ") or "no hovered/pressed candidate"))
+    end
 end
 
 -- Enter = PLAY on the title (2026-12-24): on this Wayland session a physical pointer press on
