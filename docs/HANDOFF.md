@@ -15,7 +15,7 @@ contradicting verdicts; trust this file where they disagree).
 ## Read next
 
 1. Design (approved 2026-12-24): [superpowers/specs/2026-12-24-rust-rewrite-upscaling-design.md](superpowers/specs/2026-12-24-rust-rewrite-upscaling-design.md)
-2. Current plan: [superpowers/plans/2026-12-24-stage1a-own-game-copy.md](superpowers/plans/2026-12-24-stage1a-own-game-copy.md)
+2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
 ## State (2026-12-24, late evening)
@@ -127,28 +127,43 @@ then steady ~142 fps, 0-2 gaps over 33 ms per 10 s; it still has 1-5 ticks over 
 ~25-30 ms each). User: "it went away after a while". The earlier never-ending stutter was with the debug window,
 VSync and a 90 cap on; which of those mattered was not separated. Mod list and `UNLIMITED_FPS=1` restored.
 
-## Now (user, 2026-12-24, late)
+## Now: stage 2A, stopped for the user's OK to download
 
-**Start stage 2A, the Rust mod bridge** (`docs/superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md`). No further
-Lua stutter fixes unless the user asks; the user accepts the rough first 20 s for now. Add to the plan for the
-stage that ports rivals and voices: load in small steps over frames, never all at start.
+User (2026-12-24, late): start stage 2A; no further Lua stutter fixes unless asked; the rough first 20 s is
+accepted for now. For the stage that ports rivals and voices: load in small steps over frames, never all at start.
+
+Plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
+(it fixes no stutter). Ledger with rulings: `.superpowers/sdd/2026-12-24-stage2a-rust-mod-bridge/progress.md`.
+
+Done and tested without the game:
+- Task 2 and 3: `crates/pve-mod` (C interface, fake game, upscale logic with `UNLIMITED_FPS`).
+- Part of Task 5: `pve-mod` watches the two ticks and applies the settings; the launcher and `mode.ps1` write
+  `pveproject.txt` and say "PvE mod not built" when the DLLs are missing.
+
+Written but **never compiled**: `native/pve-bridge-cpp/` (Tasks 1 and 4), `scripts/setup-mod-toolchain.sh`,
+`scripts/build-mod.sh`.
+
+`cargo test --workspace --offline --no-fail-fast`: 366 passed, 8 failed, 1 ignored. All 8 are
+`pve-launcher`'s `copy_command` tests failing with "the game is running" (a game from the earlier session was
+still up). Rerun with the game closed.
 
 ## Next
 
-**Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
-[superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md).
-It covers the bridge, the `upscale.lua` port and the order of later ports.
-
-1. User: approve the plan and pick how to run it (subagents, or one session).
-2. User: OK for Task 1's downloads (xwin: Microsoft's runtime and Windows SDK under Microsoft's licence; a
-   private Rust 1.100.1 with the Windows target; both into `../toolchain/`). Nothing is installed system-wide.
-3. UEPseudo headers are now at `../references/UEPseudo-d09b721` (outside the repo, never commit). Do not fetch
-   its `upstream` remote: gigabytes.
-4. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
+1. User: OK for the downloads (`scripts/setup-mod-toolchain.sh`: Microsoft's C++ runtime and Windows SDK through
+   xwin, which accepts Microsoft's licence; a private Rust 1.100.1 with the Windows target; both into
+   `../toolchain/`).
+2. Then: run it, `scripts/build-mod.sh`, fix compile errors (Task 1's gate: if the UEPseudo headers will not
+   compile after honest effort, ask the user). Check imports/exports (Task 1 step 5, Task 4 step 4).
+3. Add `mods/PvEMod/enabled.txt` (empty) once the DLLs build. In the game, with the user's go-ahead:
+   `[PvEMod] loaded` in the log. The Lua upscaler is still on then, so both set the same values for that run.
+4. Task 5 cutover in one commit: delete `upscale.lua` and `scripts/test_upscale.lua` (its cases are Rust tests
+   now), its lines in `main.lua`, rename `C(upscale/voice)`, comments in `features.lua`/`tuning.lua`, the two
+   mod READMEs; then check in the game. Then Task 6 (function address dump), then one whole-branch review.
+5. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
    restore after). Each needs the user's go-ahead.
-5. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
-6. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
+6. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
+7. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
    servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
 
 ## Carry into the later plans
