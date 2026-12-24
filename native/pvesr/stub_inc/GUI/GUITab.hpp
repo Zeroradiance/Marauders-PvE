@@ -6,12 +6,14 @@
 #include <memory>
 namespace RC
 {
+    class CppUserModBase;
     namespace GUI
     {
         class GUITab
         {
         public:
-            using RenderFunctionType = void();
+            // must match the shipped UE4SS.dll register_tab export (takes the mod ptr)
+            using RenderFunctionType = void (*)(CppUserModBase*);
         };
     }
 }

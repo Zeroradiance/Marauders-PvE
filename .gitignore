@@ -8,6 +8,11 @@
 backup/
 capture/
 dumps/
+# screenshots/captures must NEVER reach GitHub (standing rule) — ignore image
+# captures so they can never be staged by accident; text evidence stays tracked.
+evidence/*.png
+evidence/*.jpg
+evidence/*.jpeg
 backend/
 bridge/
 bridge2/
@@ -22,6 +27,8 @@ references/
 third-party/Luma-Framework/
 # GBE (Goldberg fork) release download + extracted binaries — re-fetchable, never committed
 third-party/gbe_fork/
+# vendored imgui clone for local native builds — re-fetchable, never committed (CI fetches it)
+third-party/imgui-1.89/
 # GBE fork source clone (overlay-extension lane) — third-party, stays local, never committed
 third-party/gbe_fork_src/
 # overlay build lane: portable toolchain + premake5 + downloads — re-fetchable, never committed.

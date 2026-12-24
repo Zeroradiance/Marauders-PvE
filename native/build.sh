@@ -10,7 +10,7 @@ set -e
 TARGET="${1:-pvenative}"
 SUFFIX="$2"
 # The old form `build.sh 2` (suffix only) still builds pvenative2.dll.
-case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
+case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|pveoverlay|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${3:-$HERE}"
 mkdir -p "$OUT"
@@ -48,6 +48,26 @@ build() {
               # -static: the game env has no libc++.dll/libunwind.dll; the spike ships with
               # only UE4SS+kernel32 deps, so the C++ runtime must be baked in.
               $CXX $FLAGS -static -I"$HERE/pvesr/stub_inc" -I"$ROOT/../references/ue4ss-re-src/UE4SS/include" $DEPS_INC -o "$OUT/pvesr.dll" "$HERE/pvesr/dllmain.cpp" ;;
+    # Native overlay carrier (2026-12-24, v2): UE4SS C++ mod that draws through
+    # UE4SS's own ImGui overlay (register_tab, the sanctioned door mechanism) and
+    # toggles SHIFT+TAB with our own WH_KEYBOARD_LL hook. Statically compiles
+    # imgui v1.89 (the version the shipped loader's internal imgui is built from,
+    # same as the options-door CI) and links the three-export import stub in
+    # third-party/ue4ss-import/ (wine dlltool over the shipped UE4SS.dll exports).
+    pveoverlay)
+              CXX="$CC"; case "$CXX" in *clang) CXX="${CXX%-clang}-clang++";; *gcc) CXX="${CXX%-gcc}-g++";; esac;
+              # stub_inc first (the pvesr recipe): minimal CppUserModBase that avoids
+              # the real headers' MSVC-only CRT/format code; register_tab is declared
+              # there and binds to the shipped DLL via the import stub lib.
+              DEPS_INC=""; for d in "$ROOT/../references/ue4ss-re-src/deps/first/"*/include; do DEPS_INC="$DEPS_INC -I$d"; done;
+              IMG="$ROOT/third-party/imgui-1.89"
+              $CXX $FLAGS -static -DUNICODE -D_UNICODE -std=c++20 \
+                -I"$HERE/pvesr/stub_inc" \
+                -I"$ROOT/../references/ue4ss-re-src/UE4SS/include" \
+                $DEPS_INC \
+                -I"$IMG" \
+                -o "$OUT/pveoverlay.dll" "$HERE/pveoverlay/dllmain.cpp" \
+                "$IMG/imgui.cpp" "$IMG/imgui_draw.cpp" "$IMG/imgui_tables.cpp" "$IMG/imgui_widgets.cpp" ;;
     # Rust (#664): cargo with the x86_64-pc-windows-gnu target (`rustup target add x86_64-pc-windows-gnu`); links with
     # the same MinGW. Not in "all": CI has no Rust toolchain yet, and the committed pvefast.dll is what ships.
     pvefast)   (cd "$HERE/pvefast" && cargo build -q --release --target x86_64-pc-windows-gnu) &&

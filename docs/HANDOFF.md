@@ -327,6 +327,22 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   (docs/INGAME-OVERLAY-PLAN.md) is blocked pending a root cause for why the overlay never presents.
   Gotchas: negative ydotool relative moves need `--`; `pkill -f <pattern>` self-matches the shell
   (bracket pattern instead); game folder restored to stock after close (verified dwmapi.dll gone).
+- **Overlay root causes FOUND (~14:00), fix in flight — supersedes the dead verdict above.**
+  #1: the emu resolves its INIs from its OWN dll dir (`C:\steamemu\steam_settings`), not the game
+  exe dir (settings_parser -> Local_Storage::get_game_settings_path = library dir); the old
+  launcher wrote the overlay ini beside the exe where the emu never sees it. Fixed in
+  pve-launcher f77289ab (door files written into the prefix steamemu dir every boot).
+  #2 (silent-diagnostics root cause): the wine loader never runs C++ static initializers for the
+  emu PE — wine module trace shows DllMain START/END but zero ctor-side activity, no
+  GBE_LOAD_MARKER, no STEAM_LOG; the cross toolchain's linker drops the init list (PE has no
+  .ctors). The global `dbg_log` therefore kept an EMPTY filepath and every PRINT_DEBUG write
+  silently went nowhere. Fixed in gbe_fork_src: lazy function-local logger (`dbg_log_instance()`,
+  guard-initialized on first use) + load marker written from DllMain itself.
+  Tooling notes: DLL build needs `make config=release_x64` (workspace Makefile defaults to
+  debug_arm64 and dies on protobuf headers); `config/linux_env.txt` now carries
+  `WINEDEBUG=seh,module,err`, wine loader trace lands in backend/linux_launch.log; the game's
+  stderr is NOT otherwise captured anywhere; the launcher restore DELETES C:\steamemu on close,
+  so rescue STEAM_LOG out of the prefix before closing the game.
 
 ## Standing rules (do not re-derive)
 

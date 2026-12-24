@@ -1,0 +1,65 @@
+name: cppmod-pveoverlay
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native/pveoverlay/**"
+      - ".github/workflows/cppmod-pveoverlay.yml"
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch UE4SS v3.0.1 runtime (exact vintage of the shipped loader)
+        run: |
+          curl -sL -o ue4ss.zip https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v3.0.1/UE4SS_v3.0.1.zip
+          Expand-Archive -Path ue4ss.zip -DestinationPath ue4ss-v301 -Force
+
+      - name: Fetch RE-UE4SS sources at d935b5b (exact shipped SHA)
+        run: |
+          $full = (Invoke-RestMethod "https://api.github.com/repos/UE4SS-RE/RE-UE4SS/commits/d935b5b").sha
+          git init ue4ss-src
+          Set-Location ue4ss-src
+          git remote add origin https://github.com/UE4SS-RE/RE-UE4SS.git
+          git fetch --depth 1 origin $full
+          git checkout --force FETCH_HEAD
+          git rev-parse HEAD
+
+      - name: Fetch Unreal pseudo-headers (vendored set)
+        run: git clone --depth 1 https://github.com/ModByDaylight/UnrealFramework.git uf
+
+      - name: Patch vendored TArray bug (3-arg call sites meant CopyItems, not ConstructItems)
+        run: |
+          $p = "$env:GITHUB_WORKSPACE\uf\include\Unreal\TArray.hpp"
+          $t = Get-Content $p -Raw
+          $t = $t.Replace('ConstructItems(GetData() + ArrayNum, Source.GetData(), SourceCount)', 'CopyItems(GetData() + ArrayNum, Source.GetData(), SourceCount)')
+          $t = $t.Replace('ConstructItems(GetData() + Pos, Ptr, Count)', 'CopyItems(GetData() + Pos, Ptr, Count)')
+          $t = $t.Replace('ConstructItems(GetData() + Pos, InitList.begin(), Count)', 'CopyItems(GetData() + Pos, InitList.data(), Count)')
+          Set-Content -Path $p -Value $t -NoNewline
+        shell: pwsh
+
+      - name: Fetch third-party headers (imgui v1.89 — the version the shipped loader's internal imgui is built from — + ImGuiColorTextEdit)
+        run: |
+          git clone --depth 1 --branch v1.89 https://github.com/ocornut/imgui.git imgui
+          git clone --depth 1 https://github.com/UE4SS-RE/ImGuiColorTextEdit.git textedit
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Generate import lib from the shipped DLL
+        run: |
+          dumpbin /exports ue4ss-v301\UE4SS.dll > exp.txt
+          $names = Get-Content exp.txt | ForEach-Object { if ($_ -match '^\s+\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+)') { $Matches[1] } }
+          Set-Content -Path ue4ss.def -Value (@("LIBRARY UE4SS", "EXPORTS") + $names)
+          lib /MACHINE:X64 /def:ue4ss.def /out:ue4ss.lib
+
+      - name: Compile the overlay mod (mod + statically linked imgui v1.89)
+        run: |
+          $inc = @("-I$env:GITHUB_WORKSPACE\ue4ss-src\UE4SS\include", "-I$env:GITHUB_WORKSPACE\uf\include", "-I$env:GITHUB_WORKSPACE\uf\generated_include", "-I$env:GITHUB_WORKSPACE\imgui", "-I$env:GITHUB_WORKSPACE\textedit")
+          Get-ChildItem "$env:GITHUB_WORKSPACE\ue4ss-src\deps\first" -Directory | ForEach-Object { $inc += "-I$($_.FullName)\include"; $inc += "-I$($_.FullName)" }
+          cl /nologo /LD /std:c++20 /EHsc /DUNICODE /D_UNICODE /DUNREAL_VERSION=427 @inc native\pveoverlay\dllmain.cpp imgui\imgui.cpp imgui\imgui_draw.cpp imgui\imgui_tables.cpp imgui\imgui_widgets.cpp /Fe:PveOverlay.dll ue4ss.lib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pve-overlay
+          path: PveOverlay.dll
