@@ -10,6 +10,7 @@
 #include <Unreal/UObject.hpp>
 
 #include "calls.hpp"
+#include "dump.hpp"
 
 using namespace RC;
 using namespace RC::Unreal;
@@ -24,6 +25,7 @@ namespace
     std::vector<Watch> watches; // ids are index + 1; filled only during pve_mod_init
     PveModEvent on_event = nullptr;
     bool initialising = false;
+    std::wstring mod_folder; // where main.dll is
 
     void api_log(PveStr line) { pve::log_line(pve::widen(line)); }
 
@@ -50,6 +52,12 @@ namespace
             if (!owner || !(watches[i].class_name == owner->GetNamePrivate())) continue;
             if (context->HasAnyFlags(RF_ClassDefaultObject)) return;
             inside = true;
+            static bool dumped = false;
+            if (!dumped)
+            {
+                dumped = true;
+                pve::dump_functions_if_asked(mod_folder);
+            }
             on_event(static_cast<uint32_t>(i + 1), reinterpret_cast<PveObj>(context));
             inside = false;
             return;
@@ -77,7 +85,8 @@ namespace
 
     void start_rust()
     {
-        const std::wstring folder = dll_folder();
+        mod_folder = dll_folder();
+        const std::wstring& folder = mod_folder;
         HMODULE rust = LoadLibraryW((folder + L"\\pve_mod.dll").c_str());
         if (!rust)
         {

@@ -42,7 +42,7 @@ for f in native/pve-bridge-cpp/src/*.cpp; do
         -Wno-unknown-pragmas -Wno-unused-parameter /clang:-fdelayed-template-parsing \
         -Wno-delayed-template-parsing-in-cxx20 -Wno-nontrivial-memcall "${defs[@]}" "${inc[@]}" "$f" "/Fo$out/$(basename "$f" .cpp).obj"
 done
-lld-link /nologo /dll /noimplib "/out:$dlls/main.dll" "${lib[@]}" "$out"/*.obj "$out/ue4ss.lib"
+lld-link /nologo /dll /noimplib "/out:$dlls/main.dll" "${lib[@]}" "$out"/*.obj "$out/ue4ss.lib" bcrypt.lib
 
 # the Rust half: the system cargo (it has the crates the workspace needs) with the private compiler, which has
 # the Windows target
