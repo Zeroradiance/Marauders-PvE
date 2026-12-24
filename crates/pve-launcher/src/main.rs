@@ -22,6 +22,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use pve_launcher::gamecopy::ADDED;
 use pve_launcher::launchenv::game_env;
 use pve_launcher::player::player_id;
+use pve_launcher::prefixreg::{needs_init, point_steam_client, restore_steam_client, Previous};
 use pve_launcher::steam::{library_folders, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
 const STEAM_APPID: &str = "1789480";
@@ -314,20 +315,10 @@ fn backups(app: &mut App, game: &Path) {
     }
 }
 
-fn chosen_prefix(app: &mut App, game: &Path) -> Option<PathBuf> {
+/// config/linux_prefix.txt if set, otherwise the launcher's own prefix.
+fn chosen_prefix(app: &App) -> PathBuf {
     let want = setting(app, "config/linux_prefix.txt");
-    if !want.is_empty() {
-        return Some(shelved(&want));
-    }
-    if is_game(game) {
-        let real = fs::canonicalize(game).unwrap_or_else(|_| game.to_path_buf());
-        let lib = real.parent()?.parent()?.parent()?;
-        let p = lib.join("steamapps").join("compatdata").join(STEAM_APPID);
-        if p.is_dir() {
-            return Some(p);
-        }
-    }
-    Some(app.root("prefix"))
+    if want.is_empty() { app.root("prefix") } else { shelved(&want) }
 }
 
 fn shelved(p: &str) -> PathBuf {
@@ -481,71 +472,41 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
     }
     let reg = prefix.join("pfx").join("user.reg");
     let Ok(text) = fs::read_to_string(&reg) else {
-        app.say("  GBE: can't read the prefix's user.reg; SteamClientDll64 left alone");
+        app.say("  GBE: can't read the prefix's user.reg; Steam client values left alone");
         return;
     };
-    let mut old: Vec<String> = Vec::new();
-    let mut old32: Vec<String> = Vec::new();
-    let mut out: Vec<String> = Vec::new();
-    let mut insec = false;
-    let mut hit = false;
-    let mut hit32 = false;
-    for line in text.lines() {
-        if line.starts_with('[') {
-            insec = line.starts_with("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]");
-        }
-        if insec && line.starts_with("\"SteamClientDll64\"=") {
-            old.push(line.to_string());
-            out.push("\"SteamClientDll64\"=\"C:\\\\steamemu\\\\steamclient64.dll\"".to_string());
-            hit = true;
-        } else if insec && line.starts_with("\"SteamClientDll\"=") {
-            old32.push(line.to_string());
-            out.push("\"SteamClientDll\"=\"C:\\\\steamemu\\\\steamclient.dll\"".to_string());
-            hit32 = true;
-        } else {
-            out.push(line.to_string());
+    let (out, previous) = point_steam_client(&text);
+    // an existing backup holds the true originals: never write ours over them
+    let backup = app.root("backup/gbe_steamclient_reg.txt");
+    if !backup.exists() {
+        let line = |v: Option<String>| v.map(|l| l + "\n").unwrap_or_default();
+        let saved = fs::write(app.root("backup/gbe_steamclient32_reg.txt"), line(previous.dll32))
+            .and_then(|_| fs::write(&backup, line(previous.dll64)));
+        if let Err(e) = saved {
+            app.say(&format!("  GBE: can't back up the prefix's Steam values ({e}); left alone"));
+            return;
         }
     }
-    if !hit {
-        app.say("  GBE: no SteamClientDll64 in the prefix's user.reg; left alone");
-        return;
-    }
-    if !old32.is_empty() {
-        let _ = fs::write(app.root("backup/gbe_steamclient32_reg.txt"), old32.join("\n") + "\n");
-    }
-    let _ = fs::write(app.root("backup/gbe_steamclient_reg.txt"), old.join("\n") + "\n");
-    let _ = fs::write(&reg, out.join("\n") + "\n");
-    app.say("  GBE: prefix SteamClientDll64 -> C:\\steamemu\\steamclient64.dll (the emu's; original line in backup/)");
-    if hit32 {
-        app.say("  GBE: prefix SteamClientDll -> C:\\steamemu\\steamclient.dll (64-bit emu under the pipe-helper name; the real steam_api's LoadLibrary got NULL on the prefix's 32-bit file)");
+    match fs::write(&reg, out) {
+        Ok(()) => app.say("  GBE: prefix Steam client values -> the emulator in C:\\steamemu (originals in backup/)"),
+        Err(e) => app.say(&format!("  GBE: can't write the prefix's user.reg: {e}")),
     }
 }
 
 fn gbe_reg_restore(app: &mut App, prefix: &Path) {
     let backup = app.root("backup/gbe_steamclient_reg.txt");
+    let backup32 = app.root("backup/gbe_steamclient32_reg.txt");
     if backup.is_file() {
         let reg = prefix.join("pfx").join("user.reg");
-        if let (Ok(text), Ok(old)) = (fs::read_to_string(&reg), fs::read_to_string(&backup)) {
-            let old_first = old.lines().next().unwrap_or("").to_string();
-            let old32_first = fs::read_to_string(app.root("backup/gbe_steamclient32_reg.txt"))
-                .map(|t| t.lines().next().unwrap_or("").to_string())
-                .unwrap_or_default();
-            let mut lines: Vec<String> = text.lines().map(|l| l.to_string()).collect();
-            let mut insec = false;
-            for i in 0..lines.len() {
-                if lines[i].starts_with('[') {
-                    insec = lines[i].starts_with("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]");
-                }
-                if insec && lines[i].starts_with("\"SteamClientDll64\"=") {
-                    lines[i] = old_first.clone();
-                }
-                if insec && !old32_first.is_empty() && lines[i].starts_with("\"SteamClientDll\"=") {
-                    lines[i] = old32_first.clone();
-                }
-            }
-            let _ = fs::write(&reg, lines.join("\n") + "\n");
+        // an empty file means the value was not there
+        let line = |p: &Path| {
+            fs::read_to_string(p).ok().and_then(|t| t.lines().next().map(str::to_string))
+        };
+        if let Ok(text) = fs::read_to_string(&reg) {
+            let previous = Previous { dll64: line(&backup), dll32: line(&backup32) };
+            let _ = fs::write(&reg, restore_steam_client(&text, &previous));
             let _ = fs::remove_file(&backup);
-            let _ = fs::remove_file(app.root("backup/gbe_steamclient32_reg.txt"));
+            let _ = fs::remove_file(&backup32);
         }
     }
     rmtree(&prefix.join("pfx").join("drive_c").join("steamemu"));
@@ -681,7 +642,7 @@ fn folder_offline(app: &mut App, game: &Path) {
         let _ = fs::write(ini_of(game), out.join("\r\n") + "\r\n");
     }
     let _ = fs::write(app.root("backup/offline_applied"), format!("{}\n", game.display()));
-    let prefix = chosen_prefix(app, game);
+    let prefix = Some(chosen_prefix(app));
     // Undo the 2026-12-24 20:05 proxy/system32 staging: with those, the real api's pipe
     // step resolved "steamclient.dll" to the WRONG client handle (the emu preloaded under
     // that name) and failed "create pipe"; the 03:12 GBE config (ca622990: real api +
@@ -984,9 +945,8 @@ fn folder_online(app: &mut App, game: &Path) {
         let _ = fs::remove_file(&api_bin_backup);
     }
     rmtree(&bin.join("steam_settings"));
-    if let Some(prefix) = chosen_prefix(app, game) {
-        gbe_reg_restore(app, &prefix);
-    }
+    let prefix = chosen_prefix(app);
+    gbe_reg_restore(app, &prefix);
     let ini_backup = app.root("backup/pgos_config.ini.original");
     if ini_backup.is_file() {
         let _ = copy2(&ini_backup, &ini_of(game));
@@ -1283,6 +1243,26 @@ fn parse_env_lines(text: &str) -> Vec<(String, String)> {
     out
 }
 
+fn init_prefix(app: &App, umu: &Path, proton: &Path, prefix: &Path) -> Result<(), String> {
+    fs::create_dir_all(prefix).map_err(|e| format!("can't make {}: {e}", prefix.display()))?;
+    let mut cmd = Command::new(umu);
+    cmd.args(["wineboot", "-u"]);
+    cmd.env("PROTONPATH", proton);
+    cmd.env("WINEPREFIX", prefix);
+    cmd.env("GAMEID", format!("umu-{}", STEAM_APPID));
+    if let (Ok(out), Ok(err)) = (app.log.try_clone(), app.log.try_clone()) {
+        cmd.stdout(Stdio::from(out));
+        cmd.stderr(Stdio::from(err));
+    }
+    let status = cmd.status().map_err(|e| format!("can't run umu-run: {e}"))?;
+    if needs_init(prefix) {
+        return Err(format!(
+            "the new Proton prefix was not set up ({status}): see backend/linux_launch.log"
+        ));
+    }
+    Ok(())
+}
+
 fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     recover(app);
     let Some(game) = read_game(app).filter(|g| is_game(g)) else {
@@ -1297,11 +1277,18 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         app.say("pve-launcher: no Proton found or chosen: pick one on the launcher's LINUX page");
         return 1;
     };
-    let prefix = chosen_prefix(app, &game).unwrap_or_else(|| app.root("prefix"));
+    let prefix = chosen_prefix(app);
     let Some(sid) = pick_save(app, sid_arg) else {
         app.say("pve-launcher: no saves yet (create one from the launcher panel first)");
         return 1;
     };
+    if needs_init(&prefix) {
+        app.say(&format!("pve-launcher: setting up a new Proton prefix in {}", prefix.display()));
+        if let Err(e) = init_prefix(app, &umu, &proton, &prefix) {
+            app.say(&format!("pve-launcher: {e}"));
+            return 1;
+        }
+    }
     let _ = fs::write(app.root("config/linux_save.txt"), format!("{}\n", sid));
     app.say(&format!("pve-launcher: playing save '{}' without Steam's command (Proton: {}).", sid, proton.display()));
     saves_activate(app, &sid);
