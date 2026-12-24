@@ -361,6 +361,14 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   hardcoded Ctrl modifier, UE4SSProgram.cpp:1013) — it can NOT be rebound to SHIFT+TAB in the
   shipped DLL, so SHIFT+TAB stays the panel show/hide key inside the selected tab. Injected
   keys go to the focused window; the game must be focused first (user click).
+- **v6 ROOT CAUSE of "SHIFT+TAB does nothing while the overlay is open" (2026-12-24 ~17:20):**
+  opening the DebuggingGUI window steals keyboard focus from the game surface, and the v4/v5
+  toggle polled `GetAsyncKeyState` on the game surface — blind while the overlay window has
+  focus, so the user's presses landed on the window and never toggled. v6 reads the keys from
+  the same imgui backend that feeds the focused window (`ImGui::IsKeyDown` for SHIFT+TAB and
+  Backslash), adds Backslash as a game-untouched backup key, timestamps every log line, and
+  makes the hidden state a single bright line. Commit aeb56748, CI green, staged as
+  `mods/PveOverlay/dlls/main.dll`; lands on the next game launch (launcher re-stages repo mods).
 
 ## Standing rules (do not re-derive)
 
