@@ -96,6 +96,11 @@ Next test: the same splash with no UE4SS at all (rename `tools/ue4ss/dwmapi.dll`
 `ImGui::IsKeyDown` before setting the ImGui context (the door mod sets it first). Source fixed, **DLL not
 rebuilt** (MSVC CI workflow, needs a push). All three debug-window experiments (PveOptionsDoor, PveSR, PveOverlay) are `: 0` in this PC's `config/mods.txt` (user, 22:5x); not part of any plan.
 
+**Menu smoothness, user's settings now:** VSync off (still not great per the user), frame cap removed
+(`FrameRateLimit=0` in the old prefix's GameUserSettings.ini; backup in `backup/`). The counter once read 91 while
+the game's own count was 142/s with a comb-shaped frame graph (window possibly unfocused). Not yet tried: one
+start with no UE4SS. The launcher has no "unlimited" option yet.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
