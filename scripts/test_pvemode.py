@@ -108,6 +108,20 @@ class PlayedGame(unittest.TestCase):
             self.assertEqual(pvemode.played_game(), copy)
 
 
+class PveMod(unittest.TestCase):
+    def test_the_rust_mod_gets_the_project_folder(self):
+        with tempfile.TemporaryDirectory() as mods:
+            said = "PvE mod not built: run scripts/build-mod.sh"
+            self.assertEqual(pvemode.finish_pve_mod(mods, "Z:/p/"), said)
+            dlls = os.path.join(mods, "PvEMod", "dlls")
+            os.makedirs(dlls)
+            for name in ("main.dll", "pve_mod.dll"):
+                open(os.path.join(dlls, name), "w").close()
+            self.assertIsNone(pvemode.finish_pve_mod(mods, "Z:/p/"))
+            with open(os.path.join(dlls, "pveproject.txt")) as f:
+                self.assertEqual(f.read(), "Z:/p/\n")
+
+
 class Command(unittest.TestCase):
     def test_bootstrapper_swapped_for_the_game(self):
         game = "/home/deck/.local/share/Steam/steamapps/common/PHtest"

@@ -81,6 +81,16 @@ ADDED = ["dwmapi.dll", "UE4SS.dll", "UE4SS-settings.ini", "Mods", "UE4SS.log", "
 MOD_DIRS_WITH_ROOT = ("PvEDirector", "PvEBridge")
 
 
+def finish_pve_mod(mods, root):
+    """Tell the copied Rust mod where the project is. Returns what to tell the player when it cannot run."""
+    dlls = os.path.join(mods, "PvEMod", "dlls")
+    if not all(os.path.isfile(os.path.join(dlls, f)) for f in ("main.dll", "pve_mod.dll")):
+        return "PvE mod not built: run scripts/build-mod.sh"
+    with open(os.path.join(dlls, "pveproject.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(root + "\n")
+    return None
+
+
 _launch_log = None  # steam-run: backend/linux_launch.log, where say() and the game's own output also go (#161)
 
 
@@ -279,6 +289,9 @@ class Folder:
             if os.path.isdir(scripts):
                 with open(os.path.join(scripts, "pveproject.lua"), "w", encoding="utf-8", newline="\n") as f:
                     f.write(f'return "{root}"\n')
+        problem = finish_pve_mod(mods, root)
+        if problem:
+            say(problem)
         ours_intro = os.path.join(ROOT, "assets", "intro", "LoadingScreen.mp4")
         skip = os.path.join(ROOT, "assets", "loading", "skip_intro.mp4")
         if setting(os.path.join(ROOT, "config", "skip_intro.txt")).lower() == "on" and os.path.exists(skip):
