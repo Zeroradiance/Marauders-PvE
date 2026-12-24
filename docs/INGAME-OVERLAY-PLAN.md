@@ -344,6 +344,21 @@ point the launcher's GBE swap at our build instead of the release's.
   lane. The options-page contract (same `config/*.txt` + `bridge/*` files) is
   door-agnostic and rides whichever door lands.
 
+### Rust GUI port — `crates/pve-gui` (theory c carrier, in progress 2026-12-24)
+
+- Contract lib first (`src/lib.rs`), mirroring `third-party/gbe_overlay_page/
+  marauders_options.cpp` 1:1: raid length/gate/female-share writes, presence-based
+  skip-intro, one-shot `bridge/auto_raid.txt`, schema-driven presets writing
+  `config/ai_tuning.txt` (`id=value`, truncating). 5 unit tests green. Root is a
+  parameter (the launcher's `config/game_path.txt` bridge), never hardcoded.
+- egui window (`src/main.rs`, behind the `gui` feature, eframe 0.27) mirrors the C++
+  page section-for-section; compiles clean and smoke-ran 8 s without crashing on this
+  PC (window stack initializes; on-screen confirmation waits for the same unlock as
+  theory (a), since the session locks overnight).
+- Still open on the lane: Steam-identity section + Fika-style save/package picker +
+  GBE toggles (they wait on the backend feeds: slice30 / h3 ws push), then the
+  F8–F11 retirement in the mod Lua once a door is confirmed.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything

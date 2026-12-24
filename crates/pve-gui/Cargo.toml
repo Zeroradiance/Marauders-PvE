@@ -4,5 +4,19 @@ version = "0.1.0"
 edition = "2021"
 description = "Marauders PvE options surface (Rust GUI port lane, theory c): the options page contract on config/*.txt + bridge/* files, schema-driven from config/settings_schema.json"
 
+[[bin]]
+name = "pve-gui"
+path = "src/main.rs"
+required-features = ["gui"]
+
 [dependencies]
 serde_json = "1"
+
+[dependencies.eframe]
+version = "0.27"
+optional = true
+
+[features]
+# The egui window rides behind a feature so the contract logic stays testable
+# (and buildable) even where the window stack cannot compile.
+gui = ["dep:eframe"]
