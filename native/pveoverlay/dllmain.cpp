@@ -205,6 +205,9 @@ private:
         if (!enabled) return;
         if (!g_keys_loaded) load_keys();
 
+        // Our copy of imgui has no context until this: any ImGui call before it crashes the game.
+        PVE_OV_ENABLE_IMGUI();
+
         // Key state from the SAME imgui backend that receives the focused window's
         // keys. ROOT CAUSE of "SHIFT+TAB does nothing": opening the DebuggingGUI
         // window moves keyboard focus to it, and GetAsyncKeyState on the game
@@ -228,7 +231,6 @@ private:
         g_tab_prev_down = mod_down && key_down;
         g_bs_prev_down = sec_down;
 
-        PVE_OV_ENABLE_IMGUI();
         ImGui::Text("Marauders PvE overlay vehicle up (native C++)");
         std::string combo = g_primary.mod_name + "+" + g_primary.key_name;
         if (g_show) {

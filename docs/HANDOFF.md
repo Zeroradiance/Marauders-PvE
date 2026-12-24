@@ -92,6 +92,10 @@ splash.lua still runs title diagnostics (a "beat" log line each second, button w
 then: CPU 80-90% idle, GPU ~50% (7900 XT/XTX class, sometimes reading its sleep clock), swap-in near zero.
 Next test: the same splash with no UE4SS at all (rename `tools/ue4ss/dwmapi.dll` for one start, restore it).
 
+**"Marauders Overlay" debug tab crashed the game (22:48, exit 5).** `native/pveoverlay/dllmain.cpp` called
+`ImGui::IsKeyDown` before setting the ImGui context (the door mod sets it first). Source fixed, **DLL not
+rebuilt** (MSVC CI workflow, needs a push). `PveOverlay : 0` in this PC's `config/mods.txt` until it is.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
