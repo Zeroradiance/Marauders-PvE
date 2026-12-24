@@ -813,7 +813,6 @@ function S.clickPlay()
         return
     end
     local play = login.MM_GenericSmallBtn01_1
-    local inner = X.valid(play) and play.Btn_Main
     -- Offline the widget parks the button disabled in its SYSTEM: FAIL state (the native enable
     -- path needs the Steam platform id that never arrives offline -- disasm: the enable branch
     -- gates on GetPlatformPlayerID != "" and HasAuthToken), so a physical click never edges
@@ -829,29 +828,6 @@ function S.clickPlay()
             end
         end
     end
-    -- One-shot guarded diag (2026-12-24): the press watch used to die silently when a read
-    -- threw or the inner button was missing (user's dead PLAY click left no log). Log once
-    -- per boot which state the watch sees, and isolate IsPressed so a throw can't kill it.
-    if not X.valid(inner) then
-        if not P.diag then
-            P.diag = true
-            X.log("splash: watch diag: login visible, play=" .. tostring(play) ..
-                  ", inner Btn_Main missing -- press watch idle")
-        end
-        return
-    end
-    local okD, down = pcall(function() return inner:IsPressed() end)
-    if not okD then
-        if not P.diag then
-            P.diag = true
-            X.log("splash: watch diag: IsPressed read failed: " .. tostring(down))
-        end
-        return
-    end
-    if not P.diag then
-        P.diag = true
-        X.log("splash: watch diag: armed, IsPressed=" .. tostring(down))
-    end
     -- One-shot gate diag (2026-12-24): name the exact thing the widget's native PLAY gate
     -- reads offline (disasm: GetPlatformPlayerID != "" AND HasAuthToken, plus its internal
     -- CurrentLoginState) so the fix targets the real gate instead of guesses.
@@ -865,10 +841,52 @@ function S.clickPlay()
               " hasAuthToken=" .. try(function() return login:HasAuthToken() end) ..
               " state=" .. try(function() return login.CurrentLoginState end))
     end
-    local click = P.down and not down
-    P.down = down
-    if not click or not offlineFlag() then return end
-    dropNow("PLAY pressed")
+    -- The ready look swaps the switcher's children, so the visible PLAY may not be the named
+    -- child the old watch trusted (a dead physical click left zero trace on it). Collect every
+    -- visible button-ish descendant of the login widget once per 2 s and watch IsPressed on
+    -- all of them; hover edges log their class name, so the next click is evidence either way:
+    -- a hover line proves the pointer lands, a press line fires the drop.
+    if not offlineFlag() then return end
+    if not P.watch or (P.watchAt or 0) <= os.clock() - 2 then
+        P.watchAt = os.clock()
+        local ws = {}
+        local function walk(w, depth)
+            if not (w and X.valid(w)) or depth > 12 then return end
+            local cn = "?"
+            pcall(function() cn = w:GetClass():GetFName():ToString() end)
+            local vis = true
+            pcall(function() vis = w:IsVisible() end)
+            if vis and (cn:lower():find("button", 1, true) or cn:lower():find("btn", 1, true)) then
+                local ok, n = pcall(function() return w:GetFullName() end)
+                if ok then ws[#ws + 1] = { path = n:gsub("^%S+ ", ""), cn = cn } end
+            end
+            local okN, nch = pcall(function() return w:GetChildrenCount() end)
+            if not okN or type(nch) ~= "number" then return end
+            for i = 0, math.min(nch - 1, 40) do
+                local okC, c = pcall(function() return w:GetChildAt(i) end)
+                if okC then walk(c, depth + 1) end
+            end
+        end
+        walk(login, 0)
+        P.watch = ws
+        X.log(("splash: press watch armed on %d visible button-ish widget(s) under the login widget"):format(#ws))
+    end
+    for _, c in ipairs(P.watch or {}) do
+        local o = live(c.path)
+        if o and X.valid(o) then
+            local okD, dn = pcall(function() return o:IsPressed() end)
+            if okD and dn then
+                X.log(("splash: PLAY pressed (%s) -- dropping the title"):format(c.cn))
+                dropNow("PLAY pressed")
+                break
+            end
+            local okH, hv = pcall(function() return o:IsHovered() end)
+            if okH and hv and not P.hovLogged then
+                P.hovLogged = true
+                X.log(("splash: watch: pointer reaches the login buttons (hover on %s)"):format(c.cn))
+            end
+        end
+    end
 end
 
 -- Enter = PLAY on the title (2026-12-24): on this Wayland session a physical pointer press on
