@@ -141,3 +141,24 @@
   capture line yet. Increment-2 door candidates: hook at d3d11 load time via
   LdrRegisterDllNotification from DllMain, or the swapchain Present route (swapchain ->
   GetDevice yields both pointers at present time, which the FSR pass needs anyway).
+
+## Early-capture attempts inc 1.5/1.6 2026-12-24 (night) — both crash at RHI init; door parked
+- inc 1.5 (hand-rolled 5-byte E9 trampoline, hooked from DllMain before RHI init): hooks
+  install clean, but the first real D3D11CreateDevice call jumps to garbage
+  (EXCEPTION_ACCESS_VIOLATION 0xfffffffffbabbaf5, host 01:12:51) — the copied 5 bytes span
+  a rel32 branch inside DXVK's export prolog. The inc-1 hook-on boot survived only because
+  its hook installed AFTER the sole creation call had already fired.
+- inc 1.6 (vendored MinHook, TsudaKageyu/minhook, MIT, instruction-boundary safe): both
+  MinHook hooks live from DllMain; still crashes before on_unreal_init (host 01:17:28,
+  EXCEPTION_ACCESS_VIOLATION writing 0x6fff00c9e628; stack d3d11+1cdc8 <- d3d11+1bb3a <-
+  main.dll+1128 (our detour) <- game). Fault is a write inside DXVK's create path; the RVA
+  objdump dive was inconclusive (prefix d3d11 ranges printed empty).
+- Verdict: early CreateDevice-hook door is unstable against this DXVK build. Parked. Gate
+  file bridge/pvesr_hook_on.txt removed; shipped config = hook OFF = the verified clean
+  MSVC-build path (~56 fps under the 60 cap, no dumps).
+- Next capture-door candidates (scoped increments): (a) swapchain Present vtable hook —
+  data patch, no instruction-boundary hazard, and the FSR pass needs the swapchain at
+  present time anyway; (b) UE-side object access to the renderer via the proven
+  ProcessEvent vectors; (c) continue RE of the DXVK create path.
+- CI note: .github/workflows/pvesr.yml compiles dllmain.cpp + MinHook sources (hook.c,
+  trampoline.c, buffer.c, hde/hde32.c, hde64.c) under MSVC against the d935b5b headers.
