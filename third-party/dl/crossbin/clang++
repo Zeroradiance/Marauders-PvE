@@ -5,7 +5,8 @@
 MGW=/home/zeroradiance/Projects/marauders/Marauders-PvE/third-party/mingw64
 MGWTRIPLE=$MGW/x86_64-w64-mingw32
 GCC=$MGW/lib/gcc/x86_64-w64-mingw32/16.2.0
-exec clang++ --target=x86_64-w64-windows-gnu \
+# absolute path: PATH lookup would resolve back to this wrapper (infinite exec recursion)
+exec /usr/bin/clang++ --target=x86_64-w64-windows-gnu \
   -isystem $GCC/include/c++ -isystem $GCC/include/c++/x86_64-w64-mingw32 \
   -isystem $MGWTRIPLE/include \
   -B $MGWTRIPLE/bin -L $MGWTRIPLE/lib -L $MGW/lib -L $GCC \

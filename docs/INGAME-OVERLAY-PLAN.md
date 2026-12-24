@@ -147,6 +147,51 @@ point the launcher's GBE swap at our build instead of the release's.
     `steamclient_experimental` project (pve-launcher main.rs copies it from
     `release/steamclient_experimental/` and points prefix `SteamClientDll64` at it);
     that project is the baseline target.
+  - Pass `config=release_x64` to make: a bare project target defaults to
+    `debug_arm64`. Output lands at `<clone>/build/win/gmake/release/steamclient_experimental/`
+    (the make error paths show it relative to the deeper obj dir, which is easy to
+    misread as `win/gmake/release/...` from the clone root).
+- **Stock Windows DLL baseline LINKED 2026-12-24.** Result:
+  `build/win/gmake/release/steamclient_experimental/steamclient64.dll`, `file` =
+  `PE32+ executable for MS Windows 6.00 (DLL), x86-64`, 23,385,600 B (release on
+  disk: 22,596,008 B). Fixes needed to reach the link, all inside the gitignored
+  clone (re-apply on re-clone; volatile trees noted):
+  - `overlay_experimental/steam_overlay.cpp`: right after `#ifdef EMU_OVERLAY`,
+    `#if defined(__MINGW32__) || defined(__MINGW64__)` → `#define
+    _POSIX_THREAD_SAFE_FUNCTIONS 200112L` `#endif`. mingw's `time.h:304` hides the
+    `localtime_r`/`gmtime_r`/`ctime_r` inline shims (which just wrap the `_s`
+    functions) behind that guard, and the emu never defines a POSIX feature macro,
+    so the non-`_MSC_VER` branch died with `localtime_r` undeclared at 4 sites.
+    The guard is the narrowest lever: stdlib.h's only other gate is an additive
+    `rand_r` macro; `_POSIX_C_SOURCE` would also move `_mingw.h`/`math.h`.
+  - mingw include case alias: `DbgHelp.h`→`dbghelp.h` (`crash_printer/win.cpp`
+    includes the MSVC-style capitalization). Same re-create-on-re-download rule
+    as the other aliases.
+  - `build/deps/win/gmake/sdl/install64/lib`: symlink `libSDL3-static.a`→
+    `libSDL3.a`. premake wants `SDL3-static` on windows; our static SDL3
+    cross-build installs plain `libSDL3.a` (verified a static ar archive — no DLL
+    anywhere in the sdl build tree). Re-create after any deps rebuild.
+  - `premake5.lua` hunks: (a) `-Wl,--exclude-libs,ALL` gated behind
+    `os.target() ~= "windows"` — ELF-only ld flag, lld-COFF rejects it outright,
+    and PE never exports static-lib symbols implicitly; (b) `common_link_win`
+    OS-specific names lowercased (`ws2_32`, `iphlpapi`, `wldap32`, `winmm`,
+    `bcrypt`, `dbghelp`, `xinput`, `gdi32`, `dwmapi`, `opengl32`) — lld's `-l`
+    search is case-sensitive on Linux and mingw's files are lowercase (MSVC's own
+    import libs are lowercase too, so Windows stays safe); (c) gmake-filtered
+    `linkoptions` `-lwinpthread -luuid -lole32 -lsetupapi`: static winpthread
+    resolves the mingw libstdc++ mutex/condition_variable references (incl.
+    `pthread_cond_timedwait64` and `sched_yield`, proven with llvm-nm against
+    `libwinpthread.a`), `uuid` provides the `FOLDERID_*` GUID data, `ole32`
+    provides `CoTaskMemFree`, `setupapi` the `SetupDi*` enumeration. The `vs`
+    action is untouched by all three hunks.
+  - crossbin wrappers now `exec /usr/bin/clang[++]` by absolute path: a PATH
+    lookup resolves back to the wrapper itself (it's first on PATH) → infinite
+    exec recursion → E2BIG "Argument list too long".
+- Import-surface parity vs the release DLL (`llvm-objdump -p` diff): ours adds the
+  `api-ms-win-crt-*` API sets (native on Win10+/Proton — no deployment needed) and
+  `dxgi.dll`; links `XINPUT1_3` where the release links `XINPUT1_4`. All system
+  DLLs; the xinput variant is noted, revisit only if gamepad input misbehaves at
+  playtest (mingw ships `libxinput1_4.a` if a switch ever becomes necessary).
 
 ## Sequencing
 
