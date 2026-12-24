@@ -80,16 +80,20 @@ then `GBE_STEAM_ID` stays the user's real one and `account_name=MaraudersPvE`.
 - **Fika-style package pick: already in the data model.** `launcher/saves.py`
   `create(gear, money, rows)` = starting stash/equipment/cash/stash-size options; the GUI
   lane surfaces it as a package picker beside the identity and server sections.
-- **In-game options surface (upscaler + PvE toggles): native mod door, NOT the GBE
-  overlay** (user idea 2026-12-24: "put the upscaler options and marauders pve options in
-  there"). `third-party/gbe_fork` ships only the compiled release 7z — no source — so the
-  emulator's overlay pages (achievements/friends/invites) are fixed and can't carry our
-  options. The owned pipe for in-game settings is the native control plane: the C++
+- **In-game options surface (upscaler + PvE toggles): native mod door first; GBE overlay
+  extension is a possible later lane** (user idea 2026-12-24: "put the upscaler options
+  and marauders pve options in there"). CORRECTION same day: the emulator source IS
+  available — `github.com/Detanup01/gbe_fork` (fork of Goldberg's emulator, C++, with
+  `overlay_experimental` and Win/Linux build scripts); our local `third-party/gbe_fork`
+  carries only the compiled release 7z, and the "no source" claim was wrong at repo level.
+  Extending the overlay is therefore possible, but it is a third-party Windows C++ build
+  lane (the game loads a Windows DLL under Proton; the fork's Linux build does not produce
+  that). The owned pipe for in-game settings stays the native control plane: the C++
   UE4SS mod door is live-verified and its spike already ships ImGui (the standard in-game
-  overlay toolkit), which matches the locked T9 plan ("settings surface rides the control
+  overlay toolkit), matching the locked T9 plan ("settings surface rides the control
   plane + /raid-ai bridge"). Split: launcher GUI = pre-launch (identity/server/package);
-  native in-game panel = live toggles; GBE overlay = bonus Steam-style surface if it
-  works, not our settings host.
+  native in-game panel = live toggles; GBE overlay = bonus Steam-style surface, extension
+  only as a queued option.
 
 ## Verification state
 
