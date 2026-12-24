@@ -1014,7 +1014,10 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     app.say(&format!("running: {}", cmd.get_args().map(|a| a.to_string_lossy()).collect::<Vec<_>>().join(" ")));
     let out = app.log.try_clone();
     if let Ok(f) = &out {
+        // wine/proton trace floods stderr; pvemode sent the game's own output to
+        // backend/linux_launch.log too, so do the same instead of flooding the caller
         cmd.stdout(Stdio::from(f.try_clone().unwrap()));
+        cmd.stderr(Stdio::from(f.try_clone().unwrap()));
     }
     let mut child = match cmd.spawn() {
         Ok(c) => c,

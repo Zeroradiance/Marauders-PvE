@@ -80,23 +80,21 @@ then `GBE_STEAM_ID` stays the user's real one and `account_name=MaraudersPvE`.
 - **Fika-style package pick: already in the data model.** `launcher/saves.py`
   `create(gear, money, rows)` = starting stash/equipment/cash/stash-size options; the GUI
   lane surfaces it as a package picker beside the identity and server sections.
-- **In-game options surface (upscaler + PvE toggles): native mod door first; GBE overlay
-  extension is a possible later lane** (user idea 2026-12-24: "put the upscaler options
-  and marauders pve options in there"). CORRECTION same day: the emulator source IS
-  available — `github.com/Detanup01/gbe_fork` (fork of Goldberg's emulator, C++, with
-  `overlay_experimental` and Win/Linux build scripts); our local `third-party/gbe_fork`
-  carries only the compiled release 7z, and the "no source" claim was wrong at repo level.
-  Extending the overlay is therefore possible, but it is a third-party Windows C++ build
-  lane (the game loads a Windows DLL under Proton; the fork's Linux build does not produce
-  that). The owned pipe for in-game settings stays the native control plane: the C++
-  UE4SS mod door is live-verified and its spike already ships ImGui (the standard in-game
-  overlay toolkit), matching the locked T9 plan ("settings surface rides the control
-  plane + /raid-ai bridge"). Split: launcher GUI = pre-launch (identity/server/package);
-  native in-game panel = live toggles; GBE overlay = bonus Steam-style surface, extension
-  only as a queued option.
+- **In-game options surface: SUPERSEDED 2026-12-24 by user directive** — one GBE-overlay
+  extension (own maintained build from `github.com/Detanup01/gbe_fork` source, cloned to
+  `third-party/gbe_fork_src`) hosts the merged surface; F8/F9/F10/F11 retire into it.
+  See `INGAME-OVERLAY-PLAN.md` for the decision, inventory and build lane. (Earlier
+  native-control-plane wording in this doc is historical.)
 
 ## Verification state
 
 Built clean (`cargo build -p pve-launcher`); `status` smoke-tested against the live
-install. The `run` path gets its first live boot on the next game start (the user's
-session owns the running instance); pvemode stays the fallback until that boot passes.
+install. **First live boot PASSED 2026-12-24** with `pve-launcher run`: recover →
+save-1 activate → stand-in → offline folder (UE4SS #161 PE patch + GBE swap) → game
+spawned → `SteamAPI_Init(): Loaded C:\steamemu\steamclient64.dll OK` → UE4SS.log shows
+the mod in the lobby (captain view set, MODE/REGION settled, 60–80 fps, settings opened
+from the lobby). Two port bugs found and fixed on this boot: PE section delta now signed
+(some sections carry raw < va), and the import-name swap writes the new name then
+zero-pads the tail (copy_from_slice needs equal lengths). The game's own output now goes
+to `backend/linux_launch.log` (wine floods stderr; it used to flood the caller).
+pvemode stays fallback only for lanes not yet ported (steam-run / joiner-run / GUI).
