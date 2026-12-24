@@ -1553,6 +1553,16 @@ fn write_overlay_keys(root: &Path, m: &str, k: &str, s: &str) -> std::io::Result
     std::fs::write(root.join("config/overlay_keys.json"), text + "\n")
 }
 
+fn open_log(p: &Path) -> String {
+    if !p.is_file() {
+        return format!("no log yet at {}", p.display());
+    }
+    match std::process::Command::new("xdg-open").arg(p).spawn() {
+        Ok(_) => format!("opening {}", p.display()),
+        Err(e) => format!("couldn't open log: {e}"),
+    }
+}
+
 fn page_dev(app: &mut OptionsApp, ui: &mut egui::Ui) {
     if !app.dev_loaded {
         app.dev_loaded = true;
@@ -1601,6 +1611,24 @@ fn page_dev(app: &mut OptionsApp, ui: &mut egui::Ui) {
         }
         ui.add_space(6.0);
         ui.colored_label(MUTED, "Changes take effect on the next game launch.");
+    });
+    ui.add_space(10.0);
+    card(ui, "Logs", |ui| {
+        ui.colored_label(
+            MUTED,
+            "The UE4SS log of the last offline run is saved here when the game closes — the \
+             game folder itself resets to stock, so the log never stays there. The native \
+             control-plane log lives in the game's Binaries folder.",
+        );
+        ui.add_space(4.0);
+        if ui.button("Open last game log (UE4SS)").clicked() {
+            app.status = open_log(&app.root.join("backend/last_game.log"));
+        }
+        let native = std::path::Path::new(&read_setting(&app.root, "game_path.txt"))
+            .join("RaidGame/Binaries/Win64/pvecp_native.log");
+        if ui.button("Open native control-plane log").clicked() {
+            app.status = open_log(&native);
+        }
     });
     ui.add_space(10.0);
     card(ui, "Overlay keys", |ui| {

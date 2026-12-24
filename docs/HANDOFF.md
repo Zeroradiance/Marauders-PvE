@@ -292,7 +292,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   START/STOP + status) and "Server on another machine (remote)" (address + dedicated-mode saves) —
   user asked for both hosting types to be visible; screenshot-verified. The app-menu entry
   `marauders-offline.desktop` (was the old python launcher + missing .ico) now runs pve-gui with
-  the Steam icon.
+  the Steam icon. Dev tools page grew a Logs card: buttons open `backend/last_game.log` (the
+  UE4SS log saved on exit — the game folder resets to stock so the log never stays there; hunting
+  it in the game folder wasted a whole session 2026-12-24) and the game's `pvecp_native.log`,
+  via xdg-open.
 - **Custom window bar + decorations option (~13:30).** A top strip carries — / □ / ✕ (egui
   ViewportCommand Minimized/Maximized/Close, applied by egui-winit on the X11 backend); Settings →
   "Window" card toggles `config/decorations.txt` ("frame"/"none") and sends
