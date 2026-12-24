@@ -67,6 +67,10 @@ The user allows screen help when asked: `spectacle -b -n -f -o <file>` to look, 
 env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pve-gui
 ```
 
+**Do not use MangoHud:** `MANGOHUD=1` in `config/linux_env.txt` aborted the game about 10 s after start
+(SIGABRT inside `libMangoHud.so`; launcher exited cleanly, copy back to stock). Removed again. For an
+on-screen counter try `DXVK_HUD=fps` (untested). Log: `backup/linux_launch-mangohud-crash.log`.
+
 ## Next
 
 1. With the user's go-ahead, start the game (logging is off) and compare frame rate. Task 7 Step 7: two
