@@ -186,7 +186,7 @@ function L.tick(ticker)
     guideUntil = guideUntil or now + GUIDE_WATCH
     if now < guideUntil and now >= nextGuide then
         nextGuide = now + GUIDE_EVERY
-        for _, w in ipairs(FindAllOf("Guide_Widget_C") or {}) do
+        for _, w in ipairs(require("cache").all("Guide_Widget_C") or {}) do
             local name = w:GetFullName()
             if name:find("Transient", 1, true) and not name:find("WidgetTree", 1, true) and w:IsInViewport() then
                 w:ForceCloseTheGuideWidget()
