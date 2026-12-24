@@ -78,14 +78,18 @@ matchmaking widgets). Raids not measured yet.
 
 ## Next
 
-1. With the user's go-ahead, start the game (logging is off) and compare frame rate. Task 7 Step 7: two
-   raids in one session, then one with `PvEDirector : 0` in `config/mods.txt` (restore after).
-2. With the go-ahead (after step 1, not in the same run: tracing costs frame rate), one traced run on the
-   new prefix (`config/linux_prefix.txt` emptied, restore after) to see what address wininet fails on.
-3. Have the user decide whether `rust-rewrite` gets a clean history before its first push (only 12 of the
-   499 older commits are signed by Qwen; show a keep / leave-out list first).
-4. Then write plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, the launcher starts the
-   Rust servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
+**User decision (2026-12-24, late): plan the Rust mod now**, ahead of plans 1B, 1C and 1D. No stopgap for
+the Lua menu stutter unless the user asks.
+
+1. Write the plan for stage 2 of the design (`superpowers:writing-plans`): C++ `pve-bridge-cpp` + Rust
+   `pve-mod`, first port `upscale.lua`, each port deletes its Lua in the same commit. Menu code must react to
+   game events, not search all objects (see the stutter above).
+2. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
+   traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
+   restore after). Each needs the user's go-ahead.
+3. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
+4. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
+   servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
 
 ## Carry into the later plans
 
