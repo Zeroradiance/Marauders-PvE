@@ -916,7 +916,7 @@ function S.clickPlay()
     -- the buttons actually see during a click instead of another silent guess.
     if (P.beats or 0) < 180 and os.clock() >= (P.beatAt or 0) then
         P.beatAt = os.clock() + 1
-        P.beats = P.beats + 1
+        P.beats = (P.beats or 0) + 1
         local parts = {}
         for _, c in ipairs(P.watch or {}) do
             local o = live(c.path)

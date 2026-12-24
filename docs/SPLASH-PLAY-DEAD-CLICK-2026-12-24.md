@@ -166,3 +166,14 @@ not in response fields". So run42 is observed against the acceptance ladder (10-
 window) before any shape change; the next-request convention still applies: kvdata /
 group / wsproxy dials are the acceptance signal, and continued silence past the window
 is not read as shape-failure without wire evidence.
+
+## run46/47: beat recorder silent — nil-increment bug (fixed)
+
+run46 (beat recorder, b627eefe) logged "press watch armed on 19 button(s)" every 2 s but
+ZERO "splash: beat N:" lines. Cause: the recorder's first tick ran `P.beats = P.beats + 1`
+while `P.beats` was still nil — the `(P.beats or 0)` guard covered only the *condition*,
+not the increment — so the block threw on its first pass and stayed silent on every later
+one while everything around it (armed lines, watch loop) kept running. Fix:
+`P.beats = (P.beats or 0) + 1`. The click verdict still needs one run with the fix
+loaded: the recorder must show what the watched buttons actually see during a physical
+click (hover has been seen true; a press never has).
