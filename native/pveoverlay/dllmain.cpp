@@ -103,11 +103,14 @@ private:
         }
         if (!enabled) return;
 
-        // Edge polls: SHIFT+TAB and Backslash. The game binds TAB (UI focus) and
-        // F8-F11 (our Lua menus); Backslash is untouched by the game.
-        bool shift_down = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
-        bool tab_down = (GetAsyncKeyState(VK_TAB) & 0x8000) != 0;
-        bool bs_down = (GetAsyncKeyState(VK_OEM_5) & 0x8000) != 0;
+        // Key state from the SAME imgui backend that receives the focused window's
+        // keys. ROOT CAUSE of "SHIFT+TAB does nothing": opening the DebuggingGUI
+        // window moves keyboard focus to it, and GetAsyncKeyState on the game
+        // surface then sees nothing — the presses land on the overlay window.
+        // ImGui io reflects the focused (overlay) window, so read it here.
+        bool shift_down = ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift);
+        bool tab_down = ImGui::IsKeyDown(ImGuiKey_Tab);
+        bool bs_down = ImGui::IsKeyDown(ImGuiKey_Backslash);
         bool tab_edge = shift_down && tab_down && !g_tab_prev_down;
         bool bs_edge = bs_down && !g_bs_prev_down;
         if (tab_edge || bs_edge) {
