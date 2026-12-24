@@ -127,6 +127,12 @@ then steady ~142 fps, 0-2 gaps over 33 ms per 10 s; it still has 1-5 ticks over 
 ~25-30 ms each). User: "it went away after a while". The earlier never-ending stutter was with the debug window,
 VSync and a 90 cap on; which of those mattered was not separated. Mod list and `UNLIMITED_FPS=1` restored.
 
+## Now (user, 2026-12-24, late)
+
+**Start stage 2A, the Rust mod bridge** (`docs/superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md`). No further
+Lua stutter fixes unless the user asks; the user accepts the rough first 20 s for now. Add to the plan for the
+stage that ports rivals and voices: load in small steps over frames, never all at start.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
