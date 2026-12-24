@@ -485,6 +485,20 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   steam_api_copies + the three explicit known paths, then READS BACK and asserts every copy
   matches before booting ("steam_api64.dll N copy/copies verified real"). The leftover was also
   repaired on disk by hand (cp Binaries -> Steamv147) at 20:25.
+  **2026-12-24 20:28 boot — STILL exit 255 + the dialog, with the full proven staging in place.**
+  That boot ran the fixed launcher (c162b671 + 84df4131): all three steam_api64 copies real,
+  C:\steamemu re-staged with the emu under both names, registry pointed there, emu steamclient64
+  in Binaries; the exit settle then restored the stock registry and deleted C:\steamemu (so the
+  post-boot on-disk state looks "clean"). The SteamAPI box appeared anyway. The user halted the
+  loop at ~20:2x to consult another assistant. NEXT EVIDENCE for whoever picks this up: in
+  `backend/linux_launch.log`, the wine-trace section between the PREVIOUS "the game exited" line
+  and the last one (line 16294 as of 20:28) — grep `build_module loaded` / `Failed to load` /
+  `warn:` to see whether the real api loaded the emu from C:\steamemu and where the pipe step
+  failed. Unverified suspect: the 03:12 passing boot ran through the pvemode.py lane, not
+  pve-launcher — compare the lanes (WINEDLLOVERRIDES, UE4SS-settings.ini, steam_settings beside
+  the emu vs beside Binaries' steamclient64, prefix ActiveProcess registry keys, stand-in server
+  timing). The emu/shim/proxy doors are exhausted as staged; the GBE-documented doors (loader
+  ColdClientLoader, new_app_ticket=1, regular/x64 api) remain untested.
 
 ## Standing rules (do not re-derive)
 
