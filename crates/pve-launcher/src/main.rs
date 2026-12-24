@@ -691,6 +691,55 @@ fn folder_offline(app: &mut App, game: &Path) {
         let prefix = chosen_prefix(app, game);
         gbe_steam(app, game, prefix);
     }
+    // steam_api64.dll -> our own offline replacement (user decision 2026-12-22, option 1):
+    // the real shim's pipe step fails offline ("[S_API FAIL] ... create pipe failed" + the
+    // game's error dialog); steamshim's non-zero SteamInternal_ContextInit makes the exe
+    // skip SteamAPI_Init entirely and hands it a complete offline Steam story
+    // (native/steamshim.c, run15-25 playtest history). Swap every copy that exists.
+    let shim = app.root("native/steamshim.dll");
+    if shim.is_file() {
+        let mut dirs: Vec<PathBuf> = Vec::new();
+        if let Some(w) = steamworks_dir(game) {
+            dirs.push(w.join("Win64"));
+        }
+        dirs.push(bin.clone());
+        let mut swapped = 0;
+        for d in dirs {
+            let real = d.join("steam_api64.dll");
+            if !real.is_file() {
+                continue;
+            }
+            let backup = if d == bin {
+                app.root("backup/steam_api64_bin.dll.original")
+            } else {
+                app.root("backup/steam_api64.dll.original")
+            };
+            if !backup.exists() {
+                let _ = copy2(&real, &backup);
+            }
+            if copy2(&shim, &real).is_ok() {
+                swapped += 1;
+            }
+        }
+        if swapped > 0 {
+            app.say(&format!(
+                "  steamshim: {} steam_api64.dll swapped for the offline shim (real ones in backup/)",
+                swapped
+            ));
+        } else {
+            app.say("steamshim: no steam_api64.dll found under the game; left alone");
+        }
+    }
+}
+
+fn steamworks_dir(game: &Path) -> Option<PathBuf> {
+    for anc in bin_of(game).ancestors() {
+        let p = anc.join("Engine").join("Binaries").join("ThirdParty").join("Steamworks");
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    None
 }
 
 fn folder_online(app: &mut App, game: &Path) {
@@ -712,6 +761,18 @@ fn folder_online(app: &mut App, game: &Path) {
     if sc_backup.is_file() {
         let _ = copy2(&sc_backup, &bin.join("steamclient64.dll"));
         let _ = fs::remove_file(&sc_backup);
+    }
+    let api_backup = app.root("backup/steam_api64.dll.original");
+    if api_backup.is_file() {
+        if let Some(w) = steamworks_dir(game) {
+            let _ = copy2(&api_backup, &w.join("Win64").join("steam_api64.dll"));
+        }
+        let _ = fs::remove_file(&api_backup);
+    }
+    let api_bin_backup = app.root("backup/steam_api64_bin.dll.original");
+    if api_bin_backup.is_file() {
+        let _ = copy2(&api_bin_backup, &bin.join("steam_api64.dll"));
+        let _ = fs::remove_file(&api_bin_backup);
     }
     rmtree(&bin.join("steam_settings"));
     if let Some(prefix) = chosen_prefix(app, game) {

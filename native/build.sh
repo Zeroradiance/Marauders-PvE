@@ -10,7 +10,7 @@ set -e
 TARGET="${1:-pvenative}"
 SUFFIX="$2"
 # The old form `build.sh 2` (suffix only) still builds pvenative2.dll.
-case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|pveoverlay|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
+case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|pveoverlay|steamshim|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${3:-$HERE}"
 mkdir -p "$OUT"
@@ -39,6 +39,10 @@ build() {
     # Control plane (docs/NATIVE-CONTROL-PLANE.md): extern-C door via package.loadlib;
     # concern 2 settles raid tallies over WinHTTP.
     pvecp)     $CC $FLAGS -o "$OUT/pvecp.dll" "$HERE/pvecp.c" -lwinhttp ;;
+    # Offline steam_api64.dll replacement (user decision 2026-12-22, option 1): the real
+    # shim's pipe step fails offline ("create pipe failed" + error dialog); this one's
+    # non-zero SteamInternal_ContextInit makes the exe skip SteamAPI_Init entirely.
+    steamshim) $CC $FLAGS -o "$OUT/steamshim.dll" "$HERE/steamshim.c" ;;
     # Dev helper: needs the repo root baked in for its command/reply files.
     pvenative) $CC $FLAGS -DPVE_ROOT="\"$ROOT\"" -DPREFIX="\"native$SUFFIX\"" -o "$OUT/pvenative$SUFFIX.dll" "$HERE/pvenative.c" ;;
     # SR layer (T9): UE4SS native mod (Luma spec, increment 1 = DX11 device capture).

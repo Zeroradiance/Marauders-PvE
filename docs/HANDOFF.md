@@ -414,7 +414,14 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   NOT clear the wine "Skipping file search" NULL — that lookup only sees already-loaded modules —
   so native/pvecp.c now preloads C:\steamemu\steamclient.dll from a DllMain helper thread (the
   door is loadlib'd by UE4SS at mod init, ahead of the game's Steam check); rebuilt pvecp.dll
-  carries the wide string, verified.
+  carries the wide string, verified. The preload also lost the race (the game's Steam check runs
+  before any UE4SS door loads), so the real fix landed: **steamshim wiring** — the Rust launcher had
+  never ported the user's 2026-12-22 decision (option 1) to replace steam_api64.dll; every boot left
+  the REAL shim in place and its pipe step failed. folder_offline now copies native/steamshim.dll
+  over both steam_api64.dll copies (Steamworks Steamv147/Win64 + game Binaries/Win64), folder_online
+  restores them from backup. The shim's non-zero SteamInternal_ContextInit makes the exe skip
+  SteamAPI_Init entirely, so the dialog cannot appear. Built via `build.sh steamshim` (llvm-mingw);
+  exports (CreateInterface, SteamAPI_Init, ContextInit, …) verified in the binary.
 
 ## Standing rules (do not re-derive)
 
