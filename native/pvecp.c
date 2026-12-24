@@ -185,38 +185,34 @@ static int to_w(const char *s, wchar_t *out, size_t n)
 }
 
 /* Concern 2 (docs/NATIVE-CONTROL-PLANE.md): the raid-tally sender. main.lua writes a fresh
-   bridge/raid_tally.json at raid close; this POSTs it once to the host's settle endpoint
-   (<BACKEND_URL>/saves/<SAVE_ID>/settle, x-raid-ai-key when the store carries one) and renames
-   it .sent. Fail-open: a dead host or a bad key only logs — the game never waits on this. */
-static void settle_talk(void)
+   bridge/raid_tally.json at raid close; a worker thread POSTs it once to the host's settle
+   endpoint (<BACKEND_URL>/saves/<SAVE_ID>/settle, x-raid-ai-key when the store carries one)
+   and renames it .sent. The tick thread only snapshots the store keys and hands off, so a
+   dead host never blocks the game thread. Fail-open: a dead host or a bad key only logs. */
+static char sBase[160], sSaveid[64], sKey[128];
+static char body[8192];
+static volatile LONG settleBusy = 0;
+
+static DWORD WINAPI settle_worker(LPVOID unused)
 {
+    (void)unused;
     char tpath[MAX_PATH];
     snprintf(tpath, sizeof tpath, "%sbridge\\raid_tally.json", project);
     FILE *f = fopen(tpath, "rb");
-    if (!f) return;
-    time_t now = time(NULL);
-    static time_t lastTry = 0;
-    if (lastTry && now - lastTry < 30) { fclose(f); return; }
-    lastTry = now;
-
-    static char body[8192];
+    if (!f) { InterlockedExchange(&settleBusy, 0); return 0; }
     size_t blen = fread(body, 1, sizeof body - 1, f);
     body[blen] = 0;
     fclose(f);
 
     char spath[MAX_PATH];
     snprintf(spath, sizeof spath, "%s.sent", tpath);
+    rename(tpath, spath);
 
-    const char *base = "", *saveid = "", *key = "";
-    for (int i = 0; i < nKeys; i++) {
-        if (!strcmp(keys[i].k, "BACKEND_URL")) base = keys[i].v;
-        else if (!strcmp(keys[i].k, "SAVE_ID")) saveid = keys[i].v;
-        else if (!strcmp(keys[i].k, "HOST_API_KEY")) key = keys[i].v;
-    }
+    const char *base = sBase, *saveid = sSaveid, *key = sKey;
     if (!saveid[0]) {
         logline("settle tally skipped (SAVE_ID unset)");
-        rename(tpath, spath);
-        return;
+        InterlockedExchange(&settleBusy, 0);
+        return 0;
     }
 
     /* <scheme>://<host>[:port] — the rest of the URL is our fixed path. */
@@ -225,8 +221,8 @@ static void settle_talk(void)
     const char *p = strstr(base, "://");
     if (!p) {
         logline("settle tally failed (BACKEND_URL malformed)");
-        rename(tpath, spath);
-        return;
+        InterlockedExchange(&settleBusy, 0);
+        return 0;
     }
     p += 3;
     const char *e = strchr(p, '/');
@@ -256,15 +252,15 @@ static void settle_talk(void)
     wchar_t wHost[128], wPath[128], wHdr[256];
     if (!to_w(host, wHost, 128) || !to_w(path, wPath, 128) || !to_w(hdr, wHdr, 256)) {
         logline("settle tally failed (wide-convert)");
-        rename(tpath, spath);
-        return;
+        InterlockedExchange(&settleBusy, 0);
+        return 0;
     }
 
     HINTERNET h = WinHttpOpen(NULL, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, NULL, NULL, 0);
     if (!h) {
         logline("settle tally failed (WinHttpOpen)");
-        rename(tpath, spath);
-        return;
+        InterlockedExchange(&settleBusy, 0);
+        return 0;
     }
     WinHttpSetTimeouts(h, 5000, 5000, 5000, 5000);
     HINTERNET c = WinHttpConnect(h, wHost, (INTERNET_PORT)port, 0);
@@ -294,7 +290,29 @@ static void settle_talk(void)
     }
     WinHttpCloseHandle(h);
     if (!ok) logline("settle tally post failed (host unreachable or request error)");
-    rename(tpath, spath);
+    InterlockedExchange(&settleBusy, 0);
+    return 0;
+}
+
+/* Tick-side entry: cheap attribute check + store snapshot, then hand off at most one
+   worker thread (the 30 s throttle and the busy flag keep it to one POST in flight). */
+static void settle_talk(void)
+{
+    time_t now = time(NULL);
+    static time_t lastTry = 0;
+    if (lastTry && now - lastTry < 30) return;
+    char tpath[MAX_PATH];
+    snprintf(tpath, sizeof tpath, "%sbridge\\raid_tally.json", project);
+    if (GetFileAttributesA(tpath) == INVALID_FILE_ATTRIBUTES) return;
+    for (int i = 0; i < nKeys; i++) {
+        if (!strcmp(keys[i].k, "BACKEND_URL")) snprintf(sBase, sizeof sBase, "%s", keys[i].v);
+        else if (!strcmp(keys[i].k, "SAVE_ID")) snprintf(sSaveid, sizeof sSaveid, "%s", keys[i].v);
+        else if (!strcmp(keys[i].k, "HOST_API_KEY")) snprintf(sKey, sizeof sKey, "%s", keys[i].v);
+    }
+    if (InterlockedCompareExchange(&settleBusy, 1, 0) != 0) return;
+    lastTry = now;
+    HANDLE th = CreateThread(NULL, 0, settle_worker, NULL, 0, NULL);
+    if (!th) InterlockedExchange(&settleBusy, 0);
 }
 
 __declspec(dllexport) int pvecp_ping(void *L)
