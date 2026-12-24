@@ -105,3 +105,27 @@ gate's second condition (the game's own auth token) is not granted by anything o
 PC. That piece is backend-owned, so the social/auth responder lane (slice30 m1) is now
 the critical path for the native PLAY door. The GBE flag stays ON: no regression, and it
 is the vanilla-parity platform presence the splash gate wants.
+
+## Auth-delivery fix (run42, 2026-12-24 night) + acceptance-ladder observation
+
+The stand-in's h2c branch answered the SDK's `Upgrade: h2c` request with a bare 101;
+nghttp2 sent SETTINGS/ACK/WINDOW_UPDATE, never completed the upgrade, and RST_STREAMed
+(code 5) — the auth exchange died and the game never got a token (run41 wire). Fix: the
+stand-in now answers plain HTTP/1.1 200 with the typed `AuthenticationRsp` by default
+(the upgrade probe is behind `PGOS_STANDIN_H2C=1`), per RFC 7540 §3.2 any non-101 answer
+is a normal answer to the original HTTP/1.1 request.
+
+run42 (boot 02:10 local): the SDK dialed `POST /auth/authentication` with the real GBE
+account_token (secret FV16, open_id 76561190000000000); the stand-in answered 200 JSON
+(curl probe confirms the wire bytes are intact). No follow-up dial inside the first
+~3 min; gate diag still `hasAuthToken=false` (the diag is one-shot and fires pre-auth).
+
+Context from the slice31 wire-lane verdicts (§3o/§3p, 2026-12-22): the response shape
+itself was already proven acceptable (the dll's FUN_18033ccf0 parser reads exactly our
+nine fields and tolerates missing keys), acceptance is **slow and rare** — iter-7 saw
+post-auth progression (kvdata x2 + group x3) land ~9 min after launch, interleaved with
+auth retries at 90-300 s cadence — and "the missing acceptance lives in exe/BP state,
+not in response fields". So run42 is observed against the acceptance ladder (10-min
+window) before any shape change; the next-request convention still applies: kvdata /
+group / wsproxy dials are the acceptance signal, and continued silence past the window
+is not read as shape-failure without wire evidence.

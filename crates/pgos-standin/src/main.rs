@@ -297,11 +297,13 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         ws_handle(stream, &key, log, n);
         return;
     }
-    // The client's nghttp2 stack sends `Upgrade: h2c` on every request and
-    // only proceeds once the upgrade is honoured (run36/37 ground truth): 101
-    // first, then the preface arrives on the same connection and h2::session
-    // takes over. PGOS_STANDIN_H2C_OFF falls back to the old HTTP/1.1 answer.
-    if std::env::var_os("PGOS_STANDIN_H2C_OFF").is_none()
+    // The client's nghttp2 stack sends `Upgrade: h2c` on every request but never
+    // completes the upgrade (run40/41 and the 2026-12-24 GBE boots: after SETTINGS/ACK
+    // the client RST_STREAMs stream 1 with code 5 and never sends HEADERS), so an honest
+    // 101 just kills the exchange and the SDK retries auth forever. Per RFC 7540 §3.2 any
+    // non-101 answer is a normal answer to the original HTTP/1.1 request, so the default
+    // answers HTTP/1.1 200 bodies; PGOS_STANDIN_H2C=1 re-enables the upgrade probe.
+    if std::env::var_os("PGOS_STANDIN_H2C").is_some()
         && header_value(&raw_str, "Upgrade").as_deref() == Some("h2c")
     {
         let _ = stream.write_all(
