@@ -26,6 +26,31 @@ static time_t lastBeat = 0;
 static char lastStore[STORE_MAX];
 static int haveLast = 0;
 
+/* The real steam_api64.dll's pipe step does a search-skipping lookup of
+ * "steamclient.dll" (wine trace: "Skipping file search" -> NULL -> "[S_API FAIL]
+ * ... create pipe failed" -> the game's SteamAPI error dialog). That lookup only
+ * sees modules the process ALREADY loaded, so preload the 64-bit emu under that
+ * name (staged at C:\steamemu\steamclient.dll by the launcher) from a helper
+ * thread at DLL load time — LoadLibrary inside DllMain itself is loader-unsafe.
+ * This door is loadlib'd by UE4SS at mod init, before the game's Steam check. */
+static int emuPreloadStarted = 0;
+static DWORD WINAPI emu_preload_thread(LPVOID arg)
+{
+    (void)arg;
+    LoadLibraryW(L"C:\\steamemu\\steamclient.dll");
+    return 0;
+}
+BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
+{
+    (void)hinst;
+    (void)reserved;
+    if (reason == DLL_PROCESS_ATTACH && !emuPreloadStarted) {
+        emuPreloadStarted = 1;
+        CreateThread(NULL, 0, emu_preload_thread, NULL, 0, NULL);
+    }
+    return TRUE;
+}
+
 static struct {
     char k[64];
     char v[128];

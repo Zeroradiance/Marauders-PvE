@@ -407,10 +407,14 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   after the in-process steamclient64 attaches, the shim does LoadLibrary("steamclient.dll") → NULL
   ("Skipping file search") → FAIL. Every steamclient.dll on this PC is 32-bit; a 64-bit game can
   never load one. Fix: stage the 64-bit emu build under that name (C:\steamemu\steamclient.dll) and
-  patch the registry's SteamClientDll to match (the shim resolves both names via the ActiveProcess
-  reg values — the same mechanism that made the SteamClientDll64 patch work); the old 32-bit line is
+  patch the registry's SteamClientDll to match (kept; the 18:15 boot proved wine does NOT resolve
+  this name from the reg — the lookup is search-skipping); the old 32-bit line is
   backed up to backup/gbe_steamclient32_reg.txt and restored on exit. Overlay ini writes stay
-  removed (dead carrier), and every boot logs "GBE: emulator DLL source:".
+  removed (dead carrier), and every boot logs "GBE: emulator DLL source:". The reg patch alone did
+  NOT clear the wine "Skipping file search" NULL — that lookup only sees already-loaded modules —
+  so native/pvecp.c now preloads C:\steamemu\steamclient.dll from a DllMain helper thread (the
+  door is loadlib'd by UE4SS at mod init, ahead of the game's Steam check); rebuilt pvecp.dll
+  carries the wide string, verified.
 
 ## Standing rules (do not re-derive)
 
