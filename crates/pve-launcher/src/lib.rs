@@ -1,4 +1,5 @@
 pub mod gamecopy;
+pub mod launchenv;
 pub mod player;
 pub mod steam;
 

@@ -20,6 +20,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use pve_launcher::gamecopy::ADDED;
+use pve_launcher::launchenv::game_env;
 use pve_launcher::player::player_id;
 use pve_launcher::steam::{library_folders, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
@@ -1335,7 +1336,7 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     cmd.env("GAMEID", format!("umu-{}", STEAM_APPID));
     cmd.env("SteamAppId", STEAM_APPID);
     cmd.env("SteamGameId", STEAM_APPID);
-    for (k, v) in extra_env {
+    for (k, v) in game_env(&extra_env, app.root("bridge/gbe_steam.txt").is_file()) {
         cmd.env(k, v);
     }
     let current = env::var("WINEDLLOVERRIDES").unwrap_or_default();
