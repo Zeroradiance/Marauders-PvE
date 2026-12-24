@@ -47,6 +47,25 @@ correction that 11 is the error case and channel is 5.
       what it forwards to the PGOS layer.
    c. Only then: ws.rs pushes the seeded level-50 XP in the proven shape.
 
+## Parser-body probe (same night — do NOT re-read these two)
+
+Both case parsers are thin dispatchers over ALREADY-PARSED protobuf structs
+(generated-code offsets), not raw wire-key readers:
+
+- `FUN_18003a1a0` (case 18, 65 bytes): reads the nested oneof tag at +0x40 →
+  `FUN_18003b140`; two sub-list parsers `FUN_180037d90` at +0x10 / +0x28.
+  So case 18 is a nested oneof (the notifications envelope carries two lists).
+- `FUN_18003a120` (case 14, 97 bytes): oneof tag at +0x10 → `FUN_18003b140`;
+  string at +0x28; sub-parser `FUN_18003afa0` at +0x20; tag at +0x18.
+
+Consequence: the wire keys live in the generated protobuf for the nested types,
+so the next hop is (a) the right proto vintage — upstream nakama
+`rtapi/realtime.proto` 404'd on both main and master on 2026-12-24 (repo layout
+changed; try tags / the nakama-cpp client repo) — and (b) the EXE-side listener
+the PGOS layer registers (which vtable slot it fills and what it forwards).
+Until (b) is known, a case-18 push is a superset guess like the dsm fills were;
+the accepted-case table above is the solid ground.
+
 ## Wire cross-check (run42, capture/pgos-wire-run42.log)
 
 The m1 HTTP responder lane stalls identically on both group fills: per boot
