@@ -17,9 +17,13 @@
 #include <DynamicOutput/DynamicOutput.hpp>
 #include <imgui.h>
 
+#include <cctype>
 #include <cstdarg>
 #include <cstdio>
 #include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
 
 // The shipped UE4SS.dll exports exactly two imgui bridge symbols (verified via
 // objdump on tools/ue4ss/UE4SS.dll). Declared with the header's exact
@@ -69,6 +73,103 @@ static bool g_tab_prev_down = false;
 static bool g_bs_prev_down = false;
 static DWORD g_last_toggle = 0;
 
+// ---- v7: user-configurable toggle keys ----
+// The launcher's dev-tools section writes config/overlay_keys.json; the mod
+// reads it once on first render. Fail-safe: missing/bad file = defaults.
+struct KeyBind {
+    ImGuiKey mod = ImGuiKey_None;
+    ImGuiKey key = ImGuiKey_None;
+    std::string mod_name;
+    std::string key_name;
+};
+
+static ImGuiKey key_from_name(const std::string& s) {
+    if (s == "shift") return ImGuiKey_LeftShift;
+    if (s == "ctrl" || s == "control") return ImGuiKey_LeftControl;
+    if (s == "alt") return ImGuiKey_LeftAlt;
+    if (s == "tab") return ImGuiKey_Tab;
+    if (s == "backslash" || s == "\\") return ImGuiKey_Backslash;
+    if (s == "space") return ImGuiKey_Space;
+    if (s == "enter" || s == "return") return ImGuiKey_Enter;
+    if (s == "home") return ImGuiKey_Home;
+    if (s == "end") return ImGuiKey_End;
+    if (s == "pageup") return ImGuiKey_PageUp;
+    if (s == "pagedown") return ImGuiKey_PageDown;
+    if (s == "insert") return ImGuiKey_Insert;
+    if (s == "delete") return ImGuiKey_Delete;
+    if (s.size() == 1) {
+        char c = s[0];
+        if (c >= 'a' && c <= 'z') return static_cast<ImGuiKey>(ImGuiKey_A + (c - 'a'));
+        if (c >= '0' && c <= '9') return static_cast<ImGuiKey>(ImGuiKey_0 + (c - '0'));
+    }
+    if (s.size() >= 2 && (s[0] == 'F' || s[0] == 'f')) {
+        int n = 0;
+        bool ok = true;
+        for (size_t i = 1; i < s.size(); i++) {
+            if (!std::isdigit(static_cast<unsigned char>(s[i]))) { ok = false; break; }
+            n = n * 10 + (s[i] - '0');
+        }
+        if (ok && n >= 1 && n <= 12) return static_cast<ImGuiKey>(ImGuiKey_F1 + (n - 1));
+    }
+    return ImGuiKey_None;
+}
+
+// JSON-lite: flat file with two string-array fields; no parser dependency.
+static std::vector<std::string> json_str_array(const std::string& body, const char* field) {
+    std::vector<std::string> out;
+    size_t p = body.find(field);
+    if (p == std::string::npos) return out;
+    p = body.find('[', p);
+    if (p == std::string::npos) return out;
+    size_t q = body.find(']', p);
+    if (q == std::string::npos) return out;
+    for (size_t i = p + 1; i < q;) {
+        size_t a = body.find('"', i);
+        if (a == std::string::npos || a > q) break;
+        size_t b = body.find('"', a + 1);
+        if (b == std::string::npos || b > q) break;
+        out.push_back(body.substr(a + 1, b - a - 1));
+        i = b + 1;
+    }
+    return out;
+}
+
+static KeyBind g_primary;
+static KeyBind g_secondary;
+static bool g_keys_loaded = false;
+
+static void load_keys() {
+    g_keys_loaded = true;
+    std::ifstream f("/home/zeroradiance/Projects/marauders/Marauders-PvE/config/overlay_keys.json");
+    std::stringstream ss;
+    ss << f.rdbuf();
+    std::string body = ss.str();
+    std::vector<std::string> pri = json_str_array(body, "\"overlay_primary\"");
+    std::vector<std::string> sec = json_str_array(body, "\"overlay_secondary\"");
+    if (pri.size() >= 2) {
+        g_primary.mod = key_from_name(pri[0]);
+        g_primary.key = key_from_name(pri[1]);
+        g_primary.mod_name = pri[0];
+        g_primary.key_name = pri[1];
+    }
+    if (sec.size() >= 1) {
+        g_secondary.key = key_from_name(sec[0]);
+        g_secondary.key_name = sec[0];
+    }
+    if (g_primary.key == ImGuiKey_None) {
+        g_primary.mod = ImGuiKey_LeftShift;
+        g_primary.key = ImGuiKey_Tab;
+        g_primary.mod_name = "shift";
+        g_primary.key_name = "tab";
+    }
+    if (g_secondary.key == ImGuiKey_None) {
+        g_secondary.key = ImGuiKey_Backslash;
+        g_secondary.key_name = "backslash";
+    }
+    olog("PVEOVL: keys loaded primary=%s+%s secondary=%s\n", g_primary.mod_name.c_str(),
+         g_primary.key_name.c_str(), g_secondary.key_name.c_str());
+}
+
 class PveOverlay : public CppUserModBase {
 public:
     PveOverlay() : CppUserModBase() {
@@ -102,38 +203,43 @@ private:
             olog(enabled ? "PVEOVL: gate present, drawing\n" : "PVEOVL: gate absent (idle)\n");
         }
         if (!enabled) return;
+        if (!g_keys_loaded) load_keys();
 
         // Key state from the SAME imgui backend that receives the focused window's
         // keys. ROOT CAUSE of "SHIFT+TAB does nothing": opening the DebuggingGUI
         // window moves keyboard focus to it, and GetAsyncKeyState on the game
         // surface then sees nothing — the presses land on the overlay window.
         // ImGui io reflects the focused (overlay) window, so read it here.
-        bool shift_down = ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift);
-        bool tab_down = ImGui::IsKeyDown(ImGuiKey_Tab);
-        bool bs_down = ImGui::IsKeyDown(ImGuiKey_Backslash);
-        bool tab_edge = shift_down && tab_down && !g_tab_prev_down;
-        bool bs_edge = bs_down && !g_bs_prev_down;
+        bool mod_down = g_primary.mod != ImGuiKey_None && ImGui::IsKeyDown(g_primary.mod);
+        bool key_down = g_primary.key != ImGuiKey_None && ImGui::IsKeyDown(g_primary.key);
+        bool sec_down = g_secondary.key != ImGuiKey_None && ImGui::IsKeyDown(g_secondary.key);
+        bool tab_edge = mod_down && key_down && !g_tab_prev_down;
+        bool bs_edge = sec_down && !g_bs_prev_down;
         if (tab_edge || bs_edge) {
             DWORD now = GetTickCount();
             if (now - g_last_toggle > 400) {
                 g_last_toggle = now;
                 g_show = !g_show;
-                olog("PVEOVL: %s -> show=%d\n", tab_edge ? "SHIFT+TAB" : "backslash", (int)g_show);
+                std::string combo = g_primary.mod_name + "+" + g_primary.key_name;
+                olog("PVEOVL: %s -> show=%d\n",
+                     tab_edge ? combo.c_str() : g_secondary.key_name.c_str(), (int)g_show);
             }
         }
-        g_tab_prev_down = shift_down && tab_down;
-        g_bs_prev_down = bs_down;
+        g_tab_prev_down = mod_down && key_down;
+        g_bs_prev_down = sec_down;
 
         PVE_OV_ENABLE_IMGUI();
         ImGui::Text("Marauders PvE overlay vehicle up (native C++)");
+        std::string combo = g_primary.mod_name + "+" + g_primary.key_name;
         if (g_show) {
             ImGui::TextColored(ImVec4(0.4f, 0.9f, 0.6f, 1.0f), "Marauders PvE - self-hosted");
             ImGui::Separator();
-            ImGui::Text("SHIFT+TAB (or Backslash) shows / hides this panel");
+            ImGui::Text("%s (or %s) shows / hides this panel", combo.c_str(),
+                        g_secondary.key_name.c_str());
             ImGui::Text("carrier: UE4SS overlay (register_tab)");
         } else {
-            ImGui::TextColored(ImVec4(0.95f, 0.75f, 0.2f, 1.0f),
-                               "OVERLAY HIDDEN - press SHIFT+TAB or Backslash to show");
+            std::string msg = "OVERLAY HIDDEN - press " + combo + " or " + g_secondary.key_name + " to show";
+            ImGui::TextColored(ImVec4(0.95f, 0.75f, 0.2f, 1.0f), "%s", msg.c_str());
         }
     }
 };

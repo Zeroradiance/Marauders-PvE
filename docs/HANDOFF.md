@@ -369,6 +369,20 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   Backslash), adds Backslash as a game-untouched backup key, timestamps every log line, and
   makes the hidden state a single bright line. Commit aeb56748, CI green, staged as
   `mods/PveOverlay/dlls/main.dll`; lands on the next game launch (launcher re-stages repo mods).
+- **v7 user-configurable toggle keys (2026-12-24 ~17:30):** the mod reads
+  `config/overlay_keys.json` (`overlay_primary` = [mod, key], `overlay_secondary` = [key];
+  fail-safe defaults shift+tab / backslash if missing or bad) on first render and the panel
+  text shows the configured names. Launcher dev-tools section to edit it = next lane.
+- **RAID FPS-8 ROOT CAUSE (2026-12-24 ~17:26): PveNativeSpike left on.** The Dec-23 ship-shop
+  observation spike registers ProcessEvent PRE/POST callbacks with NO gate: every ship-named
+  func/owner (all raid ship pawns + turrets, every frame) built two GetFullName strings + a
+  hex dump and sent a record on the game thread. UE4SS.log looked "quiet" by line count only
+  because records concatenate without newlines (27 MB in 1481 lines; SPIKE2 burst = one
+  physical line). Director stats agreed: 4 frames in 11 s, worst gap 2844 ms. Same class as
+  the earlier left-on Lua debug tools. Fix: `config/mods.txt` PveNativeSpike : 0 (launcher
+  copies it to the game Mods dir at boot, main.rs:605 — lands next launch). Standing rule:
+  diagnostic mods must ship gated or off; launcher dev-tools toggle section is the permanent
+  home for these (user directive 2026-12-24).
 
 ## Standing rules (do not re-derive)
 
