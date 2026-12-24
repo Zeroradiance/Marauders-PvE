@@ -538,6 +538,19 @@ local function findLogin()
     return nil
 end
 
+-- Shared title-drop: the watcher's real click and the Enter keybind both call this. The Enter
+-- path exists because on this Wayland session pointer presses may never reach the splash
+-- button widget (a dead physical click left no trace while IsEnabled read true), while the
+-- keyboard lands (F8/F9 precedent). Same drop either way.
+local function dropNow(cause)
+    if P.dropUntil > 0 then return end
+    local login = findLogin()
+    if not (login and X.valid(login)) then return end
+    P.loginPath = login:GetFullName():gsub("^%S+ ", "")
+    P.dropUntil = os.clock() + 30 -- long: the title and the social overlay both re-show themselves after a little while
+    X.log("splash: " .. cause .. " -- offline, title dropped, lobby exposed")
+end
+
 function S.clickPlay()
     if P.done then
         -- The game's own state handler re-hides the launch cluster a few seconds after the one-shot
@@ -798,9 +811,18 @@ function S.clickPlay()
     local click = P.down and not down
     P.down = down
     if not click or not offlineFlag() then return end
-    P.loginPath = login:GetFullName():gsub("^%S+ ", "")
-    P.dropUntil = now + 30 -- long: the title and the social overlay both re-show themselves after a little while
-    X.log("splash: PLAY pressed -- offline, title dropped, lobby exposed")
+    dropNow("PLAY pressed")
+end
+
+-- Enter = PLAY on the title (2026-12-24): on this Wayland session a physical pointer press on
+-- the splash button never edges the watch (the user's dead clicks left no trace while IsEnabled
+-- read true), while the keyboard lands. Same drop path as a real click; the log names which
+-- door fired.
+if RegisterKeyBind and Key and Key.Enter then
+    RegisterKeyBind(Key.Enter, function()
+        local ok, err = pcall(dropNow, "ENTER pressed")
+        if not ok then X.log("splash: Enter drop failed: " .. tostring(err)) end
+    end)
 end
 
 -- Autonomy flag (bridge/auto_raid.txt): F8 runs the debug menu's "Start a test raid" action
