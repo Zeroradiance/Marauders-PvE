@@ -15,6 +15,9 @@ use std::time::Instant;
 
 use abi::{PveApi, PveObj, PveStr};
 use game::{Game, Obj};
+use lobbybar::{Click, LobbyBar};
+use quit::Quit;
+use settings::GameSettings;
 use upscale::Upscale;
 
 type Handler = Box<dyn for<'e> FnMut(&'e Game, Obj<'e>) + Send>;
@@ -71,26 +74,100 @@ fn start(game: Game, dll_dir: &Path) -> Result<State, (Game, String)> {
     if root.is_empty() {
         return Err((game, format!("{} is empty", file.display())));
     }
-    let settings = PathBuf::from(root).join("config/ai_tuning.txt");
-    let upscale = Arc::new(Mutex::new(Upscale::default()));
+    let parts = Arc::new(Mutex::new(Parts {
+        settings_file: PathBuf::from(root).join("config/ai_tuning.txt"),
+        ..Parts::default()
+    }));
     let mut handlers: Vec<(u32, Handler)> = Vec::new();
-    // the two ticks the Lua director already runs on: in a raid and in the lobby
-    for class in ["MainPlayerController_C", "MM_CoreMissions_C"] {
-        let Some(id) = game.watch(class, "ReceiveTick") else {
-            game.log(&format!("pve-mod: can't watch {class}:ReceiveTick"));
+    for (class, function, part) in watches() {
+        let Some(id) = game.watch(class, function) else {
+            game.log(&format!("pve-mod: can't watch {class}:{function}"));
             continue;
         };
-        let (upscale, settings) = (upscale.clone(), settings.clone());
+        let parts = parts.clone();
         handlers.push((
             id,
-            Box::new(move |game, this| {
-                if let Ok(mut upscale) = upscale.lock() {
-                    upscale.tick(game, this, Instant::now(), &settings);
+            Box::new(move |game: &Game, this| {
+                if let Ok(mut parts) = parts.lock() {
+                    parts.event(part, game, this, Instant::now());
                 }
             }),
         ));
     }
     Ok(State::new(game, handlers))
+}
+
+/// What a watched function means to the mod.
+#[derive(Clone, Copy)]
+enum Event {
+    Tick,
+    Tab,
+    TabClicked,
+    ButtonClicked,
+    Login,
+    Overlay,
+    PauseMenu,
+}
+
+fn watches() -> [(&'static str, &'static str, Event); 8] {
+    const CLICK: &str = "BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature";
+    [
+        // the two ticks the Lua director also runs on: in a raid, and in the menus
+        ("MainPlayerController_C", "ReceiveTick", Event::Tick),
+        ("MM_CoreMissions_C", "ReceiveTick", Event::Tick),
+        ("MM_CoreMM_TabBtns_C", "Construct", Event::Tab),
+        ("MM_CoreMM_TabBtns_C", CLICK, Event::TabClicked),
+        ("MM_GenericSmallBtn01_C", CLICK, Event::ButtonClicked),
+        ("SIGIS_LoginWidget_C", "Construct", Event::Login),
+        ("SIGIS_MainOverlay_C", "Construct", Event::Overlay),
+        ("SIGIS_Exit_Widget_C", "Construct", Event::PauseMenu),
+    ]
+}
+
+#[derive(Default)]
+struct Parts {
+    settings_file: PathBuf,
+    upscale: Upscale,
+    bar: LobbyBar,
+    settings: GameSettings,
+    quit: Quit,
+}
+
+impl Parts {
+    fn event<'e>(&mut self, event: Event, game: &'e Game, this: Obj<'e>, now: Instant) {
+        match event {
+            Event::Tick => {
+                self.upscale.tick(game, this, now, &self.settings_file);
+                // the player is asked for only when a part has something to do: this runs every frame
+                if !(self.bar.busy() || self.settings.busy() || self.quit.busy()) {
+                    return;
+                }
+                let Some(player) = widgets::local_player(game, this) else { return };
+                self.bar.tick(game, player, now);
+                self.settings.tick(game, player);
+                self.quit.tick(game, player, now);
+            }
+            Event::Tab => self.bar.constructed(game, this),
+            Event::TabClicked => match self.bar.clicked(game, this, now) {
+                Click::Settings => self.settings.open(game),
+                Click::Quit => {
+                    if let Some(player) = widgets::local_player(game, this) {
+                        self.quit.from_lobby(game, player);
+                    }
+                }
+                Click::None => {}
+            },
+            Event::ButtonClicked => {
+                self.settings.clicked(game, this);
+                if let Some(player) = widgets::local_player(game, this) {
+                    self.quit.clicked(game, this, player, now);
+                }
+            }
+            Event::Login => self.settings.login_constructed(game, this),
+            Event::Overlay => self.settings.overlay_constructed(game, this),
+            Event::PauseMenu => self.quit.menu_constructed(game, this),
+        }
+    }
 }
 
 /// A watched function ran on `this`.
@@ -153,9 +230,31 @@ mod tests {
         fake::script("GetPlayerController", |_| Ok(fake::Rec::Obj(30)));
         assert_eq!(unsafe { pve_mod_init(&fake::API, PveStr::new(dll_dir)) }, 0);
         let watched: Vec<String> = fake::watches().into_iter().map(|(c, f)| format!("{c}:{f}")).collect();
-        assert_eq!(watched, ["MainPlayerController_C:ReceiveTick", "MM_CoreMissions_C:ReceiveTick"]);
+        assert_eq!(watched[..2], ["MainPlayerController_C:ReceiveTick", "MM_CoreMissions_C:ReceiveTick"]);
         pve_mod_event(1, 99);
         assert!(fake::calls().iter().any(|c| c.2.contains(&fake::Rec::Str("r.Tonemapper.Sharpen 1.5".into()))));
+    }
+
+    #[test]
+    fn events_reach_the_menu_parts() {
+        let _one = ONE_MOD.lock().unwrap_or_else(|e| e.into_inner());
+        let (_game, ui) = widgets::fakeui::ui();
+        widgets::fakeui::labelled();
+        let dlls = folder("menu-dlls");
+        std::fs::write(dlls.join("pveproject.txt"), "/nowhere/\n").unwrap();
+        assert_eq!(unsafe { pve_mod_init(&fake::API, PveStr::new(dlls.to_str().unwrap())) }, 0);
+        let event = |class: &str, function: &str, on: usize| {
+            let i = fake::watches().iter().position(|(c, f)| c == class && f.starts_with(function));
+            pve_mod_event(i.expect("watched") as u32 + 1, on);
+        };
+        fake::named(52, "MM_CoreMM_TabBtns_Social");
+        ui.borrow_mut().children.insert(50, vec![52]);
+        event("MM_CoreMM_TabBtns_C", "Construct", 52);
+        event("MM_CoreMissions_C", "ReceiveTick", 99);
+        let quit_tab = ui.borrow().children[&50][2];
+        event("MM_CoreMM_TabBtns_C", "BndEvt", quit_tab);
+        event("MM_CoreMM_TabBtns_C", "BndEvt", quit_tab);
+        assert_eq!(widgets::fakeui::calls_on(3, "QuitGame").len(), 1);
     }
 
     #[test]

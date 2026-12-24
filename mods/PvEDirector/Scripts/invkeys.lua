@@ -103,7 +103,7 @@ function K.tick()
         end
         local open = StaticFindObject(MENU_OPEN)
         if open and open:IsValid() and open:GetAddress() ~= menuHookAddr then
-            -- (pre-callback: this Blueprint event's post-callback never runs under UE4SS; see quit.lua)
+            -- (pre-callback: this Blueprint event's post-callback never runs under UE4SS; see the pause menu note in pve-mod's plan 2B)
             local ok = pcall(RegisterHook, MENU_OPEN, function()
                 menuOpened, nextMenuFind = true, 0
                 local ok2, err = pcall(onEsc)

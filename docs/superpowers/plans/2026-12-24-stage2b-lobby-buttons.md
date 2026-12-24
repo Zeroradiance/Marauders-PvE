@@ -31,7 +31,7 @@
 As in the three Lua files (read them; they are the reference), with these values:
 `CONFIRM_SECONDS = 4`, `LEAVE_SETTLE = 6`, `LEAVE_GIVE_UP = 45`, tab width `130`, our tab order after SOCIAL: SETTINGS, QUIT, PVE, CREW, SETTINGS (mod; CREW and it folded until PVE is clicked). All five are built in one go, so `insertAt` is not ported.
 
-**One visible change:** the raid warning used `hints.flash` (Lua). Instead the pause button's ask label is `AGAIN: GEAR BACK, LOOT LOST` in a raid, `CLICK AGAIN TO QUIT` otherwise.
+**One visible change:** the raid warning used `hints.flash` (Lua). Instead the pause button's ask label is `QUIT AND LOSE LOOT?` in a raid (the first wording was too long to read; user, 2026-12-24), `CLICK AGAIN TO QUIT` otherwise.
 
 **Stays in Lua:** what CREW and SETTINGS (mod) open (`main.lua`'s menus, not ported yet). `main.lua` hooks the same click event and runs its own toggle when the tab's `Which_CoreMenuState` is theirs.
 

@@ -142,7 +142,7 @@ end
 -- The native PLAY handler is a no-op offline: it gates on the platform player id and auth token the no-Steam launcher
 -- never provides (CheckCompletlyLoggedInYet in the widget's Kismet graph), and the social (PGOS) overlay it would call
 -- is dead by design (its failure panel is PgosOverlay's Error.FailedToConnect). So a click does nothing. The lobby
--- world, its top bar and the mod's lobby hooks are already loaded behind this overlay, so a poll (gamesettings.lua's
+-- world, its top bar and the mod's lobby hooks are already loaded behind this overlay, so a poll (pve-mod's lobby buttons or a Lua
 -- press/release pattern) drops the overlay ourselves on a real click.
 local P = { done = false, down = false, loginPath = nil, dropUntil = 0, at = 0 }
 local HIDDEN = 2
@@ -484,10 +484,10 @@ function S.postRaidReopen()
     local now = os.clock()
     if now < (P.prAt or 0) then return end
     P.prAt = now + 1
-    -- The player controller's class is the game's own raid/menu discriminator (quit.lua): MainPlayerController_C
+    -- The player controller's class is the game's own raid/menu discriminator (pve-mod's widgets::in_menu uses it too): MainPlayerController_C
     -- in a raid, MenuPlayerController_C back at the menu. After a raid the game travels to a fresh
     -- menu world but never re-runs the menu-open chain (the black screen), so watch for the flip
-    -- raid->menu and re-open once, after a settle like quit.lua's LEAVE_SETTLE. No widget scan: the
+    -- raid->menu and re-open once, after a settle like pve-mod's quit SETTLE. No widget scan: the
     -- EndMatch widget pre-exists in a raid-free lobby (run77's title-over-lobby loop came from that).
     local pc = X.pc and X.pc()
     if not (pc and X.valid(pc)) then return end

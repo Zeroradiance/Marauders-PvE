@@ -80,7 +80,7 @@ impl Quit {
         let raid = !in_menu(game, player);
         if !self.armed.is_some_and(|until| now <= until) {
             self.armed = Some(now + CONFIRM);
-            set_label(game, button, if raid { "AGAIN: GEAR BACK, LOOT LOST" } else { "CLICK AGAIN TO QUIT" });
+            set_label(game, button, if raid { "QUIT AND LOSE LOOT?" } else { "CLICK AGAIN TO QUIT" });
             return;
         }
         game.log("quit: Quit Game from the pause menu");
@@ -219,7 +219,7 @@ mod tests {
         click(&game, &mut quit, MAIN, now);
         assert_eq!(fakeui::label(button(&ui)), "QUIT GAME");
         click(&game, &mut quit, button(&ui), now);
-        assert_eq!(fakeui::label(button(&ui)), "AGAIN: GEAR BACK, LOOT LOST");
+        assert_eq!(fakeui::label(button(&ui)), "QUIT AND LOSE LOOT?");
         click(&game, &mut quit, button(&ui), now + s(1));
         assert_eq!(fakeui::calls_on(PLAYER, "ClientReturnToMainMenuWithTextReason"), [vec![Rec::Str("DISCONNECT".into())]]);
         assert_eq!(quits(), 0);

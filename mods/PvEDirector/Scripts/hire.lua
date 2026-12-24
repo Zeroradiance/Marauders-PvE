@@ -661,7 +661,7 @@ local tickPc -- the controller the director's tick runs on (H.lastPc)
 -- director's update has noticed (see main.lua onTick).
 function H.reset()
     ui, inLobby = nil, false
-    -- (and the old world's controller: quit.lua and invkeys.lua ask H.lastPc() before this frame's H.tick, and checking a
+    -- (and the old world's controller: invkeys.lua asks H.lastPc() before this frame's H.tick, and checking a
     -- freed controller reads freed memory)
     tickPc = nil
     if X and X.lobby and X.lobby.reset then X.lobby.reset() end

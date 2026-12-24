@@ -156,12 +156,11 @@ Done and tested without the game:
    can see half of it (corrected a second later); the launcher does not notice mismatched or stale DLLs (the mod
    refuses mismatched ones and logs it); `build-mod.sh` keeps stale `.obj` files and needs crates already fetched;
    the panic log has no message or location.
-2. Stage 2B (approved, built 2026-12-24 about 23:55), plan
-   [superpowers/plans/2026-12-24-stage2b-lobby-buttons.md](superpowers/plans/2026-12-24-stage2b-lobby-buttons.md):
-   Tasks 1 to 5 done and committed. **Task 6's cutover is in the working tree, uncommitted** (three Lua files
-   deleted, `main.lua` hooks the CREW/SETTINGS clicks, `lib.rs` wiring): 394 tests pass, DLLs built. Needs the game
-   check in Task 6 step 4, then commit `mod: lobby buttons move from Lua to Rust`. If it fails:
-   `git restore --staged --worktree mods crates` brings the Lua back (rebuild the DLLs after).
+2. Stage 2B is done, seen working in the game and committed (2026-12-24, about 23:55): lobby tabs, game Settings
+   outside raids and Quit Game are Rust; `pvemenu.lua`, `quit.lua`, `gamesettings.lua` are gone. Plan:
+   [superpowers/plans/2026-12-24-stage2b-lobby-buttons.md](superpowers/plans/2026-12-24-stage2b-lobby-buttons.md).
+   The raid warning now reads `QUIT AND LOSE LOOT?` (tested, not yet seen in game). Stage 2B has had no code review:
+   ask the user first (one reviewer, no subagent teams).
 3. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
    restore after). Each needs the user's go-ahead.

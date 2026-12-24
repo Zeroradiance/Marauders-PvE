@@ -751,8 +751,6 @@ local function onTick(ctx)
     pcall(Splash.gatePlay) -- PLAY hidden until the backend login is done (splash.lua)
     pcall(Splash.clickPlay) -- offline: a real click on the title PLAY drops the title and exposes the lobby (splash.lua; upstream's build-68 tick dropped this wiring, re-added with the offline layer)
     pcall(Splash.postRaidReopen) -- post-raid black screen: re-run the menu-open against the fresh world (splash.lua)
-    if Quit then pcall(Quit.tick) end -- Quit Game in the pause menu (quit.lua)
-    if GameSettings then pcall(GameSettings.tick) end -- SETTINGS on the title screen and in the lobby (gamesettings.lua)
     if InvKeys then pcall(InvKeys.tick) end -- Esc / lean with the inventory open (invkeys.lua)
     if InvSync then
         -- stale cells in the inventory grids cleared (invsync.lua); timed, so its cost shows in the frames line (#369)
@@ -1331,11 +1329,6 @@ InvKeys.init({ log = log, valid = valid,
     modMenuOpen = function() return Hire.isOpen() or Tuning.isOpen() or Debug.isOpen() end })
 InvSync = require("invsync") -- stale cells in the inventory grids (invsync.lua)
 InvSync.init({ log = log, valid = valid })
-Quit = require("quit")
-Quit.init({ log = log, valid = valid, pc = function() return Hire.lastPc() end,
-    inRaid = function() local pc = Hire.lastPc() return valid(pc) and pc:GetClass():GetFName():ToString() == "MainPlayerController_C" end })
-GameSettings = require("gamesettings") -- the game's Settings outside a raid (#293)
-GameSettings.init({ log = log, valid = valid, pc = function() return Hire.lastPc() end })
 -- Closing the F10/F9 menus: a raid goes back to game-only input; the lobby is a mouse screen, so it gets its UI back
 -- (as hire.lua does).
 local function menuClosed(pc)
@@ -1747,14 +1740,27 @@ RegisterKeyBind(Key.ESCAPE, function() table.insert(pending, function()
     pcall(require("raidsummary").close) -- (#567: polling Esc on the menu's controller never saw it)
 end) end)
 RegisterKeyBind(Key.F10, function() table.insert(pending, toggleTuning) end)
--- (the menus' toggles, shared with the lobby's PVE tab, pvemenu.lua #388: kept in its table, not as more locals)
-require("pvemenu").setActions({ ai = toggleTuning, debug = toggleDebug, crew = function()
-    local pc = Hire.lastPc()
-    if not valid(pc) then return end
-    Tuning.close(pc) Debug.close(pc)
-    Hire.toggle(pc)
-end })
-RegisterKeyBind(Key.F11, function() table.insert(pending, require("pvemenu").action("crew")) end)
+-- F11, and the CREW and SETTINGS tabs behind the lobby's PVE tab. pve-mod makes the tabs (its lobbybar.rs) and marks
+-- them with Which_CoreMenuState 102 and 103; their click is hooked here, since these menus are still Lua.
+do
+    local function crewMenu()
+        local pc = Hire.lastPc()
+        if not valid(pc) then return end
+        Tuning.close(pc) Debug.close(pc)
+        Hire.toggle(pc)
+    end
+    RegisterKeyBind(Key.F11, function() table.insert(pending, crewMenu) end)
+    local CLICK = "/SIGISPlugin/Widgets/MainMenu/MM_Subwidgets/MM_CoreMM_TabBtns.MM_CoreMM_TabBtns_C"
+        .. ":BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
+    local actions = { [102] = crewMenu, [103] = toggleTuning }
+    LoopAsync(1000, function() -- (the class loads with the menu)
+        if not StaticFindObject(CLICK):IsValid() then return false end
+        return pcall(RegisterHook, CLICK, function(ctx)
+            local ok, state = pcall(function() return ctx:get().Which_CoreMenuState end)
+            if ok and actions[state] then table.insert(pending, actions[state]) end
+        end)
+    end)
+end
 RegisterKeyBind(Key.F9, function() table.insert(pending, toggleDebug) end)
 -- F7/F8 still play the game's voice line (the bind doesn't take the key); soldiers may take pity (#417).
 -- H: your crew holds where they are / follows you again (crew.lua, #391)
