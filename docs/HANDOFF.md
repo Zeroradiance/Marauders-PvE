@@ -18,23 +18,46 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage1a-own-game-copy.md](superpowers/plans/2026-12-24-stage1a-own-game-copy.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-24)
+## State (2026-12-24, 22:20)
 
-- **Plan 1A, Tasks 1 to 6 are built, reviewed and committed** (not pushed). The launcher now plays from
-  its own copy (`<Steam library>/marauders-pve/game`, only the big pak linked), with its own player ID
-  and the Steam fix built in. `pve-launcher copy` builds the copy without starting anything.
-  `cargo test --workspace --offline`: 353 passed, 1 ignored.
-- **Task 7 (real game) is not started.** Nothing new has run against the real install.
-- This PC: `config/linux_prefix.txt` still names Steam's prefix, so the own prefix is unused and untested
-  with real Proton. `config/player_id.txt` holds the old fixed ID so saved progress still matches.
-- The Steam game folder is still modded. The next `copy` or PLAY cleans it first.
-- **The launcher's Python stand-in (`backend/nakama_standin.py`) is missing from disk.** PLAY works only
-  while a server already listens on port 7350 (today a `nakama-server` does).
-- The game launches without the Steam "create pipe" error (user confirmed, before 1A). Raid frame rate:
-  about 19 to 50 fps early, then a steady 90; cause unproven. Raid timing code is still in
-  `mods/PvEDirector/Scripts/main.lua` (writes `bridge/unsec.log`).
-- `scripts/test_pvemode.py` has 2 failures and 3 errors that predate this work.
-- `exe-re-specs/name-address-crossref.tsv` is a search index only: never use a row for a native call.
+**Plan 1A: Tasks 1 to 6 done and reviewed; Task 7 (real game) partly done.** Branch `rust-rewrite`,
+nothing pushed. `cargo test --workspace --offline`: 353 passed, 1 ignored (before the small pvenet fix,
+after which `-p pve-launcher` passed).
+
+Proven on the real install:
+- `pve-launcher copy` built `<Steam library>/marauders-pve/game` (only the pak and sig linked).
+- The game **reaches the lobby and joins a raid from the copy** on **Steam's old prefix**.
+- Playing left the Steam folder unchanged (same files, sizes, times). Exit restored cleanly (code 0).
+- Steam "Verify integrity" passed. Our `pvenet.dll` and `pgos_client.dll.proxy11` were moved out of the
+  Steam folder into `backup/steam-leftovers/`.
+
+Not working:
+1. **New own prefix (`<project>/prefix`): "The server is not reachable" at start.** Steam loaded fine, but
+   no request reached port 7350 or 7352. Cause unknown; it works on the old prefix. Log:
+   `backup/linux_launch-newprefix.log`.
+2. **Launcher bug:** when Proton upgrades a prefix during the game start, it overwrites the Steam registry
+   values the launcher just wrote ("Unable to initialize SteamAPI"). Upgrade/initialise the prefix before
+   editing the registry. Log: `backup/linux_launch-oldprefix-upgrade.log`. Also `umu-run wineboot -u`
+   warns "Executable not found: wineboot" (the prefix was still made).
+3. **Very low frame rate** (user, 2026-12-24), no numbers yet. Suspect: Wine debug logging, about 560
+   lines a second from the game thread (`seh,module` was already on, plus `+wininet,+winsock` for that
+   run). Graphics card was about 50% busy. `WINEDEBUG=-all` is now set; **not yet compared**.
+   Logs: `backup/linux_launch-lowfps.log`, `backup/unsec-lowfps.log`.
+
+This PC's local settings (ignored by git):
+- `config/linux_prefix.txt` names Steam's prefix again (original in `backup/linux_prefix.txt.before-1a`).
+- `config/linux_env.txt` has `WINEDEBUG=-all` (was `seh,module,err`).
+- `config/player_id.txt` holds the old fixed ID so saved progress still matches.
+
+PLAY depends on two servers **started by hand**, not by the launcher: `nakama-server` (7350/7351) and
+`pgos-standin` (7352, started from a Qwen session with `--log capture/pgos-wire-run42.log`). The Python
+stand-in the launcher would start (`backend/nakama_standin.py`) is missing from disk.
+
+The user allows screen help when asked: `spectacle -b -n -f -o <file>` to look, `ydotool` to click,
+`xdotool` (DISPLAY=:0) for the XWayland game and launcher windows. Ask before starting or clicking.
+
+`scripts/test_pvemode.py` has 2 failures and 3 errors that predate this work.
+`exe-re-specs/name-address-crossref.tsv` is a search index only: never use a row for a native call.
 
 ## Run the current launcher
 
@@ -44,11 +67,13 @@ env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pv
 
 ## Next
 
-1. Plan 1A Task 7, with the user (the steps were reordered after the review).
-2. Decide whether `rust-rewrite` should get a clean history of its own before its first push.
-3. Then write plan 1B (Windows, ownership check), 1C (friends, Docker, dashboard, switch to the Rust
-   server), 1D (Tauri launcher, Proton downloads, Linux settings). Each gets its own session.
-4. PvP is its own stage after stage 1.
+1. With the user's go-ahead, start the game (logging is off) and compare frame rate. Task 7 Step 7: two
+   raids in one session, then one with `PvEDirector : 0` in `config/mods.txt` (restore after).
+2. Fix the prefix upgrade bug (test first), then find why the new prefix cannot reach the servers.
+3. Have the user decide whether `rust-rewrite` gets a clean history before its first push (only 12 of the
+   499 older commits are signed by Qwen; show a keep / leave-out list first).
+4. Then write plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, the launcher starts the
+   Rust servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
 
 ## Carry into the later plans
 
