@@ -757,8 +757,29 @@ function S.clickPlay()
     end
     local play = login.MM_GenericSmallBtn01_1
     local inner = X.valid(play) and play.Btn_Main
-    if not X.valid(inner) then return end
-    local down = inner:IsPressed()
+    -- One-shot guarded diag (2026-12-24): the press watch used to die silently when a read
+    -- threw or the inner button was missing (user's dead PLAY click left no log). Log once
+    -- per boot which state the watch sees, and isolate IsPressed so a throw can't kill it.
+    if not X.valid(inner) then
+        if not P.diag then
+            P.diag = true
+            X.log("splash: watch diag: login visible, play=" .. tostring(play) ..
+                  ", inner Btn_Main missing -- press watch idle")
+        end
+        return
+    end
+    local okD, down = pcall(function() return inner:IsPressed() end)
+    if not okD then
+        if not P.diag then
+            P.diag = true
+            X.log("splash: watch diag: IsPressed read failed: " .. tostring(down))
+        end
+        return
+    end
+    if not P.diag then
+        P.diag = true
+        X.log("splash: watch diag: armed, IsPressed=" .. tostring(down))
+    end
     local click = P.down and not down
     P.down = down
     if not click or not offlineFlag() then return end
