@@ -71,6 +71,11 @@ env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pv
 (SIGABRT inside `libMangoHud.so`; launcher exited cleanly, copy back to stock). Removed again. For an
 on-screen counter try `DXVK_HUD=fps` (untested). Log: `backup/linux_launch-mangohud-crash.log`.
 
+**Stutter measured (menus, logging off):** about 83 fps average with 135-180 ms freezes about every 1.5 s.
+In each 10 s window of `bridge/profile.txt` the director's `updateMax` matches the worst frame gap; the time
+is `FindAllOf`/`FindFirstOf` searches for menu widgets (`SIGIS_MenuMain_C`, `Button`, `MM_GenericSmallBtn_C`,
+matchmaking widgets). Raids not measured yet.
+
 ## Next
 
 1. With the user's go-ahead, start the game (logging is off) and compare frame rate. Task 7 Step 7: two
