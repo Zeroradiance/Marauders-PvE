@@ -190,11 +190,28 @@ fn place(src: &Path, dst: &Path, link: Option<&Linker>) -> io::Result<bool> {
     if !linked {
         let _ = fs::remove_file(&tmp);
         fs::copy(src, &tmp)?;
+        // on the disk before the manifest can say we have it
+        fs::OpenOptions::new().write(true).open(&tmp).or_else(|_| fs::File::open(&tmp))?.sync_all()?;
     }
     fs::rename(&tmp, dst)?;
     // renaming a hard link onto the same file does nothing and leaves the temporary behind
     let _ = fs::remove_file(&tmp);
     Ok(linked)
+}
+
+/// Files nothing ever rewrites in the copy: a different size there means the copy is damaged.
+fn never_changed(rel: &str) -> bool {
+    let rel = rel.to_ascii_lowercase();
+    let swapped = ["steam_api64.dll", "steamclient64.dll", "pgos_client.dll"];
+    LINKED.iter().any(|l| l.eq_ignore_ascii_case(&rel))
+        || rel.ends_with(".exe")
+        || (rel.ends_with(".dll") && !swapped.iter().any(|name| rel.ends_with(name)))
+}
+
+/// The Steam folder this copy was made from; `None` for a folder that is not a finished copy of ours.
+pub fn copy_source(dest: &Path) -> Option<PathBuf> {
+    let manifest: Manifest = serde_json::from_slice(&fs::read(dest.join(MANIFEST)).ok()?).ok()?;
+    Some(manifest.source)
 }
 
 fn sha256(path: &Path) -> io::Result<String> {
@@ -240,7 +257,10 @@ pub fn ensure_copy(game: &SteamGame, dest: &Path, link: &Linker) -> Result<CopyR
             .unwrap_or(0);
         let same = old.files.get(&rel).filter(|e| e.len == meta.len() && e.mtime == mtime);
         let linked = match same {
-            Some(e) if dst.is_file() => {
+            Some(e)
+                if fs::metadata(&dst)
+                    .is_ok_and(|d| d.is_file() && (!never_changed(&rel) || d.len() == meta.len())) =>
+            {
                 report.unchanged += 1;
                 e.linked
             }
@@ -268,6 +288,7 @@ pub fn ensure_copy(game: &SteamGame, dest: &Path, link: &Linker) -> Result<CopyR
     let tmp = temp_of(&manifest_path);
     let json = serde_json::to_vec_pretty(&new).expect("a manifest is always valid JSON");
     at(&manifest_path, fs::write(&tmp, json))?;
+    at(&manifest_path, fs::File::open(&tmp).and_then(|f| f.sync_all()))?;
     at(&manifest_path, fs::rename(&tmp, &manifest_path))?;
     at(&partial, fs::remove_file(&partial))?;
     Ok(report)
@@ -389,6 +410,15 @@ mod tests {
         assert_eq!(fs::read_to_string(game.dir.join(INI)).unwrap(), "original");
         // relinking a pak that is already linked leaves no temporary behind
         assert!(!dest.join(format!("{PAK}.pve-tmp")).exists());
+    }
+
+    #[test]
+    fn a_damaged_file_in_the_copy_is_replaced() {
+        let (game, dest) = fixture("damaged");
+        ensure_copy(&game, &dest, &system_link).unwrap();
+        fs::write(dest.join(EXE_REL), "").unwrap();
+        ensure_copy(&game, &dest, &system_link).unwrap();
+        assert_eq!(fs::read_to_string(dest.join(EXE_REL)).unwrap(), "exe");
     }
 
     #[test]

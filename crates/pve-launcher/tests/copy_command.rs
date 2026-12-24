@@ -34,11 +34,15 @@ fn fake_install(name: &str) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 fn run_copy(root: &Path) -> Output {
+    launcher(root, "copy")
+}
+
+fn launcher(root: &Path, command: &str) -> Output {
     let _one = SPAWN.lock().unwrap_or_else(|e| e.into_inner());
     let exe = root.join("pve-launcher");
     fs::copy(env!("CARGO_BIN_EXE_pve-launcher"), &exe).unwrap();
     Command::new(exe)
-        .arg("copy")
+        .arg(command)
         .current_dir(root)
         .env("HOME", root.parent().unwrap().join("home"))
         .output()
@@ -91,4 +95,113 @@ fn an_unsafe_copy_folder_is_refused_with_a_message() {
     let out = run_copy(&root);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stdout).contains("won't build the game copy"));
+}
+
+const INI: &str = "RaidGame/Binaries/pgos_res/pgos_config.ini";
+const STOCK: &str = "http_base_url = https://stock\n";
+const MODDED: &str = "http_base_url = http://127.0.0.1:7351\n";
+
+fn said(out: &Output) -> String {
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn read(p: PathBuf) -> String {
+    fs::read_to_string(p).unwrap()
+}
+
+#[test]
+fn online_never_touches_a_folder_that_is_not_our_copy() {
+    let (root, steam_game, _) = fake_install("online-steam");
+    put(&root, "config/game_copy.txt", &format!("{}\n", steam_game.display()));
+    put(&steam_game, "RaidGame/Binaries/Win64/Mods/mine.lua", "the user's");
+    put(&steam_game, INI, STOCK);
+    put(&root, "backup/pgos_config.ini.original", "older");
+    let before = snapshot(&steam_game);
+    let out = launcher(&root, "online");
+    assert_eq!(snapshot(&steam_game), before, "{}", said(&out));
+}
+
+#[test]
+fn recovery_puts_back_only_what_we_changed() {
+    for (name, now, want) in [("stock-newer", "http_base_url = https://newer\n", "http_base_url = https://newer\n"), ("still-modded", MODDED, STOCK)] {
+        let (root, steam_game, _) = fake_install(name);
+        put(&steam_game, INI, now);
+        put(&root, "backup/pgos_config.ini.original", STOCK);
+        put(&root, "backup/offline_applied", &format!("{}\n", steam_game.display()));
+        let out = run_copy(&root);
+        assert!(out.status.success(), "{}", said(&out));
+        assert_eq!(read(steam_game.join(INI)), want, "{name}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_restore_that_fails_keeps_the_marker_and_stops() {
+    use std::os::unix::fs::PermissionsExt;
+    let (root, steam_game, copy) = fake_install("restore-fails");
+    put(&steam_game, INI, MODDED);
+    put(&root, "backup/pgos_config.ini.original", STOCK);
+    put(&root, "backup/offline_applied", &format!("{}\n", steam_game.display()));
+    let dir = steam_game.join(INI).parent().unwrap().to_path_buf();
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o555)).unwrap();
+    let out = run_copy(&root);
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(!out.status.success(), "{}", said(&out));
+    assert!(root.join("backup/offline_applied").is_file());
+    assert!(!copy.exists());
+}
+
+#[test]
+fn a_marked_folder_that_cannot_be_found_stops_the_launcher() {
+    let (root, _, copy) = fake_install("marker-gone");
+    put(&root, "backup/offline_applied", "/nowhere/PHtest\n");
+    let out = run_copy(&root);
+    assert!(!out.status.success(), "{}", said(&out));
+    assert!(root.join("backup/offline_applied").is_file());
+    // our own copy having been deleted is no reason to stop
+    put(&root, "backup/offline_applied", &format!("{}\n", copy.display()));
+    let out = run_copy(&root);
+    assert!(out.status.success(), "{}", said(&out));
+    assert!(!root.join("backup/offline_applied").exists());
+}
+
+#[test]
+fn a_steam_update_survives_putting_the_copy_back() {
+    let (root, steam_game, copy) = fake_install("ini-update");
+    put(&steam_game, INI, STOCK);
+    put(&root, "backup/pgos_config.ini.original", STOCK);
+    assert!(run_copy(&root).status.success());
+    put(&steam_game, INI, "http_base_url = https://after-the-update\n");
+    assert!(run_copy(&root).status.success());
+    put(&copy, INI, MODDED);
+    let out = launcher(&root, "online");
+    assert!(out.status.success(), "{}", said(&out));
+    assert_eq!(read(copy.join(INI)), "http_base_url = https://after-the-update\n");
+}
+
+#[test]
+fn registry_values_go_back_to_the_prefix_they_came_from() {
+    let (root, _, _) = fake_install("old-prefix");
+    assert!(run_copy(&root).status.success());
+    let old = root.join("old-prefix");
+    let section = "[Software\\\\Valve\\\\Steam\\\\ActiveProcess] 1\n";
+    let ours = r#""SteamClientDll64"="C:\\steamemu\\steamclient64.dll""#;
+    put(&old, "pfx/user.reg", &format!("{section}{ours}\n"));
+    put(&root, "backup/gbe_steamclient_reg.txt", "\"SteamClientDll64\"=\"theirs\"\n");
+    put(&root, "backup/gbe_prefix.txt", &format!("{}\n", old.display()));
+    let out = launcher(&root, "online");
+    assert!(out.status.success(), "{}", said(&out));
+    assert!(read(old.join("pfx/user.reg")).contains("theirs"));
+}
+
+#[test]
+fn a_second_launcher_is_refused() {
+    let (root, _, copy) = fake_install("two");
+    fs::create_dir_all(root.join("backup")).unwrap();
+    let lock = fs::File::create(root.join("backup/launcher.lock")).unwrap();
+    lock.lock().unwrap();
+    let out = run_copy(&root);
+    assert!(!out.status.success());
+    assert!(said(&out).contains("already running"), "{}", said(&out));
+    assert!(!copy.exists());
 }

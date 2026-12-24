@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use pve_launcher::gamecopy::{ensure_copy, system_link, ADDED};
+use pve_launcher::gamecopy::{copy_source, ensure_copy, system_link, ADDED};
 use pve_launcher::launchenv::game_env;
 use pve_launcher::player::player_id;
 use pve_launcher::prefixreg::{needs_init, point_steam_client, restore_steam_client, Previous};
@@ -303,17 +303,12 @@ fn intro_of(game: &Path) -> PathBuf {
     game.join("RaidGame").join("Content").join("Movies").join("LoadingScreen.mp4")
 }
 
-fn backups(app: &mut App, game: &Path) {
-    let backup = app.root("backup");
-    let _ = fs::create_dir_all(&backup);
-    let ini_backup = backup.join("pgos_config.ini.original");
-    let intro_backup = backup.join("LoadingScreen.mp4.original");
-    if !ini_backup.exists() && ini_of(game).is_file() {
-        let _ = copy2(&ini_of(game), &ini_backup);
+/// Put one original back, unless it is already there.
+fn put_back(original: &Path, to: &Path) -> Result<(), String> {
+    if same_bytes(original, to) {
+        return Ok(());
     }
-    if !intro_backup.exists() && intro_of(game).is_file() {
-        let _ = copy2(&intro_of(game), &intro_backup);
-    }
+    copy2(original, to).map_err(|e| format!("couldn't put back {}: {e}", to.display()))
 }
 
 /// config/linux_prefix.txt if set, otherwise the launcher's own prefix.
@@ -483,6 +478,9 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
         let line = |v: Option<String>| v.map(|l| l + "\n").unwrap_or_default();
         let saved = fs::write(app.root("backup/gbe_steamclient32_reg.txt"), line(previous.dll32))
             .and_then(|_| fs::write(&backup, line(previous.dll64)));
+        let saved = saved.and_then(|_| {
+            fs::write(app.root("backup/gbe_prefix.txt"), format!("{}\n", prefix.display()))
+        });
         if let Err(e) = saved {
             app.say(&format!("  GBE: can't back up the prefix's Steam values ({e}); left alone"));
             return;
@@ -494,23 +492,29 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
     }
 }
 
-fn gbe_reg_restore(app: &mut App, prefix: &Path) {
+fn gbe_reg_restore(app: &mut App, prefix: &Path) -> Result<(), String> {
     let backup = app.root("backup/gbe_steamclient_reg.txt");
     let backup32 = app.root("backup/gbe_steamclient32_reg.txt");
-    if backup.is_file() {
-        let reg = prefix.join("pfx").join("user.reg");
+    let record = app.root("backup/gbe_prefix.txt");
+    // the prefix the values were taken from, which need not be the one chosen now
+    let recorded = setting(app, "backup/gbe_prefix.txt");
+    let prefix = if recorded.is_empty() { prefix.to_path_buf() } else { PathBuf::from(recorded) };
+    let reg = prefix.join("pfx").join("user.reg");
+    if backup.is_file() && reg.is_file() {
         // an empty file means the value was not there
         let line = |p: &Path| {
             fs::read_to_string(p).ok().and_then(|t| t.lines().next().map(str::to_string))
         };
-        if let Ok(text) = fs::read_to_string(&reg) {
-            let previous = Previous { dll64: line(&backup), dll32: line(&backup32) };
-            let _ = fs::write(&reg, restore_steam_client(&text, &previous));
-            let _ = fs::remove_file(&backup);
-            let _ = fs::remove_file(&backup32);
+        let previous = Previous { dll64: line(&backup), dll32: line(&backup32) };
+        fs::read_to_string(&reg)
+            .and_then(|text| fs::write(&reg, restore_steam_client(&text, &previous)))
+            .map_err(|e| format!("couldn't put back {}: {e}", reg.display()))?;
+        for used in [&backup, &backup32, &record] {
+            let _ = fs::remove_file(used);
         }
     }
     rmtree(&prefix.join("pfx").join("drive_c").join("steamemu"));
+    Ok(())
 }
 
 fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
@@ -556,7 +560,6 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
 }
 
 fn folder_offline(app: &mut App, game: &Path) {
-    backups(app, game);
     let bin = bin_of(game);
     let ue4ss = app.root("tools/ue4ss");
     let _ = copy2(&ue4ss.join("dwmapi.dll"), &bin.join("dwmapi.dll"));
@@ -627,7 +630,9 @@ fn folder_offline(app: &mut App, game: &Path) {
             }
         }
     }
-    if let Ok(text) = fs::read_to_string(app.root("backup/pgos_config.ini.original")) {
+    let ini_original =
+        copy_source(game).map(|s| ini_of(&s)).unwrap_or_else(|| app.root("backup/pgos_config.ini.original"));
+    if let Ok(text) = fs::read_to_string(ini_original) {
         let mut out: Vec<String> = Vec::new();
         for line in text.lines() {
             let key = line.split('=').next().unwrap_or("").trim().to_string();
@@ -664,8 +669,10 @@ fn folder_offline(app: &mut App, game: &Path) {
             app.say("  steam lane: removed the emu from system32\\steamclient.dll");
         }
         if app.root("backup/gbe_steamclient_reg.txt").is_file() {
-            gbe_reg_restore(app, p);
-            app.say("  steam lane: registry back to stock before re-staging");
+            match gbe_reg_restore(app, p) {
+                Ok(()) => app.say("  steam lane: registry back to stock before re-staging"),
+                Err(e) => app.say(&format!("  steam lane: {e}")),
+            }
         }
     }
     {
@@ -913,13 +920,17 @@ fn proxy_lane(app: &mut App, game: &Path, prefix: &Option<PathBuf>) {
     ));
 }
 
-fn folder_online(app: &mut App, game: &Path) {
+/// Undo an offline run. Our copy takes its originals from the Steam game. A Steam folder used by an
+/// earlier version gets the old backups, and only over what we can see we changed there.
+fn folder_online(app: &mut App, game: &Path) -> Result<(), String> {
     // UE4SS.log goes first: it's the only record of why a modded start failed (#161).
     let log = bin_of(game).join("UE4SS.log");
     if log.is_file() {
         let _ = copy2(&log, &app.root("backend/last_game.log"));
     }
+    let source = copy_source(game);
     let bin = bin_of(game);
+    let mut failed: Vec<String> = Vec::new();
     for rel in ADDED {
         let p = norm(&bin, rel);
         if p.is_dir() {
@@ -927,39 +938,73 @@ fn folder_online(app: &mut App, game: &Path) {
         } else {
             let _ = fs::remove_file(&p);
         }
-    }
-    let sc_backup = app.root("backup/steamclient64.dll.original");
-    if sc_backup.is_file() {
-        let _ = copy2(&sc_backup, &bin.join("steamclient64.dll"));
-        let _ = fs::remove_file(&sc_backup);
-    }
-    let api_backup = app.root("backup/steam_api64.dll.original");
-    if api_backup.is_file() {
-        if let Some(w) = steamworks_dir(game) {
-            let _ = copy2(&api_backup, &w.join("Win64").join("steam_api64.dll"));
+        if p.exists() {
+            failed.push(format!("couldn't remove {}", p.display()));
         }
-        let _ = fs::remove_file(&api_backup);
     }
-    let api_bin_backup = app.root("backup/steam_api64_bin.dll.original");
-    if api_bin_backup.is_file() {
-        let _ = copy2(&api_bin_backup, &bin.join("steam_api64.dll"));
-        let _ = fs::remove_file(&api_bin_backup);
+    // a swapped library: from the Steam game if we have it there, else from the backup
+    let mut swapped = vec![
+        ("backup/steamclient64.dll.original", bin.join("steamclient64.dll")),
+        ("backup/steam_api64_bin.dll.original", bin.join("steam_api64.dll")),
+    ];
+    if let Some(w) = steamworks_dir(game) {
+        swapped.push(("backup/steam_api64.dll.original", w.join("Win64").join("steam_api64.dll")));
+    }
+    for (backup, to) in swapped {
+        let backup = app.root(backup);
+        let stock = source
+            .as_ref()
+            .and_then(|s| to.strip_prefix(game).ok().map(|rel| s.join(rel)))
+            .filter(|p| p.is_file());
+        let Some(original) = stock.or_else(|| Some(backup.clone()).filter(|b| b.is_file())) else {
+            continue;
+        };
+        match put_back(&original, &to) {
+            Ok(()) => {
+                let _ = fs::remove_file(&backup);
+            }
+            Err(e) => failed.push(e),
+        }
     }
     rmtree(&bin.join("steam_settings"));
     let prefix = chosen_prefix(app);
-    gbe_reg_restore(app, &prefix);
-    let ini_backup = app.root("backup/pgos_config.ini.original");
-    if ini_backup.is_file() {
-        let _ = copy2(&ini_backup, &ini_of(game));
+    if let Err(e) = gbe_reg_restore(app, &prefix) {
+        failed.push(e);
     }
-    let intro_backup = app.root("backup/LoadingScreen.mp4.original");
-    if intro_backup.is_file() {
-        let _ = copy2(&intro_backup, &intro_of(game));
+    let ini = ini_of(game);
+    let intro = intro_of(game);
+    let originals = match &source {
+        Some(s) => vec![(ini_of(s), ini), (intro_of(s), intro)],
+        None => {
+            let mut ours = Vec::new();
+            // the game's own settings are https; only our offline settings are plain http
+            if fs::read_to_string(&ini).is_ok_and(|t| t.contains("http_base_url = http://")) {
+                ours.push((app.root("backup/pgos_config.ini.original"), ini));
+            }
+            if ["assets/intro/LoadingScreen.mp4", "assets/loading/skip_intro.mp4"]
+                .iter()
+                .any(|a| same_bytes(&app.root(a), &intro))
+            {
+                ours.push((app.root("backup/LoadingScreen.mp4.original"), intro));
+            }
+            ours
+        }
+    };
+    for (original, to) in originals {
+        if original.is_file() {
+            if let Err(e) = put_back(&original, &to) {
+                failed.push(e);
+            }
+        }
+    }
+    if !failed.is_empty() {
+        return Err(failed.join("; "));
     }
     // this folder is stock again: nothing left to recover
     if Path::new(&setting(app, "backup/offline_applied")) == game {
         let _ = fs::remove_file(app.root("backup/offline_applied"));
     }
+    Ok(())
 }
 
 fn use_proton_steamclient(app: &mut App, game: &Path, prefix: &Path) {
@@ -1212,20 +1257,28 @@ fn stop_standin(child: &mut Option<Child>) {
 
 // ---------------------------------------------------------------- the run
 
-fn recover(app: &mut App) {
-    let dirty = app.root("backup/offline_applied");
-    if !dirty.is_file() || game_running() {
-        return;
-    }
+fn recover(app: &mut App) -> Result<(), String> {
     let marked = setting(app, "backup/offline_applied");
-    let game = PathBuf::from(&marked);
-    if marked.is_empty() || !is_game(&game) {
-        app.say("The game folder was left offline, but it can't be found to put back: run 'pve-launcher online' once it can.");
-        return;
+    if marked.is_empty() || game_running() {
+        return Ok(());
     }
-    folder_online(app, &game);
+    let game = PathBuf::from(&marked);
+    if !is_game(&game) {
+        let ours = app.root.join(shelved(&setting(app, "config/game_copy.txt")));
+        if !game.exists() && game == ours {
+            let _ = fs::remove_file(app.root("backup/offline_applied"));
+            return Ok(());
+        }
+        return Err(format!(
+            "an offline run left {marked} modded, and it can't be found. Run Steam's 'Verify \
+             integrity of game files', then delete backup/offline_applied"
+        ));
+    }
+    let restored = folder_online(app, &game);
     settle(app);
+    restored?;
     app.say("The last offline game didn't close cleanly: the game folder is back to stock and the save is put back.");
+    Ok(())
 }
 
 // ---------------------------------------------------------------- our own copy of the game
@@ -1245,10 +1298,10 @@ fn steam_game(app: &App) -> Option<SteamGame> {
     Some(SteamGame { dir, library, build_id })
 }
 
-/// The launcher's copy, if one is configured and built.
+/// The launcher's copy, if one is configured and built. Never any other game folder.
 fn built_copy(app: &App) -> Option<PathBuf> {
     let set = setting(app, "config/game_copy.txt");
-    (!set.is_empty()).then(|| app.root.join(shelved(&set))).filter(|g| is_game(g))
+    (!set.is_empty()).then(|| app.root.join(shelved(&set))).filter(|g| is_game(g) && copy_source(g).is_some())
 }
 
 /// Build or refresh our own copy of the game and return it. The Steam folder is only read, after an
@@ -1257,7 +1310,7 @@ fn own_game(app: &mut App) -> Result<PathBuf, String> {
     if game_running() {
         return Err("the game is running: close it first".to_string());
     }
-    recover(app);
+    recover(app)?;
     let game = steam_game(app).ok_or(
         "can't find the game: install Marauders in Steam, or set config/game_path.txt",
     )?;
@@ -1315,7 +1368,10 @@ fn init_prefix(app: &App, umu: &Path, proton: &Path, prefix: &Path) -> Result<()
 }
 
 fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
-    recover(app);
+    if let Err(e) = recover(app) {
+        app.say(&format!("pve-launcher: {e}"));
+        return 1;
+    }
     let Some(umu) = umu_run() else {
         app.say("pve-launcher: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher)");
         return 1;
@@ -1395,7 +1451,9 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         Err(e) => {
             app.say(&format!("pve-launcher: can't start the game: {}", e));
             stop_standin(&mut standin);
-            folder_online(app, &game);
+            if let Err(e) = folder_online(app, &game) {
+                app.say(&e);
+            }
             return 1;
         }
     };
@@ -1407,12 +1465,28 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     }
     stop_standin(&mut standin);
     if !game_running() {
-        folder_online(app, &game);
+        if let Err(e) = folder_online(app, &game) {
+            app.say(&format!("{e}. The next start tries again."));
+        }
         settle(app);
     } else {
         app.say("The game is still running: the next start puts the game copy back.");
     }
     code
+}
+
+fn lock(root: &Path) -> Result<fs::File, String> {
+    let path = root.join("backup/launcher.lock");
+    let file = fs::create_dir_all(root.join("backup"))
+        .and_then(|()| fs::File::create(&path))
+        .map_err(|e| format!("can't write {}: {e}", path.display()))?;
+    match file.try_lock() {
+        Ok(()) => Ok(file),
+        Err(fs::TryLockError::WouldBlock) => {
+            Err("the launcher is already running (the first start copies the game: give it time)".into())
+        }
+        Err(fs::TryLockError::Error(e)) => Err(format!("can't lock {}: {e}", path.display())),
+    }
 }
 
 fn main() {
@@ -1435,6 +1509,17 @@ fn main() {
         }
     }
     let root = find_root();
+    // held until the process ends
+    let _lock = match cmd {
+        "run" | "copy" | "online" => match lock(&root) {
+            Ok(file) => Some(file),
+            Err(e) => {
+                println!("pve-launcher: {e}");
+                std::process::exit(1);
+            }
+        },
+        _ => None,
+    };
     let log_path = root.join("backend").join("linux_launch.log");
     let _ = fs::create_dir_all(log_path.parent().unwrap());
     let log = fs::File::create(&log_path).unwrap_or_else(|e| {
@@ -1452,15 +1537,24 @@ fn main() {
             }
         },
         "online" => {
-            recover(&mut app);
-            if let Some(game) = built_copy(&app) {
-                folder_online(&mut app, &game);
-                settle(&mut app);
-                app.say("the game copy is back to stock and the save is put back");
-            } else {
-                app.say("pve-launcher: no game copy yet; nothing to put back");
+            let done = recover(&mut app).and_then(|()| match built_copy(&app) {
+                Some(game) => {
+                    let restored = folder_online(&mut app, &game);
+                    settle(&mut app);
+                    restored.map(|()| app.say("the game copy is back to stock and the save is put back"))
+                }
+                None => {
+                    app.say("pve-launcher: no game copy yet; nothing to put back");
+                    Ok(())
+                }
+            });
+            match done {
+                Ok(()) => 0,
+                Err(e) => {
+                    app.say(&format!("pve-launcher: {e}"));
+                    1
+                }
             }
-            0
         }
         "status" => {
             if let Some(game) = built_copy(&app) {
