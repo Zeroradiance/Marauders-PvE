@@ -163,7 +163,10 @@ rule — no HTTP in Lua, no upstream edits:
 **Landed in code 2026-12-23, live verification pending the next raid:** `native/pvecp.c`
 grew `settle_talk()` on the cp tick (store keys `SAVE_ID` / `HOST_API_KEY` seeded on fresh
 installs; WinHTTP, 5 s timeouts, fire-once via rename to `raid_tally.json.sent`, status in
-the log line; build.sh links `-lwinhttp`). `main.lua` grew the writer: `tallyRead` at
+the log line; build.sh links `-lwinhttp`). 2026-12-24 (26ea8a60): the POST no longer runs on
+the game thread — the tick side only checks the tally file attribute + snapshots the store
+keys, and a worker thread owns the WinHTTP call and the `.sent` rename (busy flag + 30 s
+throttle = one POST in flight), so a dead host can never stall the game thread. `main.lua` grew the writer: `tallyRead` at
 raidsummary's cadence (InMatchStats K_* last-read-wins, `raid.extractedAt`, pawn health,
 one loot snapshot at the first extracted-or-dead moment) + `writeTally` on the lobby edge,
 bookkept at the world-change edge (raid→menu arms, menu→raid resets, raid→raid keeps).
