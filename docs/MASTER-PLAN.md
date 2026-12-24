@@ -39,15 +39,21 @@ upscaling, native settings control plane).
 Active lane outside the numbered ranking below: **in-game UI door** (named 2026-12-24).
 The options-page contract is extracted and the page source exists (raid conditions, AI
 presets, skip-intro, auto-raid — writes the SAME `config/*.txt` + `bridge/*` files the
-mod reads, schema-driven from `config/settings_schema.json`), but BOTH render doors are
-now proven blocked in this install: (1) the GBE overlay never runs because the offline
-game never loads the steam client at all; (2) a UE4SS C++ mod sharing the loader's live
-imgui context loads, draws, and stays stable — but UE4SS's DX11 GUI backend window never
-surfaces under Wineland (render-thread gate found + opened via `GuiConsole*` ini keys,
-still nothing on screen). Evidence, door tests, and the three candidate theories (wine-side
-DX11 backend debug / UMG widget route / external egui surface) all in
-[`INGAME-OVERLAY-PLAN.md`](INGAME-OVERLAY-PLAN.md). One decisive pass per theory; no
-fix-restart cycles. The mod's F8–F11 retire into the page once a door lands.
+mod reads, schema-driven from `config/settings_schema.json`), but the two render doors
+are blocked/unresolved in this install: (1) PROVEN dead — the GBE overlay never runs
+because the offline game never loads the steam client at all; (2) a UE4SS C++ mod sharing the loader's live
+imgui context loads, draws, and stays stable — but UE4SS's DX11 GUI backend window was
+never *observed* surfacing (render-thread gate found + opened via `GuiConsole*` ini
+keys; a second decisive pass 2026-12-24 ~04:40 found observation itself blocked — see
+status below, so this door is deferred, not closed). Evidence, door tests, and the three
+candidate theories (wine-side DX11 backend debug / UMG widget route / external egui
+surface) all in [`INGAME-OVERLAY-PLAN.md`](INGAME-OVERLAY-PLAN.md). One decisive pass per
+theory; no fix-restart cycles. The mod's F8–F11 retire into the page once a door lands.
+Status 2026-12-24 ~04:40: theory (a) DEFERRED pending an unlocked-session visual pass
+(observation blocked by the session lock; the shipped DX11 backend is silent by design;
+the earlier negative evidence was a game-window crop, not a full desktop). The lane
+moves to theory (c) — the external egui surface — via the Rust GUI port (egui) lane
+below; the options-page contract is door-agnostic and rides whichever door lands.
 
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".

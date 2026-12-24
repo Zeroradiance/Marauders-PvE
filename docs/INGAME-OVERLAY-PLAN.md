@@ -310,6 +310,40 @@ point the launcher's GBE swap at our build instead of the release's.
   external surface (launcher egui GUI lane) for settings. Keep evidence-first; one
   decisive pass per theory, no fix-restart cycles.
 
+### Theory (a) decisive pass (2026-12-24 ~04:36-04:40 CET) — DEFERRED, not closed
+
+- The launcher's `run` re-stages the whole offline layout by itself (dwmapi.dll proxy +
+  UE4SS.dll + the full Mods set incl. PvEDirector/PvEBridge/PveNativeSpike/PveSR + the
+  repo's `config/UE4SS-settings.ini`); hand-staging the door mod is redundant but
+  harmless. Fresh facts from this boot:
+  - **UE4SS.log timestamps are UTC** (banner 03:36:54 UTC = 04:36:54 CET). Read the log
+    against local time accordingly; an earlier "stale log" scare was this offset.
+  - Live ini confirmed in the staged copy: `GuiConsoleEnabled = 1`,
+    `GuiConsoleVisible = 1`, `GraphicsAPI = dx11`.
+  - Door mod behaves exactly as the prior test: `Starting C++ mod 'PveOptionsDoor'`,
+    `DOOR: PveOptionsDoor up, imgui context shared`, `DOOR: flag present, drawing
+    floating window`; game stable at the splash.
+- The shipped backend is **silent by design**: `GUI/DX11.cpp` logs nothing on device/
+  swapchain creation success or failure; `GUI.cpp` only logs when the render thread
+  gets a null debugging_ui. UE4SS.log can neither confirm nor refute popup creation.
+- Visual observation was blocked this pass: the display was asleep (first full capture
+  was black); after waking it with synthetic input the desktop showed the SDDM **lock
+  screen** (the user is asleep) with the game running behind it. KWin exposes no D-Bus
+  window list (no `windowList` method on `org.kde.KWin`), and host xdotool is blind to
+  the sandboxed wine windows — no window-enumeration path exists while locked.
+- The earlier "popup never appeared" negative evidence (door1/door2 shots) was a
+  **letterboxed crop of the game window**, not a full desktop; a 1280x800 popup at
+  (100,100) could never show in those crops. The absence was never actually proven.
+- VERDICT: theory (a) is **deferred pending an unlocked session**. The only remaining
+  decisive check is one full-desktop capture on an unlocked session with the game at
+  splash/lobby; no further boot is spent on it before then. The game instance started
+  for this pass was closed; the folder keeps the staged offline layout (the launcher
+  re-stages on every run anyway).
+- The lane moves to theory (c) meanwhile: the external egui surface is the only door
+  that needs no compositor cooperation, and it rides the pending Rust GUI port (egui)
+  lane. The options-page contract (same `config/*.txt` + `bridge/*` files) is
+  door-agnostic and rides whichever door lands.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything
