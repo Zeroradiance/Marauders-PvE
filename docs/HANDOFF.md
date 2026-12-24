@@ -109,6 +109,11 @@ nothing. Not yet seen in the game.
 `config/UE4SS-settings.ini`; backup in `backup/`). It was a second DX11 window drawing inside the game; whether it
 caused the stutter is untested until the next start.
 
+**No mod loader at all (2026-12-24, 22:0x game clock): clearly smoother, 144 fps (user; frame about 9.9 ms), "still not
+100%".** So UE4SS or what it loads costs a good part of it. Done by renaming `tools/ue4ss/dwmapi.dll` for one start
+(restored). Next, one start each, ask first: (1) loader on, every mod `: 0` in `config/mods.txt`; (2) add PvEBridge;
+(3) add PvEDirector. The earlier "director off" run still had the loader, debug window and other mods.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
