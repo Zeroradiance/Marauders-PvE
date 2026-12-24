@@ -169,6 +169,9 @@ Done and tested without the game:
 5. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
    servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
 
+User, 2026-12-24: wants proper matchmaking (joining a raid goes through a "start matchmaking" button that is not
+real matching). Not planned yet; fits plan 1C (friends) or its own stage.
+
 ## Carry into the later plans
 
 - 1C: the server's `host_steam_id` must come from `config/player_id.txt`; on a fresh install they differ.
