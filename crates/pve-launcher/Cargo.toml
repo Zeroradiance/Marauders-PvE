@@ -1,0 +1,9 @@
+[package]
+name = "pve-launcher"
+version = "0.1.0"
+edition = "2021"
+description = "Rust launcher for the Marauders-PvE offline start (replaces the inherited scripts/pvemode.py launch path)"
+
+[[bin]]
+name = "pve-launcher"
+path = "src/main.rs"

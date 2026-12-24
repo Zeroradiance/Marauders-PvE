@@ -1,0 +1,1094 @@
+// Rust launcher for the Marauders-PvE offline start.
+//
+// Ports the scripts/pvemode.py `direct-run` launch path (inherited stdlib-Python tooling) to
+// Rust per the repo's Rust-only-tooling rule. Mirrors the same config/bridge files and the same
+// folder swaps so behaviour is unchanged: recover -> pick save -> stand-in -> offline folder
+// (UE4SS + Mods copy, UE4SS.dll PE patch, pgos ini rewrite, GBE steamclient swap) -> umu-run
+// launch -> wait -> restore folder + settle save.
+//
+// Deliberately NOT ported (other lanes own them): steam-run (Steam's %command% path), joiner-run,
+// install/status GUI, save creation. The stand-in backend spawn stays on the existing
+// backend/nakama_standin.py entry point until the Rust server takes over port 7350 (backend lane,
+// slice30) — the launcher itself is Rust.
+
+use std::env;
+use std::fs;
+use std::io::{self, Write};
+use std::net::TcpStream;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+const EXE_REL: &str = "RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe";
+const GAME_EXE: &str = "raidgame-win64-shipping.exe";
+const STEAM_APPID: &str = "1789480";
+const GBE_STEAM_ID: &str = "76561190000000000";
+const STANDIN_PORT: &str = "7350";
+const STASH_H: i64 = 10;
+
+/// What offline adds to Binaries/Win64; online removes exactly these (same list as mode.ps1 / pvemode).
+const ADDED: &[&str] = &[
+    "dwmapi.dll", "UE4SS.dll", "UE4SS-settings.ini", "Mods", "UE4SS.log", "UE4SS_ObjectDump.txt",
+    "CXXHeaderDump", "Mappings.usmap", "../../Content/Paks/LogicMods",
+    "../../Content/Characters/MainPlayer/Meshes/BodieF",
+    "../../Content/Characters/MainPlayer/Meshes/HeadF",
+    "../../Content/Characters/MainPlayer/Meshes/AccessorieF",
+    "../../Content/Characters/MainPlayer/Meshes/MesheF",
+];
+const WINE_IMPORT_SWAPS: &[(&[u8], &[u8])] = &[
+    (b"SetDefaultDllDirectories", b"GetCurrentProcess"),
+    (b"AddDllDirectory", b"GetStdHandle"),
+    (b"RemoveDllDirectory", b"GetCurrentProcess"),
+];
+
+struct App {
+    root: PathBuf,
+    log: fs::File,
+}
+
+fn hms() -> String {
+    let s = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    format!("{:02}:{:02}:{:02}", s / 3600 % 24, s / 60 % 60, s % 60)
+}
+
+fn now_secs() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0)
+}
+
+fn find_root() -> PathBuf {
+    let mut seen: Vec<PathBuf> = Vec::new();
+    for start in [env::current_exe().ok(), env::current_dir().ok()].into_iter().flatten() {
+        let mut cur = Some(start);
+        while let Some(p) = cur {
+            if !seen.contains(&p) {
+                seen.push(p.clone());
+            }
+            cur = p.parent().map(|x| x.to_path_buf());
+        }
+    }
+    for c in &seen {
+        if c.join("config").join("game_path.txt").is_file() {
+            return c.clone();
+        }
+    }
+    eprintln!("pve-launcher: can't find the repo root (config/game_path.txt) from the exe or cwd");
+    std::process::exit(1);
+}
+
+impl App {
+    fn say(&mut self, text: &str) {
+        println!("{}", text);
+        let _ = writeln!(self.log, "{} {}", hms(), text);
+    }
+    fn root(&self, rel: &str) -> PathBuf {
+        self.root.join(rel)
+    }
+}
+
+fn setting(app: &App, rel: &str) -> String {
+    fs::read_to_string(app.root(rel))
+        .ok()
+        .and_then(|t| t.lines().next().map(|l| l.trim().to_string()))
+        .unwrap_or_default()
+}
+
+fn wine_path(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    let s = s.trim_end_matches('/');
+    format!("Z:{}", s)
+}
+
+fn read_game(app: &App) -> Option<PathBuf> {
+    fs::read_to_string(app.root("config/game_path.txt"))
+        .ok()
+        .and_then(|t| t.lines().next().map(|l| l.trim().to_string()))
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
+fn is_game(g: &Path) -> bool {
+    g.join(EXE_REL).is_file()
+}
+
+fn game_running() -> bool {
+    let Ok(entries) = fs::read_dir("/proc") else { return false };
+    for e in entries.flatten() {
+        let cmd = match fs::read(e.path().join("cmdline")) {
+            Ok(c) => c,
+            Err(_) => continue,
+        };
+        let low: Vec<u8> = cmd.iter().map(|b| b.to_ascii_lowercase()).collect();
+        if String::from_utf8_lossy(&low).contains(GAME_EXE) {
+            return true;
+        }
+    }
+    false
+}
+
+fn copy2(src: &Path, dst: &Path) -> io::Result<()> {
+    if let Some(parent) = dst.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let tmp = dst.with_extension("tmp");
+    fs::copy(src, &tmp)?;
+    fs::rename(&tmp, dst)
+}
+
+fn copytree(src: &Path, dst: &Path) -> io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for e in fs::read_dir(src)? {
+        let e = e?;
+        let ft = e.file_type()?;
+        let target = dst.join(e.file_name());
+        if ft.is_dir() {
+            copytree(&e.path(), &target)?;
+        } else if ft.is_file() {
+            copy2(&e.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
+fn rmtree(p: &Path) {
+    let _ = fs::remove_dir_all(p);
+}
+
+/// base + a relative path that may hold ".." segments (the ADDED list uses them).
+fn norm(base: &Path, rel: &str) -> PathBuf {
+    let mut out = PathBuf::new();
+    for comp in base.components() {
+        out.push(comp.as_os_str());
+    }
+    for part in rel.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                out.pop();
+            }
+            _ => out.push(part),
+        }
+    }
+    out
+}
+
+// ---------------------------------------------------------------- UE4SS.dll PE patch (#161 / UE4SS #345)
+
+fn pe_import_name_offsets(data: &[u8]) -> Result<Vec<(Vec<u8>, usize)>, String> {
+    if data.len() < 0x40 {
+        return Err("too small".into());
+    }
+    let pe = u32::from_le_bytes(data[0x3c..0x40].try_into().unwrap()) as usize;
+    if pe + 4 > data.len() || &data[pe..pe + 4] != b"PE\0\0" {
+        return Err("not a PE file".into());
+    }
+    let nsec = u16::from_le_bytes(data[pe + 6..pe + 8].try_into().unwrap()) as usize;
+    let opt_size = u16::from_le_bytes(data[pe + 20..pe + 22].try_into().unwrap()) as usize;
+    let opt = pe + 24;
+    if opt + 2 > data.len() || u16::from_le_bytes(data[opt..opt + 2].try_into().unwrap()) != 0x20B {
+        return Err("not PE32+".into());
+    }
+    let imp_rva =
+        u32::from_le_bytes(data[opt + 112 + 8..opt + 112 + 12].try_into().unwrap()) as usize;
+    let mut secs: Vec<(usize, usize, usize)> = Vec::new();
+    for i in 0..nsec {
+        let s = opt + opt_size + i * 40;
+        if s + 24 > data.len() {
+            break;
+        }
+        let vsize = u32::from_le_bytes(data[s + 8..s + 12].try_into().unwrap()) as usize;
+        let va = u32::from_le_bytes(data[s + 12..s + 16].try_into().unwrap()) as usize;
+        let raw_size = u32::from_le_bytes(data[s + 16..s + 20].try_into().unwrap()) as usize;
+        let raw = u32::from_le_bytes(data[s + 20..s + 24].try_into().unwrap()) as usize;
+        secs.push((va, vsize.max(raw_size), raw - va));
+    }
+    let off = |rva: usize| -> Result<usize, String> {
+        for (va, span, delta) in &secs {
+            if rva >= *va && rva < *va + *span {
+                return Ok(*delta + rva);
+            }
+        }
+        Err(format!("RVA {:#x} outside the sections", rva))
+    };
+    let mut found = Vec::new();
+    let mut d = off(imp_rva)?;
+    loop {
+        if d + 20 > data.len() {
+            break;
+        }
+        let ilt = u32::from_le_bytes(data[d..d + 4].try_into().unwrap());
+        let name_rva = u32::from_le_bytes(data[d + 12..d + 16].try_into().unwrap());
+        let iat = u32::from_le_bytes(data[d + 16..d + 20].try_into().unwrap());
+        if name_rva == 0 {
+            break;
+        }
+        let n = off(name_rva as usize)?;
+        let mut e = n;
+        while e < data.len() && data[e] != 0 {
+            e += 1;
+        }
+        if data[n..e].eq_ignore_ascii_case(b"KERNEL32.DLL") {
+            let mut t = off(if ilt != 0 { ilt as usize } else { iat as usize })?;
+            loop {
+                if t + 8 > data.len() {
+                    break;
+                }
+                let entry = u64::from_le_bytes(data[t..t + 8].try_into().unwrap());
+                if entry == 0 {
+                    break;
+                }
+                if entry >> 63 == 0 {
+                    let s = off((entry & 0x7fff_ffff) as usize)? + 2; // skip the hint
+                    let mut e2 = s;
+                    while e2 < data.len() && data[e2] != 0 {
+                        e2 += 1;
+                    }
+                    found.push((data[s..e2].to_vec(), s));
+                }
+                t += 8;
+            }
+        }
+        d += 20;
+    }
+    Ok(found)
+}
+
+fn patch_ue4ss_for_wine(app: &mut App, path: &Path) {
+    let res = (|| -> Result<Vec<String>, String> {
+        let mut data = fs::read(path).map_err(|e| e.to_string())?;
+        let names = pe_import_name_offsets(&data)?;
+        let mut done = Vec::new();
+        for (old, new) in WINE_IMPORT_SWAPS {
+            for (name, s) in &names {
+                if name == old && s + old.len() <= data.len() {
+                    data[*s..*s + old.len()].copy_from_slice(new);
+                    for b in &mut data[*s + new.len()..*s + old.len()] {
+                        *b = 0;
+                    }
+                    done.push(String::from_utf8_lossy(old).to_string());
+                    break;
+                }
+            }
+        }
+        if !done.is_empty() {
+            fs::write(path, &data).map_err(|e| e.to_string())?;
+        }
+        Ok(done)
+    })();
+    match res {
+        Ok(done) => app.say(&format!(
+            "  UE4SS.dll for Wine: {} (#161)",
+            if done.is_empty() { "nothing to change".to_string() } else { done.join(", ") }
+        )),
+        Err(e) => app.say(&format!("  couldn't patch UE4SS.dll for Wine: {}", e)),
+    }
+}
+
+// ---------------------------------------------------------------- the folder switch
+
+fn bin_of(game: &Path) -> PathBuf {
+    game.join("RaidGame").join("Binaries").join("Win64")
+}
+
+fn ini_of(game: &Path) -> PathBuf {
+    game.join("RaidGame").join("Binaries").join("pgos_res").join("pgos_config.ini")
+}
+
+fn intro_of(game: &Path) -> PathBuf {
+    game.join("RaidGame").join("Content").join("Movies").join("LoadingScreen.mp4")
+}
+
+fn backups(app: &mut App, game: &Path) {
+    let backup = app.root("backup");
+    let _ = fs::create_dir_all(&backup);
+    let ini_backup = backup.join("pgos_config.ini.original");
+    let intro_backup = backup.join("LoadingScreen.mp4.original");
+    if !ini_backup.exists() && ini_of(game).is_file() {
+        let _ = copy2(&ini_of(game), &ini_backup);
+    }
+    if !intro_backup.exists() && intro_of(game).is_file() {
+        let _ = copy2(&intro_of(game), &intro_backup);
+    }
+}
+
+fn chosen_prefix(app: &mut App, game: &Path) -> Option<PathBuf> {
+    let want = setting(app, "config/linux_prefix.txt");
+    if !want.is_empty() {
+        return Some(shelved(&want));
+    }
+    if is_game(game) {
+        let real = fs::canonicalize(game).unwrap_or_else(|_| game.to_path_buf());
+        let lib = real.parent()?.parent()?.parent()?;
+        let p = lib.join("steamapps").join("compatdata").join(STEAM_APPID);
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    Some(app.root("prefix"))
+}
+
+fn shelved(p: &str) -> PathBuf {
+    if let Some(rest) = p.strip_prefix("~/") {
+        if let Ok(home) = env::var("HOME") {
+            return PathBuf::from(home).join(rest);
+        }
+    }
+    PathBuf::from(p)
+}
+
+fn steam_roots() -> Vec<PathBuf> {
+    let home = env::var("HOME").unwrap_or_default();
+    [".local/share/Steam", ".steam/steam", ".steam/root",
+     ".var/app/com.valvesoftware.Steam/.local/share/Steam"]
+        .iter()
+        .map(|r| PathBuf::from(&home).join(r))
+        .collect()
+}
+
+fn library_folders(vdf: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in vdf.lines() {
+        if let Some(i) = line.find("\"path\"") {
+            if let Some(q1) = line[i..].find('"') {
+                let start = i + q1 + 1;
+                if let Some(q2) = line[start..].find('"') {
+                    out.push(line[start..start + q2].replace("\\\\", "\\"));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn proton_dirs(app: &mut App) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut seen = Vec::new();
+    let mut libs: Vec<PathBuf> = Vec::new();
+    for root in steam_roots() {
+        if !root.is_dir() {
+            continue;
+        }
+        libs.push(root.clone());
+        if let Ok(vdf) = fs::read_to_string(root.join("steamapps").join("libraryfolders.vdf")) {
+            for f in library_folders(&vdf) {
+                libs.push(PathBuf::from(f));
+            }
+        }
+    }
+    for lib in libs {
+        for base in ["steamapps/common", "compatibilitytools.d"] {
+            let base = lib.join(base);
+            let Ok(names) = fs::read_dir(&base) else { continue };
+            let mut names: Vec<PathBuf> = names.flatten().map(|e| e.path()).collect();
+            names.sort();
+            for d in names {
+                if !d.join("proton").is_file() {
+                    continue;
+                }
+                let real = fs::canonicalize(&d).unwrap_or_else(|_| d.clone());
+                if seen.contains(&real) {
+                    continue;
+                }
+                seen.push(real);
+                found.push(d);
+            }
+        }
+    }
+    found.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default());
+    let _ = app;
+    found
+}
+
+fn chosen_proton(app: &mut App) -> Option<PathBuf> {
+    let want = setting(app, "config/linux_proton.txt");
+    let dirs = proton_dirs(app);
+    if !want.is_empty() {
+        let w = shelved(&want);
+        for d in &dirs {
+            if fs::canonicalize(d).ok().as_ref() == fs::canonicalize(&w).ok().as_ref() {
+                return Some(d.clone());
+            }
+        }
+        if w.join("proton").is_file() {
+            return Some(w);
+        }
+    }
+    dirs.first().cloned()
+}
+
+fn umu_run() -> Option<PathBuf> {
+    if let Ok(path) = env::var("PATH") {
+        for dir in path.split(':') {
+            let cand = PathBuf::from(dir).join("umu-run");
+            if cand.is_file() {
+                return Some(cand);
+            }
+        }
+    }
+    let faugus = shelved("~/.local/share/faugus-launcher/umu-run");
+    faugus.is_file().then_some(faugus)
+}
+
+fn dll_overrides(current: &str) -> String {
+    let mut parts: Vec<String> = current
+        .split(';')
+        .filter(|p| !p.is_empty() && !p.to_lowercase().starts_with("dwmapi="))
+        .map(|s| s.to_string())
+        .collect();
+    parts.push("dwmapi=n,b".to_string());
+    parts.join(";")
+}
+
+fn gbe_reg_point(app: &mut App, prefix: &Path) {
+    let dst = prefix.join("pfx").join("drive_c").join("steamemu");
+    let _ = fs::create_dir_all(&dst);
+    let src = app.root("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll");
+    if !src.is_file() {
+        return;
+    }
+    if let Err(e) = copy2(&src, &dst.join("steamclient64.dll")) {
+        app.say(&format!("  GBE: can't copy the emu's steamclient into the prefix: {}", e));
+        return;
+    }
+    let reg = prefix.join("pfx").join("user.reg");
+    let Ok(text) = fs::read_to_string(&reg) else {
+        app.say("  GBE: can't read the prefix's user.reg; SteamClientDll64 left alone");
+        return;
+    };
+    let mut old: Vec<String> = Vec::new();
+    let mut out: Vec<String> = Vec::new();
+    let mut insec = false;
+    let mut hit = false;
+    for line in text.lines() {
+        if line.starts_with('[') {
+            insec = line.starts_with("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]");
+        }
+        if insec && line.starts_with("\"SteamClientDll64\"=") {
+            old.push(line.to_string());
+            out.push("\"SteamClientDll64\"=\"C:\\\\steamemu\\\\steamclient64.dll\"".to_string());
+            hit = true;
+        } else {
+            out.push(line.to_string());
+        }
+    }
+    if !hit {
+        app.say("  GBE: no SteamClientDll64 in the prefix's user.reg; left alone");
+        return;
+    }
+    let _ = fs::write(app.root("backup/gbe_steamclient_reg.txt"), old.join("\n") + "\n");
+    let _ = fs::write(&reg, out.join("\n") + "\n");
+    app.say("  GBE: prefix SteamClientDll64 -> C:\\steamemu\\steamclient64.dll (the emu's; original line in backup/)");
+}
+
+fn gbe_reg_restore(app: &mut App, prefix: &Path) {
+    let backup = app.root("backup/gbe_steamclient_reg.txt");
+    if backup.is_file() {
+        let reg = prefix.join("pfx").join("user.reg");
+        if let (Ok(text), Ok(old)) = (fs::read_to_string(&reg), fs::read_to_string(&backup)) {
+            let old_first = old.lines().next().unwrap_or("").to_string();
+            let mut lines: Vec<String> = text.lines().map(|l| l.to_string()).collect();
+            let mut insec = false;
+            for i in 0..lines.len() {
+                if lines[i].starts_with('[') {
+                    insec = lines[i].starts_with("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]");
+                }
+                if insec && lines[i].starts_with("\"SteamClientDll64\"=") {
+                    lines[i] = old_first.clone();
+                }
+            }
+            let _ = fs::write(&reg, lines.join("\n") + "\n");
+            let _ = fs::remove_file(&backup);
+        }
+    }
+    rmtree(&prefix.join("pfx").join("drive_c").join("steamemu"));
+}
+
+fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
+    let bin = bin_of(game);
+    let backup = app.root("backup");
+    let _ = fs::create_dir_all(&backup);
+    let client = bin.join("steamclient64.dll");
+    let sc_backup = backup.join("steamclient64.dll.original");
+    if client.is_file() && !sc_backup.exists() {
+        let _ = copy2(&client, &sc_backup);
+    }
+    let src = app.root("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll");
+    if src.is_file() {
+        let _ = copy2(&src, &client);
+    }
+    let ss = bin.join("steam_settings");
+    let _ = fs::create_dir_all(&ss);
+    let _ = fs::write(ss.join("steam_appid.txt"), format!("{}\n", STEAM_APPID));
+    let _ = fs::write(
+        ss.join("configs.user.ini"),
+        format!("[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n", GBE_STEAM_ID),
+    );
+    if let Some(prefix) = prefix {
+        gbe_reg_point(app, &prefix);
+    }
+    app.say("  GBE: steamclient64.dll swapped for the emulator's (steam_api64.dll untouched); steam_settings identity written beside it (real steamclient in backup/)");
+}
+
+fn folder_offline(app: &mut App, game: &Path) {
+    backups(app, game);
+    let bin = bin_of(game);
+    let ue4ss = app.root("tools/ue4ss");
+    let _ = copy2(&ue4ss.join("dwmapi.dll"), &bin.join("dwmapi.dll"));
+    if copy2(&ue4ss.join("UE4SS.dll"), &bin.join("UE4SS.dll")).is_ok() {
+        patch_ue4ss_for_wine(app, &bin.join("UE4SS.dll"));
+    }
+    let _ = copy2(&app.root("config/UE4SS-settings.ini"), &bin.join("UE4SS-settings.ini"));
+    let mods = bin.join("Mods");
+    rmtree(&mods);
+    if let Err(e) = copytree(&ue4ss.join("Mods"), &mods) {
+        app.say(&format!("can't copy UE4SS's Mods: {}", e));
+    }
+    if let Ok(names) = fs::read_dir(app.root("mods")) {
+        let mut names: Vec<PathBuf> = names.flatten().map(|e| e.path()).collect();
+        names.sort();
+        for dir in names {
+            if dir.is_dir() {
+                let _ = copytree(&dir, &mods.join(dir.file_name().unwrap()));
+            }
+        }
+    }
+    let _ = copy2(&app.root("config/mods.txt"), &mods.join("mods.txt"));
+    // The mods find the project's files (saves, art, native/*.dll) through require("pveproject").
+    let root_wine = format!("{}/", wine_path(&app.root("")));
+    for m in ["PvEDirector", "PvEBridge"] {
+        let scripts = mods.join(m).join("Scripts");
+        if scripts.is_dir() {
+            let _ = fs::write(scripts.join("pveproject.lua"), format!("return \"{}\"\n", root_wine));
+        }
+    }
+    // Intro swap.
+    let skip = setting(app, "config/skip_intro.txt");
+    let mut ours_intro = app.root("assets/intro/LoadingScreen.mp4");
+    if skip.eq_ignore_ascii_case("on") {
+        let alt = app.root("assets/loading/skip_intro.mp4");
+        if alt.is_file() {
+            ours_intro = alt;
+        }
+    }
+    if ours_intro.is_file() && intro_of(game).is_file() {
+        let _ = copy2(&ours_intro, &intro_of(game));
+    }
+    let female = app.root("assets/female/pak/RaidGame/Content");
+    if female.is_dir() {
+        let _ = copytree(&female, &game.join("RaidGame").join("Content"));
+    }
+    // PGOS -> the local backend on a port that REFUSES the websocket upgrade (pvemode's comment:
+    // 7350 answers the ws handshake with 101 and the client stalls; a refusing port gives the
+    // definitive failure the enter-menu step ran on).
+    let mut host = "127.0.0.1".to_string();
+    let mut port = 7351u16;
+    if let Ok(t) = fs::read_to_string(app.root("bridge/backend.txt")) {
+        let t = t.trim().to_string();
+        if let Some(i) = t.rfind(':') {
+            let (h, _) = t.split_at(i);
+            if !h.is_empty() {
+                host = h.to_string();
+            }
+        } else if !t.is_empty() && t.contains('.') {
+            host = t;
+        }
+    }
+    if let Ok(t) = fs::read_to_string(app.root("bridge/pgos_port.txt")) {
+        let t = t.trim().to_string();
+        if !t.is_empty() && t.chars().all(|c| c.is_ascii_digit()) {
+            if let Ok(p) = t.parse::<u16>() {
+                port = p;
+            }
+        }
+    }
+    if let Ok(text) = fs::read_to_string(app.root("backup/pgos_config.ini.original")) {
+        let mut out: Vec<String> = Vec::new();
+        for line in text.lines() {
+            let key = line.split('=').next().unwrap_or("").trim().to_string();
+            match key.as_str() {
+                "socket_base_url" => out.push(format!("socket_base_url = ws://{}:{}", host, port)),
+                "http_base_url" => out.push(format!("http_base_url = http://{}:{}", host, port)),
+                "log_level" => out.push("log_level = 3".to_string()),
+                "log_to_console_enable" => out.push("log_to_console_enable = 1".to_string()),
+                "title_id" => out.push("title_id = 5cxdjr".to_string()),
+                _ => out.push(line.to_string()),
+            }
+        }
+        let _ = fs::write(ini_of(game), out.join("\r\n") + "\r\n");
+    }
+    let _ = fs::write(app.root("backup/offline_applied"), format!("{}\n", game.display()));
+    if app.root("bridge/gbe_steam.txt").is_file() {
+        let prefix = chosen_prefix(app, game);
+        gbe_steam(app, game, prefix);
+    }
+}
+
+fn folder_online(app: &mut App, game: &Path) {
+    // UE4SS.log goes first: it's the only record of why a modded start failed (#161).
+    let log = bin_of(game).join("UE4SS.log");
+    if log.is_file() {
+        let _ = copy2(&log, &app.root("backend/last_game.log"));
+    }
+    let bin = bin_of(game);
+    for rel in ADDED {
+        let p = norm(&bin, rel);
+        if p.is_dir() {
+            rmtree(&p);
+        } else {
+            let _ = fs::remove_file(&p);
+        }
+    }
+    let sc_backup = app.root("backup/steamclient64.dll.original");
+    if sc_backup.is_file() {
+        let _ = copy2(&sc_backup, &bin.join("steamclient64.dll"));
+        let _ = fs::remove_file(&sc_backup);
+    }
+    rmtree(&bin.join("steam_settings"));
+    if let Some(prefix) = chosen_prefix(app, game) {
+        gbe_reg_restore(app, &prefix);
+    }
+    let ini_backup = app.root("backup/pgos_config.ini.original");
+    if ini_backup.is_file() {
+        let _ = copy2(&ini_backup, &ini_of(game));
+    }
+    let intro_backup = app.root("backup/LoadingScreen.mp4.original");
+    if intro_backup.is_file() {
+        let _ = copy2(&intro_backup, &intro_of(game));
+    }
+}
+
+fn use_proton_steamclient(app: &mut App, game: &Path, prefix: &Path) {
+    if app.root("bridge/gbe_steam.txt").is_file() {
+        app.say("  GBE mode on: the emulator's steamclient64.dll stays in Binaries/Win64 (#161's move-aside stands down)");
+        return;
+    }
+    let mode = {
+        let s = setting(app, "config/linux_steamclient.txt");
+        if s.is_empty() { "remove".to_string() } else { s }
+    };
+    if mode == "off" {
+        return;
+    }
+    let dll = prefix.join("pfx").join("drive_c").join("Program Files (x86)").join("Steam").join("steamclient64.dll");
+    let mine = bin_of(game).join("steamclient64.dll");
+    let sc_backup = app.root("backup/steamclient64.dll.original");
+    if mine.is_file() && !sc_backup.exists() {
+        let _ = copy2(&mine, &sc_backup);
+    }
+    if mode == "proton" && dll.is_file() {
+        let _ = copy2(&dll, &mine);
+        app.say("  Binaries/Win64/steamclient64.dll: Proton's for this start (the game's own goes back when it closes)");
+    } else if mine.is_file() {
+        let _ = fs::remove_file(&mine);
+        app.say("  Binaries/Win64/steamclient64.dll: moved aside for this start (it goes back when the game closes)");
+    }
+}
+
+// ---------------------------------------------------------------- saves (subset of launcher/saves.py)
+
+fn active_save(app: &App) -> Option<String> {
+    fs::read_to_string(app.root("backend/active_save.txt"))
+        .ok()
+        .map(|t| t.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+fn state_readable(p: &Path) -> bool {
+    fs::read_to_string(p)
+        .map(|t| t.contains("\"playerstats\"") && t.contains("\"inventory\""))
+        .unwrap_or(false)
+}
+
+fn meta_played(folder: &Path) -> f64 {
+    fs::read_to_string(folder.join("meta.json"))
+        .ok()
+        .and_then(|t| {
+            let i = t.find("\"played\"")?;
+            let colon = t[i..].find(':')? + i;
+            let start = colon + 1;
+            let end = t[start..]
+                .find(|c| c == ',' || c == '\n' || c == '\r' || c == '}')
+                .map(|k| start + k)
+                .unwrap_or(t.len());
+            t[start..end].trim().parse::<f64>().ok()
+        })
+        .unwrap_or_else(|| {
+            fs::metadata(folder)
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|m| m.duration_since(UNIX_EPOCH).ok())
+                .map(|d| d.as_secs_f64())
+                .unwrap_or(0.0)
+        })
+}
+
+fn set_meta_played(app: &App, sid: &str) {
+    let path = app.root("backend/saves").join(sid).join("meta.json");
+    let Ok(text) = fs::read_to_string(&path) else { return };
+    let now = now_secs();
+    let mut out = text;
+    if let Some(i) = out.find("\"played\"") {
+        if let Some(colon) = out[i..].find(':') {
+            let start = i + colon + 1;
+            let end = out[start..]
+                .find(|c| c == ',' || c == '\n' || c == '\r' || c == '}')
+                .map(|k| start + k)
+                .unwrap_or(out.len());
+            out.replace_range(start..end, &format!(" {}", now));
+        }
+    }
+    let _ = fs::write(&path, out);
+}
+
+fn save_listing(app: &mut App) -> Vec<(String, f64, bool)> {
+    let saves = app.root("backend/saves");
+    let mut out: Vec<(String, f64, bool)> = Vec::new();
+    let Ok(names) = fs::read_dir(&saves) else { return out };
+    let mut names: Vec<PathBuf> = names.flatten().map(|e| e.path()).collect();
+    names.sort();
+    for folder in names {
+        if !folder.is_dir() {
+            continue;
+        }
+        let sid = folder.file_name().unwrap().to_string_lossy().to_string();
+        let damaged = !state_readable(&folder.join("state.json"));
+        let played = meta_played(&folder);
+        out.push((sid, played, damaged));
+    }
+    out.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    out
+}
+
+fn meta_stash_rows(app: &App, sid: &str) -> i64 {
+    let Ok(text) = fs::read_to_string(app.root("backend/saves").join(sid).join("meta.json")) else {
+        return STASH_H;
+    };
+    let mut rows = None;
+    if let Some(i) = text.find("\"stash_rows\"") {
+        if let Some(colon) = text[i..].find(':') {
+            let start = i + colon + 1;
+            let end = text[start..]
+                .find(|c| c == ',' || c == '\n' || c == '\r' || c == '}')
+                .map(|k| start + k)
+                .unwrap_or(text.len());
+            rows = text[start..end].trim().parse::<i64>().ok();
+        }
+    }
+    if rows.is_none() && text.contains("\"double_stash\": true") {
+        rows = Some(20);
+    }
+    rows.unwrap_or(STASH_H).min(25)
+}
+
+fn settle(app: &mut App) {
+    let Some(sid) = active_save(app) else { return };
+    let live = app.root("backend/state.json");
+    let folder = app.root("backend/saves").join(&sid);
+    if folder.is_dir() && live.is_file() {
+        let _ = copy2(&live, &folder.join("state.json"));
+        let crew = app.root("backend/crew.lua");
+        if crew.is_file() {
+            let _ = copy2(&crew, &folder.join("crew.lua"));
+        }
+        let raid_copy = app.root("backend/state.before-last-raid.json");
+        if raid_copy.is_file() {
+            let _ = copy2(&raid_copy, &folder.join("before-last-raid.json"));
+            let _ = fs::remove_file(&raid_copy);
+            let crew_undo_src = app.root("backend/crew.before-last-raid.lua");
+            if crew_undo_src.is_file() {
+                let _ = copy2(&crew_undo_src, &folder.join("before-last-raid-crew.lua"));
+            } else {
+                let _ = fs::remove_file(folder.join("before-last-raid-crew.lua"));
+            }
+        }
+        let _ = fs::remove_file(app.root("backend/crew.before-last-raid.lua"));
+        set_meta_played(app, &sid);
+    }
+    let _ = fs::remove_file(app.root("backend/active_save.txt"));
+}
+
+fn saves_activate(app: &mut App, sid: &str) {
+    settle(app);
+    let folder = app.root("backend/saves").join(sid);
+    let _ = copy2(&folder.join("state.json"), &app.root("backend/state.json"));
+    if folder.join("crew.lua").is_file() {
+        let _ = copy2(&folder.join("crew.lua"), &app.root("backend/crew.lua"));
+    }
+    let _ = fs::remove_file(app.root("backend/crew.before-last-raid.lua"));
+    let rows = meta_stash_rows(app, sid);
+    if rows != STASH_H {
+        let _ = fs::write(app.root("config/stash_rows.txt"), format!("{}\n", rows));
+    } else {
+        let _ = fs::remove_file(app.root("config/stash_rows.txt"));
+    }
+    let _ = fs::remove_file(app.root("backend/state.before-last-raid.json"));
+    let _ = fs::write(app.root("backend/active_save.txt"), sid);
+}
+
+fn pick_save(app: &mut App, want: Option<String>) -> Option<String> {
+    let ids: Vec<(String, bool)> = save_listing(app)
+        .into_iter()
+        .map(|(id, _, damaged)| (id, damaged))
+        .collect();
+    let ok = |id: &str| ids.iter().any(|(i, d)| i == id && !*d);
+    if let Some(w) = want {
+        if ok(&w) {
+            return Some(w);
+        }
+    }
+    let s = setting(app, "config/linux_save.txt");
+    if !s.is_empty() && ok(&s) {
+        return Some(s);
+    }
+    ids.into_iter().find(|(_, d)| !d).map(|(id, _)| id)
+}
+
+// ---------------------------------------------------------------- stand-in backend
+
+fn port_open(port: &str) -> bool {
+    TcpStream::connect_timeout(
+        &("127.0.0.1".parse::<std::net::Ipv4Addr>().unwrap(), port.parse::<u16>().unwrap_or(0))
+            .into(),
+        Duration::from_millis(300),
+    )
+    .is_ok()
+}
+
+fn start_standin(app: &mut App) -> (Option<Child>, Option<String>) {
+    if port_open(STANDIN_PORT) {
+        return (None, None);
+    }
+    use std::os::unix::process::CommandExt as _;
+    let script = app.root("backend/nakama_standin.py");
+    let child = Command::new("python3")
+        .arg("-I")
+        .arg(&script)
+        .arg("--port")
+        .arg(STANDIN_PORT)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn();
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => return (None, Some(format!("the offline backend didn't start: {}", e))),
+    };
+    let deadline = std::time::Instant::now() + Duration::from_secs(15);
+    while std::time::Instant::now() < deadline {
+        if port_open(STANDIN_PORT) {
+            return (Some(child), None);
+        }
+        if let Ok(None) = child.try_wait() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    let why = fs::read_to_string(app.root("backend/standin_err.log"))
+        .ok()
+        .and_then(|t| t.lines().rev().find(|l| !l.trim().is_empty()).map(|l| l.trim().to_string()));
+    let _ = child.kill();
+    let problem = match why {
+        Some(w) => format!("the offline backend stopped: {} (backend/standin_err.log)", w),
+        None => format!(
+            "the offline backend didn't answer on port {} within 15 s (backend/server.log)",
+            STANDIN_PORT
+        ),
+    };
+    (None, Some(problem))
+}
+
+fn stop_standin(child: &mut Option<Child>) {
+    if let Some(c) = child {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+}
+
+// ---------------------------------------------------------------- the run
+
+fn recover(app: &mut App) {
+    let dirty = app.root("backup/offline_applied");
+    if !dirty.is_file() || game_running() {
+        return;
+    }
+    let mut game = fs::read_to_string(&dirty)
+        .ok()
+        .and_then(|t| t.lines().next().map(|l| l.trim().to_string()))
+        .map(PathBuf::from)
+        .filter(|g| is_game(g));
+    if game.is_none() {
+        game = read_game(app).filter(|g| is_game(g));
+    }
+    let Some(game) = game else {
+        app.say("The game folder was left offline, but it can't be found to put back: run 'pve-launcher online' once it can.");
+        return;
+    };
+    folder_online(app, &game);
+    settle(app);
+    app.say("The last offline game didn't close cleanly: the game folder is back to stock and the save is put back.");
+}
+
+fn parse_env_lines(text: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some(i) = line.find('=') {
+            out.push((line[..i].trim().to_string(), line[i + 1..].trim().to_string()));
+        }
+    }
+    out
+}
+
+fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
+    recover(app);
+    let Some(game) = read_game(app).filter(|g| is_game(g)) else {
+        app.say("pve-launcher: no game folder set (config/game_path.txt)");
+        return 1;
+    };
+    let Some(umu) = umu_run() else {
+        app.say("pve-launcher: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher)");
+        return 1;
+    };
+    let Some(proton) = chosen_proton(app) else {
+        app.say("pve-launcher: no Proton found or chosen: pick one on the launcher's LINUX page");
+        return 1;
+    };
+    let prefix = chosen_prefix(app, &game).unwrap_or_else(|| app.root("prefix"));
+    let Some(sid) = pick_save(app, sid_arg) else {
+        app.say("pve-launcher: no saves yet (create one from the launcher panel first)");
+        return 1;
+    };
+    let _ = fs::write(app.root("config/linux_save.txt"), format!("{}\n", sid));
+    app.say(&format!("pve-launcher: playing save '{}' without Steam's command (Proton: {}).", sid, proton.display()));
+    saves_activate(app, &sid);
+    let mut standin: Option<Child> = None;
+    if app.root("bridge/offline_backend").is_file() {
+        let (c, problem) = start_standin(app);
+        if let Some(p) = problem {
+            app.say(&format!("Marauders Offline can't start: {}", p));
+            return 1;
+        }
+        standin = c;
+    }
+    folder_offline(app, &game);
+    app.say("The game folder goes back to stock when the game closes.");
+    use_proton_steamclient(app, &game, &prefix);
+    app.say(&format!("  {}steamclient64.dll: {}", if bin_of(&game).join("steamclient64.dll").is_file() { "" } else { "" }, "see the swap lines above"));
+    app.say(&format!("  working folder: {}", game.display()));
+    let args: Vec<String> = setting(app, "config/linux_launch_args.txt")
+        .split_whitespace()
+        .map(|s| s.to_string())
+        .chain(extra)
+        .collect();
+    let mut cmd = Command::new(&umu);
+    cmd.arg(game.join(EXE_REL)).arg("-nosplash").args(&args);
+    cmd.current_dir(&game);
+    let extra_env = fs::read_to_string(app.root("config/linux_env.txt"))
+        .map(|t| parse_env_lines(&t))
+        .unwrap_or_default();
+    cmd.env("PROTONPATH", &proton);
+    cmd.env("WINEPREFIX", &prefix);
+    cmd.env("STEAM_COMPAT_DATA_PATH", &prefix);
+    cmd.env("GAMEID", format!("umu-{}", STEAM_APPID));
+    cmd.env("SteamAppId", STEAM_APPID);
+    cmd.env("SteamGameId", STEAM_APPID);
+    for (k, v) in extra_env {
+        cmd.env(k, v);
+    }
+    let current = env::var("WINEDLLOVERRIDES").unwrap_or_default();
+    cmd.env("WINEDLLOVERRIDES", dll_overrides(&current));
+    app.say(&format!("running: {}", cmd.get_args().map(|a| a.to_string_lossy()).collect::<Vec<_>>().join(" ")));
+    let out = app.log.try_clone();
+    if let Ok(f) = &out {
+        cmd.stdout(Stdio::from(f.try_clone().unwrap()));
+    }
+    let mut child = match cmd.spawn() {
+        Ok(c) => c,
+        Err(e) => {
+            app.say(&format!("pve-launcher: can't start the game: {}", e));
+            stop_standin(&mut standin);
+            folder_online(app, &game);
+            return 1;
+        }
+    };
+    let code = child.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    app.say(&format!("the game exited with code {}", code));
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    while game_running() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    stop_standin(&mut standin);
+    if !game_running() {
+        folder_online(app, &game);
+        settle(app);
+    } else {
+        app.say("The game is still running: the next start puts the game folder back.");
+    }
+    code
+}
+
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let cmd = args.first().map(|s| s.as_str()).unwrap_or("run");
+    let mut sid_arg: Option<String> = None;
+    let mut extra: Vec<String> = Vec::new();
+    let mut i = 1usize;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--sid" => {
+                sid_arg = args.get(i + 1).cloned();
+                i += 1;
+            }
+            "--" => {
+                extra.extend(args[i + 1..].iter().cloned());
+                break;
+            }
+            _ => i += 1,
+        }
+    }
+    let root = find_root();
+    let log_path = root.join("backend").join("linux_launch.log");
+    let _ = fs::create_dir_all(log_path.parent().unwrap());
+    let log = fs::File::create(&log_path).unwrap_or_else(|e| {
+        eprintln!("pve-launcher: can't write the launch log: {}", e);
+        std::process::exit(1);
+    });
+    let mut app = App { root, log };
+    let code = match cmd {
+        "run" => run(&mut app, sid_arg, extra),
+        "online" => {
+            recover(&mut app);
+            if let Some(game) = read_game(&app).filter(|g| is_game(g)) {
+                folder_online(&mut app, &game);
+                settle(&mut app);
+                app.say("the game folder is back to stock and the save is put back");
+            } else {
+                app.say("pve-launcher: no game folder set");
+            }
+            0
+        }
+        "status" => {
+            if let Some(game) = read_game(&app) {
+                let mode = if bin_of(&game).join("dwmapi.dll").is_file() { "offline" } else { "online" };
+                app.say(&format!("the game folder is {}", mode));
+            } else {
+                app.say("no game folder set");
+            }
+            0
+        }
+        other => {
+            app.say(&format!("pve-launcher: unknown command '{}': use run, online or status", other));
+            1
+        }
+    };
+    std::process::exit(code);
+}
