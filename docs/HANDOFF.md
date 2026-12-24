@@ -390,7 +390,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   the raid-only per-frame block AFTER the head (aim/damage/cover, fx/mags/ragdolls,
   space/minimap, rivals/interiors) — it runs every frame in raids, never in the lobby. TEMP
   timers now cover the WHOLE onTick in 10 segments (A-D head, E-H raid block, I-J tail) writing
-  bridge/unsec.log every 5 s; one instrumented raid pinpoints it. GOTCHA: the game's internal clock
+  bridge/unsec.log every 5 s; one instrumented raid pinpoints it. UN flush was originally
+  f:write(fmt,...) which glues the numbers (no substitution); now string.format. First win shipped:
+  splash clickPlay keep-alive gated off in raids — its FindAllOf/FindFirstOf keep-alive was 20
+  full-heap scans per 10 s (~65 ms each) in raid worlds where the widgets don't exist. GOTCHA: the game's internal clock
   runs ~1 h behind system time — UE4SS.log/profile timestamps are NOT system time.
 
 ## Standing rules (do not re-derive)

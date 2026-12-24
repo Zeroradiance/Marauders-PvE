@@ -7,3 +7,7 @@ description = "Rust launcher for the Marauders-PvE offline start (replaces the i
 [[bin]]
 name = "pve-launcher"
 path = "src/main.rs"
+
+[[bin]]
+name = "unsec-parse"
+path = "src/bin/unsec_parse.rs"

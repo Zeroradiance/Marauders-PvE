@@ -590,6 +590,13 @@ local function dropNow(cause, want)
 end
 
 function S.clickPlay()
+    -- Raid: the title/lobby widgets this watcher restores do not exist in a raid world, and its
+    -- keep-alive passes are FindAllOf/FindFirstOf full-heap scans (~65 ms each; profile.txt logged
+    -- 20 of them per 10 s during raids, 2026-12-24). The raid->menu flip is postRaidReopen's job.
+    local rpc = X.pc and X.pc()
+    if rpc and X.valid(rpc) and rpc:GetClass():GetFName():ToString() == "MainPlayerController_C" then
+        return
+    end
     if P.done then
         -- The game's own state handler re-hides the launch cluster a few seconds after the one-shot
         -- show (seen on build 68: area=valid at show time, hidden again ~50 s later). The 2 s pass

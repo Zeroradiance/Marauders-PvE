@@ -970,9 +970,10 @@ local function onTick(ctx)
         UN.AT = os.clock()
         local f = io.open(PROJECT .. "bridge/unsec.log", "a")
         if f then
-            f:write(("[%d ticks] A(pvecp) %.1f B(world) %.1f C(upscale/voice) %.1f D(menus/inv) %.1f E(aim/dmg/cover) %.1f F(fx/mags/ragdoll) %.1f G(space/minimap) %.1f H(rivals/interiors) %.1f I(menus/hire) %.1f J(interact/update/gc) %.1f ms\n"),
+            f:write(string.format(
+                "[%.0f ticks] A(pvecp) %.1f B(world) %.1f C(upscale/voice) %.1f D(menus/inv) %.1f E(aim/dmg/cover) %.1f F(fx/mags/ragdoll) %.1f G(space/minimap) %.1f H(rivals/interiors) %.1f I(menus/hire) %.1f J(interact/update/gc) %.1f ms\n",
                 UN.N, UN.A / UN.N, UN.B / UN.N, UN.C / UN.N, UN.D / UN.N, UN.E / UN.N, UN.F / UN.N,
-                UN.G / UN.N, UN.H / UN.N, UN.I / UN.N, UN.J / UN.N)
+                UN.G / UN.N, UN.H / UN.N, UN.I / UN.N, UN.J / UN.N))
             f:close()
         end
         UN.A, UN.B, UN.C, UN.D, UN.E, UN.F, UN.G, UN.H, UN.I, UN.J, UN.N = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
