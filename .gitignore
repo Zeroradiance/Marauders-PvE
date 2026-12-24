@@ -6,6 +6,8 @@
 # runtime state, machine settings, and local tooling left over from the mod +
 # launcher work in this checkout. None of it belongs on the backend branch.
 backup/
+# the launcher's own Proton prefix
+prefix/
 capture/
 dumps/
 # screenshots/captures must NEVER reach GitHub (standing rule) — ignore image

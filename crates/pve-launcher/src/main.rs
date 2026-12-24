@@ -2,7 +2,8 @@
 //
 // Ports the scripts/pvemode.py `direct-run` launch path (inherited stdlib-Python tooling) to
 // Rust per the repo's Rust-only-tooling rule. Mirrors the same config/bridge files and the same
-// folder swaps so behaviour is unchanged: recover -> pick save -> stand-in -> offline folder
+// folder swaps, made in the launcher's own copy of the game (the Steam install is only read):
+// recover -> pick save -> own copy -> stand-in -> offline folder
 // (UE4SS + Mods copy, UE4SS.dll PE patch, pgos ini rewrite, GBE steamclient swap) -> umu-run
 // launch -> wait -> restore folder + settle save.
 //
@@ -19,11 +20,11 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use pve_launcher::gamecopy::ADDED;
+use pve_launcher::gamecopy::{ensure_copy, system_link, ADDED};
 use pve_launcher::launchenv::game_env;
 use pve_launcher::player::player_id;
 use pve_launcher::prefixreg::{needs_init, point_steam_client, restore_steam_client, Previous};
-use pve_launcher::steam::{library_folders, EXE_REL};
+use pve_launcher::steam::{find_game, library_folders, parse_manifest, SteamGame, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
 const STEAM_APPID: &str = "1789480";
 const STANDIN_PORT: &str = "7350";
@@ -955,6 +956,10 @@ fn folder_online(app: &mut App, game: &Path) {
     if intro_backup.is_file() {
         let _ = copy2(&intro_backup, &intro_of(game));
     }
+    // this folder is stock again: nothing left to recover
+    if Path::new(&setting(app, "backup/offline_applied")) == game {
+        let _ = fs::remove_file(app.root("backup/offline_applied"));
+    }
 }
 
 fn use_proton_steamclient(app: &mut App, game: &Path, prefix: &Path) {
@@ -1212,21 +1217,67 @@ fn recover(app: &mut App) {
     if !dirty.is_file() || game_running() {
         return;
     }
-    let mut game = fs::read_to_string(&dirty)
-        .ok()
-        .and_then(|t| t.lines().next().map(|l| l.trim().to_string()))
-        .map(PathBuf::from)
-        .filter(|g| is_game(g));
-    if game.is_none() {
-        game = read_game(app).filter(|g| is_game(g));
-    }
-    let Some(game) = game else {
+    let marked = setting(app, "backup/offline_applied");
+    let game = PathBuf::from(&marked);
+    if marked.is_empty() || !is_game(&game) {
         app.say("The game folder was left offline, but it can't be found to put back: run 'pve-launcher online' once it can.");
         return;
-    };
+    }
     folder_online(app, &game);
     settle(app);
     app.say("The last offline game didn't close cleanly: the game folder is back to stock and the save is put back.");
+}
+
+// ---------------------------------------------------------------- our own copy of the game
+
+/// The Steam install, from Steam's library files, else from config/game_path.txt.
+fn steam_game(app: &App) -> Option<SteamGame> {
+    if let Some(found) = find_game(&steam_roots(), STEAM_APPID) {
+        return Some(found);
+    }
+    let dir = read_game(app).filter(|g| is_game(g))?;
+    let library = dir.ancestors().nth(3)?.to_path_buf(); // <library>/steamapps/common/<game>
+    let build_id = fs::read_to_string(library.join(format!("steamapps/appmanifest_{STEAM_APPID}.acf")))
+        .ok()
+        .and_then(|t| parse_manifest(&t))
+        .map(|(_, build)| build)
+        .unwrap_or_default();
+    Some(SteamGame { dir, library, build_id })
+}
+
+/// The launcher's copy, if one is configured and built.
+fn built_copy(app: &App) -> Option<PathBuf> {
+    let set = setting(app, "config/game_copy.txt");
+    (!set.is_empty()).then(|| app.root.join(shelved(&set))).filter(|g| is_game(g))
+}
+
+/// Build or refresh our own copy of the game and return it. The Steam folder is only read, after an
+/// earlier offline run that used it has been undone.
+fn own_game(app: &mut App) -> Result<PathBuf, String> {
+    if game_running() {
+        return Err("the game is running: close it first".to_string());
+    }
+    recover(app);
+    let game = steam_game(app).ok_or(
+        "can't find the game: install Marauders in Steam, or set config/game_path.txt",
+    )?;
+    let set = setting(app, "config/game_copy.txt");
+    let dest = if set.is_empty() {
+        // on Steam's drive, so the large files can be linked
+        game.library.join("marauders-pve/game")
+    } else {
+        app.root.join(shelved(&set))
+    };
+    app.say(&format!("  checking the game copy in {} (the first time takes a while)", dest.display()));
+    let report = ensure_copy(&game, &dest, &system_link).map_err(|e| e.to_string())?;
+    app.say(&format!(
+        "  game copy: linked {}, copied {}, unchanged {}, removed {}",
+        report.linked, report.copied, report.unchanged, report.removed
+    ));
+    let _ = fs::create_dir_all(app.root("config"));
+    fs::write(app.root("config/game_copy.txt"), format!("{}\n", dest.display()))
+        .map_err(|e| format!("can't write config/game_copy.txt: {e}"))?;
+    Ok(dest)
 }
 
 fn parse_env_lines(text: &str) -> Vec<(String, String)> {
@@ -1265,10 +1316,6 @@ fn init_prefix(app: &App, umu: &Path, proton: &Path, prefix: &Path) -> Result<()
 
 fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     recover(app);
-    let Some(game) = read_game(app).filter(|g| is_game(g)) else {
-        app.say("pve-launcher: no game folder set (config/game_path.txt)");
-        return 1;
-    };
     let Some(umu) = umu_run() else {
         app.say("pve-launcher: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher)");
         return 1;
@@ -1291,6 +1338,13 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     }
     let _ = fs::write(app.root("config/linux_save.txt"), format!("{}\n", sid));
     app.say(&format!("pve-launcher: playing save '{}' without Steam's command (Proton: {}).", sid, proton.display()));
+    let game = match own_game(app) {
+        Ok(game) => game,
+        Err(e) => {
+            app.say(&format!("pve-launcher: {e}"));
+            return 1;
+        }
+    };
     saves_activate(app, &sid);
     let mut standin: Option<Child> = None;
     if app.root("bridge/offline_backend").is_file() {
@@ -1302,7 +1356,7 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         standin = c;
     }
     folder_offline(app, &game);
-    app.say("The game folder goes back to stock when the game closes.");
+    app.say("The game copy goes back to stock when the game closes.");
     use_proton_steamclient(app, &game, &prefix);
     app.say(&format!("  {}steamclient64.dll: {}", if bin_of(&game).join("steamclient64.dll").is_file() { "" } else { "" }, "see the swap lines above"));
     app.say(&format!("  working folder: {}", game.display()));
@@ -1356,7 +1410,7 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         folder_online(app, &game);
         settle(app);
     } else {
-        app.say("The game is still running: the next start puts the game folder back.");
+        app.say("The game is still running: the next start puts the game copy back.");
     }
     code
 }
@@ -1390,28 +1444,35 @@ fn main() {
     let mut app = App { root, log };
     let code = match cmd {
         "run" => run(&mut app, sid_arg, extra),
+        "copy" => match own_game(&mut app) {
+            Ok(_) => 0,
+            Err(e) => {
+                app.say(&format!("pve-launcher: {e}"));
+                1
+            }
+        },
         "online" => {
             recover(&mut app);
-            if let Some(game) = read_game(&app).filter(|g| is_game(g)) {
+            if let Some(game) = built_copy(&app) {
                 folder_online(&mut app, &game);
                 settle(&mut app);
-                app.say("the game folder is back to stock and the save is put back");
+                app.say("the game copy is back to stock and the save is put back");
             } else {
-                app.say("pve-launcher: no game folder set");
+                app.say("pve-launcher: no game copy yet; nothing to put back");
             }
             0
         }
         "status" => {
-            if let Some(game) = read_game(&app) {
+            if let Some(game) = built_copy(&app) {
                 let mode = if bin_of(&game).join("dwmapi.dll").is_file() { "offline" } else { "online" };
-                app.say(&format!("the game folder is {}", mode));
+                app.say(&format!("the game copy is {}", mode));
             } else {
-                app.say("no game folder set");
+                app.say("no game copy yet");
             }
             0
         }
         other => {
-            app.say(&format!("pve-launcher: unknown command '{}': use run, online or status", other));
+            app.say(&format!("pve-launcher: unknown command '{}': use run, copy, online or status", other));
             1
         }
     };
