@@ -230,6 +230,30 @@ point the launcher's GBE swap at our build instead of the release's.
 - After the page covers F8 (auto-raid), F9 (debug), F10 (AI tuning), F11 (crew), those
   handlers retire; Enter and the letter QoL hotkeys stay.
 
+### Options page v1 (linked 2026-12-24)
+
+- Canonical source is TRACKED at `third-party/gbe_overlay_page/marauders_options.{h,cpp}`
+  (the clone is gitignored). After a re-clone: copy both files into
+  `<clone>/overlay_experimental/` (the premake `overlay_experimental/**` glob picks them
+  up on regenerate), then re-apply the two-hunk hook in `steam_overlay.cpp`:
+  `#include "marauders_options.h"` beside the other `dll/` includes, and
+  `marauders_options::Render();` as the first statement inside the main overlay window's
+  `if (ImGui::Begin(windowTitle...)) {` block (~line 1937) so the page rides the overlay
+  keybind.
+- v1 scope: raid conditions (raid length / gate time / female share — the same
+  single-value `config/*.txt` lines tuning.lua's writeLine uses), skip-intro checkbox
+  (presence = skip), arm-auto-raid one-shot (`bridge/auto_raid.txt`), and AI preset
+  apply from `config/settings_schema.json` presets (writes `config/ai_tuning.txt` as
+  `id=value` lines). Project root resolved at runtime from the generated
+  `pveproject.lua` beside the host exe's `Mods/` dir — the mod's own contract, no
+  hardcoding.
+- Gotchas proven the hard way: the project's imgui (dep `ingame_overlay`, 1.92.9) is
+  the C API inside `namespace ImGui` — `Combo`, not a `ComboBox` wrapper; CRT streams
+  take the UTF-8 byte path (wine paths here are ASCII), wide conversion only for
+  `GetFileAttributesW`/`DeleteFileW`.
+- Still open after v1: upscaler cvars (T9 path), crew/debug menu surfaces, schema-driven
+  per-setting rows beyond presets, F-key handler retirement in the mod Lua.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything
