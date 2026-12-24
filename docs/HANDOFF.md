@@ -434,6 +434,14 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   backup/steam_api64_bin.dll.original from the still-real Steamworks original, same 290,768 B file).
   Next PLAY must swap BOTH copies (log: "steamshim: 2 ... swapped") and the exe should then load the
   shim from the Steamworks path and show no dialog.
+  **2026-12-24 ~19:55 REVERSAL (7d5eb256):** the 2/2-swapped, verified boot STILL showed the
+  "Unable to enable SteamAPI" box with ZERO S_API pipe failures — the box is the exe's login gate
+  reacting to the shim (null responders / no real Steam story), not the pipe failure. slice31 §3r
+  had already parked this lane (runs 25-26 hit the same box WITH this shim; run27 proved the boot
+  with the REAL dll + host Steam client + Proton bridge). Reverted: the launcher no longer swaps or
+  stages the emu by default (PVE_STEAM_EMU=1 gate); folder_offline self-heals prior emu staging
+  (reg restore + real files back). The dialog only goes away when the host Steam client is running
+  at PLAY time — the emu lane stays parked.
 
 ## Standing rules (do not re-derive)
 
