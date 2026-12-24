@@ -359,6 +359,44 @@ point the launcher's GBE swap at our build instead of the release's.
   GBE toggles (they wait on the backend feeds: slice30 / h3 ws push), then the
   F8–F11 retirement in the mod Lua once a door is confirmed.
 
+## Overlay lane RESOLVED — v4 MSVC CI carrier LIVE (2026-12-24 ~17:00)
+
+The SHIFT+TAB in-game overlay is no longer blocked on the GBE emu overlay (dead upstream,
+Detanup01/gbe_fork#652) nor on local cross-compiles. Verdict chain, in order:
+
+1. **v1** (vendored `ingame_overlay` from the gbe fork): crashed the game during renderer
+   detection — crash_2026_12_24_15_31_36.dmp; fault inside the v1 dll. Upstream #652 is the
+   first sign of the same problem.
+2. **v2/v3** (locally llvm-mingw C++ builds riding UE4SS): crashed the game **even fully
+   idle** — three dumps (15_43_40 / 15_47_46 / 15_50_58), identical execute-AV signature
+   0x14c0dd0 in no module; the noop-idle DLL proved mere presence of the llvm-mingw-built
+   C++ DLL is fatal, while MSVC-built mods (door) and C-style llvm-mingw mods (PveSR/
+   PveNativeSpike) coexist fine. Root-caused far enough: toolchain emits Itanium mangling,
+   shipped UE4SS.dll exports MSVC names; the runtime-GetProcAddress bridge fixed linking but
+   NOT the crash. Decided not to chase further — carrier pivot.
+3. **Door-only soak** passed 3.5+ min to lobby with stable frames and the door tab drawing —
+   the game + UE4SS + MSVC C++ mods are healthy without the overlay.
+4. **v4 carrier**: overlay source rewritten to the door's exact proven MSVC shape
+   (`native/pveoverlay/dllmain.cpp`: real UE4SS headers, linked `register_tab`, widgets-only
+   tab page, `GetAsyncKeyState` SHIFT+TAB edge poll with 400 ms debounce, no keyboard hook)
+   and built by `.github/workflows/cppmod-pveoverlay.yml` — MSVC on windows-latest, same
+   recipe as the door workflow (UE4SS v3.0.1 release DLL → dumpbin def → lib; RE-UE4SS at
+   d935b5b; imgui v1.89). CI green, artifact `pve-overlay` (PveOverlay.dll).
+
+Live at 17:01 CET: UE4SS logs `Starting C++ mod 'PveOverlay'`; `bridge/pveoverlay.log` shows
+`dll attached` / `mod door alive (on_unreal_init)` / `tab registered`; game stable at the main
+menu with door + overlay + all prior mods on; no new crash dumps; the **`Marauders Overlay`
+tab is present in the UE4SS Debugging Tools tab bar** (verified by pixel-scan of a capture).
+
+Remaining proof (one step): UE4SS draws a registered tab's CONTENT only while it is the
+selected tab (`GUI.cpp:204` `BeginTabItem` gate), so the panel render + the SHIFT+TAB show/hide
+toggle need one tab-selection click. On this KDE, ydotool **keyboard** injection lands
+(proven: SHIFT+TAB toggled the UE4SS window), but **absolute** pointer moves do not land
+(verified by cursor-visible captures; relative moves move the cursor, physical mouse works —
+the user selected the door tab the same way). Once the tab is selected, `render_page` logs
+`gate present, drawing` and the SHIFT+TAB toggle line, and the panel widgets draw inside the
+tab page.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything

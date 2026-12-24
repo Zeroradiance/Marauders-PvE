@@ -343,6 +343,20 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   `WINEDEBUG=seh,module,err`, wine loader trace lands in backend/linux_launch.log; the game's
   stderr is NOT otherwise captured anywhere; the launcher restore DELETES C:\steamemu on close,
   so rescue STEAM_LOG out of the prefix before closing the game.
+- **Carrier RESOLVED 2026-12-24 ~17:00 — v4 = MSVC CI build of the UE4SS register_tab overlay, LIVE.**
+  Verdict chain: GBE emu overlay dead upstream (Detanup01/gbe_fork#652); v1 vendored
+  ingame_overlay crashed the game during renderer detection (crash_2026_12_24_15_31_36.dmp);
+  v2/v3 locally llvm-mingw-built DLLs crashed even fully idle (three dumps, identical
+  execute-AV 0x14c0dd0) while MSVC-built mods stayed stable; door-only soak passed 3.5+ min.
+  v4 mirrors the door's exact proven MSVC shape (real UE4SS headers, linked register_tab,
+  widgets-only tab page, GetAsyncKeyState SHIFT+TAB toggle, no keyboard hook) and builds via
+  `.github/workflows/cppmod-pveoverlay.yml` (MSVC on windows-latest, same recipe as the door).
+  Live at 17:01: UE4SS `Starting C++ mod 'PveOverlay'`, bridge/pveoverlay.log shows
+  `dll attached` / `mod door alive` / `tab registered`, game stable at the main menu, no new
+  dumps, and the `Marauders Overlay` tab is present in the UE4SS tab bar. Tab CONTENT only
+  draws when the tab is selected (GUI.cpp:204 BeginTabItem gate) — panel proof needs one tab
+  selection click; on this KDE ydotool keyboard injection lands but absolute pointer moves do
+  not (relative-only; the physical mouse works — the user clicked the door tab before).
 
 ## Standing rules (do not re-derive)
 
