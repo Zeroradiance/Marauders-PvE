@@ -72,6 +72,20 @@ point the launcher's GBE swap at our build instead of the release's.
   part: curl, protobuf+abseil, zlib, mbedtls, opus, portaudio, SDL3, libssq, overlay trio)
   → stock Windows DLL baseline (must behave identically to the release DLL we run today)
   → our options page on top → launcher GBE swap points at our build.
+- Deps cross-build progress + our maintained-build fixes (all inside the gitignored
+  clone; dep archives come from the fork's own `third-party/deps/common` submodule,
+  cmake+7za from `third-party/deps/linux`):
+  - installed: libssq, zlib, mbedtls, curl.
+  - zlib: `ZLIB_BUILD_SHARED=OFF` + `ZLIB_BUILD_TESTING=OFF` (emu links only libzs.a;
+    skips the .rc/windres target and the coverage tests).
+  - protobuf: libatomic fallback disabled (its branch hardcodes a `libprotobuf`
+    link that breaks configure order under clang cross; mingw has builtin atomics).
+  - windres shim (`third-party/dl/windres-wrapper`) runs the package's windres.exe
+    under wine for any remaining .rc files; cmake RC compiler points at it.
+  - C++ header order verified by direct compile (`third-party/dl/smoke.cpp` →
+    smoke_cpp.dll): C++ stdlib wrappers use `#include_next`, so the C++ dirs must
+    precede the C include dir; C flags keep the C dir first. Both flag sets live in
+    `cross-win-toolchain.cmake`.
 
 ## Sequencing
 
