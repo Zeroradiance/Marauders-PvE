@@ -25,22 +25,29 @@ upscaling, native settings control plane).
 - Docs landed: save authority (`SAVE-AUTHORITY.md`), upscaling research
   (`UPSCALING-FRAMEGEN-RESEARCH.md`), launcher gap audit (`LAUNCHER-GAP-AUDIT.md`),
   playtest logs (`PLAYTEST-2026-12-22.md`).
-- **Own Windows Steam-emulator DLL cross-built and LIVE-VERIFIED (2026-12-24).** The
-  GBE overlay fork's `steamclient64.dll` now builds from source on this PC (clang +
-  mingw target files, all deps cross-built) and the game runs on it: the launcher
-  injects our build (falls back to the extracted release), prefix copy + `SteamAPI_Init
-  OK` in the wine log + user in-game confirmed. Every cross-build patch and the exact
-  repro recipe live in `INGAME-OVERLAY-PLAN.md` (clone patches mirrored there).
+- **Own Windows Steam-emulator DLL cross-built (2026-12-24).** The GBE overlay fork's
+  `steamclient64.dll` builds from source on this PC (clang + mingw target files, all
+  deps cross-built) and the launcher injects it (falls back to the extracted release).
+  CORRECTION the same night: marker-file evidence proved the offline game never
+  *executes* it — it never dlopens steam_api64/steamclient64 at all (the earlier
+  "live-verified" meant present-and-swapped, not loaded). The DLL stays as harmless
+  attribution. Every cross-build patch and the exact repro recipe live in
+  `INGAME-OVERLAY-PLAN.md` (clone patches mirrored there).
 
 ## Open lanes, ranked
 
-Active lane outside the numbered ranking below: **in-game overlay options page** — the
-GBE overlay fork hosts one settings surface (upscaler, AI tuning, crew, debug, raid,
-auto-raid) behind the overlay keybind; the mod's F8–F11 retire into it. Baseline DLL
-done + live-verified; the page writes the SAME `config/*.txt` + `bridge/*` files the mod
-already reads (contract extracted 2026-12-24, schema-driven from
-`config/settings_schema.json`). Build recipe + patch mirror:
-[`INGAME-OVERLAY-PLAN.md`](INGAME-OVERLAY-PLAN.md).
+Active lane outside the numbered ranking below: **in-game UI door** (named 2026-12-24).
+The options-page contract is extracted and the page source exists (raid conditions, AI
+presets, skip-intro, auto-raid — writes the SAME `config/*.txt` + `bridge/*` files the
+mod reads, schema-driven from `config/settings_schema.json`), but BOTH render doors are
+now proven blocked in this install: (1) the GBE overlay never runs because the offline
+game never loads the steam client at all; (2) a UE4SS C++ mod sharing the loader's live
+imgui context loads, draws, and stays stable — but UE4SS's DX11 GUI backend window never
+surfaces under Wineland (render-thread gate found + opened via `GuiConsole*` ini keys,
+still nothing on screen). Evidence, door tests, and the three candidate theories (wine-side
+DX11 backend debug / UMG widget route / external egui surface) all in
+[`INGAME-OVERLAY-PLAN.md`](INGAME-OVERLAY-PLAN.md). One decisive pass per theory; no
+fix-restart cycles. The mod's F8–F11 retire into the page once a door lands.
 
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".
