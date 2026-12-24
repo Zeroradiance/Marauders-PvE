@@ -80,6 +80,16 @@ then `GBE_STEAM_ID` stays the user's real one and `account_name=MaraudersPvE`.
 - **Fika-style package pick: already in the data model.** `launcher/saves.py`
   `create(gear, money, rows)` = starting stash/equipment/cash/stash-size options; the GUI
   lane surfaces it as a package picker beside the identity and server sections.
+- **In-game options surface (upscaler + PvE toggles): native mod door, NOT the GBE
+  overlay** (user idea 2026-12-24: "put the upscaler options and marauders pve options in
+  there"). `third-party/gbe_fork` ships only the compiled release 7z — no source — so the
+  emulator's overlay pages (achievements/friends/invites) are fixed and can't carry our
+  options. The owned pipe for in-game settings is the native control plane: the C++
+  UE4SS mod door is live-verified and its spike already ships ImGui (the standard in-game
+  overlay toolkit), which matches the locked T9 plan ("settings surface rides the control
+  plane + /raid-ai bridge"). Split: launcher GUI = pre-launch (identity/server/package);
+  native in-game panel = live toggles; GBE overlay = bonus Steam-style surface if it
+  works, not our settings host.
 
 ## Verification state
 
