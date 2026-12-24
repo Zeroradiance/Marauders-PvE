@@ -577,9 +577,12 @@ end
 -- path exists because on this Wayland session pointer presses may never reach the splash
 -- button widget (a dead physical click left no trace while IsEnabled read true), while the
 -- keyboard lands (F8/F9 precedent). Same drop either way.
-local function dropNow(cause)
+local function dropNow(cause, want)
     if P.dropUntil > 0 then return end
-    local login = findLogin()
+    -- want = the login widget the caller already holds. findLogin's 2 s scan rate limit
+    -- returns nil on the same tick that armed the watch (clickPlay spent it), which
+    -- silently ate the drop on run47: the press was caught, the drop returned on a nil.
+    local login = want or findLogin()
     if not (login and X.valid(login)) then return end
     P.loginPath = login:GetFullName():gsub("^%S+ ", "")
     P.dropUntil = os.clock() + 30 -- long: the title and the social overlay both re-show themselves after a little while
@@ -757,6 +760,8 @@ function S.clickPlay()
     P.at = now + 0.1
     local login = findLogin()
     if not (login and X.valid(login)) then return end
+    -- cache the path so findLogin's live() fast path serves dropNow/Enter on any tick
+    P.loginPath = login:GetFullName():gsub("^%S+ ", "")
     -- Offline: un-park the SYSTEM: FAIL panel with the game's own ready-state functions (1 Hz,
     -- only while the title is actually on screen).
     if offlineFlag() and now >= (P.ufAt or 0) then
@@ -896,7 +901,7 @@ function S.clickPlay()
             local okD, dn = pcall(function() return o:IsPressed() end)
             if okD and dn then
                 X.log(("splash: PLAY pressed (%s) -- dropping the title"):format(c.cn))
-                dropNow("PLAY pressed")
+                dropNow("PLAY pressed", login)
                 break
             end
             local okH, hv = pcall(function() return o:IsHovered() end)
