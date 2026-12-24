@@ -18,7 +18,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage1a-own-game-copy.md](superpowers/plans/2026-12-24-stage1a-own-game-copy.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-24, 22:20)
+## State (2026-12-24, late evening)
 
 **Plan 1A: Tasks 1 to 6 done and reviewed; Task 7 (real game) partly done.** Branch `rust-rewrite`,
 nothing pushed. `cargo test --workspace --offline`: 353 passed, 1 ignored (before the small pvenet fix,
@@ -33,12 +33,14 @@ Proven on the real install:
 
 Not working:
 1. **New own prefix (`<project>/prefix`): "The server is not reachable" at start.** Steam loaded fine, but
-   no request reached port 7350 or 7352. Cause unknown; it works on the old prefix. Log:
-   `backup/linux_launch-newprefix.log`.
-2. **Launcher bug:** when Proton upgrades a prefix during the game start, it overwrites the Steam registry
-   values the launcher just wrote ("Unable to initialize SteamAPI"). Upgrade/initialise the prefix before
-   editing the registry. Log: `backup/linux_launch-oldprefix-upgrade.log`. Also `umu-run wineboot -u`
-   warns "Executable not found: wineboot" (the prefix was still made).
+   no request reached the servers (both were running; `capture/pgos-wire-run42.log` confirms for 7352).
+   The log has 14 `wininet ... create_netconn failed: 12029` on thread 013c and no URL or address, since
+   wininet tracing was off. Proxy settings match the old prefix. The game never made
+   `AppData/Local/RaidGame` in the new prefix, so it may fail before engine setup. **Cause still unknown:**
+   needs one run on the new prefix with `WINEDEBUG=+wininet,+winsock`. Log: `backup/linux_launch-newprefix.log`.
+2. ~~Prefix upgrade overwrote our Steam registry values~~ **Fixed** (`d34d80a9`, not yet tried on the real
+   game): Wine's update applies `wine.inf`; the launcher now updates an outdated prefix before editing it.
+   `umu-run wineboot -u` still warns "Executable not found: wineboot" (the prefix is made anyway).
 3. **Very low frame rate** (user, 2026-12-24), no numbers yet. Suspect: Wine debug logging, about 560
    lines a second from the game thread (`seh,module` was already on, plus `+wininet,+winsock` for that
    run). Graphics card was about 50% busy. `WINEDEBUG=-all` is now set; **not yet compared**.
@@ -69,7 +71,8 @@ env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pv
 
 1. With the user's go-ahead, start the game (logging is off) and compare frame rate. Task 7 Step 7: two
    raids in one session, then one with `PvEDirector : 0` in `config/mods.txt` (restore after).
-2. Fix the prefix upgrade bug (test first), then find why the new prefix cannot reach the servers.
+2. With the go-ahead (after step 1, not in the same run: tracing costs frame rate), one traced run on the
+   new prefix (`config/linux_prefix.txt` emptied, restore after) to see what address wininet fails on.
 3. Have the user decide whether `rust-rewrite` gets a clean history before its first push (only 12 of the
    499 older commits are signed by Qwen; show a keep / leave-out list first).
 4. Then write plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, the launcher starts the
