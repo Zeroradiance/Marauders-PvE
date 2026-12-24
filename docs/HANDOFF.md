@@ -218,6 +218,13 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   bridge, not the settings root — the game folder has no config/). 9/9 lib tests pass,
   including a shipped-schema parse test; egui bin type-checks; window verified live on the
   desktop (captures in session tmp only, never GitHub).
+- **Our launcher is the entry now (2026-12-24 ~12:30).** The pve-gui window grew a hero bar
+  with the one big orange PLAY (old launcher's own palette: #FF8A24 on #0B0D10, Fika shape),
+  which spawns `pve-launcher run` (stand-in backend, save pick, staging, game) with a
+  one-instance guard. Release binaries built (`target/release/pve-gui` + `pve-launcher`) and
+  `~/Desktop/MaraudersPvE.desktop` re-pointed from `python3 launcher/launcher.pyw` to the
+  release window. launcher.pyw stays on disk for the not-yet-ported screens (CO-OP host box,
+  LINUX page, report/update, save-management UI) until the Rust window covers them.
 
 ## Standing rules (do not re-derive)
 

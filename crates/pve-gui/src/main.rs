@@ -93,6 +93,35 @@ impl eframe::App for OptionsApp {
 
             let mut status: Option<String> = None;
 
+            // The hero bar: title left, the one big primary action right — the
+            // Fika shape, our colors.
+            let orange = egui::Color32::from_rgb(0xff, 0x8a, 0x24);
+            let ink = egui::Color32::from_rgb(0x0b, 0x0d, 0x10);
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.heading("Marauders PvE");
+                    ui.colored_label(
+                        egui::Color32::from_rgb(0x8e, 0x97, 0xa3),
+                        "our launcher — settings below, the raid on PLAY",
+                    );
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let play = ui.add_sized(
+                        [190.0, 48.0],
+                        egui::Button::new(egui::RichText::new("PLAY").size(20.0).color(ink))
+                            .fill(orange)
+                            .rounding(6.0),
+                    );
+                    if play.clicked() {
+                        status = Some(match launch_game() {
+                            Ok(()) => "launcher started — stand-in backend, your save, then the game".to_string(),
+                            Err(e) => format!("launch failed: {e}"),
+                        });
+                    }
+                });
+            });
+            ui.add_space(6.0);
+
             egui::CollapsingHeader::new("Raid conditions")
                 .default_open(true)
                 .show(ui, |ui| {
@@ -338,23 +367,63 @@ impl eframe::App for OptionsApp {
     }
 }
 
-// The launcher look: dark panels, orange accent, calm type — the Fika-grade
-// finish over our own identity.
+// The launcher look: the old PvE launcher's own palette (orange #FF8A24 on ink
+// #0B0D10) with the Fika-grade finish — thin rules, calm type, one big primary
+// action. Colors straight from launcher/launcher.pyw's constants.
 fn launcher_visuals() -> egui::Visuals {
     let c = |r: u8, g: u8, b: u8| egui::Color32::from_rgb(r, g, b);
+    let orange = c(0xff, 0x8a, 0x24);
     let mut v = egui::Visuals::dark();
-    v.panel_fill = c(0x14, 0x16, 0x1c);
-    v.window_fill = c(0x14, 0x16, 0x1c);
-    v.extreme_bg_color = c(0x0c, 0x0e, 0x12);
-    v.faint_bg_color = c(0x1d, 0x20, 0x29);
-    v.hyperlink_color = c(255, 153, 0);
-    v.selection.bg_fill = egui::Color32::from_rgba_unmultiplied(255, 153, 0, 90);
-    v.widgets.noninteractive.fg_stroke.color = c(0xd8, 0xda, 0xe0);
-    v.widgets.inactive.bg_fill = c(0x2a, 0x2e, 0x39); // slider tracks, checkboxes
-    v.widgets.inactive.weak_bg_fill = c(0x20, 0x24, 0x2e); // buttons at rest
-    v.widgets.hovered.bg_fill = c(0x23, 0x27, 0x33);
-    v.widgets.active.bg_fill = c(0x2c, 0x31, 0x40);
+    v.window_fill = c(0x0b, 0x0d, 0x10); // INK
+    v.panel_fill = c(0x12, 0x15, 0x1a); // PANEL
+    v.extreme_bg_color = c(0x0b, 0x0d, 0x10);
+    v.faint_bg_color = c(0x1b, 0x20, 0x27); // PANEL_HI
+    v.hyperlink_color = orange;
+    v.selection.bg_fill = egui::Color32::from_rgba_unmultiplied(0xff, 0x8a, 0x24, 90);
+    v.widgets.noninteractive.fg_stroke.color = c(0xf5, 0xf5, 0xf5); // TEXT
+    v.widgets.noninteractive.bg_stroke.color = c(0x2b, 0x31, 0x3a); // LINE — thin rules
+    v.widgets.inactive.bg_fill = c(0x1b, 0x20, 0x27); // slider tracks, checkboxes
+    v.widgets.inactive.weak_bg_fill = c(0x1b, 0x20, 0x27); // buttons at rest
+    v.widgets.hovered.bg_fill = c(0x22, 0x28, 0x31);
+    v.widgets.active.bg_fill = c(0x2b, 0x31, 0x3a);
+    v.widgets.inactive.fg_stroke.color = c(0xf5, 0xf5, 0xf5);
+    let _ = orange; // used above via hyperlink/selection; kept named for the palette comment
     v
+}
+
+// PLAY hands off to the Rust launcher CLI (same flow the desktop icon used to
+// get from the old Python window): stand-in backend, save pick, staging, game.
+// One game instance at a time — refuse if one is already up.
+fn launch_game() -> std::io::Result<()> {
+    let running = std::process::Command::new("pgrep")
+        .args(["-f", "RaidGame-Win64-Shipping"])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status();
+    if let Ok(s) = running {
+        if s.success() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                "the game is already running — one instance at a time",
+            ));
+        }
+    }
+    let bin = std::env::current_exe()?
+        .parent()
+        .map(|d| d.join("pve-launcher"))
+        .filter(|p| p.is_file())
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "pve-launcher binary not next to this window",
+            )
+        })?;
+    std::process::Command::new(bin)
+        .arg("run")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()?;
+    Ok(())
 }
 
 fn game_root() -> Option<PathBuf> {
