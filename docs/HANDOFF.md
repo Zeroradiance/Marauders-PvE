@@ -357,6 +357,10 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   draws when the tab is selected (GUI.cpp:204 BeginTabItem gate) — panel proof needs one tab
   selection click; on this KDE ydotool keyboard injection lands but absolute pointer moves do
   not (relative-only; the physical mouse works — the user clicked the door tab before).
+  The UE4SS window's open/close key is **Ctrl+O** (`Debug.ToggleGUIKey` default `O` +
+  hardcoded Ctrl modifier, UE4SSProgram.cpp:1013) — it can NOT be rebound to SHIFT+TAB in the
+  shipped DLL, so SHIFT+TAB stays the panel show/hide key inside the selected tab. Injected
+  keys go to the focused window; the game must be focused first (user click).
 
 ## Standing rules (do not re-derive)
 
