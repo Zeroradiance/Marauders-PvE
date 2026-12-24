@@ -1,11 +1,11 @@
-// Options-page UI door test (2026-12-24). The GBE overlay door is dead for this
-// game: the offline client never loads steamclient64.dll (verdict + proof in
-// docs/INGAME-OVERLAY-PLAN.md). This spike proves the UE4SS C++ door can render
-// UI instead: a floating ImGui window drawn from on_update() against UE4SS's
-// live context via the official UE4SS_ENABLE_IMGUI() macro. imgui v1.89 is
-// statically linked into the mod — the exact version the shipped loader's
-// internal imgui is built from (UE4SS d935b5b deps/third/CMakeLists.txt
-// GIT_TAG v1.89), so the shared-context struct layouts match.
+// Options-page UI door test (2026-12-24, v2). v1 drew a floating ImGui window from
+// on_update() on the program-loop thread; that tripped imgui's g.WithinFrameScope
+// assert (imgui.cpp: the UE4SS DX11 GUI backend owns the shared context's frame
+// lifecycle on its own render thread, so a Begin/End from any other thread lands
+// outside the frame scope). v2 uses the shipped, sanctioned C++-mod UI mechanism:
+// register_tab() — the DebuggingGUI calls the render function inside its own frame,
+// on the correct thread, so the page rides the UE4SS window as a tab.
+// The options-page contract is door-agnostic: same config/*.txt + bridge/* writes.
 // Gated by bridge/pveoptions_door.txt so the first live boot draws immediately.
 #include <Mod/CppUserModBase.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
@@ -34,27 +34,33 @@ namespace RC {
     {                                                                                                                                                          \
         ImGui::SetCurrentContext(RC::UE4SSProgram::get_current_imgui_context());                                                                            \
         ImGuiMemAllocFunc alloc_func{};                                                                                                                     \
-        ImGuiMemFreeFunc free_func{};                                                                                                                     \
-        void* user_data{};                                                                                                                                 \
+        ImGuiMemFreeFunc free_func{};                                                                                                                      \
+        void* user_data{};                                                                                                                                \
         RC::UE4SSProgram::get_current_imgui_allocator_functions(&alloc_func, &free_func, &user_data);                                                    \
-        ImGui::SetAllocatorFunctions(alloc_func, free_func, user_data);                                                                                     \
+        ImGui::SetAllocatorFunctions(alloc_func, free_func, user_data);                                                                                  \
     }
 
 class PveOptionsDoor : public CppUserModBase {
 public:
     PveOptionsDoor() : CppUserModBase() {
         ModName = STR("PveOptionsDoor");
-        ModVersion = STR("0.1");
-        ModDescription = STR("options-page UI door test");
+        ModVersion = STR("0.2");
+        ModDescription = STR("options-page UI door test (tab mechanism)");
     }
 
     auto on_unreal_init() -> void override {
         PVE_DOOR_ENABLE_IMGUI();
-        std::wstring line = L"DOOR: PveOptionsDoor up, imgui context shared";
+        // The DebuggingGUI renders registered tabs inside its own imgui frame on the
+        // GUI thread (GUI/GUITab.hpp: RenderFunctionType = void (*)(CppUserModBase*)).
+        register_tab(L"PvE Options", &render_page);
+        std::wstring line = L"DOOR: PveOptionsDoor up, tab registered";
         Output::send<LogLevel::Verbose>(line);
     }
 
-    auto on_update() -> void override {
+private:
+    // Runs inside the DebuggingGUI frame: context + frame scope already correct.
+    static void render_page(CppUserModBase* self) {
+        (void)self;
         static const char* kFlag =
             "/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pveoptions_door.txt";
         static bool flag_checked = false;
@@ -64,26 +70,20 @@ public:
             enabled = f.good();
             flag_checked = true;
             std::wstring line = enabled
-                ? L"DOOR: flag present, drawing floating window"
+                ? L"DOOR: flag present, drawing tab page"
                 : L"DOOR: flag absent, idle";
             Output::send<LogLevel::Verbose>(line);
         }
         if (!enabled) { return; }
 
-        // The program loop ticks ~200 Hz; keep the draw thin.
-        static unsigned counter = 0;
-        if ((counter++ % 10) != 0) { return; }
-
         PVE_DOOR_ENABLE_IMGUI();
-        if (ImGui::Begin("PvE Options Door", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-            ImGui::Text("door test v1");
-            if (ImGui::Button("write proof")) {
-                std::ofstream proof(
-                    "/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pveoptions_door_proof.txt");
-                if (proof.is_open()) { proof << "clicked\n"; }
-            }
+        // Widgets go straight into the tab window the DebuggingGUI owns.
+        ImGui::Text("door test v2 (tab)");
+        if (ImGui::Button("write proof")) {
+            std::ofstream proof(
+                "/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pveoptions_door_proof.txt");
+            if (proof.is_open()) { proof << "clicked\n"; }
         }
-        ImGui::End();
     }
 };
 
