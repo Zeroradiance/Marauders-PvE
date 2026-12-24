@@ -1,3 +1,4 @@
+pub mod gamecopy;
 pub mod steam;
 
 /// A fresh empty folder under the system temp dir.

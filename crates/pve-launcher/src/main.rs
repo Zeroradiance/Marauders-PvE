@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use pve_launcher::gamecopy::ADDED;
 use pve_launcher::steam::{library_folders, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
 const STEAM_APPID: &str = "1789480";
@@ -26,15 +27,6 @@ const GBE_STEAM_ID: &str = "76561190000000000";
 const STANDIN_PORT: &str = "7350";
 const STASH_H: i64 = 10;
 
-/// What offline adds to Binaries/Win64; online removes exactly these (same list as mode.ps1 / pvemode).
-const ADDED: &[&str] = &[
-    "dwmapi.dll", "UE4SS.dll", "UE4SS-settings.ini", "Mods", "UE4SS.log", "UE4SS_ObjectDump.txt",
-    "CXXHeaderDump", "Mappings.usmap", "../../Content/Paks/LogicMods",
-    "../../Content/Characters/MainPlayer/Meshes/BodieF",
-    "../../Content/Characters/MainPlayer/Meshes/HeadF",
-    "../../Content/Characters/MainPlayer/Meshes/AccessorieF",
-    "../../Content/Characters/MainPlayer/Meshes/MesheF",
-];
 const WINE_IMPORT_SWAPS: &[(&[u8], &[u8])] = &[
     (b"SetDefaultDllDirectories", b"GetCurrentProcess"),
     (b"AddDllDirectory", b"GetStdHandle"),
