@@ -1,6 +1,6 @@
 //! Rust mirror of native/pve-bridge-cpp/include/pve_abi.h.
 
-pub const PVE_ABI_VERSION: u32 = 1;
+pub const PVE_ABI_VERSION: u32 = 2;
 
 pub type PveObj = usize;
 
@@ -34,6 +34,17 @@ pub const PVE_BOOL: u32 = 2;
 pub const PVE_INT: u32 = 3;
 pub const PVE_FLOAT: u32 = 4;
 pub const PVE_STR: u32 = 5;
+/// Two floats packed in `i`: x in the low half.
+pub const PVE_VEC2: u32 = 6;
+/// `prop` points at a property whose value is copied, structs included.
+pub const PVE_PROP: u32 = 7;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct PveProp {
+    pub obj: PveObj,
+    pub path: PveStr,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -42,6 +53,7 @@ pub union PveData {
     pub i: i64,
     pub f: f64,
     pub str: PveStr,
+    pub prop: *const PveProp,
 }
 
 #[repr(C)]
@@ -67,4 +79,12 @@ pub struct PveApi {
     pub find_object: unsafe extern "C" fn(PveStr) -> PveObj,
     pub call: unsafe extern "C" fn(PveObj, PveStr, *const PveValue, usize, *mut PveValue) -> i32,
     pub watch: unsafe extern "C" fn(PveStr, PveStr) -> u32,
+    /// Read a property; `path` may step through structs and objects ("Slot.Padding.Left").
+    pub get: unsafe extern "C" fn(PveObj, PveStr, *mut PveValue) -> i32,
+    pub set: unsafe extern "C" fn(PveObj, PveStr, *const PveValue) -> i32,
+    pub name: unsafe extern "C" fn(PveObj, *mut PveValue) -> i32,
+    /// A weak handle, 0 = none.
+    pub keep: unsafe extern "C" fn(PveObj) -> u64,
+    /// 0 once the object died.
+    pub resolve: unsafe extern "C" fn(u64) -> PveObj,
 }

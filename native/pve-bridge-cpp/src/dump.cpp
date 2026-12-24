@@ -18,14 +18,6 @@ using namespace RC::Unreal;
 
 namespace pve
 {
-    static std::string utf8(const std::wstring& text)
-    {
-        const int n = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
-        std::string out(n, '\0');
-        WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), n, nullptr, nullptr);
-        return out;
-    }
-
     // the file's SHA-256 as hex, or empty
     static std::string sha256(const std::wstring& path)
     {
@@ -83,7 +75,7 @@ namespace pve
                 {
                     std::wstring name = function->GetFullName();
                     name.erase(0, name.find(L' ') + 1);
-                    out << utf8(name) << '\t' << std::format("{:x}", address - base) << '\n';
+                    out << narrow(name) << '\t' << std::format("{:x}", address - base) << '\n';
                     ++written;
                 }
             }

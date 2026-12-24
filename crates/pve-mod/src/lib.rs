@@ -118,7 +118,7 @@ mod tests {
     #[test]
     fn init_refuses_a_wrong_abi_version() {
         fake::reset();
-        let old = PveApi { version: 2, ..fake::API };
+        let old = PveApi { version: 1, ..fake::API };
         assert_ne!(unsafe { pve_mod_init(&old, PveStr::new("")) }, 0);
     }
 

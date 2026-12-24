@@ -37,7 +37,8 @@ namespace
         return static_cast<uint32_t>(watches.size());
     }
 
-    const PveApi api{PVE_ABI_VERSION, api_log, pve::find_object, pve::call, api_watch};
+    const PveApi api{PVE_ABI_VERSION, api_log, pve::find_object, pve::call, api_watch,
+                     pve::get, pve::set, pve::name, pve::keep, pve::resolve};
 
     // every ProcessEvent in the game passes here: integer name compares only, no strings, no searches
     void before_process_event(UObject* context, UFunction* function, void*)
@@ -75,14 +76,6 @@ namespace
         return path.substr(0, path.find_last_of(L"\\/"));
     }
 
-    std::string narrow(const std::wstring& text)
-    {
-        const int n = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
-        std::string out(n, '\0');
-        WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), n, nullptr, nullptr);
-        return out;
-    }
-
     void start_rust()
     {
         mod_folder = dll_folder();
@@ -100,7 +93,7 @@ namespace
             pve::log_line(L"pve_mod.dll has no pve_mod_init/pve_mod_event: the mod is off");
             return;
         }
-        const std::string dir = narrow(folder);
+        const std::string dir = pve::narrow(folder);
         initialising = true;
         const int32_t status = init(&api, PveStr{dir.data(), dir.size()});
         initialising = false;
