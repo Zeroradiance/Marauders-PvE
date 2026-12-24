@@ -142,6 +142,16 @@ sampled. Fix (8215bf38): the watch prefers the few buttons under the login widge
 presses cannot slip between passes. The watch logs hover per-widget and press edges; a
 caught press drops the title through the same dropNow as Enter.
 
+## run45: FIRST accepted progression on the Rust stand-in (kvdata after auth)
+
+Wire (capture/pgos-wire-run42.log): auth dial 02:28:12 local (conn 7), then
+`POST /player/set_one_player_kvdata` ×2 at 02:32:29 (conn 8/9, the `mylook` appearance
+write) — ~3.5 min after auth. That is the post-auth progression signal from the iter-7
+history, first time on the HTTP/1.1-200-first stand-in: the SDK accepted the
+AuthenticationRsp this boot and the login manager moved on to player-state writes. The
+acceptance ladder (90-300 s retries, late progression) works; the watcher watches for
+the follow-on dials (dsm / group / get_gme_ticket / wsproxy) that complete the story.
+
 run42 (boot 02:10 local): the SDK dialed `POST /auth/authentication` with the real GBE
 account_token (secret FV16, open_id 76561190000000000); the stand-in answered 200 JSON
 (curl probe confirms the wire bytes are intact). No follow-up dial inside the first
