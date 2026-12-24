@@ -849,27 +849,29 @@ function S.clickPlay()
     if not offlineFlag() then return end
     if not P.watch or (P.watchAt or 0) <= os.clock() - 2 then
         P.watchAt = os.clock()
-        local ws = {}
-        local function walk(w, depth)
-            if not (w and X.valid(w)) or depth > 12 then return end
-            local cn = "?"
-            pcall(function() cn = w:GetClass():GetFName():ToString() end)
-            local vis = true
-            pcall(function() vis = w:IsVisible() end)
-            if vis and (cn:lower():find("button", 1, true) or cn:lower():find("btn", 1, true)) then
-                local ok, n = pcall(function() return w:GetFullName() end)
-                if ok then ws[#ws + 1] = { path = n:gsub("^%S+ ", ""), cn = cn } end
-            end
-            local okN, nch = pcall(function() return w:GetChildrenCount() end)
-            if not okN or type(nch) ~= "number" then return end
-            for i = 0, math.min(nch - 1, 40) do
-                local okC, c = pcall(function() return w:GetChildAt(i) end)
-                if okC then walk(c, depth + 1) end
+        local ws, seen = {}, {}
+        -- UserWidget roots don't expose children (the down-walk armed on 0), so the instances
+        -- come from the class census instead: the game's button BP + the raw UMG Button inside
+        -- it (disasm: MM_GenericSmallBtn01 binds Btn_Main's OnButtonClicked/Hover events). The
+        -- ready look's visible PLAY may be a different instance than the named child.
+        for _, cls in ipairs({ "MM_GenericSmallBtn_C", "Button" }) do
+            for _, w in ipairs(FindAllOf(cls) or {}) do
+                if X.valid(w) then
+                    local ok, n = pcall(function() return w:GetFullName() end)
+                    local path = ok and n and n:gsub("^%S+%s+", "") or nil
+                    if path and not seen[path] and n:find("/Engine/Transient", 1, true) then
+                        local vis = true
+                        pcall(function() vis = w:IsVisible() end)
+                        if vis then
+                            seen[path] = true
+                            ws[#ws + 1] = { path = path, cn = n:match("^(%S+)%s+") or cls }
+                        end
+                    end
+                end
             end
         end
-        walk(login, 0)
         P.watch = ws
-        X.log(("splash: press watch armed on %d visible button-ish widget(s) under the login widget"):format(#ws))
+        X.log(("splash: press watch armed on %d visible button(s) (class census)"):format(#ws))
     end
     for _, c in ipairs(P.watch or {}) do
         local o = live(c.path)
@@ -881,9 +883,13 @@ function S.clickPlay()
                 break
             end
             local okH, hv = pcall(function() return o:IsHovered() end)
-            if okH and hv and not P.hovLogged then
-                P.hovLogged = true
-                X.log(("splash: watch: pointer reaches the login buttons (hover on %s)"):format(c.cn))
+            if okH and hv then
+                P.hovSeen = P.hovSeen or {}
+                if not P.hovSeen[c.path] then
+                    P.hovSeen[c.path] = true
+                    X.log(("splash: watch: pointer reaches a button (hover on %s ...%s)"):format(
+                        c.cn, c.path:sub(-36)))
+                end
             end
         end
     end
