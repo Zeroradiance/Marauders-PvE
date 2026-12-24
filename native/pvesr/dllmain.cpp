@@ -14,6 +14,7 @@
 #include <windows.h>
 #include <d3d11.h>
 #include <dxgi.h>
+#include <MinHook.h>
 
 #include <cstdarg>
 #include <cstdio>
@@ -44,8 +45,8 @@ typedef FARPROC(WINAPI* PFN_GetProcAddress)(HMODULE, LPCSTR);
 static PFN_GetProcAddress g_realGetProc = nullptr;
 
 // ---------------------------------------------------------------------------
-// Inline hooks on DXVK's d3d11 exports. 5-byte E9 jmp; trampoline = copied
-// original bytes + E9 back. Gated behind bridge/pvesr_hook_on.txt.
+// Inline hooks on DXVK's d3d11 exports via vendored MinHook (instruction-
+// boundary safe). Gated behind bridge/pvesr_hook_on.txt.
 // ---------------------------------------------------------------------------
 static bool g_hook_done = false;
 static bool g_hook_on = false;
@@ -58,15 +59,14 @@ typedef HRESULT(WINAPI* PFN_CDSC)(IDXGIAdapter*, D3D_DRIVER_TYPE, HMODULE, UINT,
                                   ID3D11Device**, ID3D11DeviceContext**,
                                   const DXGI_SWAP_CHAIN_DESC*, IDXGISwapChain**);
 
-static void* g_tramp_cd = nullptr;
-static void* g_tramp_cdsc = nullptr;
+static PFN_CD g_orig_cd = nullptr;
+static PFN_CDSC g_orig_cdsc = nullptr;
 
 static HRESULT WINAPI detour_cd(
     IDXGIAdapter* a, D3D_DRIVER_TYPE t, HMODULE m, UINT f,
     const D3D_FEATURE_LEVEL* fl, UINT n, UINT rl,
     ID3D11Device** dev, ID3D11DeviceContext** ctx, UINT st) {
-    auto orig = (PFN_CD)g_tramp_cd;
-    HRESULT hr = orig ? orig(a, t, m, f, fl, n, rl, dev, ctx, st) : E_FAIL;
+    HRESULT hr = g_orig_cd ? g_orig_cd(a, t, m, f, fl, n, rl, dev, ctx, st) : E_FAIL;
     plog("PVESR: D3D11CreateDevice hr=%08x dev=%p\n", (unsigned)hr, dev ? (void*)*dev : nullptr);
     return hr;
 }
@@ -76,47 +76,33 @@ static HRESULT WINAPI detour_cdsc(
     const D3D_FEATURE_LEVEL* fl, UINT n, UINT rl,
     ID3D11Device** dev, ID3D11DeviceContext** ctx,
     const DXGI_SWAP_CHAIN_DESC* sc, IDXGISwapChain** swap) {
-    auto orig = (PFN_CDSC)g_tramp_cdsc;
-    HRESULT hr = orig ? orig(a, t, m, f, fl, n, rl, dev, ctx, sc, swap) : E_FAIL;
+    HRESULT hr = g_orig_cdsc ? g_orig_cdsc(a, t, m, f, fl, n, rl, dev, ctx, sc, swap) : E_FAIL;
     plog("PVESR: D3D11CreateDeviceAndSwapChain hr=%08x dev=%p swap=%p\n", (unsigned)hr,
          dev ? (void*)*dev : nullptr, swap ? (void*)*swap : nullptr);
     return hr;
 }
 
-static bool install_inline_hook(void* target, void* detour, void** tramp_out) {
-    unsigned char orig[5];
-    memcpy(orig, target, 5);
-    void* tramp = VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE,
-                               PAGE_EXECUTE_READWRITE);
-    if (!tramp) return false;
-    memcpy(tramp, orig, 5);
-    long back = (long)((char*)target + 5 - ((char*)tramp + 10));
-    ((unsigned char*)tramp)[5] = 0xE9;
-    memcpy((char*)tramp + 6, &back, 4);
-    DWORD old = 0;
-    if (!VirtualProtect(target, 5, PAGE_READWRITE, &old)) return false;
-    long rel = (long)((char*)detour - ((char*)target + 5));
-    ((unsigned char*)target)[0] = 0xE9;
-    memcpy((char*)target + 1, &rel, 4);
-    VirtualProtect(target, 5, old, &old);
-    *tramp_out = tramp;
-    return true;
-}
-
+// MinHook decodes instruction boundaries properly; the hand-rolled 5-byte
+// trampoline jumped to garbage on the first real call (crash 01:12:51 host,
+// EXCEPTION_ACCESS_VIOLATION 0xfffffffffbabbaf5) because DXVK's export prolog
+// has a rel32 branch inside the first 5 bytes.
 static bool install_hook_now() {
     if (g_hook_done) return true;
     HMODULE h = GetModuleHandleA("d3d11.dll");
     if (!h) return false;
+    MH_Initialize();
     bool any = false;
     void* t1 = (void*)GetProcAddress(h, "D3D11CreateDevice");
-    if (t1) {
-        any |= install_inline_hook(t1, (void*)detour_cd, &g_tramp_cd);
-        plog("PVESR: hook D3D11CreateDevice %s\n", g_tramp_cd ? "OK" : "FAILED");
+    if (t1 && MH_CreateHook(t1, (void*)detour_cd, (void**)&g_orig_cd) == MH_OK) {
+        MH_EnableHook(t1);
+        any = true;
+        plog("PVESR: MinHook D3D11CreateDevice live\n");
     }
     void* t2 = (void*)GetProcAddress(h, "D3D11CreateDeviceAndSwapChain");
-    if (t2) {
-        any |= install_inline_hook(t2, (void*)detour_cdsc, &g_tramp_cdsc);
-        plog("PVESR: hook D3D11CreateDeviceAndSwapChain %s\n", g_tramp_cdsc ? "OK" : "FAILED");
+    if (t2 && MH_CreateHook(t2, (void*)detour_cdsc, (void**)&g_orig_cdsc) == MH_OK) {
+        MH_EnableHook(t2);
+        any = true;
+        plog("PVESR: MinHook D3D11CreateDeviceAndSwapChain live\n");
     }
     if (any) {
         g_hook_done = true;
