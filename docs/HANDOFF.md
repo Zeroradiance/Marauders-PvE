@@ -121,6 +121,12 @@ loader. So the loader itself is not the stutter; a mod is. Next: only `PvEBridge
 **Only PvEBridge on: 143.9 fps, frames 4.7-9.5 ms.** The connection mod is not the cause. Next: PvEBridge +
 PvEDirector, with `UNLIMITED_FPS=0` for that one run so the cap matches the other runs.
 
+**PvEBridge + PvEDirector (debug window off, VSync off, 144 cap): the director is the cause, mostly at start.**
+Two bad 10 s windows (worst 3174 then 82 ms, 30 frames over 50 ms) while it loads voice lines and 85 rival looks,
+then steady ~142 fps, 0-2 gaps over 33 ms per 10 s; it still has 1-5 ticks over 25 ms per 10 s (widget searches,
+~25-30 ms each). User: "it went away after a while". The earlier never-ending stutter was with the debug window,
+VSync and a 90 cap on; which of those mattered was not separated. Mod list and `UNLIMITED_FPS=1` restored.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
