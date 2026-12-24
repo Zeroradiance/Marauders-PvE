@@ -6,6 +6,8 @@ contradicting verdicts; trust this file where they disagree).
 ## Rules for every session
 
 - **One session writes code at a time.** Other tools (Qwen) read, or wait.
+- **No nested sessions or subagent teams** (user, 2026-12-24: it burns tokens). When a session gets long, commit
+  this file and ask the user to open a new one; if you must start one yourself, it detaches `"self"` first thing.
 - Read this file first. Before ending, rewrite "State" and "Next" below and commit it with the work.
 - Commit locally on `rust-rewrite` (new version; `rust-backend` stays as it was on GitHub). **Never push**
   without the user asking.
