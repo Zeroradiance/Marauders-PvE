@@ -94,7 +94,7 @@ Next test: the same splash with no UE4SS at all (rename `tools/ue4ss/dwmapi.dll`
 
 **"Marauders Overlay" debug tab crashed the game (22:48, exit 5).** `native/pveoverlay/dllmain.cpp` called
 `ImGui::IsKeyDown` before setting the ImGui context (the door mod sets it first). Source fixed, **DLL not
-rebuilt** (MSVC CI workflow, needs a push). `PveOverlay : 0` in this PC's `config/mods.txt` until it is.
+rebuilt** (MSVC CI workflow, needs a push). All three debug-window experiments (PveOptionsDoor, PveSR, PveOverlay) are `: 0` in this PC's `config/mods.txt` (user, 22:5x); not part of any plan.
 
 ## Next
 
