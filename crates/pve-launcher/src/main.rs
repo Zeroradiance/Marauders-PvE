@@ -476,6 +476,12 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
         app.say(&format!("  GBE: can't copy the emu's steamclient into the prefix: {}", e));
         return;
     }
+    // The real steam_api64.dll's pipe step does LoadLibrary("steamclient.dll") after the
+    // in-process steamclient64 connects; the only steamclient.dll on this PC is 32-bit, so the
+    // 64-bit game gets NULL and aborts with "[S_API FAIL] ... create pipe failed" (wine trace,
+    // 2026-12-24). Stage the same 64-bit emu build under that name and point the registry's
+    // SteamClientDll at it — the shim resolves both names through the ActiveProcess reg values.
+    let _ = copy2(&src, &dst.join("steamclient.dll"));
     // The emu resolves steam_settings from its OWN dll folder (C:\steamemu), not the game exe
     // folder: settings_parser's ini path is get_game_settings_path() = the library dir, and only
     // steam_appid.txt has an exe-dir fallback. gbe_reg_restore rmtree's this whole dir, so write
@@ -496,9 +502,11 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
         return;
     };
     let mut old: Vec<String> = Vec::new();
+    let mut old32: Vec<String> = Vec::new();
     let mut out: Vec<String> = Vec::new();
     let mut insec = false;
     let mut hit = false;
+    let mut hit32 = false;
     for line in text.lines() {
         if line.starts_with('[') {
             insec = line.starts_with("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]");
@@ -507,6 +515,10 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
             old.push(line.to_string());
             out.push("\"SteamClientDll64\"=\"C:\\\\steamemu\\\\steamclient64.dll\"".to_string());
             hit = true;
+        } else if insec && line.starts_with("\"SteamClientDll\"=") {
+            old32.push(line.to_string());
+            out.push("\"SteamClientDll\"=\"C:\\\\steamemu\\\\steamclient.dll\"".to_string());
+            hit32 = true;
         } else {
             out.push(line.to_string());
         }
@@ -515,9 +527,15 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
         app.say("  GBE: no SteamClientDll64 in the prefix's user.reg; left alone");
         return;
     }
+    if !old32.is_empty() {
+        let _ = fs::write(app.root("backup/gbe_steamclient32_reg.txt"), old32.join("\n") + "\n");
+    }
     let _ = fs::write(app.root("backup/gbe_steamclient_reg.txt"), old.join("\n") + "\n");
     let _ = fs::write(&reg, out.join("\n") + "\n");
     app.say("  GBE: prefix SteamClientDll64 -> C:\\steamemu\\steamclient64.dll (the emu's; original line in backup/)");
+    if hit32 {
+        app.say("  GBE: prefix SteamClientDll -> C:\\steamemu\\steamclient.dll (64-bit emu under the pipe-helper name; the real steam_api's LoadLibrary got NULL on the prefix's 32-bit file)");
+    }
 }
 
 fn gbe_reg_restore(app: &mut App, prefix: &Path) {
@@ -526,6 +544,9 @@ fn gbe_reg_restore(app: &mut App, prefix: &Path) {
         let reg = prefix.join("pfx").join("user.reg");
         if let (Ok(text), Ok(old)) = (fs::read_to_string(&reg), fs::read_to_string(&backup)) {
             let old_first = old.lines().next().unwrap_or("").to_string();
+            let old32_first = fs::read_to_string(app.root("backup/gbe_steamclient32_reg.txt"))
+                .map(|t| t.lines().next().unwrap_or("").to_string())
+                .unwrap_or_default();
             let mut lines: Vec<String> = text.lines().map(|l| l.to_string()).collect();
             let mut insec = false;
             for i in 0..lines.len() {
@@ -535,9 +556,13 @@ fn gbe_reg_restore(app: &mut App, prefix: &Path) {
                 if insec && lines[i].starts_with("\"SteamClientDll64\"=") {
                     lines[i] = old_first.clone();
                 }
+                if insec && !old32_first.is_empty() && lines[i].starts_with("\"SteamClientDll\"=") {
+                    lines[i] = old32_first.clone();
+                }
             }
             let _ = fs::write(&reg, lines.join("\n") + "\n");
             let _ = fs::remove_file(&backup);
+            let _ = fs::remove_file(app.root("backup/gbe_steamclient32_reg.txt"));
         }
     }
     rmtree(&prefix.join("pfx").join("drive_c").join("steamemu"));

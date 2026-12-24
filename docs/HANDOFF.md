@@ -398,19 +398,19 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   splash clickPlay keep-alive gated off in raids — its FindAllOf/FindFirstOf keep-alive was 20
   full-heap scans per 10 s (~65 ms each) in raid worlds where the widgets don't exist. GOTCHA: the game's internal clock
   runs ~1 h behind system time — UE4SS.log/profile timestamps are NOT system time.
-- **GBE "create pipe failed" boot blocker + fix (2026-12-24 ~19:20):** every boot from 18:53 on
-  loaded the emu steamclient ("[S_API] SteamAPI_Init(): Loaded 'C:\steamemu\steamclient64.dll' OK")
-  but the real steam_api64.dll then failed with "[S_API FAIL] ... create pipe failed" → the game's
-  "Unable to enable SteamAPI" dialog. Evidence split: the passing first-live boot (ca622990, 03:12)
-  used the EXTRACTED release experimental steamclient64.dll; every failing boot used our cross-built
-  baseline (preferred since 03:59). Second post-ca622990 delta: the experimental-overlay door ini
-  (enable_experimental_overlay=1) written into C:\steamemu — the GBE overlay is a dead carrier in
-  this environment anyway (ydotool physical-key verdict). Ruled out statically: interface versions
-  (emu provides 001–023, the shim requests 017/020) and the emu's own CreateSteamPipe (a pool
-  handle, cannot fail) — the failure lives in the real shim's handshake with the loaded client, so
-  the DLL swap is the tested variable. Fix: gbe_dll_src prefers the extracted release (our build =
-  fallback), both configs.overlay.ini writes removed, and every boot logs
-  "GBE: emulator DLL source:" so the next evidence pass names the DLL in play.
+- **GBE "create pipe failed" boot blocker + fix (2026-12-24 ~19:20, corrected same night):** every
+  boot from 18:53 on loaded the emu steamclient ("[S_API] ... Loaded 'C:\steamemu\steamclient64.dll'
+  OK") but the real steam_api64.dll then failed "[S_API FAIL] ... create pipe failed" → "Unable to
+  enable SteamAPI" dialog. First fix attempt (12cdc56f: prefer extracted release, drop overlay ini)
+  FAILED — the 18:10 boot used the extracted DLL and still hit the fail, killing the DLL-swap theory
+  (the ca622990 "pass" was never proven dialog-free). The wine trace then showed the real sequence:
+  after the in-process steamclient64 attaches, the shim does LoadLibrary("steamclient.dll") → NULL
+  ("Skipping file search") → FAIL. Every steamclient.dll on this PC is 32-bit; a 64-bit game can
+  never load one. Fix: stage the 64-bit emu build under that name (C:\steamemu\steamclient.dll) and
+  patch the registry's SteamClientDll to match (the shim resolves both names via the ActiveProcess
+  reg values — the same mechanism that made the SteamClientDll64 patch work); the old 32-bit line is
+  backed up to backup/gbe_steamclient32_reg.txt and restored on exit. Overlay ini writes stay
+  removed (dead carrier), and every boot logs "GBE: emulator DLL source:".
 
 ## Standing rules (do not re-derive)
 
