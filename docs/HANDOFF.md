@@ -30,8 +30,25 @@ continues without the old chat. Keep it updated in the same turn as any state ch
 - Health checks: UE4SS.log shows `[PvEDirector] loaded`; auto-play drops the title ~8 s
   into boot; lobby ~15 s. Never long blind sleeps.
 
-## In flight at this handoff (2026-12-23, ~04:00 local)
+## In flight at this handoff (2026-12-24, ~05:00 local)
 
+- **In-game UI door lane + pve-gui (2026-12-24 night; rust-backend tip 9edadd8a).**
+  GBE overlay door PROVEN dead (game never loads steamclient64 offline, 8832f222).
+  UE4SS C++ ImGui door: mod loads/draws/stable, but its popup surface was never
+  *observed* — the 04:36 theory-(a) pass was blocked by the SDDM lock (KWin exposes no
+  D-Bus window list; host xdotool is blind to sandboxed wine windows) and the shipped
+  DX11 backend is silent by design; the earlier "never surfaced" evidence was a
+  game-window crop, not a full desktop. Door DEFERRED, not closed: re-check = one
+  full-desktop capture on an unlocked session with the game at splash/lobby.
+  Theory-(c) carrier built: `crates/pve-gui` — contract lib (raid length/gate/female
+  share, presence-based skip-intro, one-shot `bridge/auto_raid.txt`, schema-driven
+  presets → the SAME `config/*.txt` + `bridge/*` files the mod reads; 5 tests green)
+  plus the egui window behind the `gui` feature (eframe 0.27), compiles clean and
+  smoke-ran 8 s. Identity/save-picker/GBE-toggle sections wait on the backend feeds.
+  Ops notes from that boot: **UE4SS.log timestamps are UTC**; the launcher's `run`
+  re-stages the whole UE4SS+Mods set and the repo's `config/UE4SS-settings.ini` by
+  itself (hand-staging is redundant); the game folder keeps the staged offline layout;
+  the game instance was closed cleanly ~04:39.
 - **Native C++ control-plane spike** (lane 2):
   - Toolchain: portable llvm-mingw extracted at
     `~/Projects/marauders/toolchain/llvm-mingw-20261215-msvcrt-ubuntu-22.04-x86_64/`
