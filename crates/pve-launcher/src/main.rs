@@ -270,8 +270,8 @@ fn patch_ue4ss_for_wine(app: &mut App, path: &Path) {
         let mut done = Vec::new();
         for (old, new) in WINE_IMPORT_SWAPS {
             for (name, s) in &names {
-                if name == old && s + old.len() <= data.len() {
-                    data[*s..*s + old.len()].copy_from_slice(new);
+                if name == old && s + old.len() <= data.len() && new.len() <= old.len() {
+                    data[*s..*s + new.len()].copy_from_slice(new);
                     for b in &mut data[*s + new.len()..*s + old.len()] {
                         *b = 0;
                     }
