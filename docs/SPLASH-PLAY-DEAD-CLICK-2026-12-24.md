@@ -177,3 +177,18 @@ one while everything around it (armed lines, watch loop) kept running. Fix:
 `P.beats = (P.beats or 0) + 1`. The click verdict still needs one run with the fix
 loaded: the recorder must show what the watched buttons actually see during a physical
 click (hover has been seen true; a press never has).
+
+## run47/48: VERIFIED — the physical PLAY click works end-to-end (f663eaaa)
+
+run47 with the recorder live: the beat caught the user's click — `beat 24: Button p=true
+h=true` on `MM_GenericSmallBtn01_1.WidgetTree.Btn_Main` at 01:40:16, and the watch logged
+"PLAY pressed -- dropping the title". But the title never dropped: `dropNow` called
+`findLogin()` again on the same tick, and findLogin's 2 s scan rate limit (spent by
+clickPlay's own scan that tick) returned nil, so the drop silently returned. That is the
+last mile of the dead-click verdict — the press always reached the widget; our drop path
+ate it. (auto_play worked all along because it sets `P.dropUntil` directly, never through
+dropNow.) Fix f663eaaa: `dropNow(cause, want)` takes the login widget the caller already
+holds, and clickPlay caches `P.loginPath` every tick so the live() fast path serves any
+caller. run48: the user's physical click logged both the press and "PLAY pressed --
+offline, title dropped, lobby exposed" at 01:41:29 and the lobby came up — user-confirmed.
+Click lane CLOSED; Enter remains the keyboard backup door.
