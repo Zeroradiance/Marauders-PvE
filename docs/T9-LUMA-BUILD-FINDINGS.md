@@ -115,3 +115,29 @@
 - Next capture door candidates that never touch the exe: inline hook inside DXVK's d3d11.dll
   (system module, not scanned like the exe), or UE-side object access via the proven ProcessEvent
   callback vectors to reach the renderer; decide by one boot cycle each.
+
+## PveSR ABI verdict + MSVC CI fix + hook retest 2026-12-24 (night)
+- The exit-5 boots were NOT the d3d11 inline hook: the hook-OFF boot also crashed after
+  "mod door alive" (crash_2026_12_23_23_59_53.dmp); the 23:57/58/59 crash trio all had PveSR
+  registered. The clean ~54 fps boot predates registration.
+- The two newest UE4CC crash folders (host 00:28/00:29 = guest 23:28/29) carry a
+  Luma-Unreal Engine -> MSVCP140 null-read stack via dxgi, and ReShade.log's mtime matches:
+  those are the retired ReShade/Luma carrier era, separate from the PveSR era. No Luma files
+  exist on disk now.
+- Root-cause class: shipped UE4SS v3.0.1 is MSVC-built (`StringType` = MSVC `std::wstring`,
+  48 B layout). The local llvm-mingw/libc++ build has a different `std::wstring` layout (plus
+  b35c8f2 vs shipped-vintage header drift), so the loader misreads members/virtuals after
+  on_unreal_init -> access violation. Same class NATIVE-CONTROL-PLANE.md already rejected for
+  hand-rolled shims; the hook was never the culprit.
+- Fix: `.github/workflows/pvesr.yml` mirrors cppmod-spike.yml (v3.0.1 release zip + RE-UE4SS
+  sources at d935b5b, the exact shipped SHA + ModByDaylight/UnrealFramework pseudo-headers with
+  the TArray patch + imgui v1.89/TextEditor + MSVC cl). CI green in 45 s (run 51469394791);
+  artifact deployed as mods/PveSR/dlls/main.dll; imports mangled
+  `??0CppUserModBase@RC@@QEAA@XZ` from UE4SS.dll = ABI pairing with the loader.
+- Verified boot (hook OFF): UE4SS.log "Starting C++ mod 'PveSR'"; pvesr.log door alive; ~56 fps
+  under the 60 frame cap; NO new dump. Verified boot (hook ON): plus "PVESR: inline hook on
+  d3d11 D3D11CreateDevice OK"; still clean, NO dump.
+- Open gap: the game's D3D11CreateDevice call fires before the on_update hook install, so no
+  capture line yet. Increment-2 door candidates: hook at d3d11 load time via
+  LdrRegisterDllNotification from DllMain, or the swapchain Present route (swapchain ->
+  GetDevice yields both pointers at present time, which the FSR pass needs anyway).
