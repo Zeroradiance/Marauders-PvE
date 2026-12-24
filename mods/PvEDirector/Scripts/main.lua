@@ -662,7 +662,12 @@ end
 local tally = { kills = {}, loot = nil, readAt = 0, sawExtract = false, sawDeath = false, wantWrite = false }
 local tallyRead, writeTally -- forward (below, after lib)
 
+-- TEMP PERF INSTRUMENTATION (raid fps bisect, 2026-12-24): measures the unsectioned head of
+-- onTick (pveCpTick..Launch.fire) and appends its average to bridge/unsec.log every 5 s.
+-- Remove once the raid fps culprit is found.
+local UNSEC_T0, UNSEC_ACC, UNSEC_N, UNSEC_AT = nil, 0, 0, 0
 local function onTick(ctx)
+    UNSEC_T0 = os.clock()
     if pveCpTick then pveCpTick() end -- native control-plane beat: settings store + bridge/cp_state.json
     -- A new world, seen on its first frame: drop everything held from the old one now. update() notices too, but only
     -- every UPDATE_SECONDS, and until then the per-frame work below (the crew menu, the lobby stands, menus) still held
@@ -786,6 +791,20 @@ local function onTick(ctx)
     if not shown then
         log("loading screen failed: " .. tostring(shownErr))
         Loading.reset()
+    end
+    if UNSEC_T0 then
+        local dt = (os.clock() - UNSEC_T0) * 1000
+        UNSEC_ACC, UNSEC_N = UNSEC_ACC + dt, UNSEC_N + 1
+        if os.clock() - UNSEC_AT >= 5 then
+            UNSEC_AT = os.clock()
+            local f = io.open(PROJECT .. "bridge/unsec.log", "a")
+            if f then
+                f:write(("[%d ticks, head avg %.1f ms]\n"):format(UNSEC_N, UNSEC_ACC / UNSEC_N))
+                f:close()
+            end
+            UNSEC_ACC, UNSEC_N = 0, 0
+        end
+        UNSEC_T0 = nil
     end
     if Launch.fire() then return end -- the raid's map travel, once it's due (launch.lua)
     while #pending > 0 do
