@@ -282,6 +282,34 @@ point the launcher's GBE swap at our build instead of the release's.
   stay in the launcher as harmless attribution; the diagnostic premake/base.cpp changes
   live in the gitignored clone and are noted above.
 
+### UE4SS GUI-surface door test (2026-12-24) — blocked in this install
+
+- Built `native/pveoptions_door/dllmain.cpp` (CI `cppmod-options-door.yml`, MSVC,
+  imgui v1.89 statically linked — the exact version the shipped loader's internal
+  imgui is built from, UE4SS d935b5b `deps/third/CMakeLists.txt`). The mod shares the
+  loader's live context via the two exported bridge symbols
+  (`get_current_imgui_context` / `get_current_imgui_allocator_functions`, verified
+  present by objdump) and draws a gated floating window from `on_update()`.
+  UE4SSProgram.hpp is NOT included (it drags polyhook headers CI lacks); the two
+  statics are declared directly. Artifact ships at `mods/PveOptionsDoor/dlls/main.dll`.
+- Live result: mod loads ("Starting C++ mod 'PveOptionsDoor'"), context shared, draw
+  calls run from the 200 Hz program loop, game stays stable — but NO window appears on
+  screen, and neither does UE4SS's own GUI window.
+- Gate found and fixed: the ImGui render thread only starts with
+  `GuiConsoleEnabled=1` + `GuiConsoleVisible=1` (UE4SSProgram.cpp:204-208); config
+  shipped both 0. Flipped both + `GraphicsAPI=dx11` (opengl/GLFW is the fragile choice
+  under wine). Render thread gate now open; still nothing visible.
+- Verdict: UE4SS's DX11 GUI backend window never surfaces under Wineland in this
+  install (no backend/window lines in UE4SS.log, clean wine stderr, no on-screen
+  window; host xdotool is blind to game windows here so window-existence can't be
+  confirmed either way). The C++ door's object-access surface still works for
+  headless logic; the RENDER surface is the blocked part.
+- Named open lane: "in-game UI door". Options: (a) deeper wine-side debugging of the
+  UE4SS DX11 backend window creation; (b) ride the UMG widget surface the upstream mod
+  already uses (Lua/UObject route, holding state per the away-from-Lua plan); (c)
+  external surface (launcher egui GUI lane) for settings. Keep evidence-first; one
+  decisive pass per theory, no fix-restart cycles.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything
