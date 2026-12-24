@@ -161,9 +161,10 @@ Done and tested without the game:
    [superpowers/plans/2026-12-24-stage2b-lobby-buttons.md](superpowers/plans/2026-12-24-stage2b-lobby-buttons.md).
    The pause menu's Quit Game button was then removed (user: as close to vanilla as possible; spec, "As close to
    the original game as possible"): raid quitting is the game's Main Menu, then Exit. Not yet seen in game.
-   Vanilla lobby Settings (from the kismet dump, not yet tried in game): `MenuPlayerController` passes Esc to
-   `SIGIS_MainOverlay_C:EscapeKeyHasBeenPressed`, and the overlay opens them with `SwitchToOptions(false)` (`true`
-   closes). If Esc works offline, drop our SETTINGS button and tab; if not, find out why before adding anything.
+   Vanilla lobby Settings and Exit are the gear and door at the bottom of the **left side bar**
+   (`docs/shot-vanilla-play-tab-0755.png`, `shot-vanilla-friends-panel-rail.png`). Esc in the lobby does nothing
+   (tried in game 2026-12-25). The real bar (`PgosOverlay_BP`) is never built offline; `pvesocial.lua` draws a
+   display-only copy. Getting the real one means finishing the social handshake (`crates/pgos-standin`).
    Next design job: the **PvE overlay** that replaces the mod's added tabs and buttons (brainstorm it with the
    user). Stage 2B has had no code review:
    ask the user first (one reviewer, no subagent teams).
