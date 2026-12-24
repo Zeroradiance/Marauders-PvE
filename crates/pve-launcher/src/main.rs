@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-const EXE_REL: &str = "RaidGame/Binaries/Win64/RaidGame-Win64-Shipping.exe";
+use pve_launcher::steam::{library_folders, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
 const STEAM_APPID: &str = "1789480";
 const GBE_STEAM_ID: &str = "76561190000000000";
@@ -355,21 +355,6 @@ fn steam_roots() -> Vec<PathBuf> {
         .collect()
 }
 
-fn library_folders(vdf: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    for line in vdf.lines() {
-        if let Some(i) = line.find("\"path\"") {
-            if let Some(q1) = line[i..].find('"') {
-                let start = i + q1 + 1;
-                if let Some(q2) = line[start..].find('"') {
-                    out.push(line[start..start + q2].replace("\\\\", "\\"));
-                }
-            }
-        }
-    }
-    out
-}
-
 fn proton_dirs(app: &mut App) -> Vec<PathBuf> {
     let mut found = Vec::new();
     let mut seen = Vec::new();
@@ -380,9 +365,7 @@ fn proton_dirs(app: &mut App) -> Vec<PathBuf> {
         }
         libs.push(root.clone());
         if let Ok(vdf) = fs::read_to_string(root.join("steamapps").join("libraryfolders.vdf")) {
-            for f in library_folders(&vdf) {
-                libs.push(PathBuf::from(f));
-            }
+            libs.extend(library_folders(&vdf));
         }
     }
     for lib in libs {
