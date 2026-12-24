@@ -115,6 +115,33 @@ stand-in now answers plain HTTP/1.1 200 with the typed `AuthenticationRsp` by de
 (the upgrade probe is behind `PGOS_STANDIN_H2C=1`), per RFC 7540 §3.2 any non-101 answer
 is a normal answer to the original HTTP/1.1 request.
 
+## Unfail v2 VERIFIED (run43, 02:22 local): title shows READY TO PLAY
+
+The v1 unfail hid behind a guessed `Border_LogginFailed` visible read that never matched
+(the panel was up but the border read hidden — the red text lives elsewhere). v2 dropped
+the gate: while the title is up and offline, the mod re-applies the game's OWN ready-state
+functions at 1 Hz. Probe verdict: `Set_LoginButtonLook` is callable from Lua and is the
+lever — it hides `Border_ConnectingToBackend` (the "CONNECTION TO BACKEND" line) and swaps
+the widget switcher to the ready look; `SwitchToLoginState` is NOT callable from Lua
+(throws), unused. Screenshot capture/gbe-title-09.png: title shows green "READY TO PLAY",
+no failure line, PLAY in its enabled look. The press watch stays armed, so a physical
+click drops to the lobby; Enter remains the keyboard door on this Wayland session. The
+native gate (`hasAuthToken=false`) is still open — that is the backend social-responder
+lane — but the title no longer parks in the failed state.
+
+## Click capture (run44/45): the pointer DOES reach the buttons
+
+The dead-click verdict ("pointer presses never reach the splash widget") was WRONG: the
+run44 hover line caught the user's mouse on `MM_GenericSmallBtn01_1.WidgetTree.Btn_Main`
+— the pointer lands. The dead clicks died two ways: (1) the old watch trusted one named
+child while the ready look may swap instances; (2) run44's own press watch armed on a
+1162-widget class census at 10 Hz and starved the GameThread until the game looked dead
+(the log froze right after armed; the frame ticker stopped) — so presses were never
+sampled. Fix (8215bf38): the watch prefers the few buttons under the login widget's path
+(19 armed on run45), capped-census fallback, and samples at the tick rate so short
+presses cannot slip between passes. The watch logs hover per-widget and press edges; a
+caught press drops the title through the same dropNow as Enter.
+
 run42 (boot 02:10 local): the SDK dialed `POST /auth/authentication` with the real GBE
 account_token (secret FV16, open_id 76561190000000000); the stand-in answered 200 JSON
 (curl probe confirms the wire bytes are intact). No follow-up dial inside the first
