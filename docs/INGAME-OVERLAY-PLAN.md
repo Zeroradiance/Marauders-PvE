@@ -86,6 +86,22 @@ point the launcher's GBE swap at our build instead of the release's.
     smoke_cpp.dll): C++ stdlib wrappers use `#include_next`, so the C++ dirs must
     precede the C include dir; C flags keep the C dir first. Both flag sets live in
     `cross-win-toolchain.cmake`.
+  - abseil: dropped `$<$<BOOL:${LIBRT}>:-lrt>` from `absl/base/CMakeLists.txt`
+    (under `build/deps/win/gmake/protobuf/build64/_deps/absl-src/`). Under cross,
+    `find_library(LIBRT rt)` finds the HOST linux `/lib/librt.a` (our toolchain sets
+    `FIND_ROOT_MODE_LIBRARY ONLY` but leaves `CMAKE_FIND_ROOT_PATH` empty, so ONLY has
+    no root to apply), and the Windows-target lld then fails with
+    `unable to find library -lrt` on the `protoc-gen-upb*` host exes. The tree is
+    FetchContent-downloaded: if `build64` is ever wiped, re-apply this one-liner.
+- Exact deps resume command (repro; the build blocks in premake5-deps.lua are gated by
+  the arch option, so omitting `--64-build` silently no-ops in ~11ms):
+  `../premake5/premake5 --os=windows --file=premake5-deps.lua gmake --64-build
+  --custom-cmake=<clone>/third-party/deps/linux/cmake/bin/cmake
+  --custom-extractor=<clone>/third-party/deps/linux/7za/7za
+  --cmake-toolchain=<clone>/cross-win-toolchain.cmake --all-build`
+  (`<clone>` = the gitignored `third-party/gbe_fork_src` clone; the deps/linux cmake+7za
+  live INSIDE the clone, and premake does not validate `--custom-cmake`/`--custom-extractor`
+  paths, so a wrong path only fails later at `sh`.)
 
 ## Sequencing
 
