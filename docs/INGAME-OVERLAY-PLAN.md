@@ -46,6 +46,24 @@ from source as a baseline on this PC (cross-toolchain attempt first; if MSVC-onl
 resists, record it honestly and reassess — never a dodge), then add our page on top, then
 point the launcher's GBE swap at our build instead of the release's.
 
+## Build feasibility (checked 2026-12-24)
+
+- `premake5.lua` confirms linux-host → windows-target is a SUPPORTED path: the gmake
+  action with MinGW compiles everything static, and the script even runs protoc under
+  `wine` when host=linux / target=windows.
+- The heavy part is the dependency pile that must be cross-built for the Windows target
+  first: libssq, curl, protobuf + ~50 abseil libs, zlib, mbedtls, opus, portaudio, SDL3,
+  and the overlay trio (ingame_overlay + System + mini_detour). `build_win_premake_deps.bat`
+  is the Windows deps script; on a Linux host the deps need a cmake cross-build with a
+  MinGW toolchain file.
+- Toolchain on this PC: NO mingw-w64, NO premake5, and `sudo` needs a password → system
+  pacman install is a user action, not agent-runnable. User-level path instead: portable
+  WinLibs mingw-w64 toolchain + prebuilt premake5 binary, extracted under `third-party/`
+  (gitignored). No sudo needed.
+- Lane order therefore: portable toolchain → deps cross-build → stock Windows DLL
+  baseline (must behave identically to the release DLL we run today) → our options page
+  on top → launcher GBE swap points at our build.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything
