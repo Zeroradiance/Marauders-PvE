@@ -473,6 +473,26 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
         app.say(&format!("  GBE: can't copy the emu's steamclient into the prefix: {}", e));
         return;
     }
+    // The emu resolves steam_settings from its OWN dll folder (C:\steamemu), not the game exe
+    // folder: settings_parser's ini path is get_game_settings_path() = the library dir, and only
+    // steam_appid.txt has an exe-dir fallback. Without the door files here the overlay stays
+    // disabled-by-default and SetupOverlay returns before hooking anything (root cause of the
+    // dead SHIFT+TAB overlay, 2026-12-24). gbe_reg_restore rmtree's this whole dir, so write
+    // them on every boot.
+    let ss = dst.join("steam_settings");
+    let _ = fs::create_dir_all(&ss);
+    let _ = fs::write(ss.join("steam_appid.txt"), format!("{}\n", STEAM_APPID));
+    let _ = fs::write(
+        ss.join("configs.user.ini"),
+        format!(
+            "[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n",
+            GBE_STEAM_ID
+        ),
+    );
+    let _ = fs::write(
+        ss.join("configs.overlay.ini"),
+        "[overlay::general]\nenable_experimental_overlay=1\n",
+    );
     let reg = prefix.join("pfx").join("user.reg");
     let Ok(text) = fs::read_to_string(&reg) else {
         app.say("  GBE: can't read the prefix's user.reg; SteamClientDll64 left alone");
