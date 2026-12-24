@@ -187,6 +187,14 @@ point the launcher's GBE swap at our build instead of the release's.
   - crossbin wrappers now `exec /usr/bin/clang[++]` by absolute path: a PATH
     lookup resolves back to the wrapper itself (it's first on PATH) → infinite
     exec recursion → E2BIG "Argument list too long".
+- **Live-verified 2026-12-24 ~03:58.** Launcher swap landed first (`gbe_dll_src`
+  prefers our build, falls back to the release): `pve-launcher run` booted the game
+  with our DLL. Evidence: prefix `steamemu/steamclient64.dll` = 23,385,600 B (ours),
+  wine log shows `[S_API] SteamAPI_Init(): Loaded 'C:\steamemu\steamclient64.dll'
+  OK.`, log still growing at check time, and the user confirmed they were in the
+  game. Gotcha: host `pgrep` cannot see the wine game PID (pressure-vessel PID
+  namespace) and `xdotool search` found no window — liveness came from user
+  testimony + log growth, not process search.
 - Import-surface parity vs the release DLL (`llvm-objdump -p` diff): ours adds the
   `api-ms-win-crt-*` API sets (native on Win10+/Proton — no deployment needed) and
   `dxgi.dll`; links `XINPUT1_3` where the release links `XINPUT1_4`. All system

@@ -449,10 +449,23 @@ fn dll_overrides(current: &str) -> String {
     parts.join(";")
 }
 
+// GBE DLL source: prefer our cross-built baseline (docs/INGAME-OVERLAY-PLAN.md);
+// fall back to the extracted release so the launcher still works without our build.
+fn gbe_dll_src(app: &App) -> PathBuf {
+    let ours = app.root(
+        "third-party/gbe_fork_src/build/win/gmake/release/steamclient_experimental/steamclient64.dll",
+    );
+    if ours.is_file() {
+        ours
+    } else {
+        app.root("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll")
+    }
+}
+
 fn gbe_reg_point(app: &mut App, prefix: &Path) {
     let dst = prefix.join("pfx").join("drive_c").join("steamemu");
     let _ = fs::create_dir_all(&dst);
-    let src = app.root("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll");
+    let src = gbe_dll_src(app);
     if !src.is_file() {
         return;
     }
@@ -522,7 +535,7 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
     if client.is_file() && !sc_backup.exists() {
         let _ = copy2(&client, &sc_backup);
     }
-    let src = app.root("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll");
+    let src = gbe_dll_src(app);
     if src.is_file() {
         let _ = copy2(&src, &client);
     }
