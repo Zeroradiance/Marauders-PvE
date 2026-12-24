@@ -662,10 +662,10 @@ end
 local tally = { kills = {}, loot = nil, readAt = 0, sawExtract = false, sawDeath = false, wantWrite = false }
 local tallyRead, writeTally -- forward (below, after lib)
 
--- TEMP PERF INSTRUMENTATION (raid fps bisect, 2026-12-24): measures the unsectioned head of
--- onTick (pveCpTick..Launch.fire) and appends its average to bridge/unsec.log every 5 s.
--- Remove once the raid fps culprit is found.
-local UN = { A = 0, B = 0, C = 0, D = 0, N = 0, AT = 0 }
+-- TEMP PERF INSTRUMENTATION (raid fps bisect, 2026-12-24): measures every part of onTick — head
+-- (A-D), the raid-only per-frame block (E-H) and the tail (I-J) — and appends the averages to
+-- bridge/unsec.log every 5 s. Remove once the raid fps culprit is found.
+local UN = { A = 0, B = 0, C = 0, D = 0, E = 0, F = 0, G = 0, H = 0, I = 0, J = 0, N = 0, AT = 0 }
 local function onTick(ctx)
     local t = os.clock() * 1000
     if pveCpTick then pveCpTick() end -- native control-plane beat: settings store + bridge/cp_state.json
@@ -795,18 +795,7 @@ local function onTick(ctx)
         log("loading screen failed: " .. tostring(shownErr))
         Loading.reset()
     end
-    UN.D = UN.D + os.clock() * 1000 - t
-    UN.N = UN.N + 1
-    if os.clock() - UN.AT >= 5 and UN.N > 0 then
-        UN.AT = os.clock()
-        local f = io.open(PROJECT .. "bridge/unsec.log", "a")
-        if f then
-            f:write(("[%d ticks] A(pvecp) %.1f B(world) %.1f C(upscale/voice) %.1f D(menus/inv) %.1f ms\n"),
-                UN.N, UN.A / UN.N, UN.B / UN.N, UN.C / UN.N, UN.D / UN.N)
-            f:close()
-        end
-        UN.A, UN.B, UN.C, UN.D, UN.N = 0, 0, 0, 0, 0
-    end
+    UN.D = UN.D + os.clock() * 1000 - t; t = os.clock() * 1000
     if Launch.fire() then return end -- the raid's map travel, once it's due (launch.lua)
     while #pending > 0 do
         local ok, err = pcall(table.remove(pending, 1))
@@ -827,6 +816,7 @@ local function onTick(ctx)
             ok, err = ppcall("cover", function() Cover.setNav(raid.navMesh) Cover.step(ticker) end)
             if not ok then log("cover baking failed: " .. tostring(err)) end
         end
+        UN.E = UN.E + os.clock() * 1000 - t; t = os.clock() * 1000
         ok, err = ppcall("ragdolls", settleRagdolls)
         if not ok then log("ragdoll settling failed: " .. tostring(err)) end
         -- F9 bottomless mags puts back what a shot took off the clip. It runs after the sections above so anything that reads the clip
@@ -848,6 +838,7 @@ local function onTick(ctx)
         ok, err = ppcall("defuse", Defuse.update, ticker)
         if not ok and not raid.defuseFailed then raid.defuseFailed = true log("defuse failed: " .. tostring(err)) end
         if pveBodies then pveBodies() end
+        UN.F = UN.F + os.clock() * 1000 - t; t = os.clock() * 1000
         if raid.space then
             ok, err = ppcall("shipboost", ShipSpeed.frame, ticker)
             if not ok and not raid.shipBoostFailed then raid.shipBoostFailed = true log("ship boost key failed: " .. tostring(err)) end
@@ -872,6 +863,7 @@ local function onTick(ctx)
         if not ok and not raid.gateTextFailed then raid.gateTextFailed = true log("space gate countdown failed: " .. tostring(err)) end
         ok, err = ppcall("minimap", Minimap.tick, ticker)
         if not ok then log("minimap failed: " .. tostring(err)) end
+        UN.G = UN.G + os.clock() * 1000 - t; t = os.clock() * 1000
         -- Rival breaching pods fly frame by frame (rivals.lua).
         if raid.space and Rivals then
             ok, err = ppcall("rivalsFrame", Rivals.frame, raid.world)
@@ -899,6 +891,7 @@ local function onTick(ctx)
         end
         ok, err = ppcall("tags", Crew.tags, ticker)
         if not ok then log("crew nametags failed: " .. tostring(err)) end
+        UN.H = UN.H + os.clock() * 1000 - t; t = os.clock() * 1000
     end
     -- The crew menu (F11, hire.lua), the AI tuning menu (F10) and the debug menu (F9) work in the lobby too: they're polled
     -- with the controller hire.lua takes from this ticker (in the lobby the ticker is a menu widget).
@@ -915,6 +908,7 @@ local function onTick(ctx)
             log("lobby: friends refresh function not found yet (" .. tostring(okF) .. "), retrying every 5 s")
         end
     end
+    UN.I = UN.I + os.clock() * 1000 - t; t = os.clock() * 1000
     if Hire then
         local ok, err = ppcall("hire", Hire.tick, ticker)
         if not ok then log("crew menu failed: " .. tostring(err)) end
@@ -942,6 +936,7 @@ local function onTick(ctx)
             end
         end
     end
+    UN.J = UN.J + os.clock() * 1000 - t; t = os.clock() * 1000
     if now - lastUpdate >= CFG.UPDATE_SECONDS then
         lastUpdate = now
         -- The player controller comes from the ticker (the controller itself in raids, its world's player 0 in the
@@ -969,7 +964,19 @@ local function onTick(ctx)
             end
         end
     end
-    gc.frame()
+    UN.J = UN.J + os.clock() * 1000 - t
+    UN.N = UN.N + 1
+    if os.clock() - UN.AT >= 5 and UN.N > 0 then
+        UN.AT = os.clock()
+        local f = io.open(PROJECT .. "bridge/unsec.log", "a")
+        if f then
+            f:write(("[%d ticks] A(pvecp) %.1f B(world) %.1f C(upscale/voice) %.1f D(menus/inv) %.1f E(aim/dmg/cover) %.1f F(fx/mags/ragdoll) %.1f G(space/minimap) %.1f H(rivals/interiors) %.1f I(menus/hire) %.1f J(interact/update/gc) %.1f ms\n"),
+                UN.N, UN.A / UN.N, UN.B / UN.N, UN.C / UN.N, UN.D / UN.N, UN.E / UN.N, UN.F / UN.N,
+                UN.G / UN.N, UN.H / UN.N, UN.I / UN.N, UN.J / UN.N)
+            f:close()
+        end
+        UN.A, UN.B, UN.C, UN.D, UN.E, UN.F, UN.G, UN.H, UN.I, UN.J, UN.N = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    end
 end
 
 local TICKERS = {

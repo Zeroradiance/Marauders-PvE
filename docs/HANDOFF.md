@@ -386,9 +386,11 @@ continues without the old chat. Keep it updated in the same turn as any state ch
 - **RAID FPS BASELINE (2026-12-24 ~17:50): PvEDirector per-frame Lua, raid-state-only.** With
   the spike OFF the raid still runs ~10 fps while the same code runs ~117 fps in the lobby;
   the director's own stats show every frame >50 ms of tick time (~97 ms avg) but the measured
-  sections total only ~200 ms per 10 s — the cost is unsectioned. TEMP 4-segment head timers
-  (A pvecp / B world / C upscale+voice / D menus+inv) write bridge/unsec.log every 5 s
-  (commit 456ed7d3); one instrumented raid pinpoints it. GOTCHA: the game's internal clock
+  sections total only ~200 ms per 10 s — the cost is unsectioned. The unsectioned remainder is
+  the raid-only per-frame block AFTER the head (aim/damage/cover, fx/mags/ragdolls,
+  space/minimap, rivals/interiors) — it runs every frame in raids, never in the lobby. TEMP
+  timers now cover the WHOLE onTick in 10 segments (A-D head, E-H raid block, I-J tail) writing
+  bridge/unsec.log every 5 s; one instrumented raid pinpoints it. GOTCHA: the game's internal clock
   runs ~1 h behind system time — UE4SS.log/profile timestamps are NOT system time.
 
 ## Standing rules (do not re-derive)
