@@ -80,6 +80,9 @@ struct OptionsApp {
     import_path: String,
     update_note: String,
     logo_tex: Option<egui::TextureHandle>,
+    frame: bool,
+    decor_applied: bool,
+    win_max: bool,
     status: String,
 }
 
@@ -146,12 +149,19 @@ impl OptionsApp {
             self.coop_addr.clone()
         };
         self.c_n = 2;
+        self.frame = std::fs::read_to_string(self.root.join("config/decorations.txt"))
+            .map(|t| t.trim() == "frame")
+            .unwrap_or(false);
     }
 }
 
 impl eframe::App for OptionsApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.load_into();
+        if !self.decor_applied {
+            self.decor_applied = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(!self.frame));
+        }
         ctx.set_visuals(launcher_visuals());
         let mut style = (*ctx.style()).clone();
         style.text_styles = [
@@ -168,6 +178,43 @@ impl eframe::App for OptionsApp {
             // the panels read clean — calm beats a busy backdrop.
             self.logo_tex = load_png_texture(ctx, &self.root, "logo", "assets/menu/logo.png");
         }
+
+        // ---- our own window buttons (the system title bar can be hidden) ----
+        egui::TopBottomPanel::top("winbar")
+            .frame(egui::Frame::none().inner_margin(egui::Margin::symmetric(6.0, 2.0)))
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui
+                            .add(egui::Button::new(egui::RichText::new("✕").size(13.0)).frame(false))
+                            .clicked()
+                        {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        ui.add_space(2.0);
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    egui::RichText::new(if self.win_max { "❐" } else { "□" })
+                                        .size(13.0),
+                                )
+                                .frame(false),
+                            )
+                            .clicked()
+                        {
+                            self.win_max = !self.win_max;
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(self.win_max));
+                        }
+                        ui.add_space(2.0);
+                        if ui
+                            .add(egui::Button::new(egui::RichText::new("—").size(13.0)).frame(false))
+                            .clicked()
+                        {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        }
+                    });
+                });
+            });
 
         // ---- side nav (Fika's SideNav shape, our colors) ----
         egui::SidePanel::left("nav")
@@ -764,6 +811,23 @@ fn page_linux(app: &mut OptionsApp, ui: &mut egui::Ui) {
 fn page_settings(app: &mut OptionsApp, ui: &mut egui::Ui) {
     let page = OptionsPage::new(app.root.clone());
     let mut status: Option<String> = None;
+
+    card(ui, "Window", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Hide the system title bar and the window carries its own — , □ and ✕ buttons.",
+        );
+        let mut show = !app.frame;
+        if ui.checkbox(&mut show, "Show the system title bar").changed() {
+            app.frame = show;
+            let _ = std::fs::write(
+                app.root.join("config/decorations.txt"),
+                if show { "frame\n" } else { "none\n" },
+            );
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::Decorations(show));
+        }
+    });
 
     egui::CollapsingHeader::new("Raid conditions")
         .default_open(true)
@@ -1695,6 +1759,9 @@ fn main() -> eframe::Result<()> {
                 import_path: String::new(),
                 update_note: String::new(),
                 logo_tex: None,
+                frame: false,
+                decor_applied: false,
+                win_max: false,
                 status: String::new(),
             })
         }),

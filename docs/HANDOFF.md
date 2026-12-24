@@ -293,6 +293,18 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   user asked for both hosting types to be visible; screenshot-verified. The app-menu entry
   `marauders-offline.desktop` (was the old python launcher + missing .ico) now runs pve-gui with
   the Steam icon.
+- **Custom window bar + decorations option (~13:30).** A top strip carries — / □ / ✕ (egui
+  ViewportCommand Minimized/Maximized/Close, applied by egui-winit on the X11 backend); Settings →
+  "Window" card toggles `config/decorations.txt` ("frame"/"none") and sends
+  ViewportCommand::Decorations. Desktop entries now run the launcher under XWayland
+  (`env -u WAYLAND_DISPLAY DISPLAY=:0 ...`) because winit 0.29's Wayland backend no-ops
+  minimize/maximize/decorations. OBSTACLE (evidence pass, not cycling): the OS title bar stays on
+  this KDE anyway — winit's X11 set_decorations writes _MOTIF_WM_HINTS but KWin ignores it for
+  these windows, and a kwinrulesrc rule (titlebarrule 0 and 1, exact wmclass pve-gui) plus
+  `dbus-send org.kde.KWin reconfigure` did not remove the frame on the tested build; the dead rule
+  was removed from kwinrulesrc. The user's ask is therefore delivered as: our buttons + the toggle;
+  the compositor-owned title bar remains until a KDE-side setting (Special Window Settings) is
+  found that actually works.
 
 ## Standing rules (do not re-derive)
 
