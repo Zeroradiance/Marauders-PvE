@@ -75,7 +75,26 @@ point the launcher's GBE swap at our build instead of the release's.
 - Deps cross-build progress + our maintained-build fixes (all inside the gitignored
   clone; dep archives come from the fork's own `third-party/deps/common` submodule,
   cmake+7za from `third-party/deps/linux`):
-  - installed: libssq, zlib, mbedtls, curl.
+  - installed: libssq, zlib, mbedtls, curl, **protobuf** (first dep fully installed).
+  - toolchain appends `CMAKE_C{,XX}_FLAGS` instead of seeding `*_INIT`: deps may pass
+    their own `-DCMAKE_CXX_FLAGS` (the overlay trio passes `-include sys/stat.h
+    -fpermissive`), which wipes `*_INIT` entirely and leaves the compile without the
+    mingw include dirs (`sys/stat.h` not found at try-compile).
+  - overlay trio (`System`, `mini_detour`): `CMAKE_CXX_EXTENSIONS OFF` → `ON`. Strict
+    `-std=c++17` (`__STRICT_ANSI__`) breaks the mingw-w64 headers under clang:
+    `<string>`→`<cwchar>`→`wchar.h`→`corecrt_wconio.h`→`sec_api/wconio_s.h` hits
+    `size_t`/`va_list` before they are declared. Proven by bisecting the exact failing
+    make command (`-std=c++17` vs `gnu++17`; captured in
+    `third-party/dl/system_string_cmd.txt`), not guessed.
+  - mingw include dir case aliases (MSVC-style capitalized includes; Linux FS is
+    case-sensitive): `Windows.h`→`windows.h`, `TlHelp32.h`→`tlhelp32.h` symlinks in
+    `third-party/mingw64/x86_64-w64-mingw32/include/` (re-fetchable dir; re-create on
+    toolchain re-download).
+  - `System` dep source one-liners (extracted tree; re-apply if re-extracted):
+    `DotNet.hpp` +`#include <cstdint>` (int32_t used without it under clang),
+    `Library.cpp` `GetSymbol` explicit `(void *)` cast (clang 23 `-fpermissive` still
+    rejects FARPROC→void*), `System.cpp` `(DWORD)(uintptr_t)` on the HANDLE→DWORD cast.
+    All 13 TUs then syntax-check clean before relaunch.
   - zlib: `ZLIB_BUILD_SHARED=OFF` + `ZLIB_BUILD_TESTING=OFF` (emu links only libzs.a;
     skips the .rc/windres target and the coverage tests).
   - protobuf: libatomic fallback disabled (its branch hardcodes a `libprotobuf`

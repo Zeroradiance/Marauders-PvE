@@ -1,0 +1,4 @@
+#!/bin/sh
+# cmake RC compiler shim: this PC has no native windres; run the Windows
+# windres from the mingw package under wine (small one-shot jobs only).
+exec wine /home/zeroradiance/Projects/marauders/Marauders-PvE/third-party/mingw64/bin/windres.exe "$@"

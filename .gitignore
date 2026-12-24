@@ -24,7 +24,12 @@ third-party/Luma-Framework/
 third-party/gbe_fork/
 # GBE fork source clone (overlay-extension lane) — third-party, stays local, never committed
 third-party/gbe_fork_src/
-# overlay build lane: portable toolchain + premake5 + downloads — re-fetchable, never committed
-third-party/dl/
+# overlay build lane: portable toolchain + premake5 + downloads — re-fetchable, never committed.
+# third-party/dl ignores ONLY its downloaded binaries; the small text tooling in it
+# (smoke.c / smoke.cpp cross-compile proofs, windres-wrapper) is ours, tracked on purpose.
+third-party/dl/*.dll
+third-party/dl/*.exe
+third-party/dl/*.7z
+third-party/dl/*.tar.gz
 third-party/mingw64/
 third-party/premake5/
