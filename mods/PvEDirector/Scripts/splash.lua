@@ -538,6 +538,29 @@ local function findLogin()
     return nil
 end
 
+-- The title parks itself in the SYSTEM: FAIL / CONNECTION TO BACKEND panel when the native
+-- login gate (CheckCompletlyLoggedInYet: platform id + auth token) never completes — offline
+-- that gate waits on the PGOS handshake the house backend has not finished yet. The game's own
+-- ready-state functions are the parity door: SwitchToLoginState(0) = the normal login border
+-- (kismet: state 3 = Border_LogginFailed, state 0 = Border_Login), Set_LoginButtonLook(false) =
+-- enabled button + ready look and hides Border_ConnectingToBackend. The widget's Tick can
+-- re-park the failure, so this is a 1 Hz write-when-wrong while the failed panel reads up —
+-- same shape as the post-done watch below. Vanilla parity: with a real Steam/PGOS the native
+-- gate completes and the widget never fails, so this only ever runs behind offlineFlag().
+local function unfailLogin(login)
+    local bf = login.Border_LogginFailed
+    if not (bf and X.valid(bf)) then return end
+    local okV, vis = pcall(function() return bf:IsVisible() end)
+    if not (okV and vis) then return end
+    local okS, eS = pcall(function() return login:SwitchToLoginState(0) end)
+    local okB, eB = pcall(function() return login:Set_LoginButtonLook(false) end)
+    if not P.unfailLogged then
+        P.unfailLogged = true
+        X.log(("splash: login widget re-switched to the ready look (game's own SwitchToLoginState(0) + Set_LoginButtonLook(false); ok=%s,%s %s)"):format(
+            tostring(okS), tostring(okB), okS and okB and "" or tostring(eS or eB)))
+    end
+end
+
 -- Shared title-drop: the watcher's real click and the Enter keybind both call this. The Enter
 -- path exists because on this Wayland session pointer presses may never reach the splash
 -- button widget (a dead physical click left no trace while IsEnabled read true), while the
@@ -722,6 +745,11 @@ function S.clickPlay()
     P.at = now + 0.1
     local login = findLogin()
     if not (login and X.valid(login)) then return end
+    -- Offline: un-park the SYSTEM: FAIL panel with the game's own ready-state functions (1 Hz).
+    if offlineFlag() and now >= (P.ufAt or 0) then
+        P.ufAt = now + 1
+        unfailLogin(login)
+    end
     if P.dropUntil > 0 then
         -- the widget's own Tick may put the title back: keep dropping it for a few seconds after the click
         if now >= P.dropUntil then
