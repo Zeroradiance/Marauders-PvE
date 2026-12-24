@@ -95,6 +95,16 @@ point the launcher's GBE swap at our build instead of the release's.
     `Library.cpp` `GetSymbol` explicit `(void *)` cast (clang 23 `-fpermissive` still
     rejects FARPROC→void*), `System.cpp` `(DWORD)(uintptr_t)` on the HANDLE→DWORD cast.
     All 13 TUs then syntax-check clean before relaunch.
+  - `midlbase.h`: EMPTY stub in the mingw include dir. Windows SDK header mingw-w64
+    does not ship; the overlay's `SimpleWindowsGamingInput.h` includes it but only
+    uses `MIDL_INTERFACE`, which mingw's own `rpcndr.h:855` already defines. TU
+    syntax-checked clean with the stub before relaunch. Re-create on toolchain
+    re-download (same as the case-alias symlinks).
+  - overlay `DX12Hook.cpp`: `DWORD waitResult` hoisted above the `goto cleanup`
+    group with a `WAIT_OBJECT_0` sentinel (clang C++ forbids jumping over an
+    initialized declaration; the `cleanup:` label never reads it). TU
+    syntax-checked clean with the build's own `includes_CXX.rsp` (pass it as
+    `@file` — shell-expanded quotes break the paths) before relaunch.
   - zlib: `ZLIB_BUILD_SHARED=OFF` + `ZLIB_BUILD_TESTING=OFF` (emu links only libzs.a;
     skips the .rc/windres target and the coverage tests).
   - protobuf: libatomic fallback disabled (its branch hardcodes a `libprotobuf`
