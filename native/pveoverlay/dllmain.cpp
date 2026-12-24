@@ -85,7 +85,7 @@ struct KeyBind {
 
 static ImGuiKey key_from_name(const std::string& s) {
     if (s == "shift") return ImGuiKey_LeftShift;
-    if (s == "ctrl" || s == "control") return ImGuiKey_LeftControl;
+    if (s == "ctrl" || s == "control") return ImGuiKey_LeftCtrl;
     if (s == "alt") return ImGuiKey_LeftAlt;
     if (s == "tab") return ImGuiKey_Tab;
     if (s == "backslash" || s == "\\") return ImGuiKey_Backslash;
