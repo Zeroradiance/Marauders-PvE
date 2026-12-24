@@ -185,6 +185,16 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   execution (AllActions CDO rules landing in game), so no dead plumbing was added.
   Lane 8's remaining half is the settings surface itself (native CP + launcher fields
   for bots/server/upscaler), not the wire.
+- **Door v2 — UE4SS tab mechanism (2026-12-24, 11:45):** v1 assert (`imgui.cpp:6298
+  g.WithinFrameScope`) root-caused to cross-thread draw (on_update program thread vs GUI
+  backend frame lifecycle); v2 registers the options page as a DebuggingGUI tab
+  (`register_tab`, commit 46dc0f3e, CI run 51567680927). v2 DLL staged + relaunched:
+  UE4SS.log shows "DOOR: PveOptionsDoor up, tab registered"; full-desktop capture shows
+  the "PvE Options" tab in the DX11 Debugging Tools tab bar (Console/Live View/Watches/
+  Dumpers/BP Mods/PvE Options), no assert dialog, game healthy at title + lobby (~64fps).
+  DX11 GUI backend CONFIRMED surfacing (supersedes the 04:40 "never observed" status).
+  Render functions run only on the selected tab (GUI.cpp:179-185) → final content check =
+  one human click on the tab; that click also unblocks the F8–F11 retirement.
 
 ## Standing rules (do not re-derive)
 

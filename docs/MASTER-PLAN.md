@@ -54,6 +54,12 @@ Status 2026-12-24 ~04:40: theory (a) DEFERRED pending an unlocked-session visual
 the earlier negative evidence was a game-window crop, not a full desktop). The lane
 moves to theory (c) — the external egui surface — via the Rust GUI port (egui) lane
 below; the options-page contract is door-agnostic and rides whichever door lands.
+Status 2026-12-24 11:45 (door v2): the "never observed" clause is superseded — the 10:38
+re-check capture showed the DX11 Debugging Tools window surfacing, and the 11:44 relaunch
+with the v2 DLL (`register_tab` instead of the cross-thread on_update draw; fixes the
+`g.WithinFrameScope` assert) shows the "PvE Options" tab in its tab bar with no assert.
+Tab content renders only when selected (GUI.cpp:179-185), so the options-page v1 render is
+one human click away from confirmation; theory (c) stays parked behind a confirmed door.
 
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".
