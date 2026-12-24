@@ -2,6 +2,7 @@
 //! `pve_mod_event` on the game thread each time a watched game function runs.
 pub mod abi;
 pub mod game;
+pub mod upscale;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Mutex;
