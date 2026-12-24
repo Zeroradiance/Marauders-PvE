@@ -129,14 +129,17 @@ then steady ~142 fps, 0-2 gaps over 33 ms per 10 s; it still has 1-5 ticks over 
 ~25-30 ms each). User: "it went away after a while". The earlier never-ending stutter was with the debug window,
 VSync and a 90 cap on; which of those mattered was not separated. Mod list and `UNLIMITED_FPS=1` restored.
 
-## Now: stage 2A, stopped for the user's OK to download Zydis
+## Now: stage 2A, ready for its game test
 
 User (2026-12-24, late): start stage 2A; no further Lua stutter fixes unless asked; the rough first 20 s is
 accepted for now. For the stage that ports rivals and voices: load in small steps over frames, never all at start.
 
-**Build tools downloaded** (user's OK) into `../toolchain/`. Both DLLs compile and link: a probe build in a
-temporary folder with a two-struct stand-in for `Zydis/Zydis.h` (which UE4SS's headers include) had the right
-exports and imports. Nothing is in `mods/PvEMod/dlls/` yet, because the real build needs the real header.
+**Both DLLs build** (`scripts/build-mod.sh`; tools and Zydis downloaded with the user's OK, outside the repo).
+Release `pve-launcher` rebuilt. `cargo test --workspace --offline`: 374 passed, 1 ignored.
+
+**The Task 5 cutover is in the working tree, uncommitted** (Lua upscaler and its test deleted, comments and
+`mods/README.md` updated): commit it as `mod: upscaling moves from Lua to Rust` only after the game shows it works.
+If the Rust mod fails in the game, `git restore --staged --worktree mods scripts/test_upscale.lua` brings Lua back.
 
 Plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 (it fixes no stutter). Ledger with rulings: `.superpowers/sdd/2026-12-24-stage2a-rust-mod-bridge/progress.md`.
@@ -146,26 +149,20 @@ Done and tested without the game:
 - Part of Task 5: `pve-mod` watches the two ticks and applies the settings; the launcher and `mode.ps1` write
   `pveproject.txt` and say "PvE mod not built" when the DLLs are missing.
 
-`cargo test --workspace --offline --no-fail-fast`: 366 passed, 8 failed, 1 ignored. All 8 are
-`pve-launcher`'s `copy_command` tests failing with "the game is running" (a game from the earlier session was
-still up). Rerun with the game closed.
-
 ## Next
 
-1. User: OK to download Zydis v4.1.0 and its Zycore submodule from github.com/zyantific (MIT, source, a few MB)
-   into `../references/`.
-2. Then `scripts/setup-mod-toolchain.sh`, `scripts/build-mod.sh`; check imports/exports (Task 1 step 5, Task 4
-   step 4).
-3. Add `mods/PvEMod/enabled.txt` (empty) once the DLLs build. In the game, with the user's go-ahead:
-   `[PvEMod] loaded` in the log. The Lua upscaler is still on then, so both set the same values for that run.
-4. Task 5 cutover in one commit: delete `upscale.lua` and `scripts/test_upscale.lua` (its cases are Rust tests
-   now), its lines in `main.lua`, rename `C(upscale/voice)`, comments in `features.lua`/`tuning.lua`, the two
-   mod READMEs; then check in the game. Then Task 6 (function address dump), then one whole-branch review.
-5. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
+1. With the user's go-ahead, one game run covers three checks. Create `bridge/dump_functions.txt` first, start,
+   open a raid, F10: Sharpen 1 then 0, Render scale 70 then 0; quit. Then:
+   - `grep -E "PvEMod" backend/last_game.log`: `[PvEMod] loaded` (Task 1), `[PvEMod] upscale: ...` lines and the
+     "(the game's own again)" restores, no repeating "takes:" line (Task 5).
+   - `bridge/functions.tsv`: thousands of lines including `/Script/Engine.KismetSystemLibrary:ExecuteConsoleCommand`,
+     first line equal to `sha256sum` of the game's exe (Task 6).
+2. Commit the cutover, then one whole-branch review (one reviewer, not a team).
+3. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
    restore after). Each needs the user's go-ahead.
-6. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
-7. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
+4. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
+5. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
    servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
 
 ## Carry into the later plans
