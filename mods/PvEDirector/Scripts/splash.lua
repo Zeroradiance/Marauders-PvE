@@ -548,16 +548,28 @@ end
 -- same shape as the post-done watch below. Vanilla parity: with a real Steam/PGOS the native
 -- gate completes and the widget never fails, so this only ever runs behind offlineFlag().
 local function unfailLogin(login)
-    local bf = login.Border_LogginFailed
-    if not (bf and X.valid(bf)) then return end
-    local okV, vis = pcall(function() return bf:IsVisible() end)
-    if not (okV and vis) then return end
-    local okS, eS = pcall(function() return login:SwitchToLoginState(0) end)
-    local okB, eB = pcall(function() return login:Set_LoginButtonLook(false) end)
+    -- One-shot probe: what does the live widget actually carry? (the run42 gate hid behind a
+    -- guessed Border_LogginFailed read that never matched; name what is there instead.)
     if not P.unfailLogged then
         P.unfailLogged = true
-        X.log(("splash: login widget re-switched to the ready look (game's own SwitchToLoginState(0) + Set_LoginButtonLook(false); ok=%s,%s %s)"):format(
-            tostring(okS), tostring(okB), okS and okB and "" or tostring(eS or eB)))
+        local bf = login.Border_LogginFailed
+        local cb = login.Border_ConnectingToBackend
+        local okV, vis = pcall(function() return bf ~= nil and bf:IsVisible() end)
+        local okV2, vis2 = pcall(function() return cb ~= nil and cb:IsVisible() end)
+        X.log(("splash: unfail probe: Border_LogginFailed present=%s visible=%s | Border_ConnectingToBackend present=%s visible=%s"):format(
+            tostring(bf ~= nil), tostring(okV and vis), tostring(cb ~= nil), tostring(okV2 and vis2)))
+    end
+    local okS, eS = pcall(function() return login:SwitchToLoginState(0) end)
+    local okB, eB = pcall(function() return login:Set_LoginButtonLook(false) end)
+    if okS and okB then
+        if not P.unfailDone then
+            P.unfailDone = true
+            X.log("splash: login widget re-switched to the ready look (game's own SwitchToLoginState(0) + Set_LoginButtonLook(false))")
+        end
+    elseif not P.unfailErr then
+        P.unfailErr = true
+        X.log(("splash: unfail calls failed: SwitchToLoginState ok=%s %s | Set_LoginButtonLook ok=%s %s"):format(
+            tostring(okS), tostring(eS), tostring(okB), tostring(eB)))
     end
 end
 
@@ -745,10 +757,14 @@ function S.clickPlay()
     P.at = now + 0.1
     local login = findLogin()
     if not (login and X.valid(login)) then return end
-    -- Offline: un-park the SYSTEM: FAIL panel with the game's own ready-state functions (1 Hz).
+    -- Offline: un-park the SYSTEM: FAIL panel with the game's own ready-state functions (1 Hz,
+    -- only while the title is actually on screen).
     if offlineFlag() and now >= (P.ufAt or 0) then
-        P.ufAt = now + 1
-        unfailLogin(login)
+        local okV, lv = pcall(function() return login:IsVisible() end)
+        if okV and lv then
+            P.ufAt = now + 1
+            unfailLogin(login)
+        end
     end
     if P.dropUntil > 0 then
         -- the widget's own Tick may put the title back: keep dropping it for a few seconds after the click
