@@ -90,17 +90,20 @@ splash.lua still runs title diagnostics (a "beat" log line each second, button w
 
 ## Next
 
-**User decision (2026-12-24, late): plan the Rust mod now**, ahead of plans 1B, 1C and 1D. No stopgap for
-the Lua menu stutter unless the user asks.
+**Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
+[superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md).
+It covers the bridge, the `upscale.lua` port and the order of later ports.
 
-1. Write the plan for stage 2 of the design (`superpowers:writing-plans`): C++ `pve-bridge-cpp` + Rust
-   `pve-mod`, first port `upscale.lua`, each port deletes its Lua in the same commit. Menu code must react to
-   game events, not search all objects (see the stutter above).
-2. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
+1. User: approve the plan and pick how to run it (subagents, or one session).
+2. User: OK for Task 1's downloads (xwin: Microsoft's runtime and Windows SDK under Microsoft's licence; a
+   private Rust 1.100.1 with the Windows target; both into `../toolchain/`). Nothing is installed system-wide.
+3. UEPseudo headers are now at `../references/UEPseudo-d09b721` (outside the repo, never commit). Do not fetch
+   its `upstream` remote: gigabytes.
+4. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
    restore after). Each needs the user's go-ahead.
-3. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
-4. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
+5. Have the user decide whether `rust-rewrite` gets a clean history before its first push.
+6. Later: plans 1B (Windows, ownership check), 1C (friends, Docker, dashboard, launcher starts the Rust
    servers itself), 1D (Tauri launcher, Proton downloads, Linux settings).
 
 ## Carry into the later plans
