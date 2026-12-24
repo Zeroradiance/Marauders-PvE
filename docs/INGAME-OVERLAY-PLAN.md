@@ -201,6 +201,35 @@ point the launcher's GBE swap at our build instead of the release's.
   DLLs; the xinput variant is noted, revisit only if gamepad input misbehaves at
   playtest (mingw ships `libxinput1_4.a` if a switch ever becomes necessary).
 
+## Options-page contract (extracted 2026-12-24 from the mod Lua)
+
+- Host: the GBE overlay's ImGui surface (`overlay_experimental/steam_overlay.cpp`).
+  Its stock "Global Settings" window is minimal (username / language / save); our page
+  rides the same overlay keybind as an additional window/section.
+- PROJECT root: the mod resolves the install folder via `require("pveproject")` — a
+  GENERATED, uncommitted file in `mods/PvEDirector/Scripts/`, written by the Rust
+  launcher (`main.rs:584`, `return "<wine path>"`) or `scripts/mode.ps1` on Windows.
+  The page must resolve the root the same way (read that generated file / an
+  equivalent bridge), never hardcode.
+- Config surface the page writes (the mod reacts through its existing reads; the DLL
+  hosts settings UI only, no raid logic):
+  - `config/ai_tuning.txt` — AI tuning values (F10 panel; the launcher AI panel shares
+    the file; settings are addressed like `Crews:BARON`, `Spawns:CREW_SIZE.2`).
+  - `config/ai_presets.txt` — user presets.
+  - `config/settings_schema.json` — the machine-readable schema that drives the F10
+    menu; the page renders from this same schema (one source of truth for controls,
+    ranges, defaults) instead of duplicating control lists.
+  - `config/raid_length.txt`, `config/gate_time.txt`, `config/female_share.txt` —
+    raid conditions (single-value lines; LENGTH/GATE are named lists in tuning.lua).
+  - `config/skip_intro.txt` — splash skip.
+  - `bridge/auto_play.txt`, `bridge/auto_raid.txt` — one-shot action flags
+    (auto-raid reads `bridge/auto_raid.txt` at `splash.lua:958`; consumed + removed).
+  - Upscaler: T9 cvars (upscaling, sharpen, render scale, motion blur — `main.lua:702`
+    compares them once a second); the page sets the same cvars the F10 upscaler path
+    uses.
+- After the page covers F8 (auto-raid), F9 (debug), F10 (AI tuning), F11 (crew), those
+  handlers retire; Enter and the letter QoL hotkeys stay.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything
