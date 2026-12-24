@@ -40,6 +40,7 @@ EXE_REL = os.path.join("RaidGame", "Binaries", "Win64", "RaidGame-Win64-Shipping
 GAME_EXE = "RaidGame-Win64-Shipping.exe"
 BOOTSTRAP = "raidgame.exe"  # what Steam starts: the EAC bootstrapper
 GAME_PATH = os.path.join(ROOT, "config", "game_path.txt")
+GAME_COPY = os.path.join(ROOT, "config", "game_copy.txt")  # the Rust launcher's own copy of the game
 BACKUP = os.path.join(ROOT, "backup")
 # #161: under Proton the game's own Windows steamclient64.dll (Binaries/Win64) is moved aside while offline (or swapped
 # for Proton's with config/linux_steamclient.txt "proton"; "off" leaves it).
@@ -136,6 +137,16 @@ def path_problem(path):
     if any(ord(c) > 126 or ord(c) < 32 for c in path):
         return f"the path has letters the mods can't open: {path}"
     return None
+
+
+def played_game():
+    """The folder a running host plays from: the Rust launcher's copy when there is one, else the Steam folder."""
+    try:
+        with open(GAME_COPY, encoding="utf-8") as f:
+            copy = f.readline().strip()
+    except OSError:
+        copy = ""
+    return copy if copy and is_game(copy) else read_game()
 
 
 def read_game():
@@ -1035,7 +1046,7 @@ def joiner_run(n=2, name=None, addr=None, res=None):
         sys.exit("joiner-run: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher).")
     if not 2 <= n <= 9:
         sys.exit("joiner-run: the player number is 2 to 9.")
-    game = read_game()
+    game = played_game()
     if not is_game(game):
         sys.exit("joiner-run: no game folder set: run 'pvemode.py install' first.")
     name = name or f"Marauder{n}"

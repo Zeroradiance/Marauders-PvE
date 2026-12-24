@@ -45,6 +45,7 @@ def sandbox(tmp):
     pvemode.BACKUP = os.path.join(tmp, "backup")
     pvemode.DIRTY = os.path.join(pvemode.BACKUP, "offline_applied")
     pvemode.GAME_PATH = os.path.join(cfg, "game_path.txt")
+    pvemode.GAME_COPY = os.path.join(cfg, "game_copy.txt")
     pvemode.STEAM_SETTING = os.path.join(cfg, "linux_offline.txt")
     pvemode.SAVE_SETTING = os.path.join(cfg, "linux_save.txt")
     pvemode.LAUNCH_LOG = os.path.join(tmp, "linux_launch.log")
@@ -91,6 +92,20 @@ class Paths(unittest.TestCase):
             with open(os.path.join(steam, "steamapps", "libraryfolders.vdf"), "w") as f:
                 f.write(f'"libraryfolders"\n{{\n"0" {{ "path" "{steam}" }}\n"1" {{ "path" "{card}" }}\n}}\n')
             self.assertEqual(pvemode.find_game([steam, os.path.join(tmp, "missing")]), game)
+
+
+class PlayedGame(unittest.TestCase):
+    def test_the_launchers_copy_wins_over_the_steam_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sandbox(tmp)
+            steam = fake_game(os.path.join(tmp, "steam"))
+            with open(pvemode.GAME_PATH, "w", encoding="utf-8") as f:
+                f.write(steam + "\n")
+            self.assertEqual(pvemode.played_game(), steam)
+            copy = fake_game(os.path.join(tmp, "copy"))
+            with open(pvemode.GAME_COPY, "w", encoding="utf-8") as f:
+                f.write(copy + "\n")
+            self.assertEqual(pvemode.played_game(), copy)
 
 
 class Command(unittest.TestCase):
