@@ -451,6 +451,15 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   placed in both game copies); PVE_REAL_STEAM=1 restores the host-Steam config and self-heals. The
   open question for the next PLAY: the exe's login gate rejected the shim's FAKED story; the real
   dll talking to a live emu pipe presents a complete logged-in story, so the gate may accept it.
+  **2026-12-24 ~20:00 FIRST PROXY BOOT FAILED ON A SWAP MISS:** S_API pipe-failure lines present
+  (emu loaded via registry, "Loaded 'C:\steamemu\steamclient64.dll' OK", then "create pipe failed")
+  and NO steamproxy.log — the forwarder never loaded. Cause: steamworks_dir() joined `Win64`
+  directly under Steamworks, but the exe loads `Steamworks/Steamv147/Win64` (its own relative-path
+  string + wine trace); only the wrong copies (Steamworks/Win64 + the Binaries decoy) were swapped.
+  Fix: steam_api_copies() walks the WHOLE Steamworks tree for steam_api64.dll, and the emu is also
+  staged as `steamclient.dll` in the prefix's system32 (the optiscaler/umu-style prefix injection the
+  user named) — a bare-name LoadLibrary("steamclient.dll") searches system32 too, so the pipe step
+  finds the emu under either LoadLibrary semantics.
 
 ## Standing rules (do not re-derive)
 

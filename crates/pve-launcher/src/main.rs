@@ -700,24 +700,19 @@ fn folder_offline(app: &mut App, game: &Path) {
             }
             app.say("  steam lane: emu staging undone (registry + C:\\steamemu back to stock)");
         }
-        for (bak, dst) in [
-            ("backup/steamclient64.dll.original", bin.join("steamclient64.dll")),
-            (
-                "backup/steam_api64.dll.original",
-                steamworks_dir(game)
-                    .map(|w| w.join("Win64").join("steam_api64.dll"))
-                    .unwrap_or_default(),
-            ),
-            (
-                "backup/steam_api64_bin.dll.original",
-                bin.join("steam_api64.dll"),
-            ),
+        for (bak, dsts) in [
+            ("backup/steamclient64.dll.original", vec![bin.join("steamclient64.dll")]),
+            ("backup/steam_api64_bin.dll.original", steam_api_copies(game)),
         ] {
             let bak = app.root(bak);
-            if bak.is_file() && !dst.as_os_str().is_empty() {
-                let _ = copy2(&bak, &dst);
+            if bak.is_file() {
+                for dst in dsts {
+                    if dst.is_file() {
+                        let _ = copy2(&bak, &dst);
+                    }
+                }
                 let _ = fs::remove_file(&bak);
-                app.say(&format!("  steam lane: {} restored from backup", dst.display()));
+                app.say(&format!("  steam lane: {} restored from backup", bak.display()));
             }
         }
     } else {
@@ -733,14 +728,9 @@ fn folder_offline(app: &mut App, game: &Path) {
     // (native/steamshim.c, run15-25 playtest history). Swap every copy that exists.
     let shim = app.root("native/steamshim.dll");
     if std::env::var("PVE_STEAM_SHIM").is_ok() && shim.is_file() {
-        let mut dirs: Vec<PathBuf> = Vec::new();
-        if let Some(w) = steamworks_dir(game) {
-            dirs.push(w.join("Win64"));
-        }
-        dirs.push(bin.clone());
+        let copies = steam_api_copies(game);
         let mut swapped = 0;
-        for d in dirs.clone() {
-            let real = d.join("steam_api64.dll");
+        for real in copies.clone() {
             if !real.is_file() {
                 continue;
             }
@@ -750,7 +740,7 @@ fn folder_offline(app: &mut App, game: &Path) {
                 swapped += 1;
                 continue;
             }
-            let backup = if d == bin {
+            let backup = if real == bin.join("steam_api64.dll") {
                 app.root("backup/steam_api64_bin.dll.original")
             } else {
                 app.root("backup/steam_api64.dll.original")
@@ -773,12 +763,11 @@ fn folder_offline(app: &mut App, game: &Path) {
         // self-proof for the boot: every copy that exists must now be the shim
         // byte-for-byte, or the exe loads the real DLL and the error box returns.
         let mut verified = 0;
-        for d in &dirs {
-            let real = d.join("steam_api64.dll");
+        for real in &copies {
             if !real.is_file() {
                 continue;
             }
-            if same_bytes(&real, &shim) {
+            if same_bytes(real, &shim) {
                 verified += 1;
             } else {
                 app.say(&format!(
@@ -789,7 +778,7 @@ fn folder_offline(app: &mut App, game: &Path) {
         }
         app.say(&format!(
             "  steamshim: verified {verified}/{} copies in place",
-            dirs.len()
+            copies.len()
         ));
     }
 }
@@ -811,6 +800,31 @@ fn same_bytes(a: &Path, b: &Path) -> bool {
     }
 }
 
+fn walk_for(dir: &Path, name: &str, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            walk_for(&p, name, out);
+        } else if p.file_name().map(|f| f == name).unwrap_or(false) {
+            out.push(p);
+        }
+    }
+}
+
+// Every steam_api64.dll the game ships: the whole Steamworks tree (the exe loads
+// the Steamv147 subdir copy, NOT the plain Win64 one — wine trace + the exe's own
+// relative-path string) plus the Binaries decoy. Swapping only one of these is
+// how the 20:00 proxy boot missed the loaded copy.
+fn steam_api_copies(game: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if let Some(w) = steamworks_dir(game) {
+        walk_for(&w, "steam_api64.dll", &mut out);
+    }
+    out.push(bin_of(game).join("steam_api64.dll"));
+    out
+}
+
 // Proxy lane (2026-12-24): put native/steamproxy.dll where the exe imports
 // steam_api64.dll; the real dll (first non-proxy copy found) is staged into the
 // prefix as C:\steamemu\steamreal.dll for the proxy to forward to. The proxy's
@@ -829,21 +843,12 @@ fn proxy_lane(app: &mut App, game: &Path, prefix: &Option<PathBuf>) {
     }
     let dst = prefix.join("pfx").join("drive_c").join("steamemu");
     let _ = fs::create_dir_all(&dst);
-    let mut dirs: Vec<PathBuf> = Vec::new();
-    if let Some(w) = steamworks_dir(game) {
-        dirs.push(w.join("Win64"));
-    }
-    dirs.push(bin_of(game));
-    if let Some(src) = dirs
-        .iter()
-        .map(|d| d.join("steam_api64.dll"))
-        .find(|p| p.is_file() && !same_bytes(p, &proxy))
-    {
-        let _ = copy2(&src, &dst.join("steamreal.dll"));
+    let copies = steam_api_copies(game);
+    if let Some(src) = copies.iter().find(|p| p.is_file() && !same_bytes(p, &proxy)) {
+        let _ = copy2(src, &dst.join("steamreal.dll"));
     }
     let mut placed = 0;
-    for d in dirs {
-        let real = d.join("steam_api64.dll");
+    for real in copies {
         if !real.is_file() {
             continue;
         }
@@ -851,7 +856,7 @@ fn proxy_lane(app: &mut App, game: &Path, prefix: &Option<PathBuf>) {
             placed += 1;
             continue;
         }
-        let backup = if d == bin_of(game) {
+        let backup = if real == bin_of(game).join("steam_api64.dll") {
             app.root("backup/steam_api64_bin.dll.original")
         } else {
             app.root("backup/steam_api64.dll.original")
@@ -863,8 +868,29 @@ fn proxy_lane(app: &mut App, game: &Path, prefix: &Option<PathBuf>) {
             placed += 1;
         }
     }
+    // Second door for the pipe step (the optiscaler/umu-style prefix injection the
+    // user named 2026-12-24): a bare-name LoadLibrary("steamclient.dll") also
+    // searches the prefix's system32, so stage the 64-bit emu there under that
+    // name too — whichever LoadLibrary semantics the real dll uses, the emu is
+    // either already in the process (proxy) or findable by name (system32).
+    let s32 = prefix.join("pfx").join("drive_c").join("windows").join("system32");
+    let mut s32_staged = false;
+    if s32.is_dir() {
+        let emu = gbe_dll_src(app);
+        let cur = s32.join("steamclient.dll");
+        if emu.is_file() && !same_bytes(&cur, &emu) {
+            let bak = app.root("backup/steamclient_sys32.dll.original");
+            if cur.is_file() && !bak.exists() {
+                let _ = copy2(&cur, &bak);
+            }
+            if copy2(&emu, &cur).is_ok() {
+                s32_staged = true;
+            }
+        }
+    }
     app.say(&format!(
-        "  proxy lane: {placed} steam_api64.dll copy/copies behind the forwarder; real dll staged as steamreal.dll"
+        "  proxy lane: {placed} steam_api64.dll copy/copies behind the forwarder; real dll staged as steamreal.dll{}",
+        if s32_staged { "; emu also in system32 as steamclient.dll" } else { "" }
     ));
 }
 
