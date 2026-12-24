@@ -665,10 +665,11 @@ local tallyRead, writeTally -- forward (below, after lib)
 -- TEMP PERF INSTRUMENTATION (raid fps bisect, 2026-12-24): measures the unsectioned head of
 -- onTick (pveCpTick..Launch.fire) and appends its average to bridge/unsec.log every 5 s.
 -- Remove once the raid fps culprit is found.
-local UNSEC_T0, UNSEC_ACC, UNSEC_N, UNSEC_AT = nil, 0, 0, 0
+local UN = { A = 0, B = 0, C = 0, D = 0, N = 0, AT = 0 }
 local function onTick(ctx)
-    UNSEC_T0 = os.clock()
+    local t = os.clock() * 1000
     if pveCpTick then pveCpTick() end -- native control-plane beat: settings store + bridge/cp_state.json
+    UN.A = UN.A + os.clock() * 1000 - t; t = os.clock() * 1000
     -- A new world, seen on its first frame: drop everything held from the old one now. update() notices too, but only
     -- every UPDATE_SECONDS, and until then the per-frame work below (the crew menu, the lobby stands, menus) still held
     -- the old world's freed objects. Keyed on the world's address and name: a new world can reuse the old one's address.
@@ -697,6 +698,7 @@ local function onTick(ctx)
         tick.menuSince = os.clock()
         tick.remote, tick.isPc = {}, {}
     end
+    UN.B = UN.B + os.clock() * 1000 - t; t = os.clock() * 1000
     -- Co-op host: a joiner's MainPlayerController ticks here too. update() keys the raid on the controller's address,
     -- so every switch between the two restarted the raid (a second batch of soldiers and floor loot, the stash checked
     -- out again; #26). Only the controller playing on this machine drives the director. Only "remote" is remembered:
@@ -748,6 +750,7 @@ local function onTick(ctx)
         and not (menuBusy and os.clock() - (tick.menuSince or 0) < 25) then
         pcall(Voice.step)
     end
+    UN.C = UN.C + os.clock() * 1000 - t; t = os.clock() * 1000
     pcall(Splash.gatePlay) -- PLAY hidden until the backend login is done (splash.lua)
     pcall(Splash.clickPlay) -- offline: a real click on the title PLAY drops the title and exposes the lobby (splash.lua; upstream's build-68 tick dropped this wiring, re-added with the offline layer)
     pcall(Splash.postRaidReopen) -- post-raid black screen: re-run the menu-open against the fresh world (splash.lua)
@@ -792,19 +795,17 @@ local function onTick(ctx)
         log("loading screen failed: " .. tostring(shownErr))
         Loading.reset()
     end
-    if UNSEC_T0 then
-        local dt = (os.clock() - UNSEC_T0) * 1000
-        UNSEC_ACC, UNSEC_N = UNSEC_ACC + dt, UNSEC_N + 1
-        if os.clock() - UNSEC_AT >= 5 then
-            UNSEC_AT = os.clock()
-            local f = io.open(PROJECT .. "bridge/unsec.log", "a")
-            if f then
-                f:write(("[%d ticks, head avg %.1f ms]\n"):format(UNSEC_N, UNSEC_ACC / UNSEC_N))
-                f:close()
-            end
-            UNSEC_ACC, UNSEC_N = 0, 0
+    UN.D = UN.D + os.clock() * 1000 - t
+    UN.N = UN.N + 1
+    if os.clock() - UN.AT >= 5 and UN.N > 0 then
+        UN.AT = os.clock()
+        local f = io.open(PROJECT .. "bridge/unsec.log", "a")
+        if f then
+            f:write(("[%d ticks] A(pvecp) %.1f B(world) %.1f C(upscale/voice) %.1f D(menus/inv) %.1f ms\n"),
+                UN.N, UN.A / UN.N, UN.B / UN.N, UN.C / UN.N, UN.D / UN.N)
+            f:close()
         end
-        UNSEC_T0 = nil
+        UN.A, UN.B, UN.C, UN.D, UN.N = 0, 0, 0, 0, 0
     end
     if Launch.fire() then return end -- the raid's map travel, once it's due (launch.lua)
     while #pending > 0 do
