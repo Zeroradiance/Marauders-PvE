@@ -2909,6 +2909,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "pve-mod"
+version = "0.1.0"
+
+[[package]]
 name = "pve-watchdog"
 version = "0.1.0"
 

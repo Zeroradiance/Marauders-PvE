@@ -1,0 +1,10 @@
+[package]
+name = "pve-mod"
+version = "0.1.0"
+edition = "2021"
+description = "The PvE mod's game logic, loaded into the game by the C++ bridge (native/pve-bridge-cpp)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]

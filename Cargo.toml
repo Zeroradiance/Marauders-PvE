@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/nakama-protocol", "crates/nakama-auth", "crates/nakama-storage", "crates/nakama-core", "crates/nakama-realtime", "crates/nakama-match", "crates/nakama-ai", "crates/nakama-runtime", "crates/nakama-console", "crates/nakama-punch", "crates/pve-bridge", "crates/nakama-server", "crates/pgos-standin", "crates/pve-watchdog", "crates/pve-launcher", "crates/pve-gui"]
+members = ["crates/nakama-protocol", "crates/nakama-auth", "crates/nakama-storage", "crates/nakama-core", "crates/nakama-realtime", "crates/nakama-match", "crates/nakama-ai", "crates/nakama-runtime", "crates/nakama-console", "crates/nakama-punch", "crates/pve-bridge", "crates/nakama-server", "crates/pgos-standin", "crates/pve-watchdog", "crates/pve-launcher", "crates/pve-gui", "crates/pve-mod"]
 resolver = "2"
 
 # Full Nakama → Rust port. See docs/PORT-PLAN.md for the complete subsystem menu.
