@@ -23,7 +23,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use pve_launcher::gamecopy::{copy_source, ensure_copy, system_link, ADDED};
 use pve_launcher::launchenv::game_env;
 use pve_launcher::player::player_id;
-use pve_launcher::prefixreg::{needs_init, point_steam_client, restore_steam_client, Previous};
+use pve_launcher::prefixreg::{needs_init, needs_update, point_steam_client, restore_steam_client, Previous};
 use pve_launcher::steam::{find_game, library_folders, parse_manifest, SteamGame, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
 const STEAM_APPID: &str = "1789480";
@@ -1361,7 +1361,7 @@ fn init_prefix(app: &App, umu: &Path, proton: &Path, prefix: &Path) -> Result<()
     let status = cmd.status().map_err(|e| format!("can't run umu-run: {e}"))?;
     if needs_init(prefix) {
         return Err(format!(
-            "the new Proton prefix was not set up ({status}): see backend/linux_launch.log"
+            "the Proton prefix was not set up ({status}): see backend/linux_launch.log"
         ));
     }
     Ok(())
@@ -1385,13 +1385,6 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         app.say("pve-launcher: no saves yet (create one from the launcher panel first)");
         return 1;
     };
-    if needs_init(&prefix) {
-        app.say(&format!("pve-launcher: setting up a new Proton prefix in {}", prefix.display()));
-        if let Err(e) = init_prefix(app, &umu, &proton, &prefix) {
-            app.say(&format!("pve-launcher: {e}"));
-            return 1;
-        }
-    }
     let _ = fs::write(app.root("config/linux_save.txt"), format!("{}\n", sid));
     app.say(&format!("pve-launcher: playing save '{}' without Steam's command (Proton: {}).", sid, proton.display()));
     let game = match own_game(app) {
@@ -1401,6 +1394,16 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
             return 1;
         }
     };
+    // both of these rewrite the registry, so they come before folder_offline edits it
+    let new = needs_init(&prefix);
+    if new || needs_update(&prefix, &proton) {
+        let what = if new { "setting up a new" } else { "updating the" };
+        app.say(&format!("pve-launcher: {what} Proton prefix in {}", prefix.display()));
+        if let Err(e) = init_prefix(app, &umu, &proton, &prefix) {
+            app.say(&format!("pve-launcher: {e}"));
+            return 1;
+        }
+    }
     saves_activate(app, &sid);
     let mut standin: Option<Child> = None;
     if app.root("bridge/offline_backend").is_file() {

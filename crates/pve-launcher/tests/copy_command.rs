@@ -205,3 +205,53 @@ fn a_second_launcher_is_refused() {
     assert!(said(&out).contains("already running"), "{}", said(&out));
     assert!(!copy.exists());
 }
+
+/// Stands in for umu-run, Proton and Wine: an outdated prefix is updated before anything runs in it,
+/// and the update writes Proton's own Steam client values over whatever is there.
+const FAKE_UMU: &str = r##"#!/bin/sh
+inf="$PROTONPATH/files/share/wine/wine.inf"
+reg="$WINEPREFIX/pfx/user.reg"
+stamp="$WINEPREFIX/pfx/.update-timestamp"
+if [ "$1" = wineboot ] || [ "$(cat "$stamp")" != "$(stat -c %Y "$inf")" ]; then
+    printf '%s\n' '[Software\\Valve\\Steam\\ActiveProcess] 1' '"SteamClientDll64"="proton own"' > "$reg"
+    printf %s "$(stat -c %Y "$inf")" > "$stamp"
+fi
+[ "$1" = wineboot ] || cp "$reg" "$WINEPREFIX/reg-the-game-saw"
+"##;
+
+#[cfg(unix)]
+#[test]
+fn an_outdated_prefix_is_updated_before_the_registry_is_edited() {
+    use std::os::unix::fs::PermissionsExt;
+    let (root, _, _) = fake_install("outdated-prefix");
+    let base = root.parent().unwrap().to_path_buf();
+    let (proton, prefix) = (base.join("proton"), base.join("prefix"));
+    put(&proton, "proton", "");
+    put(&proton, "files/share/wine/wine.inf", "");
+    put(&prefix, "pfx/user.reg", "old\n");
+    put(&prefix, "pfx/.update-timestamp", "1");
+    put(&root, "config/linux_proton.txt", &format!("{}\n", proton.display()));
+    put(&root, "config/linux_prefix.txt", &format!("{}\n", prefix.display()));
+    put(&root, "bridge/gbe_steam.txt", "1\n");
+    put(&root, "third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll", "emu");
+    put(&root, "backend/saves/s1/state.json", r#"{"playerstats": 1, "inventory": 1}"#);
+    put(&base, "bin/umu-run", FAKE_UMU);
+    fs::set_permissions(base.join("bin/umu-run"), fs::Permissions::from_mode(0o755)).unwrap();
+
+    let path = format!("{}:{}", base.join("bin").display(), std::env::var("PATH").unwrap());
+    let out = {
+        let _one = SPAWN.lock().unwrap_or_else(|e| e.into_inner());
+        let exe = root.join("pve-launcher");
+        fs::copy(env!("CARGO_BIN_EXE_pve-launcher"), &exe).unwrap();
+        Command::new(exe)
+            .arg("run")
+            .current_dir(&root)
+            .env("HOME", base.join("home"))
+            .env("PATH", path)
+            .output()
+            .unwrap()
+    };
+    assert!(out.status.success(), "{}", said(&out));
+    let saw = read(prefix.join("reg-the-game-saw"));
+    assert!(saw.contains("steamemu"), "{saw}\n{}", said(&out));
+}

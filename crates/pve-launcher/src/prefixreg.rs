@@ -74,6 +74,18 @@ pub fn needs_init(prefix: &Path) -> bool {
     !prefix.join("pfx/user.reg").is_file()
 }
 
+/// Whether this Proton's Wine will update the prefix before running anything in it. The update
+/// writes Proton's own Steam client values (wine.inf), so it has to happen before ours go in.
+pub fn needs_update(prefix: &Path, proton: &Path) -> bool {
+    // Wine's own test: the stamp holds the mtime of the wine.inf the prefix was last updated from
+    let Ok(inf) = std::fs::metadata(proton.join("files/share/wine/wine.inf")) else { return false };
+    let Ok(mtime) = inf.modified() else { return false };
+    let Ok(mtime) = mtime.duration_since(std::time::UNIX_EPOCH) else { return false };
+    let stamp = std::fs::read_to_string(prefix.join("pfx/.update-timestamp")).unwrap_or_default();
+    let stamp = stamp.trim();
+    stamp != "disable" && stamp != mtime.as_secs().to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -110,5 +122,29 @@ mod tests {
         std::fs::create_dir_all(prefix.join("pfx")).unwrap();
         std::fs::write(prefix.join("pfx/user.reg"), BOTH).unwrap();
         assert!(!needs_init(&prefix));
+    }
+
+    #[test]
+    fn a_prefix_made_by_another_wine_needs_updating() {
+        let dir = crate::testdir("prefix-update");
+        let (prefix, proton) = (dir.join("prefix"), dir.join("proton"));
+        std::fs::create_dir_all(prefix.join("pfx")).unwrap();
+        std::fs::create_dir_all(proton.join("files/share/wine")).unwrap();
+        let stamp = prefix.join("pfx/.update-timestamp");
+        // a Proton without wine.inf: nothing to compare with
+        std::fs::write(&stamp, "5").unwrap();
+        assert!(!needs_update(&prefix, &proton));
+
+        let inf = proton.join("files/share/wine/wine.inf");
+        std::fs::write(&inf, "").unwrap();
+        let mtime = std::fs::metadata(&inf).unwrap().modified().unwrap();
+        let mtime = mtime.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+        assert!(needs_update(&prefix, &proton), "another wine's stamp");
+        std::fs::write(&stamp, mtime.to_string()).unwrap();
+        assert!(!needs_update(&prefix, &proton), "this wine's stamp");
+        std::fs::write(&stamp, "disable\n").unwrap();
+        assert!(!needs_update(&prefix, &proton), "updates switched off");
+        std::fs::remove_file(&stamp).unwrap();
+        assert!(needs_update(&prefix, &proton), "never stamped");
     }
 }
