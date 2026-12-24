@@ -4,10 +4,11 @@
 // SAME contract files the mod's Lua reads (see lib.rs). The root comes from the
 // launcher's own config/game_path.txt bridge — never hardcoded.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
-use pve_gui::{OptionsPage, GATE_TIMES, RAID_LENGTHS};
+use pve_gui::{OptionsPage, GATE_TIMES, RAID_LENGTHS, Preset, Tab};
 
 struct OptionsApp {
     root: Option<PathBuf>,
@@ -18,6 +19,12 @@ struct OptionsApp {
     skip: bool,
     presets: Vec<String>,
     preset: usize,
+    tabs: Vec<Tab>,
+    cur: Vec<f64>,
+    tab: usize,
+    preset_name: String,
+    ups: Vec<Preset>,
+    up: usize,
     status: String,
 }
 
@@ -34,6 +41,15 @@ impl OptionsApp {
             self.female = page.female_share();
             self.skip = page.skip_intro();
             self.presets = page.preset_names();
+            self.tabs = page.tabs();
+            let values = page.values();
+            self.cur = self
+                .tabs
+                .iter()
+                .flat_map(|t| &t.rows)
+                .map(|r| values.get(&r.id).copied().unwrap_or(r.default))
+                .collect();
+            self.ups = page.user_presets();
         }
     }
 }
@@ -41,8 +57,22 @@ impl OptionsApp {
 impl eframe::App for OptionsApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.load_into();
+        ctx.set_visuals(launcher_visuals());
+        let mut style = (*ctx.style()).clone();
+        style.text_styles = [
+            (egui::TextStyle::Heading, egui::FontId::proportional(22.0)),
+            (egui::TextStyle::Body, egui::FontId::proportional(15.0)),
+            (egui::TextStyle::Button, egui::FontId::proportional(15.0)),
+            (egui::TextStyle::Small, egui::FontId::proportional(13.0)),
+        ]
+        .into();
+        ctx.set_style(style);
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.heading("Marauders PvE Options");
+            ui.heading("Marauders PvE Launcher");
+            ui.colored_label(
+                egui::Color32::GRAY,
+                "All the settings in one window — changes apply to the next raid.",
+            );
             let root = match &self.root {
                 Some(r) => {
                     ui.colored_label(egui::Color32::GRAY, r.display().to_string());
@@ -144,6 +174,121 @@ impl eframe::App for OptionsApp {
                     );
                 });
 
+            egui::CollapsingHeader::new("PvE settings — the lobby's F10 menu, same files")
+                .default_open(true)
+                .show(ui, |ui| {
+                    if self.tabs.is_empty() {
+                        ui.colored_label(
+                            egui::Color32::GRAY,
+                            "No settings schema yet — it appears after the game has run once with the mod.",
+                        );
+                        return;
+                    }
+                    if self.tab >= self.tabs.len() {
+                        self.tab = 0;
+                    }
+                    egui::ComboBox::from_id_source("pve_tab")
+                        .selected_text(self.tabs[self.tab].name.clone())
+                        .show_ui(ui, |ui| {
+                            for (i, t) in self.tabs.iter().enumerate() {
+                                ui.selectable_value(&mut self.tab, i, t.name.clone());
+                            }
+                        });
+                    let rows = self.tabs[self.tab].rows.clone();
+                    let base: usize = self.tabs[..self.tab].iter().map(|t| t.rows.len()).sum();
+                    for (i, row) in rows.iter().enumerate() {
+                        let idx = base + i;
+                        let mut slider =
+                            egui::Slider::new(&mut self.cur[idx], row.min..=row.max)
+                                .text(&row.label);
+                        if row.step > 0.0 {
+                            slider = slider.step_by(row.step);
+                        }
+                        let resp = ui.add(slider).on_hover_text(if row.help.is_empty() {
+                            row.id.clone()
+                        } else {
+                            row.help.clone()
+                        });
+                        if (self.cur[idx] - row.default).abs() > 1e-9 {
+                            ui.colored_label(egui::Color32::from_rgb(255, 153, 0), "changed");
+                        }
+                        if resp.changed() {
+                            let v = self.cur[idx];
+                            status = Some(match page.set_value(&row.id, v) {
+                                Ok(()) => format!("{} written", row.label),
+                                Err(e) => format!("write failed: {e}"),
+                            });
+                        }
+                    }
+
+                    // Your own presets — config/ai_presets.txt, the F10 "Saved setups" file.
+                    let mut map: BTreeMap<String, f64> = BTreeMap::new();
+                    let mut idx = 0;
+                    for t in &self.tabs {
+                        for r in &t.rows {
+                            map.insert(r.id.clone(), self.cur[idx]);
+                            idx += 1;
+                        }
+                    }
+                    ui.separator();
+                    ui.strong("Your presets");
+                    ui.horizontal(|ui| {
+                        ui.label("Name");
+                        ui.text_edit_singleline(&mut self.preset_name);
+                        if ui.button("Save preset").clicked() {
+                            status = Some(match page.save_user_preset(&self.preset_name, &map) {
+                                Ok(()) => "preset saved".to_string(),
+                                Err(e) => format!("preset save failed: {e}"),
+                            });
+                            self.ups = page.user_presets();
+                        }
+                    });
+                    if !self.ups.is_empty() {
+                        if self.up >= self.ups.len() {
+                            self.up = 0;
+                        }
+                        ui.horizontal(|ui| {
+                            egui::ComboBox::from_id_source("user_preset")
+                                .selected_text(self.ups[self.up].name.clone())
+                                .show_ui(ui, |ui| {
+                                    for (i, p) in self.ups.iter().enumerate() {
+                                        ui.selectable_value(&mut self.up, i, p.name.clone());
+                                    }
+                                });
+                            if ui.button("Load preset").clicked() {
+                                let name = self.ups[self.up].name.clone();
+                                let mut failed = None;
+                                for (k, v) in self.ups[self.up].values.clone() {
+                                    if let Err(e) = page.set_value(&k, v) {
+                                        failed = Some(e);
+                                        break;
+                                    }
+                                }
+                                let values = page.values();
+                                let mut idx = 0;
+                                for t in &self.tabs {
+                                    for r in &t.rows {
+                                        self.cur[idx] =
+                                            values.get(&r.id).copied().unwrap_or(r.default);
+                                        idx += 1;
+                                    }
+                                }
+                                status = Some(match failed {
+                                    None => format!("preset '{name}' loaded"),
+                                    Some(e) => format!("preset load failed: {e}"),
+                                });
+                            }
+                        });
+                    }
+                    ui.colored_label(
+                        egui::Color32::GRAY,
+                        format!(
+                            "{} settings changed from the game's defaults; saved next raid",
+                            page.changed_count(&map)
+                        ),
+                    );
+                });
+
             egui::CollapsingHeader::new("AI tuning presets")
                 .default_open(true)
                 .show(ui, |ui| {
@@ -193,23 +338,46 @@ impl eframe::App for OptionsApp {
     }
 }
 
+// The launcher look: dark panels, orange accent, calm type — the Fika-grade
+// finish over our own identity.
+fn launcher_visuals() -> egui::Visuals {
+    let c = |r: u8, g: u8, b: u8| egui::Color32::from_rgb(r, g, b);
+    let mut v = egui::Visuals::dark();
+    v.panel_fill = c(0x14, 0x16, 0x1c);
+    v.window_fill = c(0x14, 0x16, 0x1c);
+    v.extreme_bg_color = c(0x0c, 0x0e, 0x12);
+    v.faint_bg_color = c(0x1d, 0x20, 0x29);
+    v.hyperlink_color = c(255, 153, 0);
+    v.selection.bg_fill = egui::Color32::from_rgba_unmultiplied(255, 153, 0, 90);
+    v.widgets.noninteractive.fg_stroke.color = c(0xd8, 0xda, 0xe0);
+    v.widgets.inactive.bg_fill = c(0x2a, 0x2e, 0x39); // slider tracks, checkboxes
+    v.widgets.inactive.weak_bg_fill = c(0x20, 0x24, 0x2e); // buttons at rest
+    v.widgets.hovered.bg_fill = c(0x23, 0x27, 0x33);
+    v.widgets.active.bg_fill = c(0x2c, 0x31, 0x40);
+    v
+}
+
 fn game_root() -> Option<PathBuf> {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+    // The settings contract lives in the repo's config/ — the same root the
+    // launcher's settings.py reads and writes (schema, ai_tuning.txt, presets,
+    // raid-condition files). config/game_path.txt is the launch bridge, not the
+    // settings root; the game folder has no config/ of its own.
+    Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
-        .nth(2)?
-        .to_path_buf();
-    std::fs::read_to_string(repo.join("config/game_path.txt"))
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
+        .nth(2)
+        .map(|p| p.to_path_buf())
 }
 
 fn main() -> eframe::Result<()> {
     let root = game_root();
     eframe::run_native(
-        "Marauders PvE Options",
-        eframe::NativeOptions::default(),
+        "Marauders PvE Launcher",
+        eframe::NativeOptions {
+            viewport: egui::ViewportBuilder::default()
+                .with_inner_size([820.0, 980.0])
+                .with_title("Marauders PvE Launcher"),
+            ..Default::default()
+        },
         Box::new(move |_cc| {
             Box::new(OptionsApp {
                 root: root.clone(),
@@ -220,6 +388,12 @@ fn main() -> eframe::Result<()> {
                 skip: false,
                 presets: Vec::new(),
                 preset: 0,
+                tabs: Vec::new(),
+                cur: Vec::new(),
+                tab: 0,
+                preset_name: String::new(),
+                ups: Vec::new(),
+                up: 0,
                 status: String::new(),
             })
         }),

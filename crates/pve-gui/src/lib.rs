@@ -10,6 +10,7 @@
 // The root is never hardcoded: the caller passes it (the launcher's own
 // config/game_path.txt bridge, or the generated pveproject.lua's wine path).
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -160,6 +161,181 @@ impl OptionsPage {
         }
         self.write_line("config/ai_tuning.txt", out.trim_end())
     }
+
+    // --- schema-driven settings (the F10 menu's rows), same files and same
+    // semantics as launcher/settings.py: ai_tuning.txt carries only the values
+    // that differ from the schema's defaults, clamped to each row's range+step;
+    // ids the schema doesn't know are kept as they were. ---
+
+    pub fn tabs(&self) -> Vec<Tab> {
+        serde_json::from_value(self.schema()["tabs"].clone()).unwrap_or_default()
+    }
+
+    pub fn values(&self) -> BTreeMap<String, f64> {
+        let mut out = BTreeMap::new();
+        if let Ok(text) = fs::read_to_string(self.path("config/ai_tuning.txt")) {
+            for line in text.lines() {
+                let (k, v) = match line.split_once('=') {
+                    Some((k, v)) => (k.trim(), v.trim()),
+                    None => (line.trim(), ""),
+                };
+                if !k.is_empty() {
+                    if let Ok(v) = v.parse::<f64>() {
+                        out.insert(k.to_string(), v);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    pub fn write_values(&self, values: &BTreeMap<String, f64>) -> io::Result<()> {
+        let tabs = self.tabs();
+        let mut out = String::new();
+        for (k, v) in values {
+            let row = tabs.iter().flat_map(|t| &t.rows).find(|r| &r.id == k);
+            match row {
+                None => out.push_str(&format!("{k}={}\n", fmt_value(*v))),
+                Some(r) => {
+                    if (*v - r.default).abs() < same_eps(r) {
+                        continue; // equals the default: the file only carries deltas
+                    }
+                    out.push_str(&format!("{}={}\n", k, fmt_value(snap(r, *v))));
+                }
+            }
+        }
+        self.write_line("config/ai_tuning.txt", out.trim_end())
+    }
+
+    pub fn set_value(&self, id: &str, v: f64) -> io::Result<()> {
+        let mut values = self.values();
+        values.insert(id.to_string(), v);
+        self.write_values(&values)
+    }
+
+    pub fn changed_count(&self, values: &BTreeMap<String, f64>) -> usize {
+        let tabs = self.tabs();
+        tabs.iter()
+            .flat_map(|t| &t.rows)
+            .filter(|r| {
+                values
+                    .get(&r.id)
+                    .map(|v| (*v - r.default).abs() >= same_eps(r))
+                    .unwrap_or(false)
+            })
+            .count()
+    }
+
+    // --- your own presets (config/ai_presets.txt, the F10 "Saved setups" file) ---
+
+    pub fn user_presets(&self) -> Vec<Preset> {
+        let mut out: Vec<Preset> = Vec::new();
+        let mut cur: Option<Preset> = None;
+        if let Ok(text) = fs::read_to_string(self.path("config/ai_presets.txt")) {
+            for line in text.lines() {
+                let line = line.trim();
+                if line.starts_with('[') && line.ends_with(']') && line.len() > 2 {
+                    if let Some(p) = cur.take() {
+                        out.push(p);
+                    }
+                    cur = Some(Preset {
+                        name: line[1..line.len() - 1].to_string(),
+                        values: BTreeMap::new(),
+                    });
+                } else if let Some(p) = cur.as_mut() {
+                    if !line.starts_with('#') {
+                        if let Some((k, v)) = line.split_once('=') {
+                            if let Ok(v) = v.trim().parse::<f64>() {
+                                p.values.insert(k.trim().to_string(), v);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(p) = cur {
+            out.push(p);
+        }
+        out
+    }
+
+    pub fn save_user_preset(
+        &self,
+        name: &str,
+        values: &BTreeMap<String, f64>,
+    ) -> io::Result<()> {
+        let name = clean_name(name);
+        let mut presets = self.user_presets();
+        match presets.iter_mut().find(|p| p.name == name) {
+            Some(p) => p.values = values.clone(),
+            None => presets.push(Preset {
+                name,
+                values: values.clone(),
+            }),
+        }
+        let mut out = String::new();
+        for p in &presets {
+            out.push_str(&format!("[{}]\n", p.name));
+            for (k, v) in &p.values {
+                out.push_str(&format!("{k}={}\n", fmt_value(*v)));
+            }
+        }
+        self.write_line("config/ai_presets.txt", out.trim_end())
+    }
+}
+
+#[derive(serde::Deserialize, Clone, Debug)]
+pub struct Row {
+    pub id: String,
+    #[serde(default)]
+    pub label: String,
+    pub min: f64,
+    pub max: f64,
+    #[serde(default)]
+    pub step: f64,
+    pub default: f64,
+    #[serde(default)]
+    pub help: String,
+}
+
+#[derive(serde::Deserialize, Clone, Debug)]
+pub struct Tab {
+    pub name: String,
+    #[serde(default)]
+    pub rows: Vec<Row>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Preset {
+    pub name: String,
+    pub values: BTreeMap<String, f64>,
+}
+
+pub fn clean_name(name: &str) -> String {
+    let cleaned = name.replace('[', "(").replace(']', ")");
+    let joined: Vec<&str> = cleaned.split_whitespace().collect();
+    joined.join(" ").chars().take(40).collect()
+}
+
+fn snap(row: &Row, v: f64) -> f64 {
+    let mut v = v.clamp(row.min, row.max);
+    if row.step > 0.0 {
+        v = row.min + ((v - row.min) / row.step).round() * row.step;
+        v = v.clamp(row.min, row.max);
+    }
+    (v * 1e4).round() / 1e4
+}
+
+fn same_eps(row: &Row) -> f64 {
+    row.step.max(1e-9) / 2.0
+}
+
+fn fmt_value(v: f64) -> String {
+    if v.fract() == 0.0 && v.abs() < 1e15 {
+        format!("{}", v as i64)
+    } else {
+        format!("{v}")
+    }
 }
 
 #[cfg(test)]
@@ -252,6 +428,87 @@ mod tests {
         let page = OptionsPage::new(&root);
         assert!(page.preset_names().is_empty());
         page.apply_preset("nope").unwrap(); // empty write, no panic
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    fn schema_root(tag: &str) -> PathBuf {
+        let root = tmp_root(tag);
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/settings_schema.json"),
+            r#"{"tabs":[{"name":"Senses","rows":[
+                {"id":"S:range","label":"range","min":100,"max":1000,"step":50,"default":500,"help":""},
+                {"id":"S:flag","label":"flag","min":0,"max":1,"step":1,"default":1,"help":""}]}]}"#,
+        )
+        .unwrap();
+        root
+    }
+
+    #[test]
+    fn values_write_deltas_only_clamped_and_snapped() {
+        let root = schema_root("vals");
+        let page = OptionsPage::new(&root);
+        let mut values = std::collections::BTreeMap::new();
+        values.insert("S:range".to_string(), 730.0); // not on the step grid
+        values.insert("S:flag".to_string(), 1.0); // equals default: dropped
+        values.insert("S:miss".to_string(), 0.5); // unknown id: kept
+        page.write_values(&values).unwrap();
+        let tuned = fs::read_to_string(root.join("config/ai_tuning.txt")).unwrap();
+        assert!(tuned.contains("S:range=750\n"), "{tuned}"); // snapped to the 50 grid
+        assert!(!tuned.contains("S:flag"), "{tuned}");
+        assert!(tuned.contains("S:miss=0.5\n"), "{tuned}");
+        assert_eq!(page.changed_count(&page.values()), 1); // only the range counts
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn set_value_clamps_out_of_range() {
+        let root = schema_root("setv");
+        let page = OptionsPage::new(&root);
+        page.set_value("S:range", 99999.0).unwrap();
+        let tuned = fs::read_to_string(root.join("config/ai_tuning.txt")).unwrap();
+        assert!(tuned.contains("S:range=1000\n"), "{tuned}");
+        page.set_value("S:flag", 0.0).unwrap();
+        assert!(fs::read_to_string(root.join("config/ai_tuning.txt"))
+            .unwrap()
+            .contains("S:flag=0\n"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn shipped_schema_parses_into_tabs_and_rows() {
+        // The repo's own settings_schema.json (written by the mod, read by the
+        // launcher's settings.py) must parse into the editor's tabs/rows.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(2)
+            .unwrap();
+        let page = OptionsPage::new(root);
+        let tabs = page.tabs();
+        assert!(tabs.len() >= 10, "expected the mod's tabs, got {}", tabs.len());
+        let rows: usize = tabs.iter().map(|t| t.rows.len()).sum();
+        assert!(rows > 100, "expected the mod's rows, got {rows}");
+        assert!(tabs.iter().any(|t| t.name == "How many"));
+    }
+
+    #[test]
+    fn user_presets_round_trip_and_clean_names() {
+        let root = tmp_root("ups");
+        let page = OptionsPage::new(&root);
+        let mut values = std::collections::BTreeMap::new();
+        values.insert("S:miss".to_string(), 0.9);
+        page.save_user_preset("  my  [tune]  ", &values).unwrap();
+        assert_eq!(clean_name("  my  [tune]  "), "my (tune)");
+        let ups = page.user_presets();
+        assert_eq!(ups.len(), 1);
+        assert_eq!(ups[0].name, "my (tune)");
+        assert_eq!(ups[0].values["S:miss"], 0.9);
+        // saving the same cleaned name replaces, not appends
+        values.insert("S:miss".to_string(), 0.1);
+        page.save_user_preset("my (tune)", &values).unwrap();
+        let ups = page.user_presets();
+        assert_eq!(ups.len(), 1);
+        assert_eq!(ups[0].values["S:miss"], 0.1);
         let _ = fs::remove_dir_all(&root);
     }
 }

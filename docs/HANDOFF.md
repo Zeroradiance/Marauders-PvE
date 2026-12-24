@@ -198,6 +198,26 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   "write proof" button inside the tab, no assert, game healthy. F8–F11 retirement and
   the real settings sections are unblocked behind this tab; identity/save-picker sections
   still wait on backend feeds.
+- **GBE overlay door REOPENED (2026-12-24 ~11:50).** The "proven dead" verdict above is
+  superseded: backend/linux_launch.log shows the game loading the emulated steam client
+  (`SteamAPI_Init(): Loaded 'C:\steamemu\steamclient64.dll' OK`), the prefix has
+  C:\steamemu\steamclient64.dll staged, and steam_settings/configs.overlay.ini carries
+  `enable_experimental_overlay=1` (launcher gbe_steam writes it every boot). The old marker
+  test can't fire on a staged release GBE DLL, so "no marker" proved nothing. Synthetic
+  SHIFT+TAB capture was inconclusive (the key lands on the focused non-game window); the
+  decisive test is one physical SHIFT+TAB with the game window focused (hold ~2 s, the
+  overlay polls key state). Until then the UE4SS tab stays the fallback carrier only.
+- **Rust launcher window grown into the settings carrier (~12:25).** crates/pve-gui now has
+  the schema-driven "PvE settings" editor: every F10 tab/row from config/settings_schema.json
+  (clamped to range+step, deltas-only writes to config/ai_tuning.txt exactly like
+  launcher/settings.py), your-preset save/load in config/ai_presets.txt, plus the raid
+  conditions that were already there. Dark Fika-grade visual pass (launcher_visuals, bigger
+  viewport, retitled "Marauders PvE Launcher") — user directive: the launcher should be as
+  pretty as the Fika launcher; this Rust window is that lane and retires launcher.pyw once it
+  can start the game end-to-end. Root fixed to the repo config/ (game_path.txt is the launch
+  bridge, not the settings root — the game folder has no config/). 9/9 lib tests pass,
+  including a shipped-schema parse test; egui bin type-checks; window verified live on the
+  desktop (captures in session tmp only, never GitHub).
 
 ## Standing rules (do not re-derive)
 
