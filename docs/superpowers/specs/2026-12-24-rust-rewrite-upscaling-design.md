@@ -18,6 +18,13 @@ servers, press PLAY and it works. Preservation of a game people paid for.
 - FSR 2/3/4, XeSS and DLSS upscaling; frame generation later.
 - Mod support for players.
 
+## As close to the original game as possible (user, 2026-12-24)
+
+- The game's own screens and menus stay as they shipped. The mod adds no buttons or tabs to them.
+- What is specific to Marauders PvE (bots, crew, tuning, debug) is controlled from our own overlay on top of the
+  game. The overlay is not designed yet.
+- The mod's lobby tabs and title SETTINGS button stay until the overlay can do their jobs, then go.
+
 ## Not goals, and things that would make this a failure
 
 - Not a crack: no patching of the game's protections or its executable.

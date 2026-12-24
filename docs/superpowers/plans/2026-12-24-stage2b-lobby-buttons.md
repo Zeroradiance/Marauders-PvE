@@ -1,5 +1,8 @@
 # Stage 2B: the mod's menu buttons in Rust Implementation Plan
 
+> **Changed after the game test (user, 2026-12-24):** the pause menu's Quit Game button and `quit.rs` were removed, to
+> stay close to the original game. Task 5 below is history.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (inline; the user does not want nested sessions or subagent teams). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `pvemenu.lua`, `quit.lua` and `gamesettings.lua` become Rust, driven by the game's own widget events: no searches and no per-frame button polling.

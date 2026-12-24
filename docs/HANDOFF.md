@@ -159,7 +159,10 @@ Done and tested without the game:
 2. Stage 2B is done, seen working in the game and committed (2026-12-24, about 23:55): lobby tabs, game Settings
    outside raids and Quit Game are Rust; `pvemenu.lua`, `quit.lua`, `gamesettings.lua` are gone. Plan:
    [superpowers/plans/2026-12-24-stage2b-lobby-buttons.md](superpowers/plans/2026-12-24-stage2b-lobby-buttons.md).
-   The raid warning now reads `QUIT AND LOSE LOOT?` (tested, not yet seen in game). Stage 2B has had no code review:
+   The pause menu's Quit Game button was then removed (user: as close to vanilla as possible; spec, "As close to
+   the original game as possible"): raid quitting is the game's Main Menu, then Exit. Not yet seen in game.
+   Next design job: the **PvE overlay** that replaces the mod's added tabs and buttons (brainstorm it with the
+   user). Stage 2B has had no code review:
    ask the user first (one reviewer, no subagent teams).
 3. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,

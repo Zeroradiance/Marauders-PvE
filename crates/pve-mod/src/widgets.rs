@@ -32,13 +32,6 @@ pub fn object<'e>(game: &'e Game, on: Obj<'e>, path: &str) -> Option<Obj<'e>> {
     }
 }
 
-pub fn float<'e>(game: &'e Game, on: Obj<'e>, path: &str) -> Option<f64> {
-    match game.get(on, path) {
-        Ok(Value::Float(f)) => Some(f),
-        _ => None,
-    }
-}
-
 pub fn local_player<'e>(game: &'e Game, context: Obj<'e>) -> Option<Obj<'e>> {
     let statics = game.find("/Script/Engine.Default__GameplayStatics")?;
     ask(game, statics, "GetPlayerController", &[Value::Obj(context), Value::Int(0)])
@@ -49,9 +42,12 @@ pub fn class_of<'e>(game: &'e Game, object: Obj<'e>) -> Option<Obj<'e>> {
     ask(game, statics, "GetObjectClass", &[Value::Obj(object)])
 }
 
-/// The menu (title screen and lobby) has its own controller class; any other is a raid's.
-pub fn in_menu<'e>(game: &'e Game, player: Obj<'e>) -> bool {
-    class_of(game, player).is_some_and(|c| game.name(c) == "MenuPlayerController_C")
+pub fn quit_game<'e>(game: &'e Game, player: Obj<'e>) {
+    let Some(system) = game.find("/Script/Engine.Default__KismetSystemLibrary") else { return };
+    game.log("quit: Quit Game from the lobby");
+    // 0 = EQuitPreference::Quit
+    let args = [Value::Obj(player), Value::Obj(player), Value::Int(0), Value::Bool(false)];
+    let _ = game.call(system, "QuitGame", &args);
 }
 
 pub fn parent<'e>(game: &'e Game, widget: Obj<'e>) -> Option<Obj<'e>> {

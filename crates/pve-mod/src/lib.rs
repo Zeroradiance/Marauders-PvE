@@ -3,7 +3,6 @@
 pub mod abi;
 pub mod game;
 pub mod lobbybar;
-pub mod quit;
 pub mod settings;
 pub mod upscale;
 pub mod widgets;
@@ -16,7 +15,6 @@ use std::time::Instant;
 use abi::{PveApi, PveObj, PveStr};
 use game::{Game, Obj};
 use lobbybar::{Click, LobbyBar};
-use quit::Quit;
 use settings::GameSettings;
 use upscale::Upscale;
 
@@ -106,10 +104,9 @@ enum Event {
     ButtonClicked,
     Login,
     Overlay,
-    PauseMenu,
 }
 
-fn watches() -> [(&'static str, &'static str, Event); 8] {
+fn watches() -> [(&'static str, &'static str, Event); 7] {
     const CLICK: &str = "BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature";
     [
         // the two ticks the Lua director also runs on: in a raid, and in the menus
@@ -120,7 +117,6 @@ fn watches() -> [(&'static str, &'static str, Event); 8] {
         ("MM_GenericSmallBtn01_C", CLICK, Event::ButtonClicked),
         ("SIGIS_LoginWidget_C", "Construct", Event::Login),
         ("SIGIS_MainOverlay_C", "Construct", Event::Overlay),
-        ("SIGIS_Exit_Widget_C", "Construct", Event::PauseMenu),
     ]
 }
 
@@ -130,7 +126,6 @@ struct Parts {
     upscale: Upscale,
     bar: LobbyBar,
     settings: GameSettings,
-    quit: Quit,
 }
 
 impl Parts {
@@ -139,33 +134,26 @@ impl Parts {
             Event::Tick => {
                 self.upscale.tick(game, this, now, &self.settings_file);
                 // the player is asked for only when a part has something to do: this runs every frame
-                if !(self.bar.busy() || self.settings.busy() || self.quit.busy()) {
+                if !(self.bar.busy() || self.settings.busy()) {
                     return;
                 }
                 let Some(player) = widgets::local_player(game, this) else { return };
                 self.bar.tick(game, player, now);
                 self.settings.tick(game, player);
-                self.quit.tick(game, player, now);
             }
             Event::Tab => self.bar.constructed(game, this),
             Event::TabClicked => match self.bar.clicked(game, this, now) {
                 Click::Settings => self.settings.open(game),
                 Click::Quit => {
                     if let Some(player) = widgets::local_player(game, this) {
-                        self.quit.from_lobby(game, player);
+                        widgets::quit_game(game, player);
                     }
                 }
                 Click::None => {}
             },
-            Event::ButtonClicked => {
-                self.settings.clicked(game, this);
-                if let Some(player) = widgets::local_player(game, this) {
-                    self.quit.clicked(game, this, player, now);
-                }
-            }
+            Event::ButtonClicked => self.settings.clicked(game, this),
             Event::Login => self.settings.login_constructed(game, this),
             Event::Overlay => self.settings.overlay_constructed(game, this),
-            Event::PauseMenu => self.quit.menu_constructed(game, this),
         }
     }
 }
@@ -255,6 +243,12 @@ mod tests {
         event("MM_CoreMM_TabBtns_C", "BndEvt", quit_tab);
         event("MM_CoreMM_TabBtns_C", "BndEvt", quit_tab);
         assert_eq!(widgets::fakeui::calls_on(3, "QuitGame").len(), 1);
+    }
+
+    /// As close to the original game as possible: its pause menu gets nothing added (user, 2026-12-24).
+    #[test]
+    fn the_pause_menu_is_left_alone() {
+        assert!(watches().iter().all(|(class, _, _)| *class != "SIGIS_Exit_Widget_C"));
     }
 
     #[test]
