@@ -105,6 +105,10 @@ start with no UE4SS. The launcher has no "unlimited" option yet.
 PC's `config/ai_tuning.txt`. The game rewrites `FrameRateLimit=0` back to 144 at start, so the ini edit alone does
 nothing. Not yet seen in the game.
 
+**UE4SS debug window off on this PC** (`GuiConsoleEnabled/Visible = 0` in the untracked
+`config/UE4SS-settings.ini`; backup in `backup/`). It was a second DX11 window drawing inside the game; whether it
+caused the stutter is untested until the next start.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
