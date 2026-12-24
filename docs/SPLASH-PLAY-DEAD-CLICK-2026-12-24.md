@@ -51,6 +51,14 @@ deeper input diagnostic.
   is CLOSED (the exe dials auth once and never re-asks, so no backend answer shape
   moves it). The parity fix is the backend social-handshake responder lane
   (slice30 milestone 1) — NOT more mod-side setter cycles.
+- Gate diag (00:49 boot, same night): `platformId` not Lua-readable (native fn),
+  `hasAuthToken=false`, `CurrentLoginState=0` (normal login state, buttons visible).
+  The native gate graph `CheckCompletlyLoggedInYet` reads `IsSteamRunning()` and
+  `GetPlatformBuildType()` — platform-side conditions, NOT network answers. A
+  completed backend cannot flip them; the red line is not a backend bug. Upstream
+  players launch through Steam (the user's Steam client runs on this PC); the
+  untested native door here is a Steam-attached boot. Enter keybind stays the
+  keyboard door on direct-run.
 - User routed into the lobby via the self-consuming `bridge/auto_play.txt` drop
   (lobby-only since the 2026-12-23 flag split; raid driver lives on auto_raid.txt).
   Verified by screenshot capture/lobby-via-flag-now.png: top bar, hangar character,
