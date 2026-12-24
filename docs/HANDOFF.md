@@ -156,8 +156,9 @@ Done and tested without the game:
    can see half of it (corrected a second later); the launcher does not notice mismatched or stale DLLs (the mod
    refuses mismatched ones and logs it); `build-mod.sh` keeps stale `.obj` files and needs crates already fetched;
    the panic log has no message or location.
-2. Plan stage 2B (lobby tab buttons; the widget registry that starts fixing the menu freezes). See the plan's
-   "Order of later ports".
+2. Stage 2B plan written, waiting for the user's approval:
+   [superpowers/plans/2026-12-24-stage2b-lobby-buttons.md](superpowers/plans/2026-12-24-stage2b-lobby-buttons.md).
+   Its Task 1 is a game probe that must pass before anything else.
 3. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
    restore after). Each needs the user's go-ahead.
