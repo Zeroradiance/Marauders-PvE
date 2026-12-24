@@ -58,11 +58,20 @@ point the launcher's GBE swap at our build instead of the release's.
   MinGW toolchain file.
 - Toolchain on this PC: NO mingw-w64, NO premake5, and `sudo` needs a password → system
   pacman install is a user action, not agent-runnable. User-level path instead: portable
-  WinLibs mingw-w64 toolchain + prebuilt premake5 binary, extracted under `third-party/`
-  (gitignored). No sudo needed.
-- Lane order therefore: portable toolchain → deps cross-build → stock Windows DLL
-  baseline (must behave identically to the release DLL we run today) → our options page
-  on top → launcher GBE swap points at our build.
+  toolchain under `third-party/` (gitignored). No sudo needed.
+- **Acquired + proven 2026-12-24.** WinLibs 16.2.0 package (`third-party/mingw64`) turned
+  out to be a WINDOWS-host toolchain — its own .exe binaries run under wine (the brief
+  wine window the user saw). What we use from it is the TARGET side only:
+  `x86_64-w64-mingw32/{include,lib,bin}` headers, crt objects and import libs. The
+  compiler is this PC's native **clang + lld**: proven with
+  `clang --target=x86_64-w64-windows-gnu -shared ... -isystem $M/include -B $M/bin
+  -L $M/lib -L <gcc/16.2.0 dir> -fuse-ld=lld -lkernel32` → `smoke.dll: PE32+ DLL`
+  (`third-party/dl/smoke.c`). premake5 5.0.0 (linux) at `third-party/premake5/premake5`
+  satisfies the repo's `require("premake", ">=5.0.0-beta8")`.
+- Lane order therefore: clang+target-files toolchain (DONE) → deps cross-build (the long
+  part: curl, protobuf+abseil, zlib, mbedtls, opus, portaudio, SDL3, libssq, overlay trio)
+  → stock Windows DLL baseline (must behave identically to the release DLL we run today)
+  → our options page on top → launcher GBE swap points at our build.
 
 ## Sequencing
 

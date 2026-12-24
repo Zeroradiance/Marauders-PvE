@@ -24,3 +24,7 @@ third-party/Luma-Framework/
 third-party/gbe_fork/
 # GBE fork source clone (overlay-extension lane) — third-party, stays local, never committed
 third-party/gbe_fork_src/
+# overlay build lane: portable toolchain + premake5 + downloads — re-fetchable, never committed
+third-party/dl/
+third-party/mingw64/
+third-party/premake5/
