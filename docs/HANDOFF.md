@@ -114,6 +114,10 @@ caused the stutter is untested until the next start.
 (restored). Next, one start each, ask first: (1) loader on, every mod `: 0` in `config/mods.txt`; (2) add PvEBridge;
 (3) add PvEDirector. The earlier "director off" run still had the loader, debug window and other mods.
 
+**Loader on, every mod off (confirmed in UE4SS.log): 143.9 fps, frames 4.4-10.6 ms**, slightly more jitter than no
+loader. So the loader itself is not the stutter; a mod is. Next: only `PvEBridge : 1`, then PvEDirector.
+(`config/mods.txt` is back to normal; backup `backup/mods.txt.before-allmodsoff`.)
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
