@@ -1,6 +1,6 @@
 # Marauders self-host — master plan (state + open lanes)
 
-**As of 2026-12-23.** The whole-project picture: what works, what is open, in what order.
+**As of 2026-12-24.** The whole-project picture: what works, what is open, in what order.
 Backend port detail stays in [`PORT-PLAN.md`](PORT-PLAN.md) (authoritative for the backend);
 the in-game/native plan lives in [`NATIVE-CONTROL-PLANE.md`](NATIVE-CONTROL-PLANE.md).
 **Cold-start handoff (read this first if a session died): [`HANDOFF.md`](HANDOFF.md).**
@@ -25,8 +25,22 @@ upscaling, native settings control plane).
 - Docs landed: save authority (`SAVE-AUTHORITY.md`), upscaling research
   (`UPSCALING-FRAMEGEN-RESEARCH.md`), launcher gap audit (`LAUNCHER-GAP-AUDIT.md`),
   playtest logs (`PLAYTEST-2026-12-22.md`).
+- **Own Windows Steam-emulator DLL cross-built and LIVE-VERIFIED (2026-12-24).** The
+  GBE overlay fork's `steamclient64.dll` now builds from source on this PC (clang +
+  mingw target files, all deps cross-built) and the game runs on it: the launcher
+  injects our build (falls back to the extracted release), prefix copy + `SteamAPI_Init
+  OK` in the wine log + user in-game confirmed. Every cross-build patch and the exact
+  repro recipe live in `INGAME-OVERLAY-PLAN.md` (clone patches mirrored there).
 
 ## Open lanes, ranked
+
+Active lane outside the numbered ranking below: **in-game overlay options page** — the
+GBE overlay fork hosts one settings surface (upscaler, AI tuning, crew, debug, raid,
+auto-raid) behind the overlay keybind; the mod's F8–F11 retire into it. Baseline DLL
+done + live-verified; the page writes the SAME `config/*.txt` + `bridge/*` files the mod
+already reads (contract extracted 2026-12-24, schema-driven from
+`config/settings_schema.json`). Build recipe + patch mirror:
+[`INGAME-OVERLAY-PLAN.md`](INGAME-OVERLAY-PLAN.md).
 
 1. **Verify the post-raid fix** — one raid in/out; UE4SS.log must show
    "raid ended (controller back to menu)" then "re-running the menu-open".

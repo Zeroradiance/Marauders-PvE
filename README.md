@@ -38,6 +38,11 @@ The whole-project picture (state + open lanes + standing rules) is
   versus match with opposing sides (async ticket lifecycle; the join handshake carries teams).
 - **Mod audit** — compare the current mod's Lua/patches against the decompiled exe + pak truth, so
   fixes come from the game's own code instead of guesses.
+- **In-game overlay settings page** — our own cross-built Windows build of the GBE overlay fork
+  hosts one in-game settings surface (upscaler, AI tuning, crew, debug, raid conditions) behind a
+  single keybind; the mod's scattered F8–F11 menus retire into it. The baseline DLL is built and
+  live-verified (2026-12-24); the page writes the same config files the mod already reads.
+  Plan + build recipe: [`docs/INGAME-OVERLAY-PLAN.md`](docs/INGAME-OVERLAY-PLAN.md).
 
 Improvements are checked against the **upstream issue tracker** (`HaywireHayley/Marauders-PvE`) so the
 work lands as real fixes to things players report broken or missing.
@@ -49,6 +54,7 @@ work lands as real fixes to things players report broken or missing.
 | `docs/PORT-PLAN.md` | the plan + rolling status — start here |
 | `docs/MASTER-PLAN.md` | whole-project state + open lanes — the big picture |
 | `docs/NATIVE-CONTROL-PLANE.md` | the away-from-Lua native C++ control-plane plan |
+| `docs/INGAME-OVERLAY-PLAN.md` | in-game overlay lane: build recipe, patch mirror, options-page contract |
 | `crates/nakama-protocol/` | shared API request/response + realtime types |
 | `crates/nakama-auth/` | authenticate providers → session → lookup/logout |
 | `crates/nakama-storage/` | keyed object storage (stash / inventories / profile) — memory / embedded file (lite) / postgres (full) backends |
