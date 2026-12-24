@@ -62,6 +62,11 @@ New value kinds for arguments and `set`: `PVE_VEC2 = 6` (two floats packed in `v
 - [ ] **Step 3:** `grep "probe:" backend/last_game.log`. Expected: every watch at least once. Record in this plan which did not fire and whether the lobby tick (`MM_CoreMissions_C:ReceiveTick`) runs on the title screen. A missing click or `Construct` event means stop and rethink with the user.
 - [ ] **Step 4:** Remove the probe.
 
+**Task 1 result (2026-12-24, two runs): passed.** `Construct` fires for the tab, login, overlay and pause-menu
+widgets; the click event fires for top tabs and small buttons; `MM_CoreMissions_C:ReceiveTick` runs on the title
+screen. `ExitMenu_Open` never reaches `ProcessEvent` (Blueprint-internal call): Task 5 adds the pause button after
+the menu's `Construct`, and only the 4 s timeout resets its label.
+
 ### Task 2: Bridge and fake grow
 
 **Files:** Modify `native/pve-bridge-cpp/include/pve_abi.h`, `src/{calls.cpp,calls.hpp,dllmain.cpp}`, `crates/pve-mod/src/{abi.rs,game.rs}`.
