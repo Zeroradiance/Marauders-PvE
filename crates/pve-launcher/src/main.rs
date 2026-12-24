@@ -449,16 +449,19 @@ fn dll_overrides(current: &str) -> String {
     parts.join(";")
 }
 
-// GBE DLL source: prefer our cross-built baseline (docs/INGAME-OVERLAY-PLAN.md);
-// fall back to the extracted release so the launcher still works without our build.
+// GBE DLL source: the extracted release build wins. Our cross-built baseline
+// (docs/INGAME-OVERLAY-PLAN.md) failed with "[S_API FAIL] ... create pipe failed" on
+// every boot from 2026-12-24 18:53 on, while the extracted release is the DLL the first
+// live boot (ca622990) passed with in this very prefix. Our build stays the fallback
+// until it is proven against the real steam_api handshake.
 fn gbe_dll_src(app: &App) -> PathBuf {
-    let ours = app.root(
-        "third-party/gbe_fork_src/build/win/gmake/release/steamclient_experimental/steamclient64.dll",
+    let extracted = app.root(
+        "third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll",
     );
-    if ours.is_file() {
-        ours
+    if extracted.is_file() {
+        extracted
     } else {
-        app.root("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll")
+        app.root("third-party/gbe_fork_src/build/win/gmake/release/steamclient_experimental/steamclient64.dll")
     }
 }
 
@@ -475,10 +478,8 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
     }
     // The emu resolves steam_settings from its OWN dll folder (C:\steamemu), not the game exe
     // folder: settings_parser's ini path is get_game_settings_path() = the library dir, and only
-    // steam_appid.txt has an exe-dir fallback. Without the door files here the overlay stays
-    // disabled-by-default and SetupOverlay returns before hooking anything (root cause of the
-    // dead SHIFT+TAB overlay, 2026-12-24). gbe_reg_restore rmtree's this whole dir, so write
-    // them on every boot.
+    // steam_appid.txt has an exe-dir fallback. gbe_reg_restore rmtree's this whole dir, so write
+    // the door files on every boot. No overlay ini on purpose (see gbe_steam).
     let ss = dst.join("steam_settings");
     let _ = fs::create_dir_all(&ss);
     let _ = fs::write(ss.join("steam_appid.txt"), format!("{}\n", STEAM_APPID));
@@ -488,10 +489,6 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
             "[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n",
             GBE_STEAM_ID
         ),
-    );
-    let _ = fs::write(
-        ss.join("configs.overlay.ini"),
-        "[overlay::general]\nenable_experimental_overlay=1\n",
     );
     let reg = prefix.join("pfx").join("user.reg");
     let Ok(text) = fs::read_to_string(&reg) else {
@@ -557,6 +554,7 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
     }
     let src = gbe_dll_src(app);
     if src.is_file() {
+        app.say(&format!("  GBE: emulator DLL source: {}", src.display()));
         let _ = copy2(&src, &client);
     }
     let ss = bin.join("steam_settings");
@@ -566,13 +564,10 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
         ss.join("configs.user.ini"),
         format!("[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n", GBE_STEAM_ID),
     );
-    // The emu overlay is OFF by default (disable_overlay=true, dll/dll/settings.h) and only
-    // activates via this ini (settings_parser.cpp:1659). The stock-restore path rmtree's the
-    // whole steam_settings dir, so the door must be written on every boot, not left behind once.
-    let _ = fs::write(
-        ss.join("configs.overlay.ini"),
-        "[overlay::general]\nenable_experimental_overlay=1\n",
-    );
+    // No configs.overlay.ini on purpose: the emu's experimental overlay never presents in this
+    // environment (verified 2026-12-24 with ydotool physical-key test), and
+    // enable_experimental_overlay=1 is a prime suspect for the "[S_API FAIL] ... create pipe
+    // failed" boot blocker. The carrier for our in-game panel is native/pveoverlay (UE4SS tab).
     if let Some(prefix) = prefix {
         gbe_reg_point(app, &prefix);
     }
