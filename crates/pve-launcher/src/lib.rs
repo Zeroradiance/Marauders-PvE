@@ -1,6 +1,7 @@
 pub mod gamecopy;
 pub mod launchenv;
 pub mod player;
+pub mod pvemod;
 pub mod prefixreg;
 pub mod steam;
 

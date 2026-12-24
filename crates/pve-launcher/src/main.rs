@@ -590,6 +590,9 @@ fn folder_offline(app: &mut App, game: &Path) {
             let _ = fs::write(scripts.join("pveproject.lua"), format!("return \"{}\"\n", root_wine));
         }
     }
+    if let Some(problem) = pve_launcher::pvemod::finish_pve_mod(&mods, &root_wine) {
+        app.say(&problem);
+    }
     // Intro swap.
     let skip = setting(app, "config/skip_intro.txt");
     let mut ours_intro = app.root("assets/intro/LoadingScreen.mp4");

@@ -5,10 +5,13 @@ pub mod game;
 pub mod upscale;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::Mutex;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 use abi::{PveApi, PveObj, PveStr};
 use game::{Game, Obj};
+use upscale::Upscale;
 
 type Handler = Box<dyn for<'e> FnMut(&'e Game, Obj<'e>) + Send>;
 
@@ -35,15 +38,55 @@ fn install(state: State) {
 /// # Safety
 /// `api` and `dll_dir` must be what pve_abi.h describes.
 #[no_mangle]
-pub unsafe extern "C" fn pve_mod_init(api: *const PveApi, _dll_dir: PveStr) -> i32 {
+pub unsafe extern "C" fn pve_mod_init(api: *const PveApi, dll_dir: PveStr) -> i32 {
     catch_unwind(|| {
         let Some(game) = Game::new(api) else {
             return 1;
         };
-        install(State::new(game, Vec::new()));
-        0
+        match start(game, Path::new(&dll_dir.text())) {
+            Ok(state) => {
+                install(state);
+                0
+            }
+            Err((game, why)) => {
+                game.log(&format!("pve-mod: not started: {why}"));
+                2
+            }
+        }
     })
     .unwrap_or(3)
+}
+
+/// The launcher writes the project folder into `pveproject.txt` beside the DLLs.
+fn start(game: Game, dll_dir: &Path) -> Result<State, (Game, String)> {
+    let file = dll_dir.join("pveproject.txt");
+    let root = match std::fs::read_to_string(&file) {
+        Ok(text) => text.lines().next().unwrap_or("").trim().to_string(),
+        Err(e) => return Err((game, format!("can't read {}: {e}", file.display()))),
+    };
+    if root.is_empty() {
+        return Err((game, format!("{} is empty", file.display())));
+    }
+    let settings = PathBuf::from(root).join("config/ai_tuning.txt");
+    let upscale = Arc::new(Mutex::new(Upscale::default()));
+    let mut handlers: Vec<(u32, Handler)> = Vec::new();
+    // the two ticks the Lua director already runs on: in a raid and in the lobby
+    for class in ["MainPlayerController_C", "MM_CoreMissions_C"] {
+        let Some(id) = game.watch(class, "ReceiveTick") else {
+            game.log(&format!("pve-mod: can't watch {class}:ReceiveTick"));
+            continue;
+        };
+        let (upscale, settings) = (upscale.clone(), settings.clone());
+        handlers.push((
+            id,
+            Box::new(move |game, this| {
+                if let Ok(mut upscale) = upscale.lock() {
+                    upscale.tick(game, this, Instant::now(), &settings);
+                }
+            }),
+        ));
+    }
+    Ok(State::new(game, handlers))
 }
 
 /// A watched function ran on `this`.
@@ -70,6 +113,8 @@ mod tests {
     use crate::abi::*;
     use crate::game::fake;
 
+    static ONE_MOD: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn init_refuses_a_wrong_abi_version() {
         fake::reset();
@@ -77,8 +122,41 @@ mod tests {
         assert_ne!(unsafe { pve_mod_init(&old, PveStr::new("")) }, 0);
     }
 
+    fn folder(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("pve-mod-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    // one test, not two: both start the mod, and there is one mod per process
+    #[test]
+    fn init_needs_the_project_file_then_ticks_apply_settings() {
+        let _one = ONE_MOD.lock().unwrap_or_else(|e| e.into_inner());
+        fake::reset();
+        let dlls = folder("dlls");
+        let dll_dir = dlls.to_str().unwrap();
+        let _ = std::fs::remove_file(dlls.join("pveproject.txt"));
+        assert_ne!(unsafe { pve_mod_init(&fake::API, PveStr::new(dll_dir)) }, 0);
+        assert!(fake::watches().is_empty());
+        assert!(fake::logs().iter().any(|l| l.contains("pveproject.txt")));
+
+        let root = folder("root");
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(root.join("config/ai_tuning.txt"), "Features:SHARPEN=1.5\n").unwrap();
+        std::fs::write(dlls.join("pveproject.txt"), format!("{}/\n", root.display())).unwrap();
+        fake::object("/Script/Engine.Default__KismetSystemLibrary", 10);
+        fake::object("/Script/Engine.Default__GameplayStatics", 20);
+        fake::script("GetPlayerController", |_| Ok(fake::Rec::Obj(30)));
+        assert_eq!(unsafe { pve_mod_init(&fake::API, PveStr::new(dll_dir)) }, 0);
+        let watched: Vec<String> = fake::watches().into_iter().map(|(c, f)| format!("{c}:{f}")).collect();
+        assert_eq!(watched, ["MainPlayerController_C:ReceiveTick", "MM_CoreMissions_C:ReceiveTick"]);
+        pve_mod_event(1, 99);
+        assert!(fake::calls().iter().any(|c| c.2.contains(&fake::Rec::Str("r.Tonemapper.Sharpen 1.5".into()))));
+    }
+
     #[test]
     fn panic_disables_mod() {
+        let _one = ONE_MOD.lock().unwrap_or_else(|e| e.into_inner());
         fake::reset();
         let game = unsafe { game::Game::new(&fake::API) }.unwrap();
         let ran = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));

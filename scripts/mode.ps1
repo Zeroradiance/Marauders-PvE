@@ -60,6 +60,10 @@ switch ($Mode) {
             $scripts = Join-Path $mods "$m\Scripts"
             if (Test-Path $scripts) { [IO.File]::WriteAllText((Join-Path $scripts 'pveproject.lua'), $root) }
         }
+        $dlls = Join-Path $mods 'PvEMod\dlls'
+        if ((Test-Path (Join-Path $dlls 'main.dll')) -and (Test-Path (Join-Path $dlls 'pve_mod.dll'))) {
+            [IO.File]::WriteAllText((Join-Path $dlls 'pveproject.txt'), "$(($Project -replace '\\', '/').TrimEnd('/'))/`n")
+        } else { Write-Host 'PvE mod not built: run scripts/build-mod.sh' }
         if (Test-Path $IntroOurs) { Copy-Item $IntroOurs $Intro -Force }
         # The female outfits: loose cooked assets (tools/female/make_female.py), read through pve_loose_assets.
         $Female = Join-Path $Project 'assets\female\pak\RaidGame\Content'
