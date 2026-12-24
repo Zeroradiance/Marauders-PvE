@@ -197,6 +197,9 @@ Spec: "write out every reflected native function with its address (relative to t
 
 ---
 
+**Added after this plan was written:** `upscale.lua` has an `UNLIMITED_FPS` setting (`t.MaxFPS 0`, sent again when the
+game puts its cap back). The Rust port must keep it; `scripts/test_upscale.lua` shows the behaviour.
+
 ## Order of later ports
 
 Each gets its own short plan. Smaller and self-contained first; bots, rivals and the minimap last.

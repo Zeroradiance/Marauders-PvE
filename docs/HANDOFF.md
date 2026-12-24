@@ -101,6 +101,10 @@ rebuilt** (MSVC CI workflow, needs a push). All three debug-window experiments (
 the game's own count was 142/s with a comb-shaped frame graph (window possibly unfocused). Not yet tried: one
 start with no UE4SS. The launcher has no "unlimited" option yet.
 
+**Unlimited frame rate** is now a mod setting (`UNLIMITED_FPS`, F10 > Features or the launcher's SETTINGS), on in this
+PC's `config/ai_tuning.txt`. The game rewrites `FrameRateLimit=0` back to 144 at start, so the ini edit alone does
+nothing. Not yet seen in the game.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):

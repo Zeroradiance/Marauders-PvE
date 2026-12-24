@@ -8,6 +8,8 @@
 --   RENDER_SCALE 0 = the game's own resolution scale (its Settings slider); 50-100 = r.ScreenPercentage, which then
 --                overrides that slider (console values outrank the game's settings until the game restarts).
 --   MOTION_BLUR  1 = the game's, 0 = r.MotionBlurQuality 0.
+--   UNLIMITED_FPS 1 = t.MaxFPS 0. The game's Settings stop at 144 and it writes its cap back at start and whenever
+--                video settings are applied, so this one is checked against the live value and sent again.
 -- Tested in game (2026-12-05, Space_Alpha, 1600x900): at 67 % the game's spatial upscale left speckles on thin
 -- highlights; TAAU at 67 % was clean; sharpen 0.8 visibly crisped native 100 %.
 -- Values are compared once a second and only changes are sent. A setting turned back to the game's own gets the value
@@ -29,6 +31,7 @@ local function wanted()
         ["r.Tonemapper.Sharpen"] = (tonumber(Features.SHARPEN) or 0) > 0 and clamp(tonumber(Features.SHARPEN), 0, 2) or false,
         ["r.ScreenPercentage"] = scale > 0 and clamp(scale, 50, 100) or false,
         ["r.MotionBlurQuality"] = (tonumber(Features.MOTION_BLUR) or 1) < 1 and 0 or false,
+        ["t.MaxFPS"] = (tonumber(Features.UNLIMITED_FPS) or 0) >= 1 and 0 or false,
     }
 end
 
@@ -45,6 +48,10 @@ function M.tick(ctx, log)
     for name, v in pairs(wanted()) do
         local target = v
         if v == false then target = orig[name] end -- back to the game's own (nil: never changed)
+        if name == "t.MaxFPS" and v ~= false and set[name] == target
+            and k:GetConsoleVariableFloatValue(name) ~= target then
+            set[name] = nil -- the game put its own cap back
+        end
         if target ~= nil and set[name] ~= target then
             if orig[name] == nil then
                 local ok, cur = pcall(function() return k:GetConsoleVariableFloatValue(name) end)

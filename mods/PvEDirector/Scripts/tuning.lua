@@ -450,6 +450,7 @@ local function define()
         { "SHARPEN", "Sharpen", 0, 2, 0.1, "0 = none (the game's). Counters the soft look of the game's anti-aliasing; 0.5-1 is a good range, higher can look grainy (#628)" },
         { "RENDER_SCALE", "Render scale (%)", 0, 100, 5, "0 = the game's own resolution scale (its Settings slider). 50-100 renders at that % and upscales (with TAAU on); it then overrides the game's slider until you restart the game (#628)" },
         { "MOTION_BLUR", "Motion blur", 0, 1, 1, "1 = the game's, 0 = off (#628)" },
+        { "UNLIMITED_FPS", "Unlimited frame rate", 0, 1, 1, "1 = no frame cap, 0 = the cap in the game's own Settings (which stop at 144)" },
         { "FP_MASK", "First-person mask", 0, 1, 1, "1 = the game's, 0 = hidden. The mask and goggles frame you see in raids; hide it for VR (UEVR), where it sits in front of your eyes (#679)" },
         { "MG42_SOUND_FIX", "MG42: one shot sound per bullet", 0, 1, 1, "1 = on, 0 = off. Looped guns stop playing their burst sound on every bullet. Off until tested: please try it and tell us (#509)" },
         { "HINTS", "First-time hints", 0, 1, 1, "1 = on, 0 = off. A short line on screen the first time you reach the lobby, a raid, the helm, a mine or hire crew; each once per save" },
