@@ -150,7 +150,12 @@ Done and tested without the game:
 
 ## Next
 
-1. Not done: a whole-branch review of stage 2A by a fresh reviewer (ask the user; they care about token cost).
+1. Stage 2A was reviewed once: one real finding (`pvemode.py` did not write `pveproject.txt`), fixed. Small
+   ones left open: F10 changes now take about 3 s; hand edits to `features.lua` and raid conditions no longer
+   change the five upscaling keys (only `config/ai_tuning.txt` does); that file is rewritten in place, so one read
+   can see half of it (corrected a second later); the launcher does not notice mismatched or stale DLLs (the mod
+   refuses mismatched ones and logs it); `build-mod.sh` keeps stale `.obj` files and needs crates already fetched;
+   the panic log has no message or location.
 2. Plan stage 2B (lobby tab buttons; the widget registry that starts fixing the menu freezes). See the plan's
    "Order of later ports".
 3. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
