@@ -808,6 +808,19 @@ function S.clickPlay()
         P.diag = true
         X.log("splash: watch diag: armed, IsPressed=" .. tostring(down))
     end
+    -- One-shot gate diag (2026-12-24): name the exact thing the widget's native PLAY gate
+    -- reads offline (disasm: GetPlatformPlayerID != "" AND HasAuthToken, plus its internal
+    -- CurrentLoginState) so the fix targets the real gate instead of guesses.
+    if not P.gdiag then
+        P.gdiag = true
+        local function try(fn)
+            local ok, v = pcall(fn)
+            return ok and tostring(v) or ("ERR:" .. tostring(v))
+        end
+        X.log("splash: gate diag: platformId=" .. try(function() return login:GetPlatformPlayerID() end) ..
+              " hasAuthToken=" .. try(function() return login:HasAuthToken() end) ..
+              " state=" .. try(function() return login.CurrentLoginState end))
+    end
     local click = P.down and not down
     P.down = down
     if not click or not offlineFlag() then return end
