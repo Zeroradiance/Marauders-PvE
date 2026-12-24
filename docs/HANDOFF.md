@@ -129,10 +129,14 @@ then steady ~142 fps, 0-2 gaps over 33 ms per 10 s; it still has 1-5 ticks over 
 ~25-30 ms each). User: "it went away after a while". The earlier never-ending stutter was with the debug window,
 VSync and a 90 cap on; which of those mattered was not separated. Mod list and `UNLIMITED_FPS=1` restored.
 
-## Now: stage 2A, stopped for the user's OK to download
+## Now: stage 2A, stopped for the user's OK to download Zydis
 
 User (2026-12-24, late): start stage 2A; no further Lua stutter fixes unless asked; the rough first 20 s is
 accepted for now. For the stage that ports rivals and voices: load in small steps over frames, never all at start.
+
+**Build tools downloaded** (user's OK) into `../toolchain/`. Both DLLs compile and link: a probe build in a
+temporary folder with a two-struct stand-in for `Zydis/Zydis.h` (which UE4SS's headers include) had the right
+exports and imports. Nothing is in `mods/PvEMod/dlls/` yet, because the real build needs the real header.
 
 Plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 (it fixes no stutter). Ledger with rulings: `.superpowers/sdd/2026-12-24-stage2a-rust-mod-bridge/progress.md`.
@@ -142,20 +146,16 @@ Done and tested without the game:
 - Part of Task 5: `pve-mod` watches the two ticks and applies the settings; the launcher and `mode.ps1` write
   `pveproject.txt` and say "PvE mod not built" when the DLLs are missing.
 
-Written but **never compiled**: `native/pve-bridge-cpp/` (Tasks 1 and 4), `scripts/setup-mod-toolchain.sh`,
-`scripts/build-mod.sh`.
-
 `cargo test --workspace --offline --no-fail-fast`: 366 passed, 8 failed, 1 ignored. All 8 are
 `pve-launcher`'s `copy_command` tests failing with "the game is running" (a game from the earlier session was
 still up). Rerun with the game closed.
 
 ## Next
 
-1. User: OK for the downloads (`scripts/setup-mod-toolchain.sh`: Microsoft's C++ runtime and Windows SDK through
-   xwin, which accepts Microsoft's licence; a private Rust 1.100.1 with the Windows target; both into
-   `../toolchain/`).
-2. Then: run it, `scripts/build-mod.sh`, fix compile errors (Task 1's gate: if the UEPseudo headers will not
-   compile after honest effort, ask the user). Check imports/exports (Task 1 step 5, Task 4 step 4).
+1. User: OK to download Zydis v4.1.0 and its Zycore submodule from github.com/zyantific (MIT, source, a few MB)
+   into `../references/`.
+2. Then `scripts/setup-mod-toolchain.sh`, `scripts/build-mod.sh`; check imports/exports (Task 1 step 5, Task 4
+   step 4).
 3. Add `mods/PvEMod/enabled.txt` (empty) once the DLLs build. In the game, with the user's go-ahead:
    `[PvEMod] loaded` in the log. The Lua upscaler is still on then, so both set the same values for that run.
 4. Task 5 cutover in one commit: delete `upscale.lua` and `scripts/test_upscale.lua` (its cases are Rust tests
