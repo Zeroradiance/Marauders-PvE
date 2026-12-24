@@ -55,6 +55,32 @@ The GUI will get a Steam-identity section: username, avatar picker, and (for fri
 hosting/joining) their own SteamID so the backend's steam-auth storage keys match. Until
 then `GBE_STEAM_ID` stays the user's real one and `account_name=MaraudersPvE`.
 
+## 2026-12-24 user-vision alignment (checked against the bundled emu docs, not guesses)
+
+- **GBE achievements / overlay / friends / invites: real.** `README.release.md`:
+  `achievements.json` + `items.json` in `steam_settings` (optional `unlock_percentage`,
+  shown in the overlay); overlay via `configs.overlay.ini` `enable_experimental_overlay=1`
+  (SHIFT+TAB), achievement/friend-notification wavs, `auto_accept_invite.txt` (auto-accept
+  from a SteamID list); server browsing returns the LAN list. The launcher can write/toggle
+  these.
+- **Steam username + password: no.** The bundled docs carry `account_name`, steamid and
+  avatar only — the emulator never talks to real Steam, so there is nothing to log into.
+  The identity section asks name + SteamID + avatar, which is exactly what the emu and the
+  backend's storage keys consume.
+- **GBE overlay ≠ the lobby's left rail.** The overlay is the emu's own SHIFT+TAB window;
+  the unfinished left rail is the game's PGOS+Steam-hybrid social surface (the
+  `SteamNakamaFriend`/`SteamPlatformFriend` pairing, pak-names census 2026-12-22). It
+  completes via the backend supplying the friends/party/crew graph (slice30 social
+  responder + h3 realtime push) while GBE keeps the Steam-side presence, so the client's
+  correlation step sees both graphs.
+- **Data lives on the backend server: yes, locked direction.** SAVE-AUTHORITY.md server-as-
+  authority (saves API + host settle landed), backend = own Rust Nakama-compatible server
+  (lite/full editions), guild/friend graph backend-supplied. Saves/stash/player/guild =
+  server data; the game's own `.sav` files stay client settings only.
+- **Fika-style package pick: already in the data model.** `launcher/saves.py`
+  `create(gear, money, rows)` = starting stash/equipment/cash/stash-size options; the GUI
+  lane surfaces it as a package picker beside the identity and server sections.
+
 ## Verification state
 
 Built clean (`cargo build -p pve-launcher`); `status` smoke-tested against the live
