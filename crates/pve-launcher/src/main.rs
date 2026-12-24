@@ -195,7 +195,7 @@ fn pe_import_name_offsets(data: &[u8]) -> Result<Vec<(Vec<u8>, usize)>, String> 
     }
     let imp_rva =
         u32::from_le_bytes(data[opt + 112 + 8..opt + 112 + 12].try_into().unwrap()) as usize;
-    let mut secs: Vec<(usize, usize, usize)> = Vec::new();
+    let mut secs: Vec<(usize, usize, i64)> = Vec::new();
     for i in 0..nsec {
         let s = opt + opt_size + i * 40;
         if s + 24 > data.len() {
@@ -205,12 +205,17 @@ fn pe_import_name_offsets(data: &[u8]) -> Result<Vec<(Vec<u8>, usize)>, String> 
         let va = u32::from_le_bytes(data[s + 12..s + 16].try_into().unwrap()) as usize;
         let raw_size = u32::from_le_bytes(data[s + 16..s + 20].try_into().unwrap()) as usize;
         let raw = u32::from_le_bytes(data[s + 20..s + 24].try_into().unwrap()) as usize;
-        secs.push((va, vsize.max(raw_size), raw - va));
+        // signed: some sections carry a raw offset below their virtual address
+        secs.push((va, vsize.max(raw_size), raw as i64 - va as i64));
     }
     let off = |rva: usize| -> Result<usize, String> {
         for (va, span, delta) in &secs {
             if rva >= *va && rva < *va + *span {
-                return Ok(*delta + rva);
+                let o = *delta + rva as i64;
+                if o < 0 {
+                    return Err(format!("RVA {:#x} maps before file start", rva));
+                }
+                return Ok(o as usize);
             }
         }
         Err(format!("RVA {:#x} outside the sections", rva))
