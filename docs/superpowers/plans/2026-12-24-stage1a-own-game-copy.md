@@ -291,11 +291,17 @@ assert_eq!(snapshot(&steam_game), before); // every path, length and content unc
 
 **Files:** Modify `docs/HANDOFF.md` (short entry: what was proven, date, frame rates).
 
-- [ ] **Step 1:** Ask the user to run Steam's "Verify integrity of game files" once: today's folder holds mod leftovers.
-- [ ] **Step 2:** Record the Steam folder: `find "$GAME" -type f -printf '%P %s %T@\n' | sort > steam-before.txt` (in the scratch folder).
-- [ ] **Step 3:** `target/release/pve-launcher copy`. Expected: `linked 2`, no error.
-- [ ] **Step 4:** **Ask before starting the game.** User presses PLAY. Expected: reaches the lobby with no Steam error.
-- [ ] **Step 5:** Repeat Step 2 into `steam-after.txt` and `diff`. Expected: no output.
+The order matters: the first `copy` undoes the old offline state in the Steam folder, so it comes before
+Steam's check and the "before" list. The Rust server must already be listening on port 7350.
+
+- [ ] **Step 1:** `target/release/pve-launcher copy`. Expected: `linked 2`, no error, `backup/offline_applied` gone.
+- [ ] **Step 2:** Ask the user to run Steam's "Verify integrity of game files" once.
+- [ ] **Step 3:** `target/release/pve-launcher copy` again (picks up what Steam repaired), then record the Steam
+  folder: `find "$GAME" -type f -printf '%P %s %T@\n' | sort > steam-before.txt` (in the scratch folder).
+- [ ] **Step 4:** With the user's OK, empty `config/linux_prefix.txt` (it names Steam's prefix today), so the
+  launcher's own prefix is tested.
+- [ ] **Step 5:** **Ask before starting the game.** User presses PLAY. Expected: reaches the lobby with no
+  Steam error. Then repeat the list into `steam-after.txt` and `diff`. Expected: no output.
 - [ ] **Step 6:** If the lobby fails in the new prefix, write Steam's compatdata path into `config/linux_prefix.txt`, retry, and record which worked.
 - [ ] **Step 7:** Frame rate: two raids in one session, then one with `PvEDirector : 0` in `config/mods.txt` (restore after). Record fps on foot and flying for each.
 - [ ] **Step 8:** `git add docs/HANDOFF.md && git commit -m "docs: own game copy proven; raid frame rates"`

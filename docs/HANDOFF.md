@@ -19,14 +19,21 @@ contradicting verdicts; trust this file where they disagree).
 
 ## State (2026-12-24)
 
-- The game launches without the Steam "create pipe" error (user confirmed). Fix:
-  `PROTON_DISABLE_LSTEAMCLIENT=1` in `config/linux_env.txt`, a local ignored file.
-- Frame rate: about 19 to 50 fps early in a session, then a steady 90 (the set cap). Cause unproven.
-  Raid timing code is still in `mods/PvEDirector/Scripts/main.lua` (writes `bridge/unsec.log`).
-- The Steam game folder is still modded (mod files left in `Binaries/Win64`).
-- The launcher starts `backend/nakama_standin.py` (Python), not the Rust server.
+- **Plan 1A, Tasks 1 to 6 are built, reviewed and committed** (not pushed). The launcher now plays from
+  its own copy (`<Steam library>/marauders-pve/game`, only the big pak linked), with its own player ID
+  and the Steam fix built in. `pve-launcher copy` builds the copy without starting anything.
+  `cargo test --workspace --offline`: 353 passed, 1 ignored.
+- **Task 7 (real game) is not started.** Nothing new has run against the real install.
+- This PC: `config/linux_prefix.txt` still names Steam's prefix, so the own prefix is unused and untested
+  with real Proton. `config/player_id.txt` holds the old fixed ID so saved progress still matches.
+- The Steam game folder is still modded. The next `copy` or PLAY cleans it first.
+- **The launcher's Python stand-in (`backend/nakama_standin.py`) is missing from disk.** PLAY works only
+  while a server already listens on port 7350 (today a `nakama-server` does).
+- The game launches without the Steam "create pipe" error (user confirmed, before 1A). Raid frame rate:
+  about 19 to 50 fps early, then a steady 90; cause unproven. Raid timing code is still in
+  `mods/PvEDirector/Scripts/main.lua` (writes `bridge/unsec.log`).
+- `scripts/test_pvemode.py` has 2 failures and 3 errors that predate this work.
 - `exe-re-specs/name-address-crossref.tsv` is a search index only: never use a row for a native call.
-- `cargo test --workspace --offline`: 320 passed, 1 ignored (before plan 1A).
 
 ## Run the current launcher
 
@@ -36,7 +43,16 @@ env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pv
 
 ## Next
 
-1. Build plan 1A, task by task. Task 7 needs the user.
+1. Plan 1A Task 7, with the user (the steps were reordered after the review).
 2. Then write plan 1B (Windows, ownership check), 1C (friends, Docker, dashboard, switch to the Rust
    server), 1D (Tauri launcher, Proton downloads, Linux settings). Each gets its own session.
 3. PvP is its own stage after stage 1.
+
+## Carry into the later plans
+
+- 1C: the server's `host_steam_id` must come from `config/player_id.txt`; on a fresh install they differ.
+  The launcher must start the Rust server itself. The window should show the launcher's progress and
+  errors (today they are only in `backend/linux_launch.log`).
+- 1B/1D, small: finding a running game matches any command line naming the exe; a `game_path.txt` outside
+  a Steam library gives a bad copy location; `config/game_path.txt` must still exist for the launcher to
+  find the project; a file Steam dropped that cannot be deleted is not retried.
