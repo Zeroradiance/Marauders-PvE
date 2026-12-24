@@ -34,6 +34,27 @@ Mirrors pvemode direct-run step for step, same config/bridge files, same swaps:
 - Remote save authority (SAVE-AUTHORITY.md "remote" mode) — settle/activate do the local
   slot path only; `config/save_authority.txt` stays `local` for now.
 
+## GUI decision: no Tauri — pure-Rust native window (egui lane)
+
+The inherited GUI (`launcher/launcher.pyw`, ~2700 lines) is a Tkinter + Pillow window.
+The Rust replacement will NOT be Tauri: Tauri wraps a web page in a native window and
+drags in a whole web stack (webkit2gtk system packages on Linux, an HTML/JS frontend
+build) — the opposite of the single-binary, std-only direction of this crate. The GUI
+port will be a pure-Rust native window (egui/eframe: no system deps, Wayland-friendly)
+reading/writing the same config files and driving the same engine steps this crate
+already implements. The custom title art is re-drawn as an image resource, not re-coded.
+
+## Steam identity section (GBE-supported, user-requested 2026-12-24)
+
+GBE works on this install (the splash gate passes with the real identity), and the
+bundled emu docs (`third-party/gbe_fork/extracted/release/README.release.md`) confirm
+per-user identity support: `account_name` in `steam_settings/configs.user.ini`, and an
+avatar image named `account_avatar` (png/jpg) in the GSE saves/settings folder, gated by
+`enable_account_avatar=1` in `configs.main.ini` (avatars share over the local network).
+The GUI will get a Steam-identity section: username, avatar picker, and (for friends
+hosting/joining) their own SteamID so the backend's steam-auth storage keys match. Until
+then `GBE_STEAM_ID` stays the user's real one and `account_name=MaraudersPvE`.
+
 ## Verification state
 
 Built clean (`cargo build -p pve-launcher`); `status` smoke-tested against the live
