@@ -27,7 +27,7 @@
 - `PROTON_DISABLE_LSTEAMCLIENT=1` is always set when the emulator is on (`bridge/gbe_steam.txt` exists).
 - No patching of the game's exe or protections.
 - Never start the game without the user's explicit go-ahead.
-- Commit locally on `rust-backend`; never push. Never commit game files, publisher art or keys.
+- Commit locally on `rust-rewrite`; never push. Never commit game files, publisher art or keys.
 - Modules under `lib.rs` use no Linux-only APIs outside `#[cfg(unix)]`.
 
 ## Review Focus

@@ -7,7 +7,8 @@ contradicting verdicts; trust this file where they disagree).
 
 - **One session writes code at a time.** Other tools (Qwen) read, or wait.
 - Read this file first. Before ending, rewrite "State" and "Next" below and commit it with the work.
-- Commit locally on `rust-backend`. **Never push** without the user asking.
+- Commit locally on `rust-rewrite` (new version; `rust-backend` stays as it was on GitHub). **Never push**
+  without the user asking.
 - **Never start the game** without the user's go-ahead. One game instance only.
 - Never commit game files, keys or publisher art. `docs/superpowers/specs/mockups/` stays ignored.
 
@@ -44,9 +45,10 @@ env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pv
 ## Next
 
 1. Plan 1A Task 7, with the user (the steps were reordered after the review).
-2. Then write plan 1B (Windows, ownership check), 1C (friends, Docker, dashboard, switch to the Rust
+2. Decide whether `rust-rewrite` should get a clean history of its own before its first push.
+3. Then write plan 1B (Windows, ownership check), 1C (friends, Docker, dashboard, switch to the Rust
    server), 1D (Tauri launcher, Proton downloads, Linux settings). Each gets its own session.
-3. PvP is its own stage after stage 1.
+4. PvP is its own stage after stage 1.
 
 ## Carry into the later plans
 
