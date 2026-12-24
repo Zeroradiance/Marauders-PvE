@@ -546,6 +546,13 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
         ss.join("configs.user.ini"),
         format!("[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n", GBE_STEAM_ID),
     );
+    // The emu overlay is OFF by default (disable_overlay=true, dll/dll/settings.h) and only
+    // activates via this ini (settings_parser.cpp:1659). The stock-restore path rmtree's the
+    // whole steam_settings dir, so the door must be written on every boot, not left behind once.
+    let _ = fs::write(
+        ss.join("configs.overlay.ini"),
+        "[overlay::general]\nenable_experimental_overlay=1\n",
+    );
     if let Some(prefix) = prefix {
         gbe_reg_point(app, &prefix);
     }

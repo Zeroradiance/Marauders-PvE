@@ -254,6 +254,34 @@ point the launcher's GBE swap at our build instead of the release's.
 - Still open after v1: upscaler cvars (T9 path), crew/debug menu surfaces, schema-driven
   per-setting rows beyond presets, F-key handler retirement in the mod Lua.
 
+### Overlay enable door + diagnostics (2026-12-24)
+
+- The overlay is OFF by default: `dll/dll/settings.h` sets `disable_overlay = true`, and
+  the parser only flips it from `[overlay::general] enable_experimental_overlay` in
+  `steam_settings/configs.overlay.ini` (settings_parser.cpp:1659). Without that ini the
+  overlay — and our page riding it — never activates, with ANY DLL. Proven by isolation
+  boots: the stock release DLL also shows nothing on shift+Tab without the ini.
+- The launcher's stock-restore path `rmtree`s the whole `steam_settings` dir on game
+  exit/recover (crates/pve-launcher `folder_online`), so a one-time hand-written ini is
+  wiped. `gbe_steam` now writes `configs.overlay.ini` on EVERY boot — the door is part
+  of the launcher, not a leftover file.
+- Toggle combo default is SHIFT+TAB; the `ingame_overlay` dep detects keys by polling
+  key state, so taps may need holding.
+- VERDICT (2026-12-24, decisive evidence pass): **the game never loads our
+  steamclient64.dll in offline mode.** Proof: a debug build with a load-time marker
+  global (base.cpp, `GBE_LOAD_MARKER.txt` written beside the DLL on load) plus
+  `STEAM_LOG_*.log` was placed in BOTH candidate load paths (game `Binaries/Win64` and
+  prefix `C:\steamemu`), the game booted and ran normally (UE4SS.log beating), and
+  NEITHER marker NOR log appeared — while a release build's `strings` proves the logging
+  code is in the binary. The game simply never dlopens steam_api64/steamclient64 offline,
+  so the GBE overlay door is dead for this game regardless of ini/hotkey. The earlier
+  "live-verified on our DLL" meant the DLL was present and swapped in, not executed.
+- Consequence: the options page cannot ride the GBE overlay. The working door is the
+  UE4SS C++ mod surface (native control plane, pattern already live-verified in this
+  repo) with its own ImGui window — page v2 lanes there. The GBE swap + ini door-write
+  stay in the launcher as harmless attribution; the diagnostic premake/base.cpp changes
+  live in the gitignored clone and are noted above.
+
 ## Sequencing
 
 First live-boot test of `pve-launcher` (game closed) → overlay build lane. Everything
