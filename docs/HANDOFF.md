@@ -242,6 +242,19 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   status pills. Screenshot-verified. Note: synthetic pointer clicks do NOT land on this
   Wayland-composited window (two attempts, identical captures) — physical clicks are the
   real test; do not treat synthetic-click failures as a UI bug.
+- **Co-op + Linux pages ported; background texture on the background layer (~12:52).** The Rust
+  window now carries the old launcher's remaining headless screens: Co-op (host toggle ->
+  config/coop_host.txt; addresses via `hostname -I`; JOIN -> coop_last.txt + coop_join.txt +
+  launch) and the LINUX page (Proton picker scanning steamapps/common + compatibilitytools.d,
+  prefix/args/env -> config/linux_*.txt, PLAY WITHOUT STEAM, second copy via
+  `scripts/pvemode.py joiner-run`). Visual richness pass: user pointed at Fika's background
+  image + transparency; their repo has NO LICENSE file so their art is not copied — instead a
+  procedural noise texture drawn once on egui's background layer (`ctx.layer_painter(LayerId::
+  background())`), with translucent glass cards. GOTCHA: painting the background from inside a
+  panel's closure covers the side nav (the central panel's opaque paint lands over the nav's
+  widgets) — the background layer is the only correct hook; a per-panel glow-circle stack also
+  banded badly and was removed. Save management (new/rename/copy/import) and report/update stay
+  in the old launcher until the saves.py/report.py -> Rust lane.
 
 ## Standing rules (do not re-derive)
 

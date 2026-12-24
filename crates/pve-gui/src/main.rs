@@ -20,14 +20,18 @@ enum Page {
     Home,
     Server,
     Saves,
+    Coop,
+    Linux,
     Settings,
     About,
 }
 
-const NAV: [(Page, &str); 5] = [
+const NAV: [(Page, &str); 7] = [
     (Page::Home, "Home"),
     (Page::Server, "Server"),
     (Page::Saves, "Saves"),
+    (Page::Coop, "Co-op"),
+    (Page::Linux, "Linux"),
     (Page::Settings, "Settings"),
     (Page::About, "About"),
 ];
@@ -55,6 +59,17 @@ struct OptionsApp {
     p_console: String,
     p_punch: String,
     auth_remote: bool,
+    // Co-op + Linux page state (same config files the old launcher wrote).
+    coop_host: bool,
+    coop_addr: String,
+    l_proton: String,
+    l_prefix: String,
+    l_args: String,
+    l_env: String,
+    c_addr: String,
+    c_n: i32,
+    proton_names: Vec<(String, PathBuf)>,
+    bg_tex: Option<egui::TextureHandle>,
     status: String,
 }
 
@@ -88,6 +103,39 @@ impl OptionsApp {
         self.auth_remote = std::fs::read_to_string(self.root.join("config/save_authority.txt"))
             .map(|t| t.trim() == "remote")
             .unwrap_or(false);
+        self.coop_host = std::fs::read_to_string(self.root.join("config/coop_host.txt"))
+            .map(|t| t.trim() == "on")
+            .unwrap_or(false);
+        self.coop_addr = std::fs::read_to_string(self.root.join("config/coop_last.txt"))
+            .map(|t| t.trim().to_string())
+            .unwrap_or_default();
+        self.l_proton = read_setting(&self.root, "linux_proton.txt");
+        self.l_prefix = read_setting(&self.root, "linux_prefix.txt");
+        self.l_args = read_setting(&self.root, "linux_launch_args.txt");
+        self.l_env = std::fs::read_to_string(self.root.join("config/linux_env.txt"))
+            .unwrap_or_default();
+        self.proton_names = proton_dirs()
+            .into_iter()
+            .map(|p| {
+                (
+                    p.file_name()
+                        .map(|n| n.to_string_lossy().to_string())
+                        .unwrap_or_default(),
+                    p,
+                )
+            })
+            .collect();
+        if self.l_proton.is_empty() {
+            if let Some((_, p)) = self.proton_names.first() {
+                self.l_proton = p.to_string_lossy().to_string();
+            }
+        }
+        self.c_addr = if self.coop_addr.is_empty() {
+            "127.0.0.1".to_string()
+        } else {
+            self.coop_addr.clone()
+        };
+        self.c_n = 2;
     }
 }
 
@@ -105,10 +153,22 @@ impl eframe::App for OptionsApp {
         .into();
         ctx.set_style(style);
 
+        if self.bg_tex.is_none() {
+            let px = make_bg_pixels();
+            self.bg_tex = Some(ctx.load_texture(
+                "bg",
+                egui::ColorImage::from_rgba_unmultiplied([256, 256], &px),
+                egui::TextureOptions::default(),
+            ));
+        }
+        let bg_tex = self.bg_tex.clone().expect("just loaded");
+        paint_background(ctx, &bg_tex);
+
         // ---- side nav (Fika's SideNav shape, our colors) ----
         egui::SidePanel::left("nav")
             .resizable(false)
             .exact_width(200.0)
+            .frame(egui::Frame::none())
             .show(ctx, |ui| {
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
@@ -161,10 +221,14 @@ impl eframe::App for OptionsApp {
             });
 
         // ---- main area: the selected card page ----
-        egui::CentralPanel::default().show(ctx, |ui| match self.page {
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().inner_margin(10.0))
+            .show(ctx, |ui| match self.page {
             Page::Home => page_home(self, ui),
             Page::Server => page_server(self, ui),
             Page::Saves => page_saves(self, ui),
+            Page::Coop => page_coop(self, ui),
+            Page::Linux => page_linux(self, ui),
             Page::Settings => page_settings(self, ui),
             Page::About => page_about(self, ui),
         });
@@ -175,7 +239,7 @@ impl eframe::App for OptionsApp {
 
 fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
     egui::Frame::group(ui.style())
-        .fill(PANEL)
+        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 215))
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .rounding(10.0)
         .inner_margin(egui::Margin::same(16.0))
@@ -346,6 +410,187 @@ fn page_saves(app: &mut OptionsApp, ui: &mut egui::Ui) {
                     app.status = format!("'{sid}' is the save PLAY uses next");
                 }
             });
+        }
+        if !app.status.is_empty() {
+            ui.separator();
+            ui.colored_label(GOOD, &app.status);
+        }
+    });
+}
+
+fn page_coop(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    card(ui, "Host your raids", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Direct co-op (#201): with Host on, your raids are listen servers — friends \
+             join on UDP 7777 once you're in the raid. Each player plays from their own \
+             save; nothing of the stash is shared. Network setup: docs/COOP.md.",
+        );
+        ui.add_space(6.0);
+        if ui.checkbox(&mut app.coop_host, "Host: friends can join my raids").changed() {
+            let _ = std::fs::write(
+                app.root.join("config/coop_host.txt"),
+                if app.coop_host { "on\n" } else { "off\n" },
+            );
+            app.status = if app.coop_host {
+                "hosting on — your raids accept joins".to_string()
+            } else {
+                "hosting off".to_string()
+            };
+        }
+        let addrs = local_addresses();
+        ui.colored_label(
+            MUTED,
+            if addrs.is_empty() {
+                "No network address found.".to_string()
+            } else {
+                format!("Your addresses: {}", addrs.join(", "))
+            },
+        );
+    });
+    card(ui, "Join a friend's raid", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Type their address, from their CO-OP box, like 192.168.1.20 or 10.147.17.5:7777. \
+             The save you pick plays; the game connects from its menu.",
+        );
+        ui.add_space(6.0);
+        ui.text_edit_singleline(&mut app.coop_addr);
+        ui.add_space(6.0);
+        if ui.button("JOIN").clicked() {
+            let addr = app.coop_addr.trim().to_string();
+            let bad = addr.is_empty()
+                || addr.chars().any(|c| c.is_whitespace() || matches!(c, '?' | '/' | '\\'));
+            if bad {
+                app.status = "Type your friend's address, like 192.168.1.20 or 10.147.17.5:7777."
+                    .to_string();
+            } else {
+                let _ = std::fs::write(
+                    app.root.join("config/coop_last.txt"),
+                    format!("{addr}\n"),
+                );
+                let _ = std::fs::write(
+                    app.root.join("config/coop_join.txt"),
+                    format!("{addr}\n"),
+                );
+                app.status = match launch_game(&app.root) {
+                    Ok(()) => format!("joining {addr} — the game connects once its menu is up"),
+                    Err(e) => format!("launch failed: {e}"),
+                };
+            }
+        }
+        if !app.status.is_empty() {
+            ui.separator();
+            ui.colored_label(GOOD, &app.status);
+        }
+    });
+}
+
+fn page_linux(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    card(ui, "Play without Steam", |ui| {
+        ui.colored_label(
+            MUTED,
+            "The game starts through umu-run under the Proton picked here, like the Faugus \
+             launcher. Same saves, same settings, same tidy-up; Steam still has to be running.",
+        );
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.strong("Proton");
+            let cur = app
+                .proton_names
+                .iter()
+                .position(|(_, p)| p.to_string_lossy() == app.l_proton);
+            egui::ComboBox::from_id_source("proton")
+                .selected_text(match cur {
+                    Some(i) => app.proton_names[i].0.clone(),
+                    None => {
+                        if app.l_proton.is_empty() {
+                            "none found".to_string()
+                        } else {
+                            app.l_proton.clone()
+                        }
+                    }
+                })
+                .show_ui(ui, |ui| {
+                    for (i, (n, p)) in app.proton_names.iter().enumerate() {
+                        if ui.selectable_label(cur == Some(i), n.clone()).clicked() {
+                            app.l_proton = p.to_string_lossy().to_string();
+                        }
+                    }
+                });
+        });
+        if app.proton_names.is_empty() {
+            ui.colored_label(
+                ORANGE,
+                "No Proton builds found (Steam's steamapps/common and compatibilitytools.d).",
+            );
+        }
+        ui.add_space(4.0);
+        ui.strong("Prefix");
+        ui.text_edit_singleline(&mut app.l_prefix);
+        ui.colored_label(
+            MUTED,
+            "Steam's own prefix for the game when there is one; umu-run sets a new folder up on first use.",
+        );
+        ui.add_space(4.0);
+        ui.strong("Launch parameters");
+        ui.text_edit_singleline(&mut app.l_args);
+        ui.colored_label(
+            MUTED,
+            "Extra game parameters, as the game's own: -windowed, -dx12, -ResX=1280 -ResY=720.",
+        );
+        ui.add_space(4.0);
+        ui.strong("Environment variables (KEY=VALUE, one per line)");
+        ui.add(
+            egui::TextEdit::multiline(&mut app.l_env)
+                .desired_rows(3)
+                .desired_width(f32::INFINITY),
+        );
+        ui.colored_label(
+            MUTED,
+            "Handed to the game's start: PROTON_LOG=1 for a verbose log, or anything a mod reads.",
+        );
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button("Save Linux settings").clicked() {
+                app.status = write_linux_settings(app);
+            }
+            if ui.button("PLAY WITHOUT STEAM").clicked() {
+                let _ = std::fs::remove_file(app.root.join("config/coop_join.txt"));
+                let problem = write_linux_settings(app);
+                if problem.is_empty() {
+                    app.status = match launch_game(&app.root) {
+                        Ok(()) => "starting under the chosen Proton".to_string(),
+                        Err(e) => format!("launch failed: {e}"),
+                    };
+                } else {
+                    app.status = problem;
+                }
+            }
+        });
+        if !app.status.is_empty() {
+            ui.separator();
+            ui.colored_label(GOOD, &app.status);
+        }
+    });
+    card(ui, "Second copy (co-op test)", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Starts a second copy of the game on this PC as another player — its own save, \
+             its own backend — which joins your raid once its menu is up. Start your raid \
+             first (PLAY, with Host on in CO-OP), then press this. The two-copies-on-one-PC \
+             test from docs/COOP.md.",
+        );
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.strong("Host address");
+            ui.text_edit_singleline(&mut app.c_addr);
+            ui.strong("Player");
+            ui.add(egui::Slider::new(&mut app.c_n, 2..=9));
+        });
+        ui.add_space(4.0);
+        if ui.button("START SECOND COPY").clicked() {
+            app.status = start_second_copy(app, ui.ctx());
         }
         if !app.status.is_empty() {
             ui.separator();
@@ -643,7 +888,7 @@ fn launcher_visuals() -> egui::Visuals {
 
 fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::group(ui.style())
-        .fill(PANEL)
+        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 215))
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .inner_margin(egui::Margin::same(14.0))
         .rounding(8.0)
@@ -658,6 +903,37 @@ fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
             ui.add_space(8.0);
             body(ui);
         });
+}
+
+// The Fika-grade finish: their launcher paints a background image behind everything and
+// lets panels sit translucent on it. We generate our own texture (no LICENSE in their
+// repo, so no copying their art) — low-contrast noise over the ink, stretched window-wide
+// through absolute coords so both panels share one continuous surface.
+fn make_bg_pixels() -> Vec<u8> {
+    let n = 256;
+    let mut px = Vec::with_capacity(n * n * 4);
+    for y in 0..n {
+        for x in 0..n {
+            let h = ((x as f32 * 12.9898 + y as f32 * 78.233).sin() * 43758.5453).fract();
+            let d = ((h * 255.0) as i32 - 128) as f32 / 24.0;
+            px.push((0x0b as f32 + d * 0.6).clamp(0.0, 255.0) as u8);
+            px.push((0x0d as f32 + d * 0.7).clamp(0.0, 255.0) as u8);
+            px.push((0x10 as f32 + d * 0.9).clamp(0.0, 255.0) as u8);
+            px.push(255);
+        }
+    }
+    px
+}
+
+fn paint_background(ctx: &egui::Context, tex: &egui::TextureHandle) {
+    let screen = ctx.screen_rect();
+    let lp = ctx.layer_painter(egui::LayerId::background());
+    lp.image(
+        tex.id(),
+        screen,
+        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+        egui::Color32::WHITE,
+    );
 }
 
 fn card_shadow() -> egui::epaint::Shadow {
@@ -743,6 +1019,61 @@ fn nav_icon(painter: &egui::Painter, c: egui::Pos2, s: f32, kind: u8, color: egu
             );
         }
         3 => {
+            // co-op: two players
+            painter.circle(
+                egui::pos2(c.x - s * 0.35, c.y - s * 0.3),
+                s * 0.22,
+                egui::Color32::TRANSPARENT,
+                st,
+            );
+            painter.circle(
+                egui::pos2(c.x + s * 0.35, c.y - s * 0.3),
+                s * 0.22,
+                egui::Color32::TRANSPARENT,
+                st,
+            );
+            painter.add(egui::Shape::line(
+                vec![
+                    egui::pos2(c.x - s * 0.7, c.y + s * 0.55),
+                    egui::pos2(c.x - s * 0.35, c.y + s * 0.05),
+                    egui::pos2(c.x, c.y + s * 0.55),
+                ],
+                st,
+            ));
+            painter.add(egui::Shape::line(
+                vec![
+                    egui::pos2(c.x, c.y + s * 0.55),
+                    egui::pos2(c.x + s * 0.35, c.y + s * 0.05),
+                    egui::pos2(c.x + s * 0.7, c.y + s * 0.55),
+                ],
+                st,
+            ));
+        }
+        4 => {
+            // linux: a terminal — box + prompt chevron
+            painter.rect(
+                egui::Rect::from_center_size(c, egui::vec2(s * 1.5, s * 1.2)),
+                2.0,
+                egui::Color32::TRANSPARENT,
+                st,
+            );
+            painter.add(egui::Shape::line(
+                vec![
+                    egui::pos2(c.x - s * 0.45, c.y - s * 0.25),
+                    egui::pos2(c.x - s * 0.1, c.y),
+                    egui::pos2(c.x - s * 0.45, c.y + s * 0.25),
+                ],
+                st,
+            ));
+            painter.add(egui::Shape::line_segment(
+                [
+                    egui::pos2(c.x + s * 0.05, c.y + s * 0.3),
+                    egui::pos2(c.x + s * 0.45, c.y + s * 0.3),
+                ],
+                st,
+            ));
+        }
+        5 => {
             // settings: gear (ring + spokes)
             painter.circle(egui::pos2(c.x, c.y), s * 0.42, egui::Color32::TRANSPARENT, st);
             for i in 0..8 {
@@ -790,6 +1121,123 @@ fn read_settings(root: &Path) -> Value {
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| json!({}))
+}
+
+fn read_setting(root: &Path, name: &str) -> String {
+    std::fs::read_to_string(root.join("config").join(name))
+        .map(|t| t.trim().to_string())
+        .unwrap_or_default()
+}
+
+fn steam_roots() -> Vec<PathBuf> {
+    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
+    vec![
+        home.join(".local/share/Steam"),
+        home.join(".steam/steam"),
+        home.join(".steam/root"),
+    ]
+}
+
+fn proton_dirs() -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for root in steam_roots() {
+        for base in [
+            root.join("steamapps/common"),
+            root.join("compatibilitytools.d"),
+        ] {
+            let rd = match std::fs::read_dir(&base) {
+                Ok(rd) => rd,
+                Err(_) => continue,
+            };
+            let mut dirs: Vec<PathBuf> = rd
+                .filter_map(|e| e.ok())
+                .map(|e| e.path())
+                .filter(|p| p.join("proton").exists())
+                .collect();
+            dirs.sort();
+            for d in dirs {
+                let real = std::fs::canonicalize(&d).unwrap_or_else(|_| d.clone());
+                if seen.insert(real) {
+                    found.push(d);
+                }
+            }
+        }
+    }
+    found
+}
+
+fn local_addresses() -> Vec<String> {
+    let out = std::process::Command::new("hostname").arg("-I").output();
+    let Ok(out) = out else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .filter(|ip| !ip.starts_with("127.") && !ip.starts_with("169.254."))
+        .map(|s| s.to_string())
+        .collect()
+}
+
+fn write_linux_settings(app: &OptionsApp) -> String {
+    if let Some(line) = app
+        .l_env
+        .lines()
+        .find(|l| !l.trim().is_empty() && !l.contains('='))
+    {
+        return format!("the environment box has a line with no '=': {line}");
+    }
+    let _ = std::fs::create_dir_all(app.root.join("config"));
+    let _ = std::fs::write(
+        app.root.join("config/linux_proton.txt"),
+        format!("{}\n", app.l_proton),
+    );
+    let _ = std::fs::write(
+        app.root.join("config/linux_prefix.txt"),
+        format!("{}\n", app.l_prefix.trim()),
+    );
+    let _ = std::fs::write(
+        app.root.join("config/linux_launch_args.txt"),
+        format!("{}\n", app.l_args.trim()),
+    );
+    let _ = std::fs::write(app.root.join("config/linux_env.txt"), app.l_env.clone());
+    String::new()
+}
+
+fn start_second_copy(app: &OptionsApp, ctx: &egui::Context) -> String {
+    if !proc_alive("RaidGame-Win64-Shipping") {
+        return "Start your raid first (PLAY as host, with Host on in CO-OP), then start the second copy.".to_string();
+    }
+    let addr = app.c_addr.trim();
+    if addr.is_empty()
+        || addr.chars().any(|c| c.is_whitespace() || matches!(c, '?' | '/' | '\\'))
+    {
+        return "Type the host's address, like 127.0.0.1 or 192.168.1.20.".to_string();
+    }
+    let screen = ctx.screen_rect().size();
+    let script = app.root.join("scripts/pvemode.py");
+    let cmd = std::process::Command::new("python3")
+        .arg(script)
+        .arg("joiner-run")
+        .arg("--n")
+        .arg(app.c_n.to_string())
+        .arg("--addr")
+        .arg(addr)
+        .arg("--resx")
+        .arg(((screen.x * 0.8) as i32).to_string())
+        .arg("--resy")
+        .arg(((screen.y * 0.8) as i32).to_string())
+        .current_dir(&app.root)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn();
+    match cmd {
+        Ok(_) => format!(
+            "Second copy starting (player {}): it joins {addr} once its menu is up. Log: backend/joiner{}_launch.log",
+            app.c_n, app.c_n
+        ),
+        Err(e) => format!("Couldn't start the second copy: {e}"),
+    }
 }
 
 fn read_version(root: &Path) -> String {
@@ -995,6 +1443,16 @@ fn main() -> eframe::Result<()> {
                 p_console: "7351".into(),
                 p_punch: "7352".into(),
                 auth_remote: false,
+                coop_host: false,
+                coop_addr: String::new(),
+                l_proton: String::new(),
+                l_prefix: String::new(),
+                l_args: String::new(),
+                l_env: String::new(),
+                c_addr: String::new(),
+                c_n: 2,
+                proton_names: Vec::new(),
+                bg_tex: None,
                 status: String::new(),
             })
         }),
