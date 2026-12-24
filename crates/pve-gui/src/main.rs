@@ -23,16 +23,18 @@ enum Page {
     Coop,
     Linux,
     Settings,
+    Dev,
     About,
 }
 
-const NAV: [(Page, &str); 7] = [
+const NAV: [(Page, &str); 8] = [
     (Page::Home, "Home"),
     (Page::Server, "Server"),
     (Page::Saves, "Saves"),
     (Page::Coop, "Co-op"),
     (Page::Linux, "Linux"),
     (Page::Settings, "Settings"),
+    (Page::Dev, "Dev tools"),
     (Page::About, "About"),
 ];
 
@@ -53,6 +55,12 @@ struct OptionsApp {
     preset_name: String,
     ups: Vec<Preset>,
     up: usize,
+    // Dev tools page state (diagnostic mod toggles + overlay key config).
+    dev_loaded: bool,
+    dev_mods: Vec<(String, String, bool)>,
+    ov_mod: String,
+    ov_key: String,
+    ov_sec: String,
     // Server page state.
     backend: String,
     p_socket: String,
@@ -301,6 +309,7 @@ impl eframe::App for OptionsApp {
             Page::Coop => page_coop(self, ui),
             Page::Linux => page_linux(self, ui),
             Page::Settings => page_settings(self, ui),
+            Page::Dev => page_dev(self, ui),
             Page::About => page_about(self, ui),
         });
     }
@@ -1441,6 +1450,18 @@ fn nav_icon(painter: &egui::Painter, c: egui::Pos2, s: f32, kind: u8, color: egu
                 ));
             }
         }
+        6 => {
+            // dev tools: two slider rails with knobs
+            for i in 0..2 {
+                let y = c.y - s * 0.3 + i as f32 * s * 0.6;
+                painter.add(egui::Shape::line_segment(
+                    [egui::pos2(c.x - s * 0.7, y), egui::pos2(c.x + s * 0.7, y)],
+                    st,
+                ));
+                let kx = if i == 0 { c.x + s * 0.25 } else { c.x - s * 0.25 };
+                painter.circle(egui::pos2(kx, y), s * 0.16, color, egui::Stroke::NONE);
+            }
+        }
         _ => {
             // about: circled i
             painter.circle(egui::pos2(c.x, c.y), s * 0.62, egui::Color32::TRANSPARENT, st);
@@ -1459,6 +1480,181 @@ fn nav_icon(painter: &egui::Painter, c: egui::Pos2, s: f32, kind: u8, color: egu
 fn port_row(ui: &mut egui::Ui, label: &str, field: &mut String) {
     ui.colored_label(MUTED, label);
     ui.add(egui::TextEdit::singleline(field).desired_width(120.0));
+}
+
+// ---------------------------------------------------------------- dev tools
+
+const DEV_MODS: [(&str, &str); 5] = [
+    (
+        "PveNativeSpike",
+        "ship-feed observer — slows raids badly; only on while dumping the ship feed",
+    ),
+    ("ConsoleEnablerMod", "lets a key open the UE4SS console window"),
+    ("ConsoleCommandsMod", "extra commands inside that console"),
+    ("CheatManagerEnablerMod", "unlocks the game's cheat manager"),
+    ("PveOverlay", "the overlay mod itself (the show/hide panel)"),
+];
+
+fn mod_enabled(body: &str, name: &str) -> bool {
+    body.lines().any(|l| {
+        l.trim_start().starts_with(name)
+            && l.split(':')
+                .nth(1)
+                .map(|d| d.trim() == "1")
+                .unwrap_or(false)
+    })
+}
+
+fn set_mod_enabled(root: &Path, name: &str, on: bool) -> std::io::Result<()> {
+    let p = root.join("config/mods.txt");
+    let body = std::fs::read_to_string(&p)?;
+    let new_line = format!("{name} : {}", if on { 1 } else { 0 });
+    let mut lines: Vec<String> = body.lines().map(str::to_string).collect();
+    let mut seen = false;
+    for line in lines.iter_mut() {
+        if line.trim_start().starts_with(name) && line.contains(':') {
+            *line = new_line.clone();
+            seen = true;
+            break;
+        }
+    }
+    if !seen {
+        let pos = lines
+            .iter()
+            .position(|l| l.trim_start().starts_with(';'))
+            .unwrap_or(lines.len());
+        lines.insert(pos, new_line);
+    }
+    let mut out = lines.join("\n");
+    out.push('\n');
+    std::fs::write(p, out)
+}
+
+fn key_names() -> Vec<String> {
+    let mut v: Vec<String> = ["shift", "ctrl", "alt", "tab", "backslash", "space", "enter"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    for i in 1..=12 {
+        v.push(format!("f{i}"));
+    }
+    for c in b'a'..=b'z' {
+        v.push((c as char).to_string());
+    }
+    for c in b'0'..=b'9' {
+        v.push((c as char).to_string());
+    }
+    v
+}
+
+fn write_overlay_keys(root: &Path, m: &str, k: &str, s: &str) -> std::io::Result<()> {
+    let v = json!({ "overlay_primary": [m, k], "overlay_secondary": [s] });
+    let text = serde_json::to_string_pretty(&v).unwrap_or_else(|_| "{}".to_string());
+    std::fs::write(root.join("config/overlay_keys.json"), text + "\n")
+}
+
+fn page_dev(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    if !app.dev_loaded {
+        app.dev_loaded = true;
+        let body =
+            std::fs::read_to_string(app.root.join("config/mods.txt")).unwrap_or_default();
+        app.dev_mods = DEV_MODS
+            .iter()
+            .map(|(n, d)| (n.to_string(), d.to_string(), mod_enabled(&body, n)))
+            .collect();
+        let v: Value = serde_json::from_str(
+            &std::fs::read_to_string(app.root.join("config/overlay_keys.json"))
+                .unwrap_or_default(),
+        )
+        .unwrap_or_default();
+        let pick = |field: &str, idx: usize, default: &str| -> String {
+            v.get(field)
+                .and_then(|a| a.get(idx))
+                .and_then(|s| s.as_str())
+                .map(str::to_string)
+                .unwrap_or_else(|| default.to_string())
+        };
+        app.ov_mod = pick("overlay_primary", 0, "shift");
+        app.ov_key = pick("overlay_primary", 1, "tab");
+        app.ov_sec = pick("overlay_secondary", 0, "backslash");
+    }
+
+    card(ui, "Dev tools", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Diagnostic and debug leftovers live here. Keep them off unless you are using \
+             them right now — a couple are heavy in raids.",
+        );
+        ui.add_space(4.0);
+        for (name, desc, on) in app.dev_mods.iter_mut() {
+            let mut onv = *on;
+            let resp =
+                ui.checkbox(&mut onv, egui::RichText::new(name).size(14.0).color(TEXT));
+            ui.colored_label(MUTED, format!("   {desc}"));
+            if resp.changed() {
+                *on = onv;
+                app.status = match set_mod_enabled(&app.root, name, onv) {
+                    Ok(()) => format!("{name} {}", if onv { "on" } else { "off" }),
+                    Err(e) => format!("write failed: {e}"),
+                };
+            }
+        }
+        ui.add_space(6.0);
+        ui.colored_label(MUTED, "Changes take effect on the next game launch.");
+    });
+    ui.add_space(10.0);
+    card(ui, "Overlay keys", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Keys that show / hide the in-game overlay panel. The UE4SS window itself still \
+             opens with Ctrl+O.",
+        );
+        ui.add_space(4.0);
+        let names = key_names();
+        let mut changed = false;
+        ui.horizontal(|ui| {
+            ui.colored_label(MUTED, "primary combo");
+            egui::ComboBox::from_id_source("ov_mod")
+                .selected_text(app.ov_mod.clone())
+                .show_ui(ui, |ui| {
+                    for n in &names {
+                        if ui.selectable_value(&mut app.ov_mod, n.clone(), n.clone()).changed() {
+                            changed = true;
+                        }
+                    }
+                });
+            ui.label("+");
+            egui::ComboBox::from_id_source("ov_key")
+                .selected_text(app.ov_key.clone())
+                .show_ui(ui, |ui| {
+                    for n in &names {
+                        if ui.selectable_value(&mut app.ov_key, n.clone(), n.clone()).changed() {
+                            changed = true;
+                        }
+                    }
+                });
+        });
+        ui.horizontal(|ui| {
+            ui.colored_label(MUTED, "backup key");
+            egui::ComboBox::from_id_source("ov_sec")
+                .selected_text(app.ov_sec.clone())
+                .show_ui(ui, |ui| {
+                    for n in &names {
+                        if ui.selectable_value(&mut app.ov_sec, n.clone(), n.clone()).changed() {
+                            changed = true;
+                        }
+                    }
+                });
+        });
+        if changed {
+            app.status = match write_overlay_keys(&app.root, &app.ov_mod, &app.ov_key, &app.ov_sec)
+            {
+                Ok(()) => "overlay keys saved".to_string(),
+                Err(e) => format!("write failed: {e}"),
+            };
+        }
+        ui.colored_label(MUTED, "The overlay reads the keys on the next game launch.");
+    });
 }
 
 fn port_str(st: &Value, key: &str, default: u16) -> String {
@@ -1802,6 +1998,11 @@ fn main() -> eframe::Result<()> {
                 preset_name: String::new(),
                 ups: Vec::new(),
                 up: 0,
+                dev_loaded: false,
+                dev_mods: Vec::new(),
+                ov_mod: "shift".into(),
+                ov_key: "tab".into(),
+                ov_sec: "backslash".into(),
                 backend: String::new(),
                 p_socket: "7350".into(),
                 p_console: "7351".into(),
