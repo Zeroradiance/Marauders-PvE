@@ -849,7 +849,11 @@ function S.clickPlay()
     if not offlineFlag() then return end
     if not P.watch or (P.watchAt or 0) <= os.clock() - 2 then
         P.watchAt = os.clock()
-        local ws, seen = {}, {}
+        local okLP, lp = pcall(function()
+            return login:GetFullName():match("^%S+%s+(.+)$")
+        end)
+        lp = (okLP and lp) or ""
+        local under, all = {}, {}
         -- UserWidget roots don't expose children (the down-walk armed on 0), so the instances
         -- come from the class census instead: the game's button BP + the raw UMG Button inside
         -- it (disasm: MM_GenericSmallBtn01 binds Btn_Main's OnButtonClicked/Hover events). The
@@ -859,20 +863,33 @@ function S.clickPlay()
                 if X.valid(w) then
                     local ok, n = pcall(function() return w:GetFullName() end)
                     local path = ok and n and n:gsub("^%S+%s+", "") or nil
-                    if path and not seen[path] and n:find("/Engine/Transient", 1, true) then
+                    if path and n:find("/Engine/Transient", 1, true) then
                         local vis = true
                         pcall(function() vis = w:IsVisible() end)
                         if vis then
-                            seen[path] = true
-                            ws[#ws + 1] = { path = path, cn = n:match("^(%S+)%s+") or cls }
+                            local e = { path = path, cn = n:match("^(%S+)%s+") or cls }
+                            all[#all + 1] = e
+                            if lp ~= "" and path:sub(1, #lp) == lp then under[#under + 1] = e end
                         end
                     end
                 end
             end
         end
+        -- The full census (1162 widgets) hung the GameThread at 10 Hz (run44: the log froze
+        -- right after armed). The title's own buttons live under the login widget, so prefer
+        -- that set; fall back to a capped census only when the prefix match finds nothing.
+        local ws = under
+        if #ws == 0 then
+            ws = {}
+            for i = 1, math.min(#all, 60) do ws[i] = all[i] end
+        end
         P.watch = ws
-        X.log(("splash: press watch armed on %d visible button(s) (class census)"):format(#ws))
+        X.log(("splash: press watch armed on %d button(s) (%s)"):format(
+            #ws, #under > 0 and "under the login widget" or "capped census"))
     end
+    -- Per-pass (10 Hz) is fine now that the set is the few buttons under the login widget —
+    -- the run44 hang was the 1162-widget census, not the rate. Short presses need the fast
+    -- sampling or they slip between passes.
     for _, c in ipairs(P.watch or {}) do
         local o = live(c.path)
         if o and X.valid(o) then
