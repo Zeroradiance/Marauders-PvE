@@ -9,12 +9,36 @@
 // Gated by bridge/pveoptions_door.txt so the first live boot draws immediately.
 #include <Mod/CppUserModBase.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
-#include <UE4SSProgram.hpp>
+#include <imgui.h>
 
 #include <cstdio>
 #include <fstream>
 
-using namespace RC;
+// The shipped UE4SS.dll exports exactly two imgui bridge symbols (verified via
+// objdump on tools/ue4ss/UE4SS.dll): get_current_imgui_context and
+// get_current_imgui_allocator_functions. UE4SSProgram.hpp declares them but drags
+// in CrashDumper.hpp -> polyhook2 headers that CI's shallow checkout lacks, so we
+// declare the two statics ourselves with the header's exact signatures
+// (references/ue4ss-src-d935b5b/UE4SS/include/UE4SSProgram.hpp:199-203).
+namespace RC {
+    class UE4SSProgram {
+    public:
+        static ImGuiContext* get_current_imgui_context();
+        static void get_current_imgui_allocator_functions(
+            ImGuiMemAllocFunc* alloc_func, ImGuiMemFreeFunc* free_func, void** user_data);
+    };
+}
+
+// Inline copy of the official UE4SS_ENABLE_IMGUI() macro (same header, lines 30-36).
+#define PVE_DOOR_ENABLE_IMGUI()                                                                                                                              \
+    {                                                                                                                                                          \
+        ImGui::SetCurrentContext(RC::UE4SSProgram::get_current_imgui_context());                                                                            \
+        ImGuiMemAllocFunc alloc_func{};                                                                                                                     \
+        ImGuiMemFreeFunc free_func{};                                                                                                                     \
+        void* user_data{};                                                                                                                                 \
+        RC::UE4SSProgram::get_current_imgui_allocator_functions(&alloc_func, &free_func, &user_data);                                                    \
+        ImGui::SetAllocatorFunctions(alloc_func, free_func, user_data);                                                                                     \
+    }
 
 class PveOptionsDoor : public CppUserModBase {
 public:
@@ -25,7 +49,7 @@ public:
     }
 
     auto on_unreal_init() -> void override {
-        UE4SS_ENABLE_IMGUI();
+        PVE_DOOR_ENABLE_IMGUI();
         std::wstring line = L"DOOR: PveOptionsDoor up, imgui context shared";
         Output::send<LogLevel::Verbose>(line);
     }
@@ -50,7 +74,7 @@ public:
         static unsigned counter = 0;
         if ((counter++ % 10) != 0) { return; }
 
-        UE4SS_ENABLE_IMGUI();
+        PVE_DOOR_ENABLE_IMGUI();
         if (ImGui::Begin("PvE Options Door", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
             ImGui::Text("door test v1");
             if (ImGui::Button("write proof")) {
