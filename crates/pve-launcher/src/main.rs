@@ -687,13 +687,13 @@ fn folder_offline(app: &mut App, game: &Path) {
         let _ = fs::write(ini_of(game), out.join("\r\n") + "\r\n");
     }
     let _ = fs::write(app.root("backup/offline_applied"), format!("{}\n", game.display()));
-    // Steam lane verdict (exe-re-specs slice31 §3r, runs 25-28): the emu/shim lane is
-    // PARKED — the real steam_api64.dll authenticates through the host Steam client via
-    // Proton's prefix bridge (run27 boots to the lobby). Swaps/staging now only run with
-    // PVE_STEAM_EMU=1; by default any emu staging left by a previous boot is undone here.
     let prefix = chosen_prefix(app, game);
-    let emu = std::env::var("PVE_STEAM_EMU").is_ok();
-    if !emu {
+    // Steam lane, offline by default (slice31 §3r + 2026-12-24 session): GBE emu staging
+    // + steamproxy — the real steam_api64.dll gets forwarded to from C:\steamemu\steamreal.dll
+    // while the proxy preloads the emu under the pipe step's search-skipped name at process
+    // attach, so the real dll's pipe connects to the emu (that NULL was the box).
+    // PVE_REAL_STEAM=1 restores the "host Steam client running" config and self-heals.
+    if std::env::var("PVE_REAL_STEAM").is_ok() {
         if app.root("backup/gbe_steamclient_reg.txt").is_file() {
             if let Some(p) = &prefix {
                 gbe_reg_restore(app, p);
@@ -720,9 +720,11 @@ fn folder_offline(app: &mut App, game: &Path) {
                 app.say(&format!("  steam lane: {} restored from backup", dst.display()));
             }
         }
-    }
-    if emu && app.root("bridge/gbe_steam.txt").is_file() {
-        gbe_steam(app, game, prefix);
+    } else {
+        if app.root("bridge/gbe_steam.txt").is_file() {
+            gbe_steam(app, game, prefix.clone());
+        }
+        proxy_lane(app, game, &prefix);
     }
     // steam_api64.dll -> our own offline replacement (user decision 2026-12-22, option 1):
     // the real shim's pipe step fails offline ("[S_API FAIL] ... create pipe failed" + the
@@ -730,7 +732,7 @@ fn folder_offline(app: &mut App, game: &Path) {
     // skip SteamAPI_Init entirely and hands it a complete offline Steam story
     // (native/steamshim.c, run15-25 playtest history). Swap every copy that exists.
     let shim = app.root("native/steamshim.dll");
-    if emu && shim.is_file() {
+    if std::env::var("PVE_STEAM_SHIM").is_ok() && shim.is_file() {
         let mut dirs: Vec<PathBuf> = Vec::new();
         if let Some(w) = steamworks_dir(game) {
             dirs.push(w.join("Win64"));
@@ -807,6 +809,63 @@ fn same_bytes(a: &Path, b: &Path) -> bool {
         (Ok(x), Ok(y)) => x == y,
         _ => false,
     }
+}
+
+// Proxy lane (2026-12-24): put native/steamproxy.dll where the exe imports
+// steam_api64.dll; the real dll (first non-proxy copy found) is staged into the
+// prefix as C:\steamemu\steamreal.dll for the proxy to forward to. The proxy's
+// DllMain preloads the emu under the pipe step's search-skipped name before the
+// exe's SteamAPI_Init runs, so the real dll's LoadLibrary("steamclient.dll")
+// finds a loaded module and the pipe connects to the emulator.
+fn proxy_lane(app: &mut App, game: &Path, prefix: &Option<PathBuf>) {
+    let Some(prefix) = prefix else {
+        app.say("  proxy lane: no prefix found; skipped");
+        return;
+    };
+    let proxy = app.root("native/steamproxy.dll");
+    if !proxy.is_file() {
+        app.say("  proxy lane: native/steamproxy.dll missing; skipped");
+        return;
+    }
+    let dst = prefix.join("pfx").join("drive_c").join("steamemu");
+    let _ = fs::create_dir_all(&dst);
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Some(w) = steamworks_dir(game) {
+        dirs.push(w.join("Win64"));
+    }
+    dirs.push(bin_of(game));
+    if let Some(src) = dirs
+        .iter()
+        .map(|d| d.join("steam_api64.dll"))
+        .find(|p| p.is_file() && !same_bytes(p, &proxy))
+    {
+        let _ = copy2(&src, &dst.join("steamreal.dll"));
+    }
+    let mut placed = 0;
+    for d in dirs {
+        let real = d.join("steam_api64.dll");
+        if !real.is_file() {
+            continue;
+        }
+        if same_bytes(&real, &proxy) {
+            placed += 1;
+            continue;
+        }
+        let backup = if d == bin_of(game) {
+            app.root("backup/steam_api64_bin.dll.original")
+        } else {
+            app.root("backup/steam_api64.dll.original")
+        };
+        if !backup.exists() {
+            let _ = copy2(&real, &backup);
+        }
+        if copy2(&proxy, &real).is_ok() {
+            placed += 1;
+        }
+    }
+    app.say(&format!(
+        "  proxy lane: {placed} steam_api64.dll copy/copies behind the forwarder; real dll staged as steamreal.dll"
+    ));
 }
 
 fn folder_online(app: &mut App, game: &Path) {

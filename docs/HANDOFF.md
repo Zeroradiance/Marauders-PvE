@@ -442,6 +442,15 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   stages the emu by default (PVE_STEAM_EMU=1 gate); folder_offline self-heals prior emu staging
   (reg restore + real files back). The dialog only goes away when the host Steam client is running
   at PLAY time — the emu lane stays parked.
+  **2026-12-24 ~20:00 PROXY LANE (user decision: "simply run steam that defeats the purpose" —
+  offline without Steam is the goal):** native/steamproxy.c is a thin forwarder that loads as
+  steam_api64.dll. Its DllMain preloads C:\steamemu\steamclient.dll (the GBE emu under the name the
+  pipe step's search-skipping LoadLibrary can see, because Wine only sees already-loaded modules)
+  at process attach, then loads the real dll staged as C:\steamemu\steamreal.dll and forwards all 17
+  exports. Launcher default lane now = gbe_steam staging + proxy_lane (real copies backed up, proxy
+  placed in both game copies); PVE_REAL_STEAM=1 restores the host-Steam config and self-heals. The
+  open question for the next PLAY: the exe's login gate rejected the shim's FAKED story; the real
+  dll talking to a live emu pipe presents a complete logged-in story, so the gate may accept it.
 
 ## Standing rules (do not re-derive)
 

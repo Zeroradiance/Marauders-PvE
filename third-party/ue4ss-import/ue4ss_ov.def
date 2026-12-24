@@ -1,0 +1,5 @@
+LIBRARY UE4SS
+EXPORTS
+?get_current_imgui_context@UE4SSProgram@RC@@SAPEAUImGuiContext@@XZ
+?get_current_imgui_allocator_functions@UE4SSProgram@RC@@SAXPEAP6APEAX_KPEAX@ZPEAP6AX11@ZPEAPEAX@Z
+?register_tab@CppUserModBase@RC@@IEAAXV?$basic_string_view@_WU?$char_traits@_W@std@@@std@@P6AXPEAV12@@Z@Z

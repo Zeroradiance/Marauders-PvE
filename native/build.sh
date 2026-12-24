@@ -10,7 +10,7 @@ set -e
 TARGET="${1:-pvenative}"
 SUFFIX="$2"
 # The old form `build.sh 2` (suffix only) still builds pvenative2.dll.
-case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|pveoverlay|steamshim|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
+case "$TARGET" in pvenative|pvepatch|pvenet|pvefast|pvecp|pvesr|pveoverlay|steamshim|steamproxy|all) ;; *) SUFFIX="$TARGET"; TARGET=pvenative ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${3:-$HERE}"
 mkdir -p "$OUT"
@@ -43,6 +43,10 @@ build() {
     # shim's pipe step fails offline ("create pipe failed" + error dialog); this one's
     # non-zero SteamInternal_ContextInit makes the exe skip SteamAPI_Init entirely.
     steamshim) $CC $FLAGS -o "$OUT/steamshim.dll" "$HERE/steamshim.c" ;;
+    # Offline pipe-race fix (2026-12-24): thin forwarder that loads as steam_api64.dll,
+    # preloads the emu under the pipe step's search-skipped name at process attach, and
+    # forwards every export to the real dll staged as C:\steamemu\steamreal.dll.
+    steamproxy) $CC $FLAGS -o "$OUT/steamproxy.dll" "$HERE/steamproxy.c" ;;
     # Dev helper: needs the repo root baked in for its command/reply files.
     pvenative) $CC $FLAGS -DPVE_ROOT="\"$ROOT\"" -DPREFIX="\"native$SUFFIX\"" -o "$OUT/pvenative$SUFFIX.dll" "$HERE/pvenative.c" ;;
     # SR layer (T9): UE4SS native mod (Luma spec, increment 1 = DX11 device capture).
