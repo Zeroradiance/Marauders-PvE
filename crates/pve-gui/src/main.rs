@@ -69,7 +69,18 @@ struct OptionsApp {
     c_addr: String,
     c_n: i32,
     proton_names: Vec<(String, PathBuf)>,
+    // Saves page state (Rust port of launcher/saves.py).
+    new_name: String,
+    new_rows: i32,
+    new_gear: bool,
+    new_money: bool,
+    rename_id: Option<String>,
+    rename_text: String,
+    confirm_del: Option<String>,
+    import_path: String,
     bg_tex: Option<egui::TextureHandle>,
+    logo_tex: Option<egui::TextureHandle>,
+    ship_tex: Option<egui::TextureHandle>,
     status: String,
 }
 
@@ -154,12 +165,21 @@ impl eframe::App for OptionsApp {
         ctx.set_style(style);
 
         if self.bg_tex.is_none() {
-            let px = make_bg_pixels();
-            self.bg_tex = Some(ctx.load_texture(
-                "bg",
-                egui::ColorImage::from_rgba_unmultiplied([256, 256], &px),
-                egui::TextureOptions::default(),
-            ));
+            // The repo's own art: the loading backdrop paints the whole window, the logo heads
+            // the nav, the ship render dresses the hero. Procedural noise is the fallback.
+            self.bg_tex = Some(
+                load_png_texture(ctx, &self.root, "bg", "assets/loading/backdrop.png").unwrap_or_else(|| {
+                    let px = make_bg_pixels();
+                    ctx.load_texture(
+                        "bg",
+                        egui::ColorImage::from_rgba_unmultiplied([256, 256], &px),
+                        egui::TextureOptions::default(),
+                    )
+                }),
+            );
+            self.logo_tex = load_png_texture(ctx, &self.root, "logo", "assets/menu/logo.png");
+            self.ship_tex =
+                load_png_texture(ctx, &self.root, "ship", "assets/menu/hangar_vanquisher.png");
         }
         let bg_tex = self.bg_tex.clone().expect("just loaded");
         paint_background(ctx, &bg_tex);
@@ -171,12 +191,30 @@ impl eframe::App for OptionsApp {
             .frame(egui::Frame::none())
             .show(ctx, |ui| {
                 ui.add_space(10.0);
-                ui.horizontal(|ui| {
-                    ui.colored_label(ORANGE, "●");
-                    ui.add(
-                        egui::Label::new(egui::RichText::new("Marauders PvE").size(17.0).color(TEXT)),
-                    );
-                });
+                match self.logo_tex.clone() {
+                    Some(logo) => {
+                        let [iw, ih] = logo.size();
+                        let ia = iw as f32 / ih as f32;
+                        let w = 168.0;
+                        let h = (w / ia).min(84.0);
+                        let (rect, _) =
+                            ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
+                        ui.painter().image(
+                            logo.id(),
+                            rect,
+                            egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                            egui::Color32::WHITE,
+                        );
+                    }
+                    None => {
+                        ui.horizontal(|ui| {
+                            ui.colored_label(ORANGE, "●");
+                            ui.add(egui::Label::new(
+                                egui::RichText::new("Marauders PvE").size(17.0).color(TEXT),
+                            ));
+                        });
+                    }
+                }
                 ui.colored_label(MUTED, "our launcher");
                 ui.add_space(14.0);
                 for (i, (p, label)) in NAV.iter().enumerate() {
@@ -238,13 +276,39 @@ impl eframe::App for OptionsApp {
 // ---------------------------------------------------------------- pages
 
 fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    let ship = app.ship_tex.clone();
     egui::Frame::group(ui.style())
-        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 215))
+        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 175))
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .rounding(10.0)
         .inner_margin(egui::Margin::same(16.0))
         .shadow(card_shadow())
         .show(ui, |ui| {
+            if let Some(ship) = &ship {
+                // The ship render sinks into the right of the hero, behind the title and PLAY.
+                let r = ui.max_rect();
+                let w = r.width() * 0.46;
+                let rect = egui::Rect::from_min_max(
+                    egui::pos2(r.right() - w, r.top()),
+                    egui::pos2(r.right(), r.bottom()),
+                );
+                let [iw, ih] = ship.size();
+                let ia = iw as f32 / ih as f32;
+                let ra = w / r.height();
+                let (u0, v0, u1, v1) = if ia > ra {
+                    let du = (1.0 - ra / ia) / 2.0;
+                    (du, 0.0, 1.0 - du, 1.0)
+                } else {
+                    let dv = (1.0 - ia / ra) / 2.0;
+                    (0.0, dv, 1.0, 1.0 - dv)
+                };
+                ui.painter().image(
+                    ship.id(),
+                    rect,
+                    egui::Rect::from_min_max(egui::pos2(u0, v0), egui::pos2(u1, v1)),
+                    egui::Color32::from_gray(42),
+                );
+            }
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.colored_label(
@@ -372,49 +436,189 @@ fn page_server(app: &mut OptionsApp, ui: &mut egui::Ui) {
 }
 
 fn page_saves(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    use pve_gui::saves as sv;
+    let root = app.root.clone();
+
+    card(ui, "New save", |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Name");
+            ui.add(
+                egui::TextEdit::singleline(&mut app.new_name)
+                    .hint_text("e.g. Weekend raider")
+                    .desired_width(220.0),
+            );
+        });
+        ui.horizontal(|ui| {
+            ui.label("Stash rows");
+            ui.add(egui::Slider::new(&mut app.new_rows, sv::STASH_MIN..=sv::STASH_MAX));
+            ui.colored_label(MUTED, "(15 is normal, 25 the most)");
+        });
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut app.new_gear, "Starting gear");
+            ui.checkbox(&mut app.new_money, "Infinite money");
+        });
+        ui.colored_label(
+            MUTED,
+            "Gear packs top guns, ammo and armour into the stash; money sets the cheat bank. \
+             The row count is fixed once the save exists.",
+        );
+        ui.add_space(6.0);
+        if ui.button("CREATE").clicked() {
+            let name = if app.new_name.trim().is_empty() {
+                "New save".to_string()
+            } else {
+                app.new_name.trim().to_string()
+            };
+            match sv::create(&root, &name, app.new_gear, app.new_money, app.new_rows) {
+                Ok(sid) => {
+                    app.status = format!("'{sid}' created");
+                    app.new_name.clear();
+                }
+                Err(e) => app.status = format!("Create failed: {e}"),
+            }
+        }
+    });
+
+    let active = std::fs::read_to_string(root.join("backend/active_save.txt"))
+        .map(|t| t.trim().to_string())
+        .unwrap_or_default();
     card(ui, "Saves", |ui| {
         ui.colored_label(
             MUTED,
-            "Your offline saves live in backend/saves. Pick the one PLAY uses; the \
-             game boots into it.",
+            "The save PLAY uses; closing the game puts its state back in the slot.",
         );
         ui.add_space(6.0);
-        let dir = app.root.join("backend/saves");
-        let active = std::fs::read_to_string(app.root.join("backend/active_save.txt"))
-            .map(|t| t.trim().to_string())
-            .unwrap_or_default();
-        let mut entries: Vec<String> = match std::fs::read_dir(&dir) {
-            Ok(rd) => rd
-                .filter_map(|e| e.ok())
-                .filter(|e| e.path().is_dir())
-                .map(|e| e.file_name().to_string_lossy().to_string())
-                .collect(),
-            Err(_) => Vec::new(),
-        };
-        entries.sort();
-        if entries.is_empty() {
-            ui.colored_label(MUTED, "No saves yet — play once and the first save lands here.");
+        let infos = sv::listing(&root).unwrap_or_default();
+        if infos.is_empty() {
+            ui.colored_label(
+                MUTED,
+                "No saves yet — play once and the first save lands here, or create one above.",
+            );
         }
-        for sid in entries {
+        for info in infos.iter() {
+            let is_active = info.id == active;
+            ui.add_space(4.0);
             ui.horizontal(|ui| {
-                let mark = if sid == active { "●" } else { "○" };
-                ui.colored_label(if sid == active { ORANGE } else { MUTED }, mark);
-                ui.colored_label(TEXT, &sid);
-                if sid == active {
-                    ui.colored_label(MUTED, "(active)");
-                } else if ui.button("Use").clicked() {
-                    let _ = std::fs::write(
-                        app.root.join("backend/active_save.txt"),
-                        format!("{sid}\n"),
-                    );
-                    app.status = format!("'{sid}' is the save PLAY uses next");
+                ui.colored_label(
+                    if is_active { ORANGE } else { MUTED },
+                    if is_active { "●" } else { "○" },
+                );
+                ui.colored_label(TEXT, egui::RichText::new(&info.name).size(14.0).strong());
+                if info.damaged {
+                    pill(ui, "damaged", egui::Color32::from_rgb(220, 80, 80));
                 }
+                pill(ui, &format!("{} cr", info.cash), ORANGE);
+                pill(ui, &format!("{} xp", info.xp), TEXT);
+                pill(ui, &format!("{} items", info.items), TEXT);
+                pill(ui, &format!("{} rows", info.stash_rows), MUTED);
+                pill(ui, &sv::day_string(info.played), MUTED);
+                if is_active {
+                    ui.colored_label(ORANGE, "(in play)");
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button("Delete").clicked() {
+                        app.confirm_del = Some(info.id.clone());
+                    }
+                    if ui.button("Export").clicked() {
+                        app.status = match sv::export(&root, &info.id, None) {
+                            Ok(p) => format!("Backup written to {}", p.display()),
+                            Err(e) => format!("Export failed: {e}"),
+                        };
+                    }
+                    if ui.button("Copy").clicked() {
+                        app.status = match sv::copy(&root, &info.id) {
+                            Ok(new) => format!("'{new}' copied"),
+                            Err(e) => format!("Copy failed: {e}"),
+                        };
+                    }
+                    if info.can_undo && ui.button("Undo raid").clicked() {
+                        app.status = match sv::undo_last_raid(&root, &info.id) {
+                            Ok(()) => format!("'{}' back to the last raid start", info.name),
+                            Err(e) => format!("Undo failed: {e}"),
+                        };
+                    }
+                    if !is_active && ui.button("Use").clicked() {
+                        app.status = match sv::activate(&root, &info.id) {
+                            Ok(()) => format!("'{}' is the save PLAY uses next", info.name),
+                            Err(e) => format!("Use failed: {e}"),
+                        };
+                    }
+                    if ui.button("Rename").clicked() {
+                        app.rename_id = Some(info.id.clone());
+                        app.rename_text = info.name.clone();
+                    }
+                });
             });
+            if app.rename_id.as_deref() == Some(info.id.as_str()) {
+                ui.horizontal(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut app.rename_text).desired_width(220.0));
+                    if ui.button("SAVE").clicked() {
+                        let name = app.rename_text.trim().to_string();
+                        let sid = app.rename_id.take().unwrap_or_default();
+                        app.status = if name.is_empty() {
+                            "Name can't be empty".to_string()
+                        } else {
+                            match sv::rename(&root, &sid, &name) {
+                                Ok(()) => format!("Renamed to '{name}'"),
+                                Err(e) => format!("Rename failed: {e}"),
+                            }
+                        };
+                    }
+                    if ui.button("CANCEL").clicked() {
+                        app.rename_id = None;
+                    }
+                });
+            }
+            if app.confirm_del.as_deref() == Some(info.id.as_str()) {
+                ui.horizontal(|ui| {
+                    ui.colored_label(
+                        egui::Color32::from_rgb(220, 80, 80),
+                        "Delete this save for good?",
+                    );
+                    if ui.button("DELETE").clicked() {
+                        let sid = app.confirm_del.take().unwrap_or_default();
+                        app.status = match sv::delete(&root, &sid) {
+                            Ok(()) => format!("'{sid}' deleted"),
+                            Err(e) => format!("Delete failed: {e}"),
+                        };
+                    }
+                    if ui.button("KEEP").clicked() {
+                        app.confirm_del = None;
+                    }
+                });
+            }
         }
+        ui.add_space(6.0);
         if !app.status.is_empty() {
             ui.separator();
             ui.colored_label(GOOD, &app.status);
         }
+    });
+
+    card(ui, "Import", |ui| {
+        ui.colored_label(
+            MUTED,
+            "A backup zip, one save folder, or an older install's folder. Nothing at the source is changed.",
+        );
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut app.import_path)
+                    .hint_text("/path/to/backup.zip or folder")
+                    .desired_width(360.0),
+            );
+            if ui.button("IMPORT").clicked() {
+                let path = app.import_path.trim().to_string();
+                app.status = if path.is_empty() {
+                    "Enter the path of the zip or folder".to_string()
+                } else {
+                    match sv::import_from(&root, std::path::Path::new(&path)) {
+                        Ok(names) if names.is_empty() => "No saves found there".to_string(),
+                        Ok(names) => format!("Imported: {}", names.join(", ")),
+                        Err(e) => format!("Import failed: {e}"),
+                    }
+                };
+            }
+        });
     });
 }
 
@@ -888,7 +1092,7 @@ fn launcher_visuals() -> egui::Visuals {
 
 fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::group(ui.style())
-        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 215))
+        .fill(egui::Color32::from_rgba_unmultiplied(0x12, 0x15, 0x1a, 175))
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .inner_margin(egui::Margin::same(14.0))
         .rounding(8.0)
@@ -927,13 +1131,42 @@ fn make_bg_pixels() -> Vec<u8> {
 
 fn paint_background(ctx: &egui::Context, tex: &egui::TextureHandle) {
     let screen = ctx.screen_rect();
+    // Cover-fit (like background-size: cover) so the art never stretches, and darken it so the
+    // glass cards stay readable — the same finish Fika's launcher gets from its own backdrop.
+    let [iw, ih] = tex.size();
+    let ia = iw as f32 / ih as f32;
+    let sa = screen.width() / screen.height();
+    let (u0, v0, u1, v1) = if ia > sa {
+        let du = (1.0 - sa / ia) / 2.0;
+        (du, 0.0, 1.0 - du, 1.0)
+    } else {
+        let dv = (1.0 - ia / sa) / 2.0;
+        (0.0, dv, 1.0, 1.0 - dv)
+    };
     let lp = ctx.layer_painter(egui::LayerId::background());
     lp.image(
         tex.id(),
         screen,
-        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
-        egui::Color32::WHITE,
+        egui::Rect::from_min_max(egui::pos2(u0, v0), egui::pos2(u1, v1)),
+        egui::Color32::from_gray(110),
     );
+}
+
+fn load_png_texture(
+    ctx: &egui::Context,
+    root: &Path,
+    id: &str,
+    rel: &str,
+) -> Option<egui::TextureHandle> {
+    let data = std::fs::read(root.join(rel)).ok()?;
+    let img = image::load(std::io::Cursor::new(data), image::ImageFormat::Png).ok()?;
+    let rgba = img.to_rgba8();
+    let [w, h] = [rgba.width() as usize, rgba.height() as usize];
+    Some(ctx.load_texture(
+        id,
+        egui::ColorImage::from_rgba_unmultiplied([w, h], rgba.as_raw()),
+        egui::TextureOptions::default(),
+    ))
 }
 
 fn card_shadow() -> egui::epaint::Shadow {
@@ -1413,6 +1646,17 @@ fn main() -> eframe::Result<()> {
         .nth(2)
         .map(|p| p.to_path_buf())
         .expect("repo root");
+    // Dev hook: start on a given page for screenshot verification — synthetic clicks never
+    // land on Wayland windows, so the page has to be chosen at launch.
+    let page = match std::env::var("PVE_GUI_PAGE").as_deref() {
+        Ok("saves") => Page::Saves,
+        Ok("server") => Page::Server,
+        Ok("coop") => Page::Coop,
+        Ok("linux") => Page::Linux,
+        Ok("settings") => Page::Settings,
+        Ok("about") => Page::About,
+        _ => Page::Home,
+    };
     eframe::run_native(
         "Marauders PvE Launcher",
         eframe::NativeOptions {
@@ -1425,7 +1669,7 @@ fn main() -> eframe::Result<()> {
             Box::new(OptionsApp {
                 root: root.clone(),
                 loaded: false,
-                page: Page::Home,
+                page,
                 length: 0,
                 gate: 0,
                 female: 35,
@@ -1452,7 +1696,17 @@ fn main() -> eframe::Result<()> {
                 c_addr: String::new(),
                 c_n: 2,
                 proton_names: Vec::new(),
+                new_name: String::new(),
+                new_rows: 15,
+                new_gear: false,
+                new_money: false,
+                rename_id: None,
+                rename_text: String::new(),
+                confirm_del: None,
+                import_path: String::new(),
                 bg_tex: None,
+                logo_tex: None,
+                ship_tex: None,
                 status: String::new(),
             })
         }),

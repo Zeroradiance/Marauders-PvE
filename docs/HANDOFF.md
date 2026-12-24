@@ -255,6 +255,21 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   widgets) — the background layer is the only correct hook; a per-panel glow-circle stack also
   banded badly and was removed. Save management (new/rename/copy/import) and report/update stay
   in the old launcher until the saves.py/report.py -> Rust lane.
+- **Saves lane: save management ported to Rust; window art from the repo's own assets (~13:10).**
+  `crates/pve-gui/src/saves.rs` is a faithful port of `launcher/saves.py` (same on-disk
+  contracts: backend/saves/<id>/state.json+meta.json, LIVE copy, active_save.txt, stash_rows.txt,
+  crew.lua slots, before-last-raid undo, zip backup/import, remote-authority fetch/upload with
+  local fallback). 12 unit tests pass. The Saves page now has New save (name/rows/gear/money),
+  per-save Use/Rename/Copy/Export/Undo/Delete, and Import (zip/folder/old install). `backend/
+  seed.json` fetched from upstream (the anonymous account the stand-in's new_state() builds from).
+  Visual richness closed with the repo's OWN committed art (assets/ README: made for this
+  project): `loading/backdrop.png` paints the whole window cover-fit and darkened, `menu/logo.png`
+  heads the nav, `menu/hangar_vanquisher.png` sinks into the hero at gray(42); card glass alpha
+  215 -> 175 so the art reads through. GOTCHAs: serde_json 1.0.157 `Map` is NOT generic (String
+  -> Value only) — item maps are BTreeMap; this registry mirror carries zip 9.x (start_file takes
+  `FileOptions::<()>::default()`); the crates.io mirror and cargo need `LD_LIBRARY_PATH` cleared;
+  the window must launch with WAYLAND_DISPLAY unset or xdotool/spectacle can't see it; PVE_GUI_PAGE
+  env picks the start page for screenshot verification (synthetic clicks never land).
 
 ## Standing rules (do not re-derive)
 
