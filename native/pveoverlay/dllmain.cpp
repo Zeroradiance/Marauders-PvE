@@ -50,6 +50,9 @@ static void olog(const char* fmt, ...) {
         g_log = fopen("/home/zeroradiance/Projects/marauders/Marauders-PvE/bridge/pveoverlay.log", "a");
     }
     if (g_log) {
+        SYSTEMTIME st{};
+        GetLocalTime(&st);
+        fprintf(g_log, "[%02d:%02d:%02d] ", st.wHour, st.wMinute, st.wSecond);
         va_list ap;
         va_start(ap, fmt);
         vfprintf(g_log, fmt, ap);
@@ -58,9 +61,12 @@ static void olog(const char* fmt, ...) {
     }
 }
 
-// SHIFT+TAB state: edge-polled inside the tab render (GUI thread), debounced.
+// Toggle keys: SHIFT+TAB (the classic overlay key) AND Backslash as a backup the
+// game's own keybinds (TAB = UI focus, F8-F11 = our Lua menus) never touch.
+// Edge-polled inside the tab render (GUI thread), debounced.
 static bool g_show = true;
 static bool g_tab_prev_down = false;
+static bool g_bs_prev_down = false;
 static DWORD g_last_toggle = 0;
 
 class PveOverlay : public CppUserModBase {
@@ -97,28 +103,34 @@ private:
         }
         if (!enabled) return;
 
-        // SHIFT+TAB edge poll: toggle when TAB is newly pressed while SHIFT held.
+        // Edge polls: SHIFT+TAB and Backslash. The game binds TAB (UI focus) and
+        // F8-F11 (our Lua menus); Backslash is untouched by the game.
         bool shift_down = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
         bool tab_down = (GetAsyncKeyState(VK_TAB) & 0x8000) != 0;
-        if (shift_down && tab_down && !g_tab_prev_down) {
+        bool bs_down = (GetAsyncKeyState(VK_OEM_5) & 0x8000) != 0;
+        bool tab_edge = shift_down && tab_down && !g_tab_prev_down;
+        bool bs_edge = bs_down && !g_bs_prev_down;
+        if (tab_edge || bs_edge) {
             DWORD now = GetTickCount();
             if (now - g_last_toggle > 400) {
                 g_last_toggle = now;
                 g_show = !g_show;
-                olog("PVEOVL: SHIFT+TAB -> show=%d\n", (int)g_show);
+                olog("PVEOVL: %s -> show=%d\n", tab_edge ? "SHIFT+TAB" : "backslash", (int)g_show);
             }
         }
         g_tab_prev_down = shift_down && tab_down;
+        g_bs_prev_down = bs_down;
 
         PVE_OV_ENABLE_IMGUI();
         ImGui::Text("Marauders PvE overlay vehicle up (native C++)");
         if (g_show) {
             ImGui::TextColored(ImVec4(0.4f, 0.9f, 0.6f, 1.0f), "Marauders PvE - self-hosted");
             ImGui::Separator();
-            ImGui::Text("SHIFT+TAB shows / hides this panel");
+            ImGui::Text("SHIFT+TAB (or Backslash) shows / hides this panel");
             ImGui::Text("carrier: UE4SS overlay (register_tab)");
         } else {
-            ImGui::Text("(panel hidden - SHIFT+TAB to show)");
+            ImGui::TextColored(ImVec4(0.95f, 0.75f, 0.2f, 1.0f),
+                               "OVERLAY HIDDEN - press SHIFT+TAB or Backslash to show");
         }
     }
 };
