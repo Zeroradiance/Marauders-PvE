@@ -316,6 +316,17 @@ continues without the old chat. Keep it updated in the same turn as any state ch
 - **ydotool installed by the user (~14:00)** for Wayland-native input injection (uinput-level),
   the door to driving the game / testing the GBE SHIFT+TAB overlay on this KDE. Daemon start +
   overlay verdict is the next lane.
+- **GBE SHIFT+TAB overlay VERDICT (~14:10): dead as a carrier.** ydotool daemon up
+  (`systemctl --user enable --now ydotool.service`, socket /run/user/1000/.ydotool_socket,
+  /dev/uinput already ACL'd to the user). Game launched via `pve-launcher run`; the game window is
+  native Wayland (Wineland Proton) — xdotool cannot see it at all. ydotool PROVED to drive the
+  game: a uinput click focused it and an F9 tap opened our debug panel. With injection proven,
+  SHIFT+TAB held ~2 s twice (clean menu + with panel open): the GBE overlay never opened, even
+  with the emu steamclient loaded and enable_experimental_overlay=1 written. Carrier decision:
+  F8–F11 stay on the existing UE4SS in-game menus; the overlay-extension plan
+  (docs/INGAME-OVERLAY-PLAN.md) is blocked pending a root cause for why the overlay never presents.
+  Gotchas: negative ydotool relative moves need `--`; `pkill -f <pattern>` self-matches the shell
+  (bracket pattern instead); game folder restored to stock after close (verified dwmapi.dll gone).
 
 ## Standing rules (do not re-derive)
 
