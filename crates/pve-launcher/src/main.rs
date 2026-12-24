@@ -704,7 +704,7 @@ fn folder_offline(app: &mut App, game: &Path) {
         }
         dirs.push(bin.clone());
         let mut swapped = 0;
-        for d in dirs {
+        for d in dirs.clone() {
             let real = d.join("steam_api64.dll");
             if !real.is_file() {
                 continue;
@@ -735,6 +735,27 @@ fn folder_offline(app: &mut App, game: &Path) {
         } else {
             app.say("steamshim: no steam_api64.dll found under the game; left alone");
         }
+        // self-proof for the boot: every copy that exists must now be the shim
+        // byte-for-byte, or the exe loads the real DLL and the error box returns.
+        let mut verified = 0;
+        for d in &dirs {
+            let real = d.join("steam_api64.dll");
+            if !real.is_file() {
+                continue;
+            }
+            if same_bytes(&real, &shim) {
+                verified += 1;
+            } else {
+                app.say(&format!(
+                    "  steamshim: WARNING {} is still not the shim after swap!",
+                    real.display()
+                ));
+            }
+        }
+        app.say(&format!(
+            "  steamshim: verified {verified}/{} copies in place",
+            dirs.len()
+        ));
     }
 }
 
