@@ -687,8 +687,41 @@ fn folder_offline(app: &mut App, game: &Path) {
         let _ = fs::write(ini_of(game), out.join("\r\n") + "\r\n");
     }
     let _ = fs::write(app.root("backup/offline_applied"), format!("{}\n", game.display()));
-    if app.root("bridge/gbe_steam.txt").is_file() {
-        let prefix = chosen_prefix(app, game);
+    // Steam lane verdict (exe-re-specs slice31 §3r, runs 25-28): the emu/shim lane is
+    // PARKED — the real steam_api64.dll authenticates through the host Steam client via
+    // Proton's prefix bridge (run27 boots to the lobby). Swaps/staging now only run with
+    // PVE_STEAM_EMU=1; by default any emu staging left by a previous boot is undone here.
+    let prefix = chosen_prefix(app, game);
+    let emu = std::env::var("PVE_STEAM_EMU").is_ok();
+    if !emu {
+        if app.root("backup/gbe_steamclient_reg.txt").is_file() {
+            if let Some(p) = &prefix {
+                gbe_reg_restore(app, p);
+            }
+            app.say("  steam lane: emu staging undone (registry + C:\\steamemu back to stock)");
+        }
+        for (bak, dst) in [
+            ("backup/steamclient64.dll.original", bin.join("steamclient64.dll")),
+            (
+                "backup/steam_api64.dll.original",
+                steamworks_dir(game)
+                    .map(|w| w.join("Win64").join("steam_api64.dll"))
+                    .unwrap_or_default(),
+            ),
+            (
+                "backup/steam_api64_bin.dll.original",
+                bin.join("steam_api64.dll"),
+            ),
+        ] {
+            let bak = app.root(bak);
+            if bak.is_file() && !dst.as_os_str().is_empty() {
+                let _ = copy2(&bak, &dst);
+                let _ = fs::remove_file(&bak);
+                app.say(&format!("  steam lane: {} restored from backup", dst.display()));
+            }
+        }
+    }
+    if emu && app.root("bridge/gbe_steam.txt").is_file() {
         gbe_steam(app, game, prefix);
     }
     // steam_api64.dll -> our own offline replacement (user decision 2026-12-22, option 1):
@@ -697,7 +730,7 @@ fn folder_offline(app: &mut App, game: &Path) {
     // skip SteamAPI_Init entirely and hands it a complete offline Steam story
     // (native/steamshim.c, run15-25 playtest history). Swap every copy that exists.
     let shim = app.root("native/steamshim.dll");
-    if shim.is_file() {
+    if emu && shim.is_file() {
         let mut dirs: Vec<PathBuf> = Vec::new();
         if let Some(w) = steamworks_dir(game) {
             dirs.push(w.join("Win64"));
