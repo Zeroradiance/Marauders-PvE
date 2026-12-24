@@ -118,6 +118,9 @@ caused the stutter is untested until the next start.
 loader. So the loader itself is not the stutter; a mod is. Next: only `PvEBridge : 1`, then PvEDirector.
 (`config/mods.txt` is back to normal; backup `backup/mods.txt.before-allmodsoff`.)
 
+**Only PvEBridge on: 143.9 fps, frames 4.7-9.5 ms.** The connection mod is not the cause. Next: PvEBridge +
+PvEDirector, with `UNLIMITED_FPS=0` for that one run so the cap matches the other runs.
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
