@@ -129,17 +129,16 @@ then steady ~142 fps, 0-2 gaps over 33 ms per 10 s; it still has 1-5 ticks over 
 ~25-30 ms each). User: "it went away after a while". The earlier never-ending stutter was with the debug window,
 VSync and a 90 cap on; which of those mattered was not separated. Mod list and `UNLIMITED_FPS=1` restored.
 
-## Now: stage 2A, ready for its game test
+## Now: stage 2A done and seen working in the game (2026-12-24, about 23:20)
 
 User (2026-12-24, late): start stage 2A; no further Lua stutter fixes unless asked; the rough first 20 s is
 accepted for now. For the stage that ports rivals and voices: load in small steps over frames, never all at start.
 
-**Both DLLs build** (`scripts/build-mod.sh`; tools and Zydis downloaded with the user's OK, outside the repo).
-Release `pve-launcher` rebuilt. `cargo test --workspace --offline`: 374 passed, 1 ignored.
-
-**The Task 5 cutover is in the working tree, uncommitted** (Lua upscaler and its test deleted, comments and
-`mods/README.md` updated): commit it as `mod: upscaling moves from Lua to Rust` only after the game shows it works.
-If the Rust mod fails in the game, `git restore --staged --worktree mods scripts/test_upscale.lua` brings Lua back.
+`[PvEMod] loaded`, F10 upscale changes apply and restore (the user saw the picture change), game exit code 0,
+`bridge/functions.tsv` has 11473 native functions under the exe's SHA-256. `cargo test --workspace --offline`:
+374 passed, 1 ignored. Lua `upscale.lua` is deleted. In this build `GetConsoleVariableFloatValue` takes no world
+context (the mod logs its parameters once, then calls it without). The F10 render scale slider moves in steps of
+5, so 67 can only be set in `config/ai_tuning.txt`.
 
 Plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 (it fixes no stutter). Ledger with rulings: `.superpowers/sdd/2026-12-24-stage2a-rust-mod-bridge/progress.md`.
@@ -151,13 +150,9 @@ Done and tested without the game:
 
 ## Next
 
-1. With the user's go-ahead, one game run covers three checks. Create `bridge/dump_functions.txt` first, start,
-   open a raid, F10: Sharpen 1 then 0, Render scale 70 then 0; quit. Then:
-   - `grep -E "PvEMod" backend/last_game.log`: `[PvEMod] loaded` (Task 1), `[PvEMod] upscale: ...` lines and the
-     "(the game's own again)" restores, no repeating "takes:" line (Task 5).
-   - `bridge/functions.tsv`: thousands of lines including `/Script/Engine.KismetSystemLibrary:ExecuteConsoleCommand`,
-     first line equal to `sha256sum` of the game's exe (Task 6).
-2. Commit the cutover, then one whole-branch review (one reviewer, not a team).
+1. Not done: a whole-branch review of stage 2A by a fresh reviewer (ask the user; they care about token cost).
+2. Plan stage 2B (lobby tab buttons; the widget registry that starts fixing the menu freezes). See the plan's
+   "Order of later ports".
 3. Still open from plan 1A Task 7: raid frame rates (two raids, then one with `PvEDirector : 0`), and one
    traced run on the new own prefix (`config/linux_prefix.txt` emptied, `WINEDEBUG=+wininet,+winsock`,
    restore after). Each needs the user's go-ahead.
