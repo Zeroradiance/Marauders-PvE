@@ -331,35 +331,14 @@ fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
 }
 
 fn page_server(app: &mut OptionsApp, ui: &mut egui::Ui) {
-    card(ui, "Server", |ui| {
+    card(ui, "Server on this PC", |ui| {
         ui.colored_label(
             MUTED,
-            "Where the game connects when it plays offline: the backend it talks \
-             accounts, stash and raids to. The game reads this when it starts, on \
-             Windows and Linux alike.",
+            "The backend runs on this machine and listens on these ports. Single-player \
+             offline play and raids use it by default — START brings it up, STOP takes it down.",
         );
         ui.add_space(6.0);
-        ui.strong("Backend address (host:port)");
-        ui.add(egui::TextEdit::singleline(&mut app.backend).hint_text("127.0.0.1:7350"));
-        ui.colored_label(
-            MUTED,
-            "Empty, or 127.0.0.1:7350, is this PC's own backend. A friend hosting on a \
-             LAN or a domain puts that address here — their game points at their \
-             server, yours at yours.",
-        );
-        ui.add_space(4.0);
-        if ui
-            .checkbox(&mut app.auth_remote, "Saves live on that server (dedicated mode)")
-            .on_hover_text("PLAY pulls the save from the server's saves API and closing the game uploads it back.")
-            .changed()
-        {
-            let _ = std::fs::write(
-                app.root.join("config/save_authority.txt"),
-                if app.auth_remote { "remote\n" } else { "local\n" },
-            );
-        }
-        ui.separator();
-        ui.strong("Ports the backend listens on when it runs on this PC");
+        ui.strong("Ports the backend listens on");
         port_row(ui, "Server port (the game connects to this one)", &mut app.p_socket);
         port_row(ui, "Admin console port (the web admin page)", &mut app.p_console);
         port_row(ui, "NAT-punch port (co-op through routers)", &mut app.p_punch);
@@ -387,6 +366,30 @@ fn page_server(app: &mut OptionsApp, ui: &mut egui::Ui) {
         if !app.status.is_empty() {
             ui.colored_label(GOOD, &app.status);
         }
+    });
+    card(ui, "Server on another machine (remote)", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Hosting somewhere else — a friend's PC, a box on your LAN, a domain — \
+             instead of this machine. Put its address here and every game points at it.",
+        );
+        ui.add_space(6.0);
+        ui.strong("Backend address (host:port)");
+        ui.add(egui::TextEdit::singleline(&mut app.backend).hint_text("e.g. 192.168.1.20:7350"));
+        if ui
+            .checkbox(&mut app.auth_remote, "Saves live on that server (dedicated mode)")
+            .on_hover_text("PLAY pulls the save from the server's saves API and closing the game uploads it back.")
+            .changed()
+        {
+            let _ = std::fs::write(
+                app.root.join("config/save_authority.txt"),
+                if app.auth_remote { "remote\n" } else { "local\n" },
+            );
+        }
+        ui.colored_label(
+            MUTED,
+            "Empty, or 127.0.0.1:7350, means the server on this PC (the card above).",
+        );
     });
 }
 

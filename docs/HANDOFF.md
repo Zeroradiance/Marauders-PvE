@@ -288,7 +288,11 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   see/move the window. Game taskbar icon gap: a direct umu-run launch lacks the identity Steam
   adds; fix = desktop entry with StartupWMClass (class string via xprop during the next game
   session) + Icon=steam_icon_1789480 (Marauders' Steam app id, taken from the launcher's own
-  desktop icon).
+  desktop icon). Server page split into two labeled cards (13:20): "Server on this PC" (ports +
+  START/STOP + status) and "Server on another machine (remote)" (address + dedicated-mode saves) —
+  user asked for both hosting types to be visible; screenshot-verified. The app-menu entry
+  `marauders-offline.desktop` (was the old python launcher + missing .ico) now runs pve-gui with
+  the Steam icon.
 
 ## Standing rules (do not re-derive)
 
