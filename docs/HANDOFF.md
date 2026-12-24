@@ -473,6 +473,18 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   (ColdClientLoader) + GameOverlayRenderer64 + extra_dlls DRM patch + new_app_ticket=1 remain the
   documented next doors if 03:12 regresses; regular/x64/steam_api64.dll (emu's own api, no pipe
   step) is the untested standard-mode door.
+  **2026-12-24 20:21 THIRD BOOT: the dialog was a leftover proxy copy, not the lane design.**
+  Wine trace: the exe loaded `Steamv147/Win64/steam_api64.dll` and that copy was STILL the 20:05
+  proxy (167,424 B): it preloaded `C:\steamemu\steamclient.dll` (emu at 00006FFFF8820000) then
+  looked for `C:\steamemu\steamreal.dll` -> `c0000135` (gone after the undo) -> SteamAPI gate ->
+  exit 255. UE4SS came up because dwmapi is staged by folder-offline independently. The old undo
+  restored copies only from `backup/steam_api64_bin.dll.original`, which an earlier run had
+  consumed — the 20:09 restore touched Binaries + Steamworks/Win64 and missed Steamv147. Fix
+  (post-ead98825): the default lane now resolves the real api from a known source (repo backup
+  first, else the first copy that is neither proxy nor shim), fixes every mismatching copy across
+  steam_api_copies + the three explicit known paths, then READS BACK and asserts every copy
+  matches before booting ("steam_api64.dll N copy/copies verified real"). The leftover was also
+  repaired on disk by hand (cp Binaries -> Steamv147) at 20:25.
 
 ## Standing rules (do not re-derive)
 

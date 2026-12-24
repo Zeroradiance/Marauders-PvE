@@ -713,16 +713,68 @@ fn folder_offline(app: &mut App, game: &Path) {
         }
     }
     {
-        let bak = app.root("backup/steam_api64_bin.dll.original");
-        if bak.is_file() {
-            for dst in steam_api_copies(game) {
-                if dst.is_file() {
-                    let _ = copy2(&bak, &dst);
+        // The 20:21 boot proved a backup-file-dependent restore is not enough: the
+        // Steamv147 copy (the one the exe actually loads) was still the 20:05 proxy
+        // while the other two copies had been restored, because the backup it would
+        // have restored from was already consumed by an earlier run. Now: resolve the
+        // real dll from a known source (repo backup first, then the first copy that is
+        // neither the proxy nor the shim), fix every mismatching copy, then read back
+        // and assert every copy matches the source — a leftover can never boot again.
+        let mut copies = steam_api_copies(game);
+        for rel in [
+            "RaidGame/Binaries/Win64/steam_api64.dll",
+            "Engine/Binaries/ThirdParty/Steamworks/Win64/steam_api64.dll",
+            "Engine/Binaries/ThirdParty/Steamworks/Steamv147/Win64/steam_api64.dll",
+        ] {
+            let p = game.join(rel);
+            if !copies.contains(&p) {
+                copies.push(p);
+            }
+        }
+        let proxy = app.root("native/steamproxy.dll");
+        let shim = app.root("native/steamshim.dll");
+        let known_bad = |p: &Path| {
+            (proxy.is_file() && same_bytes(p, &proxy)) || (shim.is_file() && same_bytes(p, &shim))
+        };
+        let mut src: Option<PathBuf> = None;
+        for bak in [
+            app.root("backup/steam_api64_bin.dll.original"),
+            app.root("backup/steam_api64.dll.original"),
+        ] {
+            if bak.is_file() {
+                src = Some(bak);
+                break;
+            }
+        }
+        if src.is_none() {
+            src = copies.iter().find(|p| p.is_file() && !known_bad(p)).cloned();
+        }
+        let mut fixed = 0;
+        let mut verified = 0;
+        if let Some(src) = src {
+            for dst in &copies {
+                if !dst.is_file() {
+                    continue;
+                }
+                if same_bytes(dst, &src) {
+                    verified += 1;
+                    continue;
+                }
+                if copy2(&src, dst).is_ok() && same_bytes(dst, &src) {
+                    fixed += 1;
+                    verified += 1;
                 }
             }
-            let _ = fs::remove_file(&bak);
-            app.say("  steam lane: real steam_api64.dll restored to every copy");
+            for bak in [
+                app.root("backup/steam_api64_bin.dll.original"),
+                app.root("backup/steam_api64.dll.original"),
+            ] {
+                let _ = fs::remove_file(&bak);
+            }
         }
+        app.say(&format!(
+            "  steam lane: steam_api64.dll {verified} copy/copies verified real (leftovers fixed: {fixed})"
+        ));
     }
     if std::env::var("PVE_STEAM_PROXY").is_ok() {
         proxy_lane(app, game, &prefix);
