@@ -39,6 +39,7 @@ pub fn is_mod_leftover(rel: &str) -> bool {
     let name = parts.last().copied().unwrap_or("");
     if parts.contains(&"steam_settings")
         || name == "imgui.ini"
+        || name == "pvenet.dll" // our own network library, left beside the exe by earlier setups
         || [".dmp", ".log", ".proxy11"].iter().any(|e| name.ends_with(e))
     {
         return true;
@@ -345,6 +346,7 @@ mod tests {
             "RaidGame/Binaries/Win64/steam_settings/configs.user.ini",
             "RaidGame/Binaries/Win64/crash_1.dmp",
             "RaidGame/Binaries/Win64/pgos_client.dll.proxy11",
+            "RaidGame/Binaries/Win64/pvenet.dll",
             "imgui.ini",
         ] {
             put(&game.dir, rel, "mod");
