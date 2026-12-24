@@ -706,9 +706,6 @@ local function onTick(ctx)
     local me = ctx:get()
     local meAddr = me:GetAddress()
     if tick.remote and tick.remote[meAddr] then return end
-    -- upscaling, sharpen, render scale, motion blur from F10 (#628): compared once a second, changes only
-    local oku, erru = pcall(require("upscale").tick, me, log)
-    if not oku and not tick.upscaleFailed then tick.upscaleFailed = true log("upscale failed: " .. tostring(erru)) end
     -- Only a controller can be a joiner's: the lobby widget ticker (MM_CoreMissions_C) has no IsLocalController, and
     -- UE4SS hands back a null object for it, whose call errors natively even inside pcall (#297). Asked once per object.
     tick.isPc = tick.isPc or {}
@@ -971,7 +968,7 @@ local function onTick(ctx)
         local f = io.open(PROJECT .. "bridge/unsec.log", "a")
         if f then
             f:write(string.format(
-                "[%.0f ticks] A(pvecp) %.1f B(world) %.1f C(upscale/voice) %.1f D(menus/inv) %.1f E(aim/dmg/cover) %.1f F(fx/mags/ragdoll) %.1f G(space/minimap) %.1f H(rivals/interiors) %.1f I(menus/hire) %.1f J(interact/update/gc) %.1f ms\n",
+                "[%.0f ticks] A(pvecp) %.1f B(world) %.1f C(voice) %.1f D(menus/inv) %.1f E(aim/dmg/cover) %.1f F(fx/mags/ragdoll) %.1f G(space/minimap) %.1f H(rivals/interiors) %.1f I(menus/hire) %.1f J(interact/update/gc) %.1f ms\n",
                 UN.N, UN.A / UN.N, UN.B / UN.N, UN.C / UN.N, UN.D / UN.N, UN.E / UN.N, UN.F / UN.N,
                 UN.G / UN.N, UN.H / UN.N, UN.I / UN.N, UN.J / UN.N))
             f:close()

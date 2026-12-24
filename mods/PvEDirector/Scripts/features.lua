@@ -24,11 +24,11 @@ return {
     FOV = 0,            -- fov.lua: field of view in degrees, 0 = the game's own (#328; untested)
     ADS_ZOOM = 1,       -- fov.lua: aim zoom, 1 = the game's, 0 = none, between = a blend (#328; untested)
     CLIMB_HEIGHT = 1, -- climb.lua: x the height you walk up without jumping (1 = the game's, up to 2) (#330; untested, and 1.5 let you walk onto boxes and railings you should mantle, so it is off)
-    TAAU = 1,           -- upscale.lua: the game's resolution scale upsamples inside TAA (TAAU), cleaner below 100 % (#628)
-    SHARPEN = 0.5,      -- upscale.lua: r.Tonemapper.Sharpen 0-2, 0 = none (the game's) (#628)
-    RENDER_SCALE = 0,   -- upscale.lua: 0 = the game's resolution scale, 50-100 = r.ScreenPercentage, overriding it (#628)
-    MOTION_BLUR = 1,    -- upscale.lua: 1 = the game's motion blur, 0 = off (#628)
-    UNLIMITED_FPS = 0,  -- upscale.lua: 1 = no frame cap (the game's Settings stop at 144), 0 = the game's cap
+    TAAU = 1,           -- applied by pve-mod: the game's resolution scale upsamples inside TAA (TAAU), cleaner below 100 % (#628)
+    SHARPEN = 0.5,      -- applied by pve-mod: r.Tonemapper.Sharpen 0-2, 0 = none (the game's) (#628)
+    RENDER_SCALE = 0,   -- applied by pve-mod: 0 = the game's resolution scale, 50-100 = r.ScreenPercentage, overriding it (#628)
+    MOTION_BLUR = 1,    -- applied by pve-mod: 1 = the game's motion blur, 0 = off (#628)
+    UNLIMITED_FPS = 0,  -- applied by pve-mod: 1 = no frame cap (the game's Settings stop at 144), 0 = the game's cap
     FP_MASK = 1,        -- fov.lua: 1 = the game's first-person mask around the view, 0 = hidden (for VR through UEVR) (#679)
     MG42_SOUND_FIX = 0, -- main.lua: looped guns (MG42) stop playing their burst cue on every bullet (#509; untested, off until tried in game)
     HINTS = 1,          -- hints.lua: a short line the first time you reach a few moments (lobby, raid, helm, mine, crew), once per save (#389)
