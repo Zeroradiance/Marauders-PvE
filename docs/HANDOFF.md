@@ -460,6 +460,19 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   staged as `steamclient.dll` in the prefix's system32 (the optiscaler/umu-style prefix injection the
   user named) — a bare-name LoadLibrary("steamclient.dll") searches system32 too, so the pipe step
   finds the emu under either LoadLibrary semantics.
+  **2026-12-24 ~20:10 SECOND PROXY BOOT: race WON, pipe STILL failed — the additions were the
+  poison.** steamproxy.log shows the preload AND the real dll loaded; wine shows
+  `LdrGetDllHandleEx L"steamclient.dll" -> 00006FFFF8820000` (the preloaded emu) and THEN
+  "create pipe failed". The 03:12 passing boot (ca622990, lobby 60-80 fps) had NO proxy and NO
+  system32 copy: there the pipe step's bare-name lookup found nothing and fell back to the
+  correctly loaded steamclient64 client; with a module present under that name it takes the wrong
+  client handle and fails. VERDICT: default lane = reproduce 03:12 exactly (real steam_api64 in
+  every copy + registry -> C:\steamemu emu + emu steamclient64 in Binaries + steam_settings beside
+  the dll), and it first undoes the 20:05 staging (system32 emu deleted, real api restored, stock
+  registry restored before gbe_steam re-stages). GBE fork docs read in full 20:2x: the loader
+  (ColdClientLoader) + GameOverlayRenderer64 + extra_dlls DRM patch + new_app_ticket=1 remain the
+  documented next doors if 03:12 regresses; regular/x64/steam_api64.dll (emu's own api, no pipe
+  step) is the untested standard-mode door.
 
 ## Standing rules (do not re-derive)
 

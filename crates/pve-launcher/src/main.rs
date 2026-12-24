@@ -688,38 +688,49 @@ fn folder_offline(app: &mut App, game: &Path) {
     }
     let _ = fs::write(app.root("backup/offline_applied"), format!("{}\n", game.display()));
     let prefix = chosen_prefix(app, game);
-    // Steam lane, offline by default (slice31 §3r + 2026-12-24 session): GBE emu staging
-    // + steamproxy — the real steam_api64.dll gets forwarded to from C:\steamemu\steamreal.dll
-    // while the proxy preloads the emu under the pipe step's search-skipped name at process
-    // attach, so the real dll's pipe connects to the emu (that NULL was the box).
-    // PVE_REAL_STEAM=1 restores the "host Steam client running" config and self-heals.
-    if std::env::var("PVE_REAL_STEAM").is_ok() {
+    // Undo the 2026-12-24 20:05 proxy/system32 staging: with those, the real api's pipe
+    // step resolved "steamclient.dll" to the WRONG client handle (the emu preloaded under
+    // that name) and failed "create pipe"; the 03:12 GBE config (ca622990: real api +
+    // registry -> C:\steamemu emu + emu steamclient64 in Binaries, NO proxy, NO system32
+    // copy) passed to the lobby at 60-80 fps. Default lane = restore the real steam_api64
+    // copies, drop the system32 emu, restore the stock registry, then re-stage the proven
+    // 03:12 GBE config. PVE_STEAM_PROXY=1 re-arms the parked forwarder; PVE_STEAM_EMU_OFF=1
+    // leaves the emu staged off.
+    if let Some(p) = &prefix {
+        let cur = p
+            .join("pfx")
+            .join("drive_c")
+            .join("windows")
+            .join("system32")
+            .join("steamclient.dll");
+        if cur.is_file() && same_bytes(&cur, &gbe_dll_src(app)) {
+            let _ = fs::remove_file(&cur);
+            app.say("  steam lane: removed the emu from system32\\steamclient.dll");
+        }
         if app.root("backup/gbe_steamclient_reg.txt").is_file() {
-            if let Some(p) = &prefix {
-                gbe_reg_restore(app, p);
-            }
-            app.say("  steam lane: emu staging undone (registry + C:\\steamemu back to stock)");
+            gbe_reg_restore(app, p);
+            app.say("  steam lane: registry back to stock before re-staging");
         }
-        for (bak, dsts) in [
-            ("backup/steamclient64.dll.original", vec![bin.join("steamclient64.dll")]),
-            ("backup/steam_api64_bin.dll.original", steam_api_copies(game)),
-        ] {
-            let bak = app.root(bak);
-            if bak.is_file() {
-                for dst in dsts {
-                    if dst.is_file() {
-                        let _ = copy2(&bak, &dst);
-                    }
+    }
+    {
+        let bak = app.root("backup/steam_api64_bin.dll.original");
+        if bak.is_file() {
+            for dst in steam_api_copies(game) {
+                if dst.is_file() {
+                    let _ = copy2(&bak, &dst);
                 }
-                let _ = fs::remove_file(&bak);
-                app.say(&format!("  steam lane: {} restored from backup", bak.display()));
             }
+            let _ = fs::remove_file(&bak);
+            app.say("  steam lane: real steam_api64.dll restored to every copy");
         }
-    } else {
-        if app.root("bridge/gbe_steam.txt").is_file() {
-            gbe_steam(app, game, prefix.clone());
-        }
+    }
+    if std::env::var("PVE_STEAM_PROXY").is_ok() {
         proxy_lane(app, game, &prefix);
+    }
+    if std::env::var("PVE_STEAM_EMU_OFF").is_ok() {
+        app.say("  steam lane: PVE_STEAM_EMU_OFF set; emu left staged off");
+    } else if app.root("bridge/gbe_steam.txt").is_file() {
+        gbe_steam(app, game, prefix.clone());
     }
     // steam_api64.dll -> our own offline replacement (user decision 2026-12-22, option 1):
     // the real shim's pipe step fails offline ("[S_API FAIL] ... create pipe failed" + the
