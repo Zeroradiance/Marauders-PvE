@@ -88,6 +88,10 @@ sees is not in those timings. Open: `FrameRateLimit=90` + `bUseVSync=True`; moni
 evenly) and DP-3 143.97 Hz (90 does not: judder); UE4SS debug window is on (`GuiConsoleVisible = 1`);
 splash.lua still runs title diagnostics (a "beat" log line each second, button watch re-collected every 2 s).
 
+**A/B, director off (22:46): user says the splash still stutters**, so PvEDirector is not the only cause. Sampled
+then: CPU 80-90% idle, GPU ~50% (7900 XT/XTX class, sometimes reading its sleep clock), swap-in near zero.
+Next test: the same splash with no UE4SS at all (rename `tools/ue4ss/dwmapi.dll` for one start, restore it).
+
 ## Next
 
 **Stage 2A plan written** (2026-12-24, not yet approved, no mod code):
