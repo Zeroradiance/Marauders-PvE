@@ -709,6 +709,12 @@ fn folder_offline(app: &mut App, game: &Path) {
             if !real.is_file() {
                 continue;
             }
+            // already in place (a previous offline run left it): never back up the shim
+            // as the "original", just count it.
+            if same_bytes(&real, &shim) {
+                swapped += 1;
+                continue;
+            }
             let backup = if d == bin {
                 app.root("backup/steam_api64_bin.dll.original")
             } else {
@@ -740,6 +746,13 @@ fn steamworks_dir(game: &Path) -> Option<PathBuf> {
         }
     }
     None
+}
+
+fn same_bytes(a: &Path, b: &Path) -> bool {
+    match (fs::read(a), fs::read(b)) {
+        (Ok(x), Ok(y)) => x == y,
+        _ => false,
+    }
 }
 
 fn folder_online(app: &mut App, game: &Path) {

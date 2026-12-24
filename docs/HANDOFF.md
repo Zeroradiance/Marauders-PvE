@@ -422,6 +422,18 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   restores them from backup. The shim's non-zero SteamInternal_ContextInit makes the exe skip
   SteamAPI_Init entirely, so the dialog cannot appear. Built via `build.sh steamshim` (llvm-mingw);
   exports (CreateInterface, SteamAPI_Init, ContextInit, …) verified in the binary.
+  **2026-12-24 ~19:35 closure of the "same error" report:** the 18:32 boot the user still saw the
+  dialog on ran a PRE-FIX binary — its log says "steamshim: 1 ... swapped" with no steam_api backup
+  written, i.e. it swapped only the game Binaries copy. Wine's loader trace proves the exe's PE
+  import resolves `steam_api64.dll` to the *Steamworks-dir* copy
+  (`RaidGame\Binaries\Win64\..\..\..\Engine\Binaries\ThirdParty\Steamworks\Steamv147\Win64\`), so the
+  Binaries copy is a decoy and the real DLL is what failed. The two-copy swap binary existed on disk
+  since 19:28 but was never PLAYed. Fixed build (19:35) also gained an idempotency guard: a copy that
+  is already byte-identical to the shim is counted, never backed up as the "original" (the 18:32 boot
+  had destroyed the Binaries original without backing it up; reconstructed
+  backup/steam_api64_bin.dll.original from the still-real Steamworks original, same 290,768 B file).
+  Next PLAY must swap BOTH copies (log: "steamshim: 2 ... swapped") and the exe should then load the
+  shim from the Steamworks path and show no dialog.
 
 ## Standing rules (do not re-derive)
 
