@@ -82,6 +82,12 @@ pveregion.lua use it for the lists that cost the time. Test: `lua scripts/test_c
 `bridge/profile.txt` in the menu should show no repeated `FindAllOf` and no 100 ms gaps; then after a raid the
 lobby buttons must still work. Watch for crashes (the construction callback is new load on UE4SS).
 
+**After the fix, user still sees poor fps in the menu (22:40).** Game's own timings on the title screen: bad for
+the first ~30 s (asset and voice loading), then 89 fps with 0-2 gaps over 33 ms per 10 s. So the cause the user
+sees is not in those timings. Open: `FrameRateLimit=90` + `bUseVSync=True`; monitors are DP-1 180 Hz (90 fits
+evenly) and DP-3 143.97 Hz (90 does not: judder); UE4SS debug window is on (`GuiConsoleVisible = 1`);
+splash.lua still runs title diagnostics (a "beat" log line each second, button watch re-collected every 2 s).
+
 ## Next
 
 **User decision (2026-12-24, late): plan the Rust mod now**, ahead of plans 1B, 1C and 1D. No stopgap for
