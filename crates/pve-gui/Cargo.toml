@@ -1,0 +1,8 @@
+[package]
+name = "pve-gui"
+version = "0.1.0"
+edition = "2021"
+description = "Marauders PvE options surface (Rust GUI port lane, theory c): the options page contract on config/*.txt + bridge/* files, schema-driven from config/settings_schema.json"
+
+[dependencies]
+serde_json = "1"
