@@ -1202,14 +1202,7 @@ fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
         );
         ui.add_space(6.0);
         if ui.button("BUILD REPORT ZIP").clicked() {
-            let game_folder = {
-                let p = read_setting(&app.root, "game_path.txt");
-                if p.is_empty() {
-                    None
-                } else {
-                    Some(std::path::PathBuf::from(p))
-                }
-            };
+            let game_folder = pve_gui::played_game(&app.root);
             let save_dir = std::fs::read_to_string(app.root.join("backend/active_save.txt"))
                 .ok()
                 .map(|t| t.trim().to_string())
@@ -1624,7 +1617,8 @@ fn page_dev(app: &mut OptionsApp, ui: &mut egui::Ui) {
         if ui.button("Open last game log (UE4SS)").clicked() {
             app.status = open_log(&app.root.join("backend/last_game.log"));
         }
-        let native = std::path::Path::new(&read_setting(&app.root, "game_path.txt"))
+        let native = pve_gui::played_game(&app.root)
+            .unwrap_or_default()
             .join("RaidGame/Binaries/Win64/pvecp_native.log");
         if ui.button("Open native control-plane log").clicked() {
             app.status = open_log(&native);

@@ -22,6 +22,16 @@ pub mod update;
 pub const RAID_LENGTHS: &[&str] = &["default", "15", "30", "45", "60", "90", "120", "none"];
 pub const GATE_TIMES: &[&str] = &["default", "instant", "5", "10", "15"];
 
+/// The game folder that is actually played, where the logs and crash dumps land: the launcher's own
+/// copy once there is one, else the Steam install.
+pub fn played_game(root: &Path) -> Option<PathBuf> {
+    ["config/game_copy.txt", "config/game_path.txt"].iter().find_map(|file| {
+        let text = fs::read_to_string(root.join(file)).ok()?;
+        let line = text.lines().next()?.trim();
+        (!line.is_empty()).then(|| PathBuf::from(line))
+    })
+}
+
 pub struct OptionsPage {
     root: PathBuf,
 }
@@ -344,6 +354,18 @@ fn fmt_value(v: f64) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn logs_come_from_the_launchers_copy_once_there_is_one() {
+        let root = std::env::temp_dir().join(format!("pve-gui-played-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        assert_eq!(super::played_game(&root), None);
+        std::fs::write(root.join("config/game_path.txt"), "/steam/game\n").unwrap();
+        assert_eq!(super::played_game(&root), Some("/steam/game".into()));
+        std::fs::write(root.join("config/game_copy.txt"), "/our/copy\n").unwrap();
+        assert_eq!(super::played_game(&root), Some("/our/copy".into()));
+    }
+
     use super::*;
 
     fn tmp_root(tag: &str) -> PathBuf {
