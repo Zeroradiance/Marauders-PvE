@@ -22,3 +22,5 @@ references/
 third-party/Luma-Framework/
 # GBE (Goldberg fork) release download + extracted binaries — re-fetchable, never committed
 third-party/gbe_fork/
+# GBE fork source clone (overlay-extension lane) — third-party, stays local, never committed
+third-party/gbe_fork_src/
