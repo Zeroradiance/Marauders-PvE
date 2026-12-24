@@ -161,6 +161,9 @@ Done and tested without the game:
    [superpowers/plans/2026-12-24-stage2b-lobby-buttons.md](superpowers/plans/2026-12-24-stage2b-lobby-buttons.md).
    The pause menu's Quit Game button was then removed (user: as close to vanilla as possible; spec, "As close to
    the original game as possible"): raid quitting is the game's Main Menu, then Exit. Not yet seen in game.
+   Vanilla lobby Settings (from the kismet dump, not yet tried in game): `MenuPlayerController` passes Esc to
+   `SIGIS_MainOverlay_C:EscapeKeyHasBeenPressed`, and the overlay opens them with `SwitchToOptions(false)` (`true`
+   closes). If Esc works offline, drop our SETTINGS button and tab; if not, find out why before adding anything.
    Next design job: the **PvE overlay** that replaces the mod's added tabs and buttons (brainstorm it with the
    user). Stage 2B has had no code review:
    ask the user first (one reviewer, no subagent teams).
