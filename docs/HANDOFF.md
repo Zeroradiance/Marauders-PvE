@@ -49,6 +49,18 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   re-stages the whole UE4SS+Mods set and the repo's `config/UE4SS-settings.ini` by
   itself (hand-staging is redundant); the game folder keeps the staged offline layout;
   the game instance was closed cleanly ~04:39.
+- **slice30 m1 + h3 dispatch mapping (2026-12-24, later that night).** m1 HTTP
+  responder lane closed with a wire verdict: run42 shows the SDK accepting our
+  AuthenticationRsp and progressing (kvdata×2 → group poll → auth retry) with NO
+  dsm/ticket/wsproxy dials on either group fill — the acceptance wall is exe/BP state
+  (slice31 §3o/§3p), so no more shape cycles on the stand-in lane; the red
+  nakama-protocol group-fill test was fixed to pin the shipped rich crew fill (suite
+  green). h3: saved C on the RE branch banked the receive-dispatch case table
+  (`exe-re-specs/h3-receive-dispatch-mapping-2026-12-24.md`): 5 = channel message,
+  10 = channel presence, 11 = error case, 14 = the case our handshake envelope rides,
+  18 = NNotification vectors, 20 = NMatchmakerMatched; 12/32 not dispatched. Next
+  bounded step: parser bodies FUN_18003a120/FUN_18003a1a0 + the game-registered
+  listener, then the ws.rs push of the level-50 seed in the proven shape.
 - **Native C++ control-plane spike** (lane 2):
   - Toolchain: portable llvm-mingw extracted at
     `~/Projects/marauders/toolchain/llvm-mingw-20261215-msvcrt-ubuntu-22.04-x86_64/`

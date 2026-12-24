@@ -276,6 +276,17 @@ below; the options-page contract is door-agnostic and rides whichever door lands
      identify which realtime oneof/notification shape the PGOS layer uses for profile/level sync
      (nrtparse / pgos OnWsMsgReceived handlers), then ws.rs pushes the seeded level-50 XP in that
      shape.
+   - h3 receive-dispatch mapping BANKED (2026-12-24 night, saved C on the RE branch;
+     `exe-re-specs/h3-receive-dispatch-mapping-2026-12-24.md`): oneof 5 = NChannelMessage
+     (channel rides 5, not 2), 10 = channel presence, 11 = ERROR case (not a data carrier),
+     14 = the case our handshake envelope rides (listener vtable+0x38), 18 = NNotification
+     vectors (the custom-content carrier), 20 = NMatchmakerMatched; 12/32 confirmed NOT
+     dispatched (the match/ping probes are dead weight). run42 wire verdict for slice30 m1:
+     the HTTP lane stalls on BOTH group fills (auth → kvdata → group poll → auth retry; no
+     dsm/ticket/wsproxy) — the acceptance wall is exe/BP state, so no more shape cycles on
+     the stand-in HTTP lane. Next bounded h3 step: parser bodies FUN_18003a120/FUN_18003a1a0
+     + the EXE-side listener the PGOS layer registers, then ws.rs pushes the seeded level-50
+     XP in the proven shape.
    - boot26 (2026-12-23 late, autonomous): wire-shape fix + live re-verify. (a) Golden
      masterstartfunction shape BANKED from upstream backend/seed.json: records {key, value} with
      value a PARSED object {"value": "..."}; imported saves carry the game writer's stringified

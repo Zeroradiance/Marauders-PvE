@@ -421,9 +421,16 @@ mod tests {
         }
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/group/get_group_list")).unwrap();
         assert_eq!(v["result"], 0);
-        // Iteration-2 verdict: empty-but-valid list (fill shape was not the stall poison).
-        assert_eq!(v["data"]["total_num"], 0);
-        assert!(v["data"]["group_list"].as_array().unwrap().is_empty());
+        // Iteration-11 (2026-12-23): the rich self-crew fill is the shipped shape.
+        // The run42 wire shows the same group-poll cadence on both fills, so the
+        // acceptance wall is downstream (exe/BP state), not the fill — the test
+        // pins the shipped shape; the acceptance rule stays "NEXT request type
+        // appearing on the wire (ticket/ws/presence)".
+        assert_eq!(v["data"]["total_num"], 1);
+        let list = v["data"]["group_list"].as_array().unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0]["group_brief"]["owner_id"], 1000001);
+        assert_eq!(list[0]["group_brief"]["group_id"], 1000001);
         assert!(v["data"]["recommend_group_list"].as_array().unwrap().is_empty());
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
         assert_eq!(v["result"], 0);
