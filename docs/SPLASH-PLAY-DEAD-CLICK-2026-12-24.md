@@ -64,3 +64,44 @@ deeper input diagnostic.
   Verified by screenshot capture/lobby-via-flag-now.png: top bar, hangar character,
   START MATCHMAKING cluster all live. Log: `auto-play ... title dropped, lobby
   exposed` + `AfterLoginOpenMainMenu called`.
+
+## GBE_fork lane (user direction, 2026-12-24 night)
+
+User: "if its steam causing the issue client dll ... why are we not looking at
+https://github.com/Detanup01/gbe_fork". Release `emu-win-release-vs22.7z` downloaded
+into `third-party/gbe_fork/` (fork of goldberg_emulator, LGPL-3.0); launcher integration
+in `scripts/pvemode.py` behind the flag `bridge/gbe_steam.txt` (ON).
+
+Three boot tests, each with evidence:
+
+1. **Experimental `steam_api64.dll` pair swapped into Binaries/Win64** — no effect: the
+   game's process maps its steam_api64.dll from
+   `Engine/Binaries/ThirdParty/Steamworks/Steamv147/Win64/`, not the app dir
+   (`/proc/<wine pid>/maps`). Swapping the Engine copy too then killed init with an
+   `Unable to create interface ISteamUser` error box (user screenshot) — the
+   experimental steam_api build is the one that wants a generated
+   `steam_interfaces.txt` (the fork README: "Always generate the interfaces file").
+2. **ColdClientLoader-style (the README's fallback)**: shipped `steam_api64.dll` stays
+   exactly as-is (Denuvo sees an untouched module), GBE's experimental
+   `steamclient64.dll` goes into Binaries/Win64 + `steam_settings/` identity (appid
+   1789480, `account_steamid=76561190000000000`). Boot: no crash, but the real
+   steam_api still loaded Proton's steamclient — it locates the client through the
+   registry `HKCU\Software\Valve\Steam\ActiveProcess\SteamClientDll64`.
+3. **Registry redirect**: while wine is idle, that key is rewritten to
+   `C:\steamemu\steamclient64.dll` (the emu's copy in the prefix); `online()` puts the
+   original line back and removes the copy. Verified: boot prints
+   `SteamAPI_Init(): Loaded 'C:\steamemu\steamclient64.dll' OK`, the game authenticates
+   to the backend with the real SteamID (`authenticate/steam?...username=76561190000000000`),
+   and the offline→stock round trip restores registry, prefix and folder clean.
+
+WINEDLLOVERRIDES was not the lever (it steers by-name loads; the real steam_api loads
+steamclient by the registry's full path). The only override in use stays `dwmapi=n,b`
+for UE4SS.
+
+**Verdict**: the platform-side door is now covered — the game sees a running Steam with
+the user's real identity, no crash, steam auth on the real SteamID. But the splash still
+shows `SYSTEM: FAIL` and the gate diag still reads `hasAuthToken=false`: the native
+gate's second condition (the game's own auth token) is not granted by anything on this
+PC. That piece is backend-owned, so the social/auth responder lane (slice30 m1) is now
+the critical path for the native PLAY door. The GBE flag stays ON: no regression, and it
+is the vanilla-parity platform presence the splash gate wants.

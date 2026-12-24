@@ -45,6 +45,19 @@ BACKUP = os.path.join(ROOT, "backup")
 # for Proton's with config/linux_steamclient.txt "proton"; "off" leaves it).
 STEAMCLIENT_BACKUP = os.path.join(BACKUP, "steamclient64.dll.original")
 STEAMCLIENT_SETTING = os.path.join(ROOT, "config", "linux_steamclient.txt")
+# GBE mode (bridge/gbe_steam.txt): the Goldberg SteamEmulator fork (third-party/gbe_fork, LGPL-3.0) stands in for the
+# real Steam at the dll level, because the title's "SYSTEM: FAIL" gate is platform-side: CheckCompletlyLoggedInYet
+# reads IsSteamRunning()/GetPlatformBuildType()/GetPlatformPlayerID() and a Steam-less start answers "not running" no
+# matter what the backend says (docs/SPLASH-PLAY-DEAD-CLICK-2026-12-24.md). ColdClientLoader-style (the emu's own
+# fallback): the game's steam_api64.dll stays as shipped and GBE's experimental steamclient64.dll becomes the Steam
+# backend behind it; identity from steam_settings/ beside the emu's steamclient, with the user's real SteamID so the
+# backend's steam auth (native/steamshim.c SHIM_STEAM_ID, storage keys steam-<id>...) still matches.
+GBE_FLAG = os.path.join(ROOT, "bridge", "gbe_steam.txt")
+GBE_STEAMCLIENT = os.path.join(ROOT, "third-party", "gbe_fork", "extracted", "release",
+                               "steamclient_experimental", "steamclient64.dll")
+GBE_REG_DLL = r"C:\\steamemu\\steamclient64.dll"  # in-prefix windows path the emu's steamclient is copied to
+GBE_REG_BACKUP = os.path.join(BACKUP, "gbe_steamclient_reg.txt")
+GBE_STEAM_ID = "76561190000000000"  # the user's real SteamID: same as native/steamshim.c and the backend storage keys
 DIRTY = os.path.join(BACKUP, "offline_applied")  # written once the folder is offline, removed once it's stock again
 STEAM_SETTING = os.path.join(ROOT, "config", "linux_offline.txt")  # "off": the launch option starts the stock game
 SAVE_SETTING = os.path.join(ROOT, "config", "linux_save.txt")  # the save steam-run plays (else the last played)
@@ -315,6 +328,8 @@ class Folder:
             f.write("\n".join(out) + "\n")
         with open(DIRTY, "w", encoding="utf-8") as f:
             f.write(self.game + "\n")
+        if os.path.exists(GBE_FLAG):
+            gbe_steam(self)
 
     def online(self):
         # UE4SS.log goes with the rest; keep it first, as the launcher does on Windows: it's the only record of why a
@@ -334,6 +349,12 @@ class Folder:
         if os.path.exists(STEAMCLIENT_BACKUP):  # (#161: Proton's bridge put in for the offline start)
             shutil.copy2(STEAMCLIENT_BACKUP, os.path.join(self.bin, "steamclient64.dll"))
             os.remove(STEAMCLIENT_BACKUP)
+        gbe_ss = os.path.join(self.bin, "steam_settings")  # (GBE: the emu's identity folder goes with the swap)
+        if os.path.isdir(gbe_ss):
+            shutil.rmtree(gbe_ss)
+        prefix = chosen_prefix(self.game)
+        if prefix:
+            gbe_reg_restore(prefix)  # (GBE: SteamClientDll64 back to the prefix's own steamclient)
         if os.path.exists(self.ini_backup):
             shutil.copy2(self.ini_backup, self.ini)
         if os.path.exists(self.intro_backup):
@@ -582,6 +603,9 @@ def use_proton_steamclient(folder):
     so by default ("remove") the file is moved aside for the offline start, and the bare name can only reach the module
     already loaded. config/linux_steamclient.txt: "proton" keeps the old copy, "off" leaves the folder alone.
     Folder.online() puts the game's own file back either way. A guess, logged either way."""
+    if os.path.exists(GBE_FLAG):
+        say("  GBE mode on: the emulator's steamclient64.dll stays in Binaries/Win64 (#161's move-aside stands down)")
+        return
     dll, reg = proton_steamclient()
     say(f"  Proton's steamclient64.dll: {dll or 'not found'}; registry SteamClientDll64: {reg or 'not set'}")
     mode = setting(STEAMCLIENT_SETTING, "remove")
@@ -600,6 +624,95 @@ def use_proton_steamclient(folder):
             say("  Binaries/Win64/steamclient64.dll: moved aside for this start (it goes back when the game closes)")
     except OSError as e:
         say(f"  couldn't change Binaries/Win64/steamclient64.dll: {e}")
+
+
+def gbe_reg_point(prefix):
+    r"""The real steam_api64.dll locates the running Steam's client through HKCU\Software\Valve\Steam\ActiveProcess's
+    SteamClientDll64 (the prefix's user.reg) -- that's why the app-dir copy of the emu's steamclient never loaded (a
+    2026-12-24 boot still printed "Loaded 'C:\Program Files (x86)\Steam\steamclient64.dll'"). Copy the emu's
+    steamclient to <prefix>/pfx/drive_c/steamemu/ and rewrite that key to it while wine is idle (every offline()
+    call site is); the original line goes to backup/ for online() to put back."""
+    dst = os.path.join(prefix, "pfx", "drive_c", "steamemu")
+    os.makedirs(dst, exist_ok=True)
+    shutil.copy2(GBE_STEAMCLIENT, os.path.join(dst, "steamclient64.dll"))
+    reg = os.path.join(prefix, "pfx", "user.reg")
+    try:
+        with open(reg, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        say("  GBE: can't read the prefix's user.reg; SteamClientDll64 left alone")
+        return
+    old, out, insec, hit = [], [], False, False
+    for line in lines:
+        if line.startswith("["):
+            insec = line.startswith("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]")
+        if insec and line.startswith('"SteamClientDll64"='):
+            old.append(line)
+            out.append('"SteamClientDll64"="' + GBE_REG_DLL + '"')
+            hit = True
+        else:
+            out.append(line)
+    if not hit:
+        say("  GBE: no SteamClientDll64 in the prefix's user.reg; left alone")
+        return
+    with open(GBE_REG_BACKUP, "w", encoding="utf-8") as f:
+        f.write("\n".join(old) + "\n")
+    with open(reg, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    say("  GBE: prefix SteamClientDll64 -> C:\\steamemu\\steamclient64.dll (the emu's; original line in backup/)")
+
+
+def gbe_reg_restore(prefix):
+    """online() side of gbe_reg_point: the original SteamClientDll64 line back, and the emu's copy gone."""
+    if os.path.exists(GBE_REG_BACKUP):
+        reg = os.path.join(prefix, "pfx", "user.reg")
+        try:
+            with open(reg, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+            with open(GBE_REG_BACKUP, encoding="utf-8") as f:
+                old = f.read().splitlines()
+            insec = False
+            for i, line in enumerate(lines):
+                if line.startswith("["):
+                    insec = line.startswith("[Software\\\\Valve\\\\Steam\\\\ActiveProcess]")
+                if insec and line.startswith('"SteamClientDll64"='):
+                    lines[i] = old[0]
+            with open(reg, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
+            os.remove(GBE_REG_BACKUP)
+        except OSError:
+            pass
+    emu = os.path.join(prefix, "pfx", "drive_c", "steamemu")
+    if os.path.isdir(emu):
+        shutil.rmtree(emu)
+
+
+def gbe_steam(folder):
+    """GBE mode (bridge/gbe_steam.txt): ColdClientLoader-style steamclient swap -- the game's own steam_api64.dll
+    stays exactly as shipped (Denuvo sees an untouched module) and GBE's experimental steamclient64.dll becomes the
+    Steam backend the real steam_api talks to, so the game sees a running Steam with the user's real identity and the
+    native splash gate (IsSteamRunning/GetPlatformBuildType/GetPlatformPlayerID) passes like a vanilla Steam boot.
+    The emu's README fallback: keep the original steam_api(64).dll with the steamclient build of the emu -- the
+    experimental steam_api64.dll build is the one that wants a generated steam_interfaces.txt, and without it the game
+    died on an "Unable to create interface ISteamUser" box before any window showed (2026-12-24 boot tests). Config
+    goes beside the emu's steamclient (steam_settings/ in Binaries/Win64); the real steamclient64.dll backs up under
+    the name online() restores from, and online() removes steam_settings/."""
+    client = os.path.join(folder.bin, "steamclient64.dll")
+    os.makedirs(BACKUP, exist_ok=True)
+    if os.path.exists(client) and not os.path.exists(STEAMCLIENT_BACKUP):
+        shutil.copy2(client, STEAMCLIENT_BACKUP)
+    shutil.copy2(GBE_STEAMCLIENT, client)
+    ss = os.path.join(folder.bin, "steam_settings")
+    os.makedirs(ss, exist_ok=True)
+    with open(os.path.join(ss, "steam_appid.txt"), "w", encoding="utf-8") as f:
+        f.write(STEAM_APPID + "\n")
+    with open(os.path.join(ss, "configs.user.ini"), "w", encoding="utf-8") as f:
+        f.write("[user::general]\naccount_name=MaraudersPvE\naccount_steamid=" + GBE_STEAM_ID + "\n")
+    prefix = chosen_prefix(folder.game)
+    if prefix:
+        gbe_reg_point(prefix)
+    say("  GBE: steamclient64.dll swapped for the emulator's (steam_api64.dll untouched); steam_settings identity "
+        "written beside it (real steamclient in backup/)")
 
 
 def steam_run(argv):
