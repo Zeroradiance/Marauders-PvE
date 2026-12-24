@@ -1,0 +1,11 @@
+#!/bin/sh
+# Cross wrapper: native clang -> Windows target, C flag order (C dir first).
+# Used by the premake gmake build via PATH; flags mirror cross-win-toolchain.cmake.
+MGW=/home/zeroradiance/Projects/marauders/Marauders-PvE/third-party/mingw64
+MGWTRIPLE=$MGW/x86_64-w64-mingw32
+GCC=$MGW/lib/gcc/x86_64-w64-mingw32/16.2.0
+exec clang --target=x86_64-w64-windows-gnu \
+  -isystem $MGWTRIPLE/include \
+  -B $MGWTRIPLE/bin -L $MGWTRIPLE/lib -L $MGW/lib -L $GCC \
+  -fuse-ld=lld \
+  "$@"

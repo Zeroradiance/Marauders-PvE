@@ -131,6 +131,22 @@ point the launcher's GBE swap at our build instead of the release's.
   (`<clone>` = the gitignored `third-party/gbe_fork_src` clone; the deps/linux cmake+7za
   live INSIDE the clone, and premake does not validate `--custom-cmake`/`--custom-extractor`
   paths, so a wrong path only fails later at `sh`.)
+- Stock Windows DLL baseline recipe (deps done, this is the next step):
+  `../premake5/premake5 --os=windows gmake --cc=clang --genproto` then
+  `PATH=<repo>/third-party/dl/crossbin:$PATH make -C build/project/gmake/win steamclient_experimental`.
+  - `--cc=clang` selects premake's clang toolset; the generated Makefiles invoke plain
+    `clang`/`clang++`, so `third-party/dl/crossbin/{clang,clang++}` PATH wrappers inject
+    the cross-target + mingw-include flags (C order in `clang`, C++ order in `clang++`,
+    mirroring `cross-win-toolchain.cmake`).
+  - `--genproto` runs `install64/bin/protoc.exe` under wine (script auto-wraps on
+    linux hosts); it needs the mingw runtime DLLs deployed beside it:
+    `libstdc++-6.dll`, `libgcc_s_seh-1.dll` (from `third-party/mingw64/bin/`) and
+    `libwinpthread-1.dll` (from `third-party/mingw64/x86_64-w64-mingw32/bin/`) copied
+    into `build/deps/win/gmake/protobuf/install64/bin/`.
+  - The DLL the launcher swaps today is `steamclient64.dll` from the
+    `steamclient_experimental` project (pve-launcher main.rs copies it from
+    `release/steamclient_experimental/` and points prefix `SteamClientDll64` at it);
+    that project is the baseline target.
 
 ## Sequencing
 
