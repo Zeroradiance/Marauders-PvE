@@ -282,7 +282,13 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   GOTCHA: the pve-gui bin is behind `required-features = ["gui"]` — plain `cargo build -p pve-gui`
   prints Finished and silently skips the binary; always build `--features gui`. User flagged
   ydotool (ReimuNotMoe/ydotool) as Wayland-native input for KDE — candidate for driving the game
-  (the SHIFT+TAB verdict) where synthetic X events don't land.
+  (the SHIFT+TAB verdict) where synthetic X events don't land. Native Wayland VERIFIED (~13:17):
+  eframe 0.27 renders fine under KWin and the desktop icon already launches natively — drop
+  `env -u WAYLAND_DISPLAY` from normal launches; keep the XWayland trick only when xdotool has to
+  see/move the window. Game taskbar icon gap: a direct umu-run launch lacks the identity Steam
+  adds; fix = desktop entry with StartupWMClass (class string via xprop during the next game
+  session) + Icon=steam_icon_1789480 (Marauders' Steam app id, taken from the launcher's own
+  desktop icon).
 
 ## Standing rules (do not re-derive)
 
