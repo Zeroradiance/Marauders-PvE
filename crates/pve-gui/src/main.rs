@@ -1589,7 +1589,7 @@ fn page_dev(app: &mut OptionsApp, ui: &mut egui::Ui) {
         for (name, desc, on) in app.dev_mods.iter_mut() {
             let mut onv = *on;
             let resp =
-                ui.checkbox(&mut onv, egui::RichText::new(name).size(14.0).color(TEXT));
+                ui.checkbox(&mut onv, egui::RichText::new(name.as_str()).size(14.0).color(TEXT));
             ui.colored_label(MUTED, format!("   {desc}"));
             if resp.changed() {
                 *on = onv;
