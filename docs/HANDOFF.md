@@ -236,6 +236,12 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   editor, raid conditions and presets. egui 0.27 API quirks fixed along the way (Frame::none /
   .rounding, single-arg card closures, filter closure types). 9/9 tests, release build,
   screenshot-verified on the desktop.
+- **Launcher polish pass (2026-12-24 ~12:45).** Visual finish raised toward the Fika grade:
+  side-nav rows got hand-painted egui icons (home/server/saves/settings/about) with hover
+  states, cards got drop shadows + orange title ticks, Home got a hero panel and rounded
+  status pills. Screenshot-verified. Note: synthetic pointer clicks do NOT land on this
+  Wayland-composited window (two attempts, identical captures) — physical clicks are the
+  real test; do not treat synthetic-click failures as a UI bug.
 
 ## Standing rules (do not re-derive)
 

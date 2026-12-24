@@ -119,31 +119,41 @@ impl eframe::App for OptionsApp {
                 });
                 ui.colored_label(MUTED, "our launcher");
                 ui.add_space(14.0);
-                for (p, label) in NAV {
-                    let active = self.page == p;
+                for (i, (p, label)) in NAV.iter().enumerate() {
+                    let active = self.page == *p;
+                    let (rect, resp) =
+                        ui.allocate_exact_size(egui::vec2(172.0, 32.0), egui::Sense::click());
                     let bg = if active {
                         egui::Color32::from_rgba_unmultiplied(0xff, 0x8a, 0x24, 26)
+                    } else if resp.hovered() {
+                        egui::Color32::from_rgb(0x1b, 0x20, 0x27)
                     } else {
                         egui::Color32::TRANSPARENT
                     };
+                    if bg != egui::Color32::TRANSPARENT {
+                        ui.painter().rect(rect, 6.0, bg, egui::Stroke::NONE);
+                    }
                     let fg = if active { ORANGE } else { MUTED };
-                    egui::Frame::none()
-                        .fill(bg)
-                        .rounding(6.0)
-                        .inner_margin(egui::Margin::symmetric(10.0, 6.0))
-                        .show(ui, |ui| {
-                            if ui
-                                .add(
-                                    egui::Button::new(
-                                        egui::RichText::new(label).size(15.0).color(fg),
-                                    )
-                                    .frame(false),
-                                )
-                                .clicked()
-                            {
-                                self.page = p;
-                            }
-                        });
+                    nav_icon(
+                        ui.painter(),
+                        egui::pos2(rect.left() + 17.0, rect.center().y),
+                        13.0,
+                        i as u8,
+                        fg,
+                    );
+                    let label_rect = egui::Rect::from_min_max(
+                        egui::pos2(rect.left() + 32.0, rect.top()),
+                        egui::pos2(rect.right(), rect.bottom()),
+                    );
+                    ui.put(label_rect, |ui: &mut egui::Ui| {
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.colored_label(fg, egui::RichText::new(*label).size(14.0));
+                        })
+                        .response
+                    });
+                    if resp.clicked() {
+                        self.page = *p;
+                    }
                 }
                 ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                     ui.colored_label(MUTED, format!("build {}", read_version(&self.root)));
@@ -164,43 +174,62 @@ impl eframe::App for OptionsApp {
 // ---------------------------------------------------------------- pages
 
 fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
-    ui.horizontal(|ui| {
-        ui.vertical(|ui| {
-            ui.heading("Marauders PvE");
-            ui.colored_label(MUTED, "our launcher — the raid on PLAY, everything else on the left");
-        });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let play = ui.add_sized(
-                [190.0, 48.0],
-                egui::Button::new(egui::RichText::new("PLAY").size(20.0).color(INK))
-                    .fill(ORANGE)
-                    .rounding(6.0),
-            );
-            if play.clicked() {
-                app.status = match launch_game(&app.root) {
-                    Ok(()) => {
-                        "launcher started — stand-in backend, your save, then the game".to_string()
+    egui::Frame::group(ui.style())
+        .fill(PANEL)
+        .stroke(egui::Stroke::new(1.0_f32, LINE))
+        .rounding(10.0)
+        .inner_margin(egui::Margin::same(16.0))
+        .shadow(card_shadow())
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.colored_label(
+                        TEXT,
+                        egui::RichText::new("Marauders PvE").size(24.0),
+                    );
+                    ui.colored_label(
+                        MUTED,
+                        "our launcher — the raid on PLAY, everything else on the left",
+                    );
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let play = ui.add_sized(
+                        [200.0, 52.0],
+                        egui::Button::new(egui::RichText::new("PLAY").size(21.0).color(INK))
+                            .fill(ORANGE)
+                            .rounding(8.0),
+                    );
+                    if play.clicked() {
+                        app.status = match launch_game(&app.root) {
+                            Ok(()) => {
+                                "launcher started — stand-in backend, your save, then the game"
+                                    .to_string()
+                            }
+                            Err(e) => format!("launch failed: {e}"),
+                        };
                     }
-                    Err(e) => format!("launch failed: {e}"),
-                };
-            }
+                });
+            });
         });
-    });
     ui.add_space(10.0);
     card(ui, "Status", |ui| {
         let game = proc_alive("RaidGame-Win64-Shipping");
         let server = server_pid(&app.root).map(server_pid_alive).unwrap_or(false);
-        ui.colored_label(
-            if game { GOOD } else { MUTED },
-            if game { "Game running" } else { "Game not running" },
-        );
-        ui.colored_label(
-            if server { GOOD } else { MUTED },
-            if server { "Server running on this PC" } else { "No server on this PC" },
-        );
-        ui.colored_label(MUTED, format!("Backend address: {}", backend_label(app)));
+        ui.horizontal(|ui| {
+            pill(
+                ui,
+                if game { "Game running" } else { "Game not running" },
+                if game { GOOD } else { MUTED },
+            );
+            pill(
+                ui,
+                if server { "Server running on this PC" } else { "No server on this PC" },
+                if server { GOOD } else { MUTED },
+            );
+            pill(ui, &format!("Backend: {}", backend_label(app)), MUTED);
+        });
         if !app.status.is_empty() {
-            ui.separator();
+            ui.add_space(6.0);
             ui.colored_label(GOOD, &app.status);
         }
     });
@@ -618,11 +647,129 @@ fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
         .stroke(egui::Stroke::new(1.0_f32, LINE))
         .inner_margin(egui::Margin::same(14.0))
         .rounding(8.0)
+        .shadow(card_shadow())
         .show(ui, |ui| {
-            ui.strong(title);
-            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                let (rect, _) = ui.allocate_exact_size(egui::vec2(3.0, 14.0), egui::Sense::hover());
+                ui.painter().rect(rect, 1.5, ORANGE, egui::Stroke::NONE);
+                ui.add_space(7.0);
+                ui.colored_label(TEXT, egui::RichText::new(title).size(16.0));
+            });
+            ui.add_space(8.0);
             body(ui);
         });
+}
+
+fn card_shadow() -> egui::epaint::Shadow {
+    egui::epaint::Shadow {
+        offset: egui::vec2(0.0, 3.0),
+        blur: 10.0,
+        spread: 0.0,
+        color: egui::Color32::from_black_alpha(90),
+    }
+}
+
+fn pill(ui: &mut egui::Ui, text: &str, color: egui::Color32) {
+    let bg = egui::Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 24);
+    egui::Frame::none()
+        .fill(bg)
+        .rounding(6.0)
+        .inner_margin(egui::Margin::symmetric(10.0, 4.0))
+        .show(ui, |ui| {
+            ui.colored_label(color, egui::RichText::new(text).size(13.0));
+        });
+}
+
+fn nav_icon(painter: &egui::Painter, c: egui::Pos2, s: f32, kind: u8, color: egui::Color32) {
+    let st = egui::Stroke::new(1.5_f32, color);
+    match kind {
+        0 => {
+            // home: roof + body
+            let r = s * 0.55;
+            painter.add(egui::Shape::convex_polygon(
+                vec![
+                    egui::pos2(c.x, c.y - r),
+                    egui::pos2(c.x - r, c.y - r * 0.05),
+                    egui::pos2(c.x + r, c.y - r * 0.05),
+                ],
+                color,
+                egui::Stroke::NONE,
+            ));
+            painter.rect(
+                egui::Rect::from_center_size(
+                    egui::pos2(c.x, c.y + r * 0.42),
+                    egui::vec2(r * 1.5, r * 1.05),
+                ),
+                1.0,
+                egui::Color32::TRANSPARENT,
+                st,
+            );
+        }
+        1 => {
+            // server: three racks with status dots
+            for i in 0..3 {
+                let y = c.y - s * 0.6 + i as f32 * s * 0.6;
+                painter.rect(
+                    egui::Rect::from_center_size(
+                        egui::pos2(c.x, y),
+                        egui::vec2(s * 1.35, s * 0.4),
+                    ),
+                    1.5,
+                    egui::Color32::TRANSPARENT,
+                    st,
+                );
+                painter.circle(egui::pos2(c.x + s * 0.4, y), 1.1, color, egui::Stroke::NONE);
+            }
+        }
+        2 => {
+            // saves: folder
+            let w = s * 1.4;
+            let h = s * 1.05;
+            painter.add(egui::Shape::line_segment(
+                [
+                    egui::pos2(c.x - w * 0.5, c.y - h * 0.5),
+                    egui::pos2(c.x - w * 0.1, c.y - h * 0.5),
+                ],
+                st,
+            ));
+            painter.rect(
+                egui::Rect::from_center_size(
+                    egui::pos2(c.x, c.y + h * 0.08),
+                    egui::vec2(w, h * 0.8),
+                ),
+                1.5,
+                egui::Color32::TRANSPARENT,
+                st,
+            );
+        }
+        3 => {
+            // settings: gear (ring + spokes)
+            painter.circle(egui::pos2(c.x, c.y), s * 0.42, egui::Color32::TRANSPARENT, st);
+            for i in 0..8 {
+                let a = i as f32 * std::f32::consts::PI / 4.0;
+                let (sn, ca) = a.sin_cos();
+                painter.add(egui::Shape::line_segment(
+                    [
+                        egui::pos2(c.x + ca * s * 0.55, c.y + sn * s * 0.55),
+                        egui::pos2(c.x + ca * s * 0.8, c.y + sn * s * 0.8),
+                    ],
+                    st,
+                ));
+            }
+        }
+        _ => {
+            // about: circled i
+            painter.circle(egui::pos2(c.x, c.y), s * 0.62, egui::Color32::TRANSPARENT, st);
+            painter.circle(egui::pos2(c.x, c.y - s * 0.3), 1.2, color, egui::Stroke::NONE);
+            painter.add(egui::Shape::line_segment(
+                [
+                    egui::pos2(c.x, c.y - s * 0.05),
+                    egui::pos2(c.x, c.y + s * 0.35),
+                ],
+                st,
+            ));
+        }
+    }
 }
 
 fn port_row(ui: &mut egui::Ui, label: &str, field: &mut String) {
@@ -822,7 +969,7 @@ fn main() -> eframe::Result<()> {
         "Marauders PvE Launcher",
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
-                .with_inner_size([980.0, 720.0])
+                .with_inner_size([1100.0, 740.0])
                 .with_title("Marauders PvE Launcher"),
             ..Default::default()
         },
