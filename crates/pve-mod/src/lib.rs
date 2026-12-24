@@ -2,7 +2,11 @@
 //! `pve_mod_event` on the game thread each time a watched game function runs.
 pub mod abi;
 pub mod game;
+pub mod lobbybar;
+pub mod quit;
+pub mod settings;
 pub mod upscale;
+pub mod widgets;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
