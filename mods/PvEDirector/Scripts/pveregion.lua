@@ -9,6 +9,7 @@
 -- GONE (run59); this module only keeps the REGION button clickable and hands a row press to the
 -- game's own chain. Region names are the game's own MatchmakingRegionToPrettyName mapping
 -- (kismet disasm 268430): 0 USA EAST, 1 USA WEST, 2 USA SOUTH, 3 EU CENTRAL, 4 ASIA NORTH, 5 ASIA SOUTH.
+local Cache = require("cache") -- the menu's widget lists, without a search of every object each time
 local M = {}
 local X
 
@@ -53,7 +54,7 @@ local function collectPages()
     local pages, seen = {}, {}
     local ovCount, varCount = 0, 0
     local firstOv = nil
-    for _, ov in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+    for _, ov in ipairs(Cache.all("SIGIS_MainOverlay_C") or {}) do
         if ov:IsValid() then
             ovCount = ovCount + 1
             if not firstOv then firstOv = ov end
@@ -68,7 +69,7 @@ local function collectPages()
         end
     end
     for _, spec in ipairs(PAGE_CLASSES) do
-        for _, list in ipairs({ FindAllOf(spec.class) or {}, FindAllOf("/Script/SIGISPlugin." .. spec.class) or {} }) do
+        for _, list in ipairs({ Cache.all(spec.class) }) do
             for _, p in ipairs(list) do
                 local ok, name = pcall(function() return p:GetFullName() end)
                 if p:IsValid() and not (ok and name and seen[name]) then
@@ -157,7 +158,7 @@ local function onPressed(ctx)
     for _, h in ipairs(collectPages()) do
         pcall(function() h.page:MatchMakingSettingChanged(i) end)
     end
-    for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         local okN, n = pcall(function() return w:GetFullName() end)
         if okN and n:find("Transient", 1, true) then
             pcall(function() w:New_RefreshCrewInfo_OldSystem() end)
@@ -182,7 +183,7 @@ local function keepRegionButtonClickable()
     local now = os.clock()
     if now < btnNext then return end
     btnNext = now + 1
-    for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         local ok, n = pcall(function() return w:GetFullName() end)
         if ok and n:find("Transient", 1, true) then
             local btn = w.Btn_RegionSelect
@@ -219,7 +220,7 @@ local function settleTick()
         trace("settle: 5 tries spent, stopping")
         return
     end
-    for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         local okN, n = pcall(function() return w:GetFullName() end)
         if okN and n:find("Transient", 1, true) then
             local ok1, e1 = pcall(function() return w:FORCE_CrewDataUpdate_NoCaptainCheck() end)
@@ -327,7 +328,7 @@ local function chromeSettleTick()
         end
     end
     for _, cls in ipairs({ "Crews_isFreebooter_SubWidget_C", "Crew_LaunchToMatchBtn_SubWidget_C" }) do
-        for _, w in ipairs(FindAllOf(cls) or {}) do
+        for _, w in ipairs(Cache.all(cls) or {}) do
             local ok, n = pcall(function() return w:GetFullName() end)
             if ok and n and n:find("Transient", 1, true) then
                 if cls == "Crews_isFreebooter_SubWidget_C" then
@@ -501,7 +502,7 @@ local function dumpTick()
         end
     end
     -- which page instances the overlay actually holds, and which is visible on screen
-    for _, ov in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+    for _, ov in ipairs(Cache.all("SIGIS_MainOverlay_C") or {}) do
         if ov:IsValid() then
             local okV, n = pcall(function() return ov:GetChildrenCount() end)
             trace("overlay children n=" .. tostring(n))

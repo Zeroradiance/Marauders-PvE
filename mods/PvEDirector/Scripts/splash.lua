@@ -1,5 +1,6 @@
 -- The splash screen after the intro: the trailer's title in place of the game's logo, and our line in the footer. The
 -- logo is pre-rendered by trailer/make_menu_logo.py (the trailer's font isn't in the game), as in loading.lua.
+local Cache = require("cache") -- the menu's widget lists, without a search of every object each time
 local PROJECT = require("pveproject") -- the install folder (".../MaraudersPvE/"), written by scripts/mode.ps1
 local S = {}
 local X -- context from main.lua: log, valid, lib
@@ -15,7 +16,7 @@ local CREDIT = "Marauders is being developed by a small team from the UK. Offlin
 -- it there (reopenProbe), once per reopen. Template copies (path /SIGISPlugin/) are never touched.
 local function collapseTitleBar()
     local n = 0
-    for _, w in ipairs(FindAllOf("MM_CoreMM_TabBtns_C") or {}) do
+    for _, w in ipairs(Cache.all("MM_CoreMM_TabBtns_C") or {}) do
         local full = ""
         pcall(function() full = w:GetFullName() end)
         if full:find("/SIGISPlugin/", 1, true) or not X.valid(w) then
@@ -41,7 +42,7 @@ end
 -- state stays clean via collapseTitleBar.
 local function showTitleBar()
     local n = 0
-    for _, w in ipairs(FindAllOf("MM_CoreMM_TabBtns_C") or {}) do
+    for _, w in ipairs(Cache.all("MM_CoreMM_TabBtns_C") or {}) do
         local full = ""
         pcall(function() full = w:GetFullName() end)
         if full:find("/SIGISPlugin/", 1, true) or not X.valid(w) then
@@ -76,7 +77,7 @@ function S.init(ctx) X = ctx end
 
 -- True once the live login widget has both. Widgets aren't kept between calls: they go with their world.
 function S.apply(pc)
-    for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_LoginWidget_C") or {}) do
         if w:GetFullName():find("/Engine/Transient", 1, true) then -- not the Blueprint's template
             local tex = X.lib("/Script/Engine.Default__KismetRenderingLibrary"):ImportFileAsTexture2D(pc, LOGO)
             if not X.valid(tex) then
@@ -124,7 +125,7 @@ function S.gatePlay()
     if not X.valid(G.gi) then G.gi = FindFirstOf("SIGIS_ExampleGameInstance_C") end
     if not X.valid(G.login) then
         G.login = nil
-        for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
+        for _, w in ipairs(Cache.all("SIGIS_LoginWidget_C") or {}) do
             if w:GetFullName():find("/Engine/Transient", 1, true) then G.login = w break end
         end
     end
@@ -190,7 +191,7 @@ local function showMatchmakingArea(quiet)
         -- read it hidden and show it back, the extra orange strip under the cluster (probe v41b,
         -- 2026-12-22). The Captain copy is the one that stays visible in the captain view.
         local any, captain = nil, nil
-        for _, btn in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+        for _, btn in ipairs(Cache.all("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
             if X.valid(btn) then
                 local name = ""
                 pcall(function() name = btn:GetFullName() end)
@@ -226,7 +227,7 @@ local function showMatchmakingArea(quiet)
     local now = os.clock()
     if now < (P.reAt2 or 0) then return end
     P.reAt2 = now + 3
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, mm in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         if X.valid(mm) then
             pcall(function() return mm:FirstLoginToMainMenu_ShowMatchmakingArea() end)
             break
@@ -237,7 +238,7 @@ local function showMatchmakingArea(quiet)
     end
     -- and the menu widget itself: the deep dump showed the WHOLE chain hidden (even the root
     -- panels that host the drawn top bar), so the live MenuMain's own visibility has to go too.
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, mm in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         local name = ""
         pcall(function() name = mm:GetFullName() end)
         if X.valid(mm) and name:find("/Engine/Transient", 1, true) then
@@ -323,7 +324,7 @@ local function showLobby()
         if ok and X.valid(o) then ov = o end
     end
     if not ov then
-        for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+        for _, w in ipairs(Cache.all("SIGIS_MainOverlay_C") or {}) do
             local name = X.valid(w) and w:GetFullName():gsub("^%S+ ", "")
             if name and name:find("Transient", 1, true) then ov = w break end
         end
@@ -368,7 +369,7 @@ local function showLobby()
         X.log("splash: overlay create failed: " .. tostring(w))
     end
     -- fallback: the unconstructed instance, better than nothing
-    for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_MainOverlay_C") or {}) do
         local name = X.valid(w) and w:GetFullName():gsub("^%S+ ", "")
         if name and name:find("Transient", 1, true) then
             pcall(function() w:SetVisibility(0) end)
@@ -388,7 +389,7 @@ end
 -- the lobby when the player wants it again.
 local function collapseBottomChrome()
     local n = 0
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, mm in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         local full = ""
         pcall(function() full = mm:GetFullName() end)
         if X.valid(mm) and full:find("/Engine/Transient", 1, true) then
@@ -426,13 +427,13 @@ end
 -- raid, everything pcall-guarded.
 local function reopenProbe()
     local lines = {}
-    for _, w in ipairs(FindAllOf("SIGIS_MainOverlay_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_MainOverlay_C") or {}) do
         local n, vis = "?", false
         pcall(function() n = w:GetFullName():gsub("^%S+ ", "") vis = w:IsVisible() end)
         lines[#lines + 1] = ("%s visible=%s"):format(n, tostring(vis))
     end
     local mmVis = "none"
-    for _, mm in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+    for _, mm in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
         local n = ""
         pcall(function() n = mm:GetFullName() end)
         if n:find("Transient", 1, true) then
@@ -531,7 +532,7 @@ local function findLogin()
     local now = os.clock()
     if (P.scanAt or 0) > now then return nil end
     P.scanAt = now + 2
-    for _, w in ipairs(FindAllOf("SIGIS_LoginWidget_C") or {}) do
+    for _, w in ipairs(Cache.all("SIGIS_LoginWidget_C") or {}) do
         local ok, n = pcall(function() return w:GetFullName() end)
         if ok and n:find("/Engine/Transient", 1, true) then return w end
     end
@@ -682,7 +683,7 @@ function S.clickPlay()
             -- crew queries so the game's own PGOS callback fires (see PORT-PLAN backlog).
             if not P.crewRefreshed then
                 local live = nil
-                for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+                for _, w in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
                     local ok, n = pcall(function() return w:GetFullName() end)
                     if ok and n:find("Transient", 1, true) then live = w break end
                 end
@@ -709,11 +710,11 @@ function S.clickPlay()
             -- is the Captain copy's own idle state (disasm 11571): the START MATCHMAKING border.
             if not P.viewSet then
                 local mmLive, captain = nil, nil
-                for _, w in ipairs(FindAllOf("SIGIS_MenuMain_C") or {}) do
+                for _, w in ipairs(Cache.all("SIGIS_MenuMain_C") or {}) do
                     local ok, n = pcall(function() return w:GetFullName() end)
                     if ok and n:find("/Engine/Transient", 1, true) then mmLive = w break end
                 end
-                for _, w in ipairs(FindAllOf("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
+                for _, w in ipairs(Cache.all("Crew_LaunchToMatchBtn_SubWidget_C") or {}) do
                     local ok, n = pcall(function() return w:GetFullName() end)
                     if ok and n:find("/Engine/Transient", 1, true) and n:find("SubWidget_Captain", 1, true) then
                         captain = w break
@@ -871,7 +872,7 @@ function S.clickPlay()
         -- it (disasm: MM_GenericSmallBtn01 binds Btn_Main's OnButtonClicked/Hover events). The
         -- ready look's visible PLAY may be a different instance than the named child.
         for _, cls in ipairs({ "MM_GenericSmallBtn_C", "Button" }) do
-            for _, w in ipairs(FindAllOf(cls) or {}) do
+            for _, w in ipairs(Cache.all(cls) or {}) do
                 if X.valid(w) then
                     local ok, n = pcall(function() return w:GetFullName() end)
                     local path = ok and n and n:gsub("^%S+%s+", "") or nil

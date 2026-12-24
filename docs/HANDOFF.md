@@ -76,6 +76,12 @@ In each 10 s window of `bridge/profile.txt` the director's `updateMax` matches t
 is `FindAllOf`/`FindFirstOf` searches for menu widgets (`SIGIS_MenuMain_C`, `Button`, `MM_GenericSmallBtn_C`,
 matchmaking widgets). Raids not measured yet.
 
+**Stutter fix (same night, Lua, not yet tried in the game):** `cache.all` in `cache.lua` searches once for a
+widget class, then adds new widgets from `NotifyOnNewObject("/Script/UMG.Widget")`; splash.lua and
+pveregion.lua use it for the lists that cost the time. Test: `lua scripts/test_cache.lua`. To check in game:
+`bridge/profile.txt` in the menu should show no repeated `FindAllOf` and no 100 ms gaps; then after a raid the
+lobby buttons must still work. Watch for crashes (the construction callback is new load on UE4SS).
+
 ## Next
 
 **User decision (2026-12-24, late): plan the Rust mod now**, ahead of plans 1B, 1C and 1D. No stopgap for
