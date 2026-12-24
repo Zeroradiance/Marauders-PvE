@@ -79,6 +79,8 @@ struct OptionsApp {
     confirm_del: Option<String>,
     import_path: String,
     update_note: String,
+    install_busy: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    install_note: std::sync::Arc<std::sync::Mutex<String>>,
     logo_tex: Option<egui::TextureHandle>,
     frame: bool,
     decor_applied: bool,
@@ -1060,6 +1062,43 @@ fn page_settings(app: &mut OptionsApp, ui: &mut egui::Ui) {
     }
 }
 
+/// Worker-thread body for INSTALL LATEST: check, download verified zips, install in place.
+fn run_install(root: &std::path::Path) -> String {
+    let Some(l) = pve_gui::update::latest() else {
+        return "update check failed — offline or GitHub didn't answer.".to_string();
+    };
+    match pve_gui::update::installed(root) {
+        None => {
+            return "this is a dev checkout — there is no installed build to update.".to_string()
+        }
+        Some(have) => {
+            if !pve_gui::update::newer(&l.rel, &have) {
+                return format!("installed {have} is already the newest build.");
+            }
+        }
+    }
+    let dest = std::env::temp_dir().join(format!(
+        "pve-update-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    let out = pve_gui::update::download_update(&l, &dest, root).and_then(|zips| {
+        let v = pve_gui::update::install(&zips, root)?;
+        let _ = std::fs::remove_dir_all(&dest);
+        Ok(v)
+    });
+    match out {
+        Ok(v) => format!(
+            "installed {} — restart the game to run it.",
+            v.unwrap_or(l.rel.tag)
+        ),
+        Err(e) => format!("install failed (anything replaced was restored): {e}"),
+    }
+}
+
 fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
     card(ui, "About", |ui| {
         ui.heading("Marauders PvE Launcher");
@@ -1099,7 +1138,7 @@ fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
                             "Installed {have}; latest is {} — {}.",
                             l.rel.tag,
                             if behind {
-                                "an update is out (install lands in the next pass)"
+                                "press INSTALL LATEST to update"
                             } else {
                                 "you are on the newest build"
                             }
@@ -1115,6 +1154,34 @@ fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
         if !app.update_note.is_empty() {
             ui.add_space(6.0);
             ui.colored_label(GOOD, &app.update_note);
+        }
+        ui.add_space(6.0);
+        if ui.button("INSTALL LATEST").clicked() {
+            let ordering = std::sync::atomic::Ordering::SeqCst;
+            if !app.install_busy.load(ordering) {
+                app.install_busy.store(true, ordering);
+                *app.install_note.lock().unwrap() = String::new();
+                let root = app.root.clone();
+                let busy = app.install_busy.clone();
+                let note = app.install_note.clone();
+                std::thread::spawn(move || {
+                    *note.lock().unwrap() = run_install(&root);
+                    busy.store(false, ordering);
+                });
+            }
+        }
+        if app.install_busy.load(std::sync::atomic::Ordering::SeqCst) {
+            ui.add_space(6.0);
+            ui.colored_label(
+                MUTED,
+                "installing — the window pauses while big parts download…",
+            );
+        } else {
+            let note = app.install_note.lock().unwrap().clone();
+            if !note.is_empty() {
+                ui.add_space(6.0);
+                ui.colored_label(GOOD, &note);
+            }
         }
     });
 
@@ -1758,6 +1825,8 @@ fn main() -> eframe::Result<()> {
                 confirm_del: None,
                 import_path: String::new(),
                 update_note: String::new(),
+                install_busy: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                install_note: std::sync::Arc::new(std::sync::Mutex::new(String::new())),
                 logo_tex: None,
                 frame: false,
                 decor_applied: false,

@@ -305,6 +305,17 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   was removed from kwinrulesrc. The user's ask is therefore delivered as: our buttons + the toggle;
   the compositor-owned title bar remains until a KDE-side setting (Special Window Settings) is
   found that actually works.
+- **Updater install lane COMPLETE (~14:00).** pve-gui About → Updates now has INSTALL LATEST:
+  fetches the release zip + any stale deps parts (per-file SHA-256 vs GitHub's digest, damaged
+  downloads deleted), installs in place under `MaraudersOffline/`, protects player data (KEEP:
+  config/ except mods.txt + UE4SS-settings.ini, bridge/, backend/saves/, backend/state*.json,
+  cover/), backs up every replaced file to a temp dir and rolls back on any mid-install failure.
+  Port of launcher/update.py's install half into crates/pve-gui/src/update.rs (sha2 added to
+  Cargo); 20 unit tests green incl. keep/install/reject/stale. Gotcha re-confirmed: the bin lives
+  behind `--features gui` — plain `cargo build -p pve-gui` silently skips it.
+- **ydotool installed by the user (~14:00)** for Wayland-native input injection (uinput-level),
+  the door to driving the game / testing the GBE SHIFT+TAB overlay on this KDE. Daemon start +
+  overlay verdict is the next lane.
 
 ## Standing rules (do not re-derive)
 
