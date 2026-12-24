@@ -757,6 +757,21 @@ function S.clickPlay()
     end
     local play = login.MM_GenericSmallBtn01_1
     local inner = X.valid(play) and play.Btn_Main
+    -- Offline the widget parks the button disabled in its SYSTEM: FAIL state (the native enable
+    -- path needs the Steam platform id that never arrives offline -- disasm: the enable branch
+    -- gates on GetPlatformPlayerID != "" and HasAuthToken), so a physical click never edges
+    -- IsPressed and the watch below stays silent. Force-enable while offline (same hand-enable
+    -- precedent as MODE/REGION above) so a real press can reach the watch.
+    if X.valid(play) and offlineFlag() then
+        local okE, en = pcall(function() return play:IsEnabled() end)
+        if okE and not en then
+            pcall(function() play:SetIsEnabled(true) end)
+            if not P.enLog then
+                P.enLog = true
+                X.log("splash: PLAY button disabled by the system-fail state -- enabled for offline click")
+            end
+        end
+    end
     -- One-shot guarded diag (2026-12-24): the press watch used to die silently when a read
     -- threw or the inner button was missing (user's dead PLAY click left no log). Log once
     -- per boot which state the watch sees, and isolate IsPressed so a throw can't kill it.
