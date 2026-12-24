@@ -1,18 +1,42 @@
-// Marauders PvE options surface — egui window (Rust GUI port lane, theory c: the
-// external surface that needs no compositor cooperation). The page mirrors
-// third-party/gbe_overlay_page/marauders_options.cpp one-for-one and writes the
-// SAME contract files the mod's Lua reads (see lib.rs). The root comes from the
-// launcher's own config/game_path.txt bridge — never hardcoded.
+// Marauders PvE launcher — OUR launcher window, Rust only.
+//
+// Structure follows the real Fika app (references/fika/Fika-Server-CSharp/
+// frontend/src: collapsible SideNav + card pages), the content follows the
+// old PvE launcher's contracts (launcher/launcher.pyw + settings.py): the
+// server section writes config/settings.json and starts/stops
+// target/release/nakama-server exactly like the old SERVER dialog did.
+// Colors are the old PvE launcher's own palette (orange #FF8A24 on ink).
 
 use std::collections::BTreeMap;
+use std::net::TcpStream;
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use pve_gui::{OptionsPage, GATE_TIMES, RAID_LENGTHS, Preset, Tab};
+use serde_json::{json, Value};
+
+#[derive(PartialEq, Clone, Copy)]
+enum Page {
+    Home,
+    Server,
+    Saves,
+    Settings,
+    About,
+}
+
+const NAV: [(Page, &str); 5] = [
+    (Page::Home, "Home"),
+    (Page::Server, "Server"),
+    (Page::Saves, "Saves"),
+    (Page::Settings, "Settings"),
+    (Page::About, "About"),
+];
 
 struct OptionsApp {
-    root: Option<PathBuf>,
+    root: PathBuf,
     loaded: bool,
+    page: Page,
+    // Settings page state (raid conditions + schema-driven rows + presets).
     length: usize,
     gate: usize,
     female: i32,
@@ -25,6 +49,12 @@ struct OptionsApp {
     preset_name: String,
     ups: Vec<Preset>,
     up: usize,
+    // Server page state.
+    backend: String,
+    p_socket: String,
+    p_console: String,
+    p_punch: String,
+    auth_remote: bool,
     status: String,
 }
 
@@ -34,23 +64,30 @@ impl OptionsApp {
             return;
         }
         self.loaded = true;
-        if let Some(root) = &self.root {
-            let page = OptionsPage::new(root.clone());
-            self.length = page.raid_length_index();
-            self.gate = page.gate_time_index();
-            self.female = page.female_share();
-            self.skip = page.skip_intro();
-            self.presets = page.preset_names();
-            self.tabs = page.tabs();
-            let values = page.values();
-            self.cur = self
-                .tabs
-                .iter()
-                .flat_map(|t| &t.rows)
-                .map(|r| values.get(&r.id).copied().unwrap_or(r.default))
-                .collect();
-            self.ups = page.user_presets();
-        }
+        let page = OptionsPage::new(self.root.clone());
+        self.length = page.raid_length_index();
+        self.gate = page.gate_time_index();
+        self.female = page.female_share();
+        self.skip = page.skip_intro();
+        self.presets = page.preset_names();
+        self.tabs = page.tabs();
+        let values = page.values();
+        self.cur = self
+            .tabs
+            .iter()
+            .flat_map(|t| &t.rows)
+            .map(|r| values.get(&r.id).copied().unwrap_or(r.default))
+            .collect();
+        self.ups = page.user_presets();
+        // Server settings come from the same store the old launcher used.
+        let st = read_settings(&self.root);
+        self.backend = st["backend"].as_str().unwrap_or("").to_string();
+        self.p_socket = port_str(&st, "socket", 7350);
+        self.p_console = port_str(&st, "console", 7351);
+        self.p_punch = port_str(&st, "punch", 7352);
+        self.auth_remote = std::fs::read_to_string(self.root.join("config/save_authority.txt"))
+            .map(|t| t.trim() == "remote")
+            .unwrap_or(false);
     }
 }
 
@@ -67,346 +104,694 @@ impl eframe::App for OptionsApp {
         ]
         .into();
         ctx.set_style(style);
-        egui::CentralPanel::default().show(ctx, |ui| {
-            ui.heading("Marauders PvE Launcher");
-            ui.colored_label(
-                egui::Color32::GRAY,
-                "All the settings in one window — changes apply to the next raid.",
-            );
-            let root = match &self.root {
-                Some(r) => {
-                    ui.colored_label(egui::Color32::GRAY, r.display().to_string());
-                    r.clone()
-                }
-                None => {
-                    ui.colored_label(
-                        egui::Color32::from_rgb(255, 153, 0),
-                        "No game folder set — put the game path in config/game_path.txt",
-                    );
-                    return;
-                }
-            };
-            // A local page built from the cloned root: the view never borrows
-            // self while writing contract files.
-            let page = OptionsPage::new(root);
-            ui.separator();
 
-            let mut status: Option<String> = None;
-
-            // The hero bar: title left, the one big primary action right — the
-            // Fika shape, our colors.
-            let orange = egui::Color32::from_rgb(0xff, 0x8a, 0x24);
-            let ink = egui::Color32::from_rgb(0x0b, 0x0d, 0x10);
-            ui.horizontal(|ui| {
-                ui.vertical(|ui| {
-                    ui.heading("Marauders PvE");
-                    ui.colored_label(
-                        egui::Color32::from_rgb(0x8e, 0x97, 0xa3),
-                        "our launcher — settings below, the raid on PLAY",
+        // ---- side nav (Fika's SideNav shape, our colors) ----
+        egui::SidePanel::left("nav")
+            .resizable(false)
+            .exact_width(200.0)
+            .show(ctx, |ui| {
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    ui.colored_label(ORANGE, "●");
+                    ui.add(
+                        egui::Label::new(egui::RichText::new("Marauders PvE").size(17.0).color(TEXT)),
                     );
                 });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let play = ui.add_sized(
-                        [190.0, 48.0],
-                        egui::Button::new(egui::RichText::new("PLAY").size(20.0).color(ink))
-                            .fill(orange)
-                            .rounding(6.0),
-                    );
-                    if play.clicked() {
-                        status = Some(match launch_game() {
-                            Ok(()) => "launcher started — stand-in backend, your save, then the game".to_string(),
-                            Err(e) => format!("launch failed: {e}"),
+                ui.colored_label(MUTED, "our launcher");
+                ui.add_space(14.0);
+                for (p, label) in NAV {
+                    let active = self.page == p;
+                    let bg = if active {
+                        egui::Color32::from_rgba_unmultiplied(0xff, 0x8a, 0x24, 26)
+                    } else {
+                        egui::Color32::TRANSPARENT
+                    };
+                    let fg = if active { ORANGE } else { MUTED };
+                    egui::Frame::none()
+                        .fill(bg)
+                        .rounding(6.0)
+                        .inner_margin(egui::Margin::symmetric(10.0, 6.0))
+                        .show(ui, |ui| {
+                            if ui
+                                .add(
+                                    egui::Button::new(
+                                        egui::RichText::new(label).size(15.0).color(fg),
+                                    )
+                                    .frame(false),
+                                )
+                                .clicked()
+                            {
+                                self.page = p;
+                            }
                         });
-                    }
+                }
+                ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
+                    ui.colored_label(MUTED, format!("build {}", read_version(&self.root)));
                 });
             });
-            ui.add_space(6.0);
 
-            egui::CollapsingHeader::new("Raid conditions")
-                .default_open(true)
-                .show(ui, |ui| {
-                    ui.strong("Raid length");
-                    let mut len_pick = false;
-                    egui::ComboBox::from_id_source("raid_length")
-                        .selected_text(RAID_LENGTHS[self.length])
-                        .show_ui(ui, |ui| {
-                            for (i, l) in RAID_LENGTHS.iter().enumerate() {
-                                if ui.selectable_value(&mut self.length, i, *l).clicked() {
-                                    len_pick = true;
-                                }
-                            }
-                        });
-                    if len_pick {
-                        status = Some(match page.set_raid_length_index(self.length) {
-                            Ok(()) => "raid length written".to_string(),
-                            Err(e) => format!("raid length write failed: {e}"),
-                        });
-                    }
-
-                    ui.add_space(8.0);
-                    ui.strong("Gate time");
-                    let mut gate_pick = false;
-                    egui::ComboBox::from_id_source("gate_time")
-                        .selected_text(GATE_TIMES[self.gate])
-                        .show_ui(ui, |ui| {
-                            for (i, g) in GATE_TIMES.iter().enumerate() {
-                                if ui.selectable_value(&mut self.gate, i, *g).clicked() {
-                                    gate_pick = true;
-                                }
-                            }
-                        });
-                    if gate_pick {
-                        status = Some(match page.set_gate_time_index(self.gate) {
-                            Ok(()) => "gate time written".to_string(),
-                            Err(e) => format!("gate time write failed: {e}"),
-                        });
-                    }
-
-                    ui.add_space(8.0);
-                    ui.strong("Female share");
-                    if ui
-                        .add(egui::Slider::new(&mut self.female, 0..=100).suffix("%"))
-                        .changed()
-                    {
-                        status = Some(match page.set_female_share(self.female) {
-                            Ok(()) => "female share written".to_string(),
-                            Err(e) => format!("female share write failed: {e}"),
-                        });
-                    }
-
-                    ui.add_space(8.0);
-                    if ui.checkbox(&mut self.skip, "Skip the intro splash").changed() {
-                        status = Some(match page.set_skip_intro(self.skip) {
-                            Ok(()) => {
-                                if self.skip {
-                                    "intro skip armed"
-                                } else {
-                                    "intro skip removed"
-                                }
-                                .to_string()
-                            }
-                            Err(e) => format!("skip-intro write failed: {e}"),
-                        });
-                    }
-
-                    if ui.button("Arm auto-raid (one-shot)").clicked() {
-                        status = Some(match page.arm_auto_raid() {
-                            Ok(()) => {
-                                "auto-raid armed (fires once at the splash)".to_string()
-                            }
-                            Err(e) => format!("auto-raid arm failed: {e}"),
-                        });
-                    }
-                    ui.colored_label(
-                        egui::Color32::GRAY,
-                        "Takes effect next raid; auto-raid fires once, then the flag is consumed.",
-                    );
-                });
-
-            egui::CollapsingHeader::new("PvE settings — the lobby's F10 menu, same files")
-                .default_open(true)
-                .show(ui, |ui| {
-                    if self.tabs.is_empty() {
-                        ui.colored_label(
-                            egui::Color32::GRAY,
-                            "No settings schema yet — it appears after the game has run once with the mod.",
-                        );
-                        return;
-                    }
-                    if self.tab >= self.tabs.len() {
-                        self.tab = 0;
-                    }
-                    egui::ComboBox::from_id_source("pve_tab")
-                        .selected_text(self.tabs[self.tab].name.clone())
-                        .show_ui(ui, |ui| {
-                            for (i, t) in self.tabs.iter().enumerate() {
-                                ui.selectable_value(&mut self.tab, i, t.name.clone());
-                            }
-                        });
-                    let rows = self.tabs[self.tab].rows.clone();
-                    let base: usize = self.tabs[..self.tab].iter().map(|t| t.rows.len()).sum();
-                    for (i, row) in rows.iter().enumerate() {
-                        let idx = base + i;
-                        let mut slider =
-                            egui::Slider::new(&mut self.cur[idx], row.min..=row.max)
-                                .text(&row.label);
-                        if row.step > 0.0 {
-                            slider = slider.step_by(row.step);
-                        }
-                        let resp = ui.add(slider).on_hover_text(if row.help.is_empty() {
-                            row.id.clone()
-                        } else {
-                            row.help.clone()
-                        });
-                        if (self.cur[idx] - row.default).abs() > 1e-9 {
-                            ui.colored_label(egui::Color32::from_rgb(255, 153, 0), "changed");
-                        }
-                        if resp.changed() {
-                            let v = self.cur[idx];
-                            status = Some(match page.set_value(&row.id, v) {
-                                Ok(()) => format!("{} written", row.label),
-                                Err(e) => format!("write failed: {e}"),
-                            });
-                        }
-                    }
-
-                    // Your own presets — config/ai_presets.txt, the F10 "Saved setups" file.
-                    let mut map: BTreeMap<String, f64> = BTreeMap::new();
-                    let mut idx = 0;
-                    for t in &self.tabs {
-                        for r in &t.rows {
-                            map.insert(r.id.clone(), self.cur[idx]);
-                            idx += 1;
-                        }
-                    }
-                    ui.separator();
-                    ui.strong("Your presets");
-                    ui.horizontal(|ui| {
-                        ui.label("Name");
-                        ui.text_edit_singleline(&mut self.preset_name);
-                        if ui.button("Save preset").clicked() {
-                            status = Some(match page.save_user_preset(&self.preset_name, &map) {
-                                Ok(()) => "preset saved".to_string(),
-                                Err(e) => format!("preset save failed: {e}"),
-                            });
-                            self.ups = page.user_presets();
-                        }
-                    });
-                    if !self.ups.is_empty() {
-                        if self.up >= self.ups.len() {
-                            self.up = 0;
-                        }
-                        ui.horizontal(|ui| {
-                            egui::ComboBox::from_id_source("user_preset")
-                                .selected_text(self.ups[self.up].name.clone())
-                                .show_ui(ui, |ui| {
-                                    for (i, p) in self.ups.iter().enumerate() {
-                                        ui.selectable_value(&mut self.up, i, p.name.clone());
-                                    }
-                                });
-                            if ui.button("Load preset").clicked() {
-                                let name = self.ups[self.up].name.clone();
-                                let mut failed = None;
-                                for (k, v) in self.ups[self.up].values.clone() {
-                                    if let Err(e) = page.set_value(&k, v) {
-                                        failed = Some(e);
-                                        break;
-                                    }
-                                }
-                                let values = page.values();
-                                let mut idx = 0;
-                                for t in &self.tabs {
-                                    for r in &t.rows {
-                                        self.cur[idx] =
-                                            values.get(&r.id).copied().unwrap_or(r.default);
-                                        idx += 1;
-                                    }
-                                }
-                                status = Some(match failed {
-                                    None => format!("preset '{name}' loaded"),
-                                    Some(e) => format!("preset load failed: {e}"),
-                                });
-                            }
-                        });
-                    }
-                    ui.colored_label(
-                        egui::Color32::GRAY,
-                        format!(
-                            "{} settings changed from the game's defaults; saved next raid",
-                            page.changed_count(&map)
-                        ),
-                    );
-                });
-
-            egui::CollapsingHeader::new("AI tuning presets")
-                .default_open(true)
-                .show(ui, |ui| {
-                    if self.presets.is_empty() {
-                        ui.colored_label(
-                            egui::Color32::GRAY,
-                            "No presets in config/settings_schema.json yet.",
-                        );
-                        return;
-                    }
-                    if self.preset >= self.presets.len() {
-                        self.preset = 0;
-                    }
-                    egui::ComboBox::from_id_source("preset")
-                        .selected_text(self.presets[self.preset].clone())
-                        .show_ui(ui, |ui| {
-                            for (i, n) in self.presets.iter().enumerate() {
-                                ui.selectable_value(&mut self.preset, i, n.clone());
-                            }
-                        });
-                    let mut apply: Option<String> = None;
-                    ui.horizontal(|ui| {
-                        if ui.button("Apply preset").clicked() {
-                            apply = Some(self.presets[self.preset].clone());
-                        }
-                    });
-                    if let Some(name) = apply {
-                        status = Some(match page.apply_preset(&name) {
-                            Ok(()) => format!("preset '{name}' applied"),
-                            Err(e) => format!("preset apply failed: {e}"),
-                        });
-                    }
-                    ui.colored_label(
-                        egui::Color32::GRAY,
-                        "Writes config/ai_tuning.txt (id=value); only changed ids differ.",
-                    );
-                });
-
-            if let Some(msg) = status {
-                self.status = msg;
-            }
-            if !self.status.is_empty() {
-                ui.separator();
-                ui.colored_label(egui::Color32::from_rgb(120, 220, 120), &self.status);
-            }
+        // ---- main area: the selected card page ----
+        egui::CentralPanel::default().show(ctx, |ui| match self.page {
+            Page::Home => page_home(self, ui),
+            Page::Server => page_server(self, ui),
+            Page::Saves => page_saves(self, ui),
+            Page::Settings => page_settings(self, ui),
+            Page::About => page_about(self, ui),
         });
     }
 }
 
-// The launcher look: the old PvE launcher's own palette (orange #FF8A24 on ink
-// #0B0D10) with the Fika-grade finish — thin rules, calm type, one big primary
-// action. Colors straight from launcher/launcher.pyw's constants.
+// ---------------------------------------------------------------- pages
+
+fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        ui.vertical(|ui| {
+            ui.heading("Marauders PvE");
+            ui.colored_label(MUTED, "our launcher — the raid on PLAY, everything else on the left");
+        });
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let play = ui.add_sized(
+                [190.0, 48.0],
+                egui::Button::new(egui::RichText::new("PLAY").size(20.0).color(INK))
+                    .fill(ORANGE)
+                    .rounding(6.0),
+            );
+            if play.clicked() {
+                app.status = match launch_game(&app.root) {
+                    Ok(()) => {
+                        "launcher started — stand-in backend, your save, then the game".to_string()
+                    }
+                    Err(e) => format!("launch failed: {e}"),
+                };
+            }
+        });
+    });
+    ui.add_space(10.0);
+    card(ui, "Status", |ui| {
+        let game = proc_alive("RaidGame-Win64-Shipping");
+        let server = server_pid(&app.root).map(server_pid_alive).unwrap_or(false);
+        ui.colored_label(
+            if game { GOOD } else { MUTED },
+            if game { "Game running" } else { "Game not running" },
+        );
+        ui.colored_label(
+            if server { GOOD } else { MUTED },
+            if server { "Server running on this PC" } else { "No server on this PC" },
+        );
+        ui.colored_label(MUTED, format!("Backend address: {}", backend_label(app)));
+        if !app.status.is_empty() {
+            ui.separator();
+            ui.colored_label(GOOD, &app.status);
+        }
+    });
+    card(ui, "What this window is", |ui| {
+        ui.colored_label(
+            TEXT,
+            "PLAY starts the game the way the old launcher did: your save, the stand-in \
+             backend if you run one, and the modded game folder. Every setting lives \
+             here — the same files the game and the mod read.",
+        );
+        ui.colored_label(
+            MUTED,
+            "In-raid you'll use SHIFT+TAB (the overlay); this window is the control panel.",
+        );
+    });
+}
+
+fn page_server(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    card(ui, "Server", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Where the game connects when it plays offline: the backend it talks \
+             accounts, stash and raids to. The game reads this when it starts, on \
+             Windows and Linux alike.",
+        );
+        ui.add_space(6.0);
+        ui.strong("Backend address (host:port)");
+        ui.add(egui::TextEdit::singleline(&mut app.backend).hint_text("127.0.0.1:7350"));
+        ui.colored_label(
+            MUTED,
+            "Empty, or 127.0.0.1:7350, is this PC's own backend. A friend hosting on a \
+             LAN or a domain puts that address here — their game points at their \
+             server, yours at yours.",
+        );
+        ui.add_space(4.0);
+        if ui
+            .checkbox(&mut app.auth_remote, "Saves live on that server (dedicated mode)")
+            .on_hover_text("PLAY pulls the save from the server's saves API and closing the game uploads it back.")
+            .changed()
+        {
+            let _ = std::fs::write(
+                app.root.join("config/save_authority.txt"),
+                if app.auth_remote { "remote\n" } else { "local\n" },
+            );
+        }
+        ui.separator();
+        ui.strong("Ports the backend listens on when it runs on this PC");
+        port_row(ui, "Server port (the game connects to this one)", &mut app.p_socket);
+        port_row(ui, "Admin console port (the web admin page)", &mut app.p_console);
+        port_row(ui, "NAT-punch port (co-op through routers)", &mut app.p_punch);
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            if ui.button("Save server setting").clicked() {
+                app.status = save_server_settings(app);
+            }
+            if ui.button("START SERVER").clicked() {
+                app.status = start_server(app);
+            }
+            if ui.button("STOP SERVER").clicked() {
+                app.status = stop_server(app);
+            }
+        });
+        ui.separator();
+        let pid = server_pid(&app.root).filter(|p| server_pid_alive(*p));
+        ui.colored_label(
+            if pid.is_some() { GOOD } else { MUTED },
+            match pid {
+                Some(pid) => format!("Server running (pid {pid})."),
+                None => "No server running on this PC.".to_string(),
+            },
+        );
+        if !app.status.is_empty() {
+            ui.colored_label(GOOD, &app.status);
+        }
+    });
+}
+
+fn page_saves(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    card(ui, "Saves", |ui| {
+        ui.colored_label(
+            MUTED,
+            "Your offline saves live in backend/saves. Pick the one PLAY uses; the \
+             game boots into it.",
+        );
+        ui.add_space(6.0);
+        let dir = app.root.join("backend/saves");
+        let active = std::fs::read_to_string(app.root.join("backend/active_save.txt"))
+            .map(|t| t.trim().to_string())
+            .unwrap_or_default();
+        let mut entries: Vec<String> = match std::fs::read_dir(&dir) {
+            Ok(rd) => rd
+                .filter_map(|e| e.ok())
+                .filter(|e| e.path().is_dir())
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .collect(),
+            Err(_) => Vec::new(),
+        };
+        entries.sort();
+        if entries.is_empty() {
+            ui.colored_label(MUTED, "No saves yet — play once and the first save lands here.");
+        }
+        for sid in entries {
+            ui.horizontal(|ui| {
+                let mark = if sid == active { "●" } else { "○" };
+                ui.colored_label(if sid == active { ORANGE } else { MUTED }, mark);
+                ui.colored_label(TEXT, &sid);
+                if sid == active {
+                    ui.colored_label(MUTED, "(active)");
+                } else if ui.button("Use").clicked() {
+                    let _ = std::fs::write(
+                        app.root.join("backend/active_save.txt"),
+                        format!("{sid}\n"),
+                    );
+                    app.status = format!("'{sid}' is the save PLAY uses next");
+                }
+            });
+        }
+        if !app.status.is_empty() {
+            ui.separator();
+            ui.colored_label(GOOD, &app.status);
+        }
+    });
+}
+
+fn page_settings(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    let page = OptionsPage::new(app.root.clone());
+    let mut status: Option<String> = None;
+
+    egui::CollapsingHeader::new("Raid conditions")
+        .default_open(true)
+        .show(ui, |ui| {
+            ui.strong("Raid length");
+            let mut len_pick = false;
+            egui::ComboBox::from_id_source("raid_length")
+                .selected_text(RAID_LENGTHS[app.length])
+                .show_ui(ui, |ui| {
+                    for (i, l) in RAID_LENGTHS.iter().enumerate() {
+                        if ui.selectable_value(&mut app.length, i, *l).clicked() {
+                            len_pick = true;
+                        }
+                    }
+                });
+            if len_pick {
+                status = Some(match page.set_raid_length_index(app.length) {
+                    Ok(()) => "raid length written".to_string(),
+                    Err(e) => format!("raid length write failed: {e}"),
+                });
+            }
+            ui.add_space(8.0);
+            ui.strong("Gate time");
+            let mut gate_pick = false;
+            egui::ComboBox::from_id_source("gate_time")
+                .selected_text(GATE_TIMES[app.gate])
+                .show_ui(ui, |ui| {
+                    for (i, g) in GATE_TIMES.iter().enumerate() {
+                        if ui.selectable_value(&mut app.gate, i, *g).clicked() {
+                            gate_pick = true;
+                        }
+                    }
+                });
+            if gate_pick {
+                status = Some(match page.set_gate_time_index(app.gate) {
+                    Ok(()) => "gate time written".to_string(),
+                    Err(e) => format!("gate time write failed: {e}"),
+                });
+            }
+            ui.add_space(8.0);
+            ui.strong("Female share");
+            if ui
+                .add(egui::Slider::new(&mut app.female, 0..=100).suffix("%"))
+                .changed()
+            {
+                status = Some(match page.set_female_share(app.female) {
+                    Ok(()) => "female share written".to_string(),
+                    Err(e) => format!("female share write failed: {e}"),
+                });
+            }
+            ui.add_space(8.0);
+            if ui.checkbox(&mut app.skip, "Skip the intro splash").changed() {
+                status = Some(match page.set_skip_intro(app.skip) {
+                    Ok(()) => {
+                        if app.skip {
+                            "intro skip armed"
+                        } else {
+                            "intro skip removed"
+                        }
+                        .to_string()
+                    }
+                    Err(e) => format!("skip-intro write failed: {e}"),
+                });
+            }
+            if ui.button("Arm auto-raid (one-shot)").clicked() {
+                status = Some(match page.arm_auto_raid() {
+                    Ok(()) => "auto-raid armed (fires once at the splash)".to_string(),
+                    Err(e) => format!("auto-raid arm failed: {e}"),
+                });
+            }
+            ui.colored_label(
+                MUTED,
+                "Takes effect next raid; auto-raid fires once, then the flag is consumed.",
+            );
+        });
+
+    egui::CollapsingHeader::new("PvE settings — the lobby's F10 menu, same files")
+        .default_open(true)
+        .show(ui, |ui| {
+            if app.tabs.is_empty() {
+                ui.colored_label(
+                    MUTED,
+                    "No settings schema yet — it appears after the game has run once with the mod.",
+                );
+                return;
+            }
+            if app.tab >= app.tabs.len() {
+                app.tab = 0;
+            }
+            egui::ComboBox::from_id_source("pve_tab")
+                .selected_text(app.tabs[app.tab].name.clone())
+                .show_ui(ui, |ui| {
+                    for (i, t) in app.tabs.iter().enumerate() {
+                        ui.selectable_value(&mut app.tab, i, t.name.clone());
+                    }
+                });
+            let rows = app.tabs[app.tab].rows.clone();
+            let base: usize = app.tabs[..app.tab].iter().map(|t| t.rows.len()).sum();
+            for (i, row) in rows.iter().enumerate() {
+                let idx = base + i;
+                let mut slider =
+                    egui::Slider::new(&mut app.cur[idx], row.min..=row.max).text(&row.label);
+                if row.step > 0.0 {
+                    slider = slider.step_by(row.step);
+                }
+                let resp = ui.add(slider).on_hover_text(if row.help.is_empty() {
+                    row.id.clone()
+                } else {
+                    row.help.clone()
+                });
+                if (app.cur[idx] - row.default).abs() > 1e-9 {
+                    ui.colored_label(ORANGE, "changed");
+                }
+                if resp.changed() {
+                    let v = app.cur[idx];
+                    status = Some(match page.set_value(&row.id, v) {
+                        Ok(()) => format!("{} written", row.label),
+                        Err(e) => format!("write failed: {e}"),
+                    });
+                }
+            }
+
+            let mut map: BTreeMap<String, f64> = BTreeMap::new();
+            let mut idx = 0;
+            for t in &app.tabs {
+                for r in &t.rows {
+                    map.insert(r.id.clone(), app.cur[idx]);
+                    idx += 1;
+                }
+            }
+            ui.separator();
+            ui.strong("Your presets");
+            ui.horizontal(|ui| {
+                ui.label("Name");
+                ui.text_edit_singleline(&mut app.preset_name);
+                if ui.button("Save preset").clicked() {
+                    status = Some(match page.save_user_preset(&app.preset_name, &map) {
+                        Ok(()) => "preset saved".to_string(),
+                        Err(e) => format!("preset save failed: {e}"),
+                    });
+                    app.ups = page.user_presets();
+                }
+            });
+            if !app.ups.is_empty() {
+                if app.up >= app.ups.len() {
+                    app.up = 0;
+                }
+                ui.horizontal(|ui| {
+                    egui::ComboBox::from_id_source("user_preset")
+                        .selected_text(app.ups[app.up].name.clone())
+                        .show_ui(ui, |ui| {
+                            for (i, p) in app.ups.iter().enumerate() {
+                                ui.selectable_value(&mut app.up, i, p.name.clone());
+                            }
+                        });
+                    if ui.button("Load preset").clicked() {
+                        let name = app.ups[app.up].name.clone();
+                        let mut failed = None;
+                        for (k, v) in app.ups[app.up].values.clone() {
+                            if let Err(e) = page.set_value(&k, v) {
+                                failed = Some(e);
+                                break;
+                            }
+                        }
+                        let values = page.values();
+                        let mut idx = 0;
+                        for t in &app.tabs {
+                            for r in &t.rows {
+                                app.cur[idx] = values.get(&r.id).copied().unwrap_or(r.default);
+                                idx += 1;
+                            }
+                        }
+                        status = Some(match failed {
+                            None => format!("preset '{name}' loaded"),
+                            Some(e) => format!("preset load failed: {e}"),
+                        });
+                    }
+                });
+            }
+            ui.colored_label(
+                MUTED,
+                format!(
+                    "{} settings changed from the game's defaults; saved next raid",
+                    page.changed_count(&map)
+                ),
+            );
+        });
+
+    egui::CollapsingHeader::new("AI tuning presets")
+        .default_open(false)
+        .show(ui, |ui| {
+            if app.presets.is_empty() {
+                ui.colored_label(MUTED, "No presets in config/settings_schema.json yet.");
+                return;
+            }
+            if app.preset >= app.presets.len() {
+                app.preset = 0;
+            }
+            egui::ComboBox::from_id_source("preset")
+                .selected_text(app.presets[app.preset].clone())
+                .show_ui(ui, |ui| {
+                    for (i, n) in app.presets.iter().enumerate() {
+                        ui.selectable_value(&mut app.preset, i, n.clone());
+                    }
+                });
+            let mut apply: Option<String> = None;
+            ui.horizontal(|ui| {
+                if ui.button("Apply preset").clicked() {
+                    apply = Some(app.presets[app.preset].clone());
+                }
+            });
+            if let Some(name) = apply {
+                status = Some(match page.apply_preset(&name) {
+                    Ok(()) => format!("preset '{name}' applied"),
+                    Err(e) => format!("preset apply failed: {e}"),
+                });
+            }
+            ui.colored_label(
+                MUTED,
+                "Writes config/ai_tuning.txt (id=value); only changed ids differ.",
+            );
+        });
+
+    if let Some(msg) = status {
+        app.status = msg;
+    }
+    if !app.status.is_empty() {
+        ui.separator();
+        ui.colored_label(GOOD, &app.status);
+    }
+}
+
+fn page_about(app: &mut OptionsApp, ui: &mut egui::Ui) {
+    card(ui, "About", |ui| {
+        ui.heading("Marauders PvE Launcher");
+        ui.colored_label(MUTED, format!("build {}", read_version(&app.root)));
+        ui.colored_label(
+            TEXT,
+            "A self-hosted, offline-capable PvE build of Marauders: our launcher, \
+             our Rust backend, bots and raids on your own machine. The settings you \
+             change here are the same files the game and its mod read — nothing is \
+             hidden behind us.",
+        );
+        ui.colored_label(
+            MUTED,
+            "Source: github.com/Zeroradiance/Marauders-PvE (rust-backend branch)",
+        );
+        ui.colored_label(
+            MUTED,
+            "Design reference: the Fika launcher's structure (side nav + card pages), \
+             colors from the original PvE launcher.",
+        );
+    });
+}
+
+// ---------------------------------------------------------------- helpers
+
+const ORANGE: egui::Color32 = egui::Color32::from_rgb(0xff, 0x8a, 0x24);
+const INK: egui::Color32 = egui::Color32::from_rgb(0x0b, 0x0d, 0x10);
+const TEXT: egui::Color32 = egui::Color32::from_rgb(0xf5, 0xf5, 0xf5);
+const MUTED: egui::Color32 = egui::Color32::from_rgb(0x8e, 0x97, 0xa3);
+const GOOD: egui::Color32 = egui::Color32::from_rgb(0x7d, 0xd8, 0x8a);
+const LINE: egui::Color32 = egui::Color32::from_rgb(0x2b, 0x31, 0x3a);
+const PANEL: egui::Color32 = egui::Color32::from_rgb(0x12, 0x15, 0x1a);
+
+// The old PvE launcher's palette, Fika-grade finish.
 fn launcher_visuals() -> egui::Visuals {
-    let c = |r: u8, g: u8, b: u8| egui::Color32::from_rgb(r, g, b);
-    let orange = c(0xff, 0x8a, 0x24);
     let mut v = egui::Visuals::dark();
-    v.window_fill = c(0x0b, 0x0d, 0x10); // INK
-    v.panel_fill = c(0x12, 0x15, 0x1a); // PANEL
-    v.extreme_bg_color = c(0x0b, 0x0d, 0x10);
-    v.faint_bg_color = c(0x1b, 0x20, 0x27); // PANEL_HI
-    v.hyperlink_color = orange;
+    v.window_fill = INK;
+    v.panel_fill = PANEL;
+    v.extreme_bg_color = INK;
+    v.faint_bg_color = egui::Color32::from_rgb(0x1b, 0x20, 0x27);
+    v.hyperlink_color = ORANGE;
     v.selection.bg_fill = egui::Color32::from_rgba_unmultiplied(0xff, 0x8a, 0x24, 90);
-    v.widgets.noninteractive.fg_stroke.color = c(0xf5, 0xf5, 0xf5); // TEXT
-    v.widgets.noninteractive.bg_stroke.color = c(0x2b, 0x31, 0x3a); // LINE — thin rules
-    v.widgets.inactive.bg_fill = c(0x1b, 0x20, 0x27); // slider tracks, checkboxes
-    v.widgets.inactive.weak_bg_fill = c(0x1b, 0x20, 0x27); // buttons at rest
-    v.widgets.hovered.bg_fill = c(0x22, 0x28, 0x31);
-    v.widgets.active.bg_fill = c(0x2b, 0x31, 0x3a);
-    v.widgets.inactive.fg_stroke.color = c(0xf5, 0xf5, 0xf5);
-    let _ = orange; // used above via hyperlink/selection; kept named for the palette comment
+    v.widgets.noninteractive.fg_stroke.color = TEXT;
+    v.widgets.noninteractive.bg_stroke.color = LINE;
+    v.widgets.inactive.bg_fill = egui::Color32::from_rgb(0x1b, 0x20, 0x27);
+    v.widgets.inactive.weak_bg_fill = egui::Color32::from_rgb(0x1b, 0x20, 0x27);
+    v.widgets.inactive.fg_stroke.color = TEXT;
+    v.widgets.hovered.bg_fill = egui::Color32::from_rgb(0x22, 0x28, 0x31);
+    v.widgets.active.bg_fill = LINE;
     v
 }
 
-// PLAY hands off to the Rust launcher CLI (same flow the desktop icon used to
-// get from the old Python window): stand-in backend, save pick, staging, game.
-// One game instance at a time — refuse if one is already up.
-fn launch_game() -> std::io::Result<()> {
-    let running = std::process::Command::new("pgrep")
-        .args(["-f", "RaidGame-Win64-Shipping"])
+fn card(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::group(ui.style())
+        .fill(PANEL)
+        .stroke(egui::Stroke::new(1.0_f32, LINE))
+        .inner_margin(egui::Margin::same(14.0))
+        .rounding(8.0)
+        .show(ui, |ui| {
+            ui.strong(title);
+            ui.add_space(6.0);
+            body(ui);
+        });
+}
+
+fn port_row(ui: &mut egui::Ui, label: &str, field: &mut String) {
+    ui.colored_label(MUTED, label);
+    ui.add(egui::TextEdit::singleline(field).desired_width(120.0));
+}
+
+fn port_str(st: &Value, key: &str, default: u16) -> String {
+    match &st["ports"][key] {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        _ => default.to_string(),
+    }
+}
+
+fn read_settings(root: &Path) -> Value {
+    std::fs::read_to_string(root.join("config/settings.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| json!({}))
+}
+
+fn read_version(root: &Path) -> String {
+    std::fs::read_to_string(root.join("version.txt"))
+        .map(|t| t.trim().to_string())
+        .unwrap_or_else(|_| "dev".into())
+}
+
+fn proc_alive(name: &str) -> bool {
+    std::process::Command::new("pgrep")
+        .args(["-f", name])
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .status();
-    if let Ok(s) = running {
-        if s.success() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::AlreadyExists,
-                "the game is already running — one instance at a time",
-            ));
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+fn server_pid(root: &Path) -> Option<u32> {
+    std::fs::read_to_string(root.join("backend/server.pid"))
+        .ok()
+        .and_then(|t| t.trim().parse().ok())
+}
+
+fn server_pid_alive(pid: u32) -> bool {
+    std::process::Command::new("kill")
+        .args(["-0", &pid.to_string()])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+fn backend_label(app: &OptionsApp) -> String {
+    if app.backend.is_empty() {
+        format!("127.0.0.1:{} (this PC)", app.p_socket)
+    } else {
+        app.backend.clone()
+    }
+}
+
+fn save_server_settings(app: &mut OptionsApp) -> String {
+    let ok = |s: &String| s.parse::<u16>().map(|p| p >= 1).unwrap_or(false);
+    if !(ok(&app.p_socket) && ok(&app.p_console) && ok(&app.p_punch)) {
+        return "Ports must be whole numbers between 1 and 65535.".to_string();
+    }
+    let backend = if app.backend.trim().is_empty() {
+        format!("127.0.0.1:{}", app.p_socket)
+    } else {
+        app.backend.trim().to_string()
+    };
+    let mut st = read_settings(&app.root);
+    st["backend"] = json!(backend);
+    st["ports"] = json!({
+        "socket": app.p_socket.parse::<u16>().unwrap_or(7350),
+        "console": app.p_console.parse::<u16>().unwrap_or(7351),
+        "punch": app.p_punch.parse::<u16>().unwrap_or(7352),
+    });
+    match serde_json::to_string_pretty(&st) {
+        Ok(text) => {
+            let _ = std::fs::create_dir_all(app.root.join("config"));
+            match std::fs::write(app.root.join("config/settings.json"), format!("{text}\n")) {
+                Ok(()) => "Saved: the game reads the address next start; START SERVER reads the ports.".to_string(),
+                Err(e) => format!("Couldn't save the server setting: {e}"),
+            }
         }
+        Err(e) => format!("Couldn't save: {e}"),
+    }
+}
+
+fn start_server(app: &mut OptionsApp) -> String {
+    if let Some(pid) = server_pid(&app.root).filter(|p| server_pid_alive(*p)) {
+        return format!("A server is already running (pid {pid}).");
+    }
+    let socket: u16 = match app.p_socket.parse() {
+        Ok(p) => p,
+        Err(_) => return "Ports must be whole numbers between 1 and 65535.".into(),
+    };
+    let console: u16 = app.p_console.parse().unwrap_or(7351);
+    let punch: u16 = app.p_punch.parse().unwrap_or(7352);
+    let bin = app.root.join("target/release/nakama-server");
+    if !bin.is_file() {
+        return "No backend built here yet (target/release is missing it) — build it first.".into();
+    }
+    if TcpStream::connect(("127.0.0.1", socket)).is_ok() {
+        return format!("Something is already listening on port {socket}.");
+    }
+    let mut cmd = std::process::Command::new(bin);
+    cmd.current_dir(&app.root)
+        .stdin(std::process::Stdio::null())
+        .env_remove("LD_LIBRARY_PATH")
+        .env("MARAUDERS_SOCKET_PORT", socket.to_string())
+        .env("MARAUDERS_CONSOLE_PORT", console.to_string())
+        .env("MARAUDERS_PUNCH_PORT", punch.to_string())
+        .env("MARAUDERS_SAVE_STATE", app.root.join("backend/state.json"));
+    if app.auth_remote {
+        cmd.env("MARAUDERS_SAVES_DIR", app.root.join("backend/saves"));
+    }
+    if let Some(sid) = read_settings(&app.root)["host_steam_id"].as_str() {
+        cmd.env("MARAUDERS_HOST_STEAM_ID", sid);
+    }
+    let log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(app.root.join("backend/server.log"));
+    match log {
+        Ok(f) => {
+            cmd.stdout(std::process::Stdio::from(f.try_clone().unwrap()))
+                .stderr(std::process::Stdio::from(f));
+        }
+        Err(_) => {
+            cmd.stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null());
+        }
+    }
+    match cmd.spawn() {
+        Ok(child) => {
+            let _ = std::fs::write(
+                app.root.join("backend/server.pid"),
+                format!("{}\n", child.id()),
+            );
+            format!("Server started on port {socket}; log: backend/server.log")
+        }
+        Err(e) => format!("Couldn't start the server: {e}"),
+    }
+}
+
+fn stop_server(app: &mut OptionsApp) -> String {
+    match server_pid(&app.root).filter(|p| server_pid_alive(*p)) {
+        Some(pid) => {
+            let _ = std::process::Command::new("kill")
+                .args(["-15", &pid.to_string()])
+                .status();
+            let _ = std::fs::remove_file(app.root.join("backend/server.pid"));
+            format!("Server stopped (was pid {pid}).")
+        }
+        None => "No server running.".to_string(),
+    }
+}
+
+// PLAY hands off to the Rust launcher CLI (same flow the desktop icon gets).
+// One game instance at a time — refuse if one is already up.
+fn launch_game(root: &Path) -> std::io::Result<()> {
+    if proc_alive("RaidGame-Win64-Shipping") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::AlreadyExists,
+            "the game is already running — one instance at a time",
+        ));
     }
     let bin = std::env::current_exe()?
         .parent()
@@ -418,6 +803,7 @@ fn launch_game() -> std::io::Result<()> {
                 "pve-launcher binary not next to this window",
             )
         })?;
+    let _ = root;
     std::process::Command::new(bin)
         .arg("run")
         .stdout(std::process::Stdio::null())
@@ -426,24 +812,17 @@ fn launch_game() -> std::io::Result<()> {
     Ok(())
 }
 
-fn game_root() -> Option<PathBuf> {
-    // The settings contract lives in the repo's config/ — the same root the
-    // launcher's settings.py reads and writes (schema, ai_tuning.txt, presets,
-    // raid-condition files). config/game_path.txt is the launch bridge, not the
-    // settings root; the game folder has no config/ of its own.
-    Path::new(env!("CARGO_MANIFEST_DIR"))
+fn main() -> eframe::Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(2)
         .map(|p| p.to_path_buf())
-}
-
-fn main() -> eframe::Result<()> {
-    let root = game_root();
+        .expect("repo root");
     eframe::run_native(
         "Marauders PvE Launcher",
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
-                .with_inner_size([820.0, 980.0])
+                .with_inner_size([980.0, 720.0])
                 .with_title("Marauders PvE Launcher"),
             ..Default::default()
         },
@@ -451,6 +830,7 @@ fn main() -> eframe::Result<()> {
             Box::new(OptionsApp {
                 root: root.clone(),
                 loaded: false,
+                page: Page::Home,
                 length: 0,
                 gate: 0,
                 female: 35,
@@ -463,6 +843,11 @@ fn main() -> eframe::Result<()> {
                 preset_name: String::new(),
                 ups: Vec::new(),
                 up: 0,
+                backend: String::new(),
+                p_socket: "7350".into(),
+                p_console: "7351".into(),
+                p_punch: "7352".into(),
+                auth_remote: false,
                 status: String::new(),
             })
         }),

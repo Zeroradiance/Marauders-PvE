@@ -225,6 +225,17 @@ continues without the old chat. Keep it updated in the same turn as any state ch
   `~/Desktop/MaraudersPvE.desktop` re-pointed from `python3 launcher/launcher.pyw` to the
   release window. launcher.pyw stays on disk for the not-yet-ported screens (CO-OP host box,
   LINUX page, report/update, save-management UI) until the Rust window covers them.
+- **Launcher window rebuilt Fika-structure (2026-12-24 ~12:40).** main.rs rewritten to mirror
+  Fika's frontend shape in egui: left side nav (Home/Server/Saves/Settings/About) + card pages
+  on the old PvE palette (#FF8A24 on #0B0D10), verified live by desktop capture (captures in
+  session tmp only, never GitHub). The Server page mirrors launcher.pyw's show_server()
+  contract exactly: config/settings.json backend address + ports, START/STOP spawning
+  target/release/nakama-server with MARAUDERS_SOCKET/CONSOLE/PUNCH_PORT env, backend/server.pid
+  + backend/server.log, save-authority checkbox writing config/save_authority.txt. Saves page
+  lists backend/saves with Use buttons (active_save.txt); Settings keeps the schema-driven F10
+  editor, raid conditions and presets. egui 0.27 API quirks fixed along the way (Frame::none /
+  .rounding, single-arg card closures, filter closure types). 9/9 tests, release build,
+  screenshot-verified on the desktop.
 
 ## Standing rules (do not re-derive)
 
