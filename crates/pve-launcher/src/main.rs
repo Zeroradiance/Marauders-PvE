@@ -20,10 +20,10 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use pve_launcher::gamecopy::ADDED;
+use pve_launcher::player::player_id;
 use pve_launcher::steam::{library_folders, EXE_REL};
 const GAME_EXE: &str = "raidgame-win64-shipping.exe";
 const STEAM_APPID: &str = "1789480";
-const GBE_STEAM_ID: &str = "76561190000000000";
 const STANDIN_PORT: &str = "7350";
 const STASH_H: i64 = 10;
 
@@ -424,6 +424,17 @@ fn dll_overrides(current: &str) -> String {
     parts.join(";")
 }
 
+/// The emulator's identity file, with this install's own Steam ID.
+fn account_ini(app: &mut App) -> Option<String> {
+    match player_id(&app.root) {
+        Ok(id) => Some(format!("[user::general]\naccount_name=MaraudersPvE\naccount_steamid={id}\n")),
+        Err(e) => {
+            app.say(&format!("  GBE: can't read or save config/player_id.txt: {e}"));
+            None
+        }
+    }
+}
+
 // GBE DLL source: the extracted release build wins. Our cross-built baseline
 // (docs/INGAME-OVERLAY-PLAN.md) failed with "[S_API FAIL] ... create pipe failed" on
 // every boot from 2026-12-24 18:53 on, while the extracted release is the DLL the first
@@ -464,13 +475,9 @@ fn gbe_reg_point(app: &mut App, prefix: &Path) {
     let ss = dst.join("steam_settings");
     let _ = fs::create_dir_all(&ss);
     let _ = fs::write(ss.join("steam_appid.txt"), format!("{}\n", STEAM_APPID));
-    let _ = fs::write(
-        ss.join("configs.user.ini"),
-        format!(
-            "[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n",
-            GBE_STEAM_ID
-        ),
-    );
+    if let Some(ini) = account_ini(app) {
+        let _ = fs::write(ss.join("configs.user.ini"), ini);
+    }
     let reg = prefix.join("pfx").join("user.reg");
     let Ok(text) = fs::read_to_string(&reg) else {
         app.say("  GBE: can't read the prefix's user.reg; SteamClientDll64 left alone");
@@ -560,10 +567,9 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
     let ss = bin.join("steam_settings");
     let _ = fs::create_dir_all(&ss);
     let _ = fs::write(ss.join("steam_appid.txt"), format!("{}\n", STEAM_APPID));
-    let _ = fs::write(
-        ss.join("configs.user.ini"),
-        format!("[user::general]\naccount_name=MaraudersPvE\naccount_steamid={}\n", GBE_STEAM_ID),
-    );
+    if let Some(ini) = account_ini(app) {
+        let _ = fs::write(ss.join("configs.user.ini"), ini);
+    }
     // No configs.overlay.ini on purpose: the emu's experimental overlay never presents in this
     // environment (verified 2026-12-24 with ydotool physical-key test), and
     // enable_experimental_overlay=1 is a prime suspect for the "[S_API FAIL] ... create pipe
