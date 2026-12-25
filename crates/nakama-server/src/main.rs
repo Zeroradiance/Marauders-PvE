@@ -97,6 +97,8 @@ pub struct Server {
     pub raid_ai: Option<Arc<nakama_ai::session::RaidAiManager>>,
     pub runtime: Arc<Runtime>,
     pub console: Arc<ConsoleService>,
+    /// When it booted, for the dashboard's "up for".
+    pub started: std::time::Instant,
 }
 
 impl Server {
@@ -366,6 +368,7 @@ impl Server {
             raid_ai,
             runtime,
             console,
+            started: std::time::Instant::now(),
         };
         server.register_builtin_rpcs();
         game_rpc::register_all(&server);

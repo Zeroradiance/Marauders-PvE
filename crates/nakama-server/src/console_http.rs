@@ -76,6 +76,19 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         return Ok(());
     }
 
+    // the dashboard's background pictures: nothing but pictures, chosen by number
+    if req.method == "GET" && (req.path == "/console/art" || req.path.starts_with("/console/art/")) {
+        let dir = std::env::var_os("MARAUDERS_ART_DIR").map_or_else(|| "config/artwork".into(), std::path::PathBuf::from);
+        match req.path.strip_prefix("/console/art/") {
+            None => http::respond(&mut stream, 200, &json(&serde_json::json!({"count": art::count(&dir)}))),
+            Some(n) => match n.parse().ok().and_then(|n| art::picture(&dir, n)) {
+                Some((kind, bytes)) => http::respond_bytes(&mut stream, kind, &bytes)?,
+                None => http::respond(&mut stream, 404, r#"{"error":"no such picture"}"#),
+            },
+        }
+        return Ok(());
+    }
+
     // console login (separate from game accounts)
     if req.method == "POST" && req.path == "/console/login" {
         let body: serde_json::Value =
@@ -100,6 +113,8 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     }
 
     let result: Result<String, ConsoleError> = match (req.method.as_str(), req.path.as_str()) {
+        // polled by the open page, so it is not written to the audit trail
+        ("GET", "/console/status") => server.console.check(&token).map(|_| status_json(&server)),
         ("GET", "/console/users") => server
             .console
             .list_users(&token)
@@ -212,186 +227,110 @@ fn accounts_route(server: &Server, token: &str, method: &str, path: &str, body: 
     }
 }
 
-/// Single-file admin dashboard. Self-contained: inline CSS + vanilla JS, no
-/// external assets, so the lite edition stays dependency-free.
-const DASHBOARD_HTML: &str = r#"<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marauders server admin</title>
-<style>
-body{font:14px/1.5 system-ui,sans-serif;background:#14161a;color:#d7dae0;margin:0}
-header{padding:12px 20px;background:#1d2126;border-bottom:1px solid #2c313a;display:flex;gap:16px;align-items:center}
-h1{font-size:16px;margin:0}
-h2{font-size:14px;margin:0 0 10px}
-main{max-width:1000px;margin:20px auto;padding:0 16px}
-.card{background:#1d2126;border:1px solid #2c313a;border-radius:8px;padding:16px;margin-bottom:16px}
-input,button{font:inherit;background:#14161a;color:#d7dae0;border:1px solid #3a4150;border-radius:6px;padding:6px 10px;margin:2px}
-button{cursor:pointer;background:#2b3a55}
-button:hover{background:#35486b}
-table{border-collapse:collapse;width:100%;margin-top:8px}
-td,th{border-bottom:1px solid #2c313a;padding:6px 8px;text-align:left;vertical-align:top}
-.muted{color:#8a919c}
-.err{color:#e06c75}
-code{background:#14161a;padding:1px 5px;border-radius:4px}
-pre{background:#14161a;padding:8px;border-radius:6px;overflow-x:auto;margin:6px 0 0}
-</style>
-</head>
-<body>
-<header><h1>Marauders server admin</h1><span id="who" class="muted">not logged in</span></header>
-<main>
-<div class="card" id="login">
-  <h2>Console login</h2>
-  <input id="u" placeholder="username"><input id="p" type="password" placeholder="password">
-  <button onclick="login()">Log in</button><span id="loginerr" class="err"></span>
-</div>
-<div id="panels" style="display:none">
-  <div class="card"><h2>Player accounts</h2><button onclick="loadAccounts()">Refresh</button>
-    <table id="accounts"></table></div>
-  <div class="card"><h2>Players</h2><button onclick="loadUsers()">Refresh</button>
-    <table id="users"></table></div>
-  <div class="card"><h2>Crews (groups)</h2><button onclick="loadGroups()">Refresh</button>
-    <table id="groups"></table><div id="members"></div></div>
-  <div class="card"><h2>Storage</h2><input id="prefix" placeholder="owner prefix (empty = all)">
-    <button onclick="loadStorage()">Browse</button><table id="storage"></table></div>
-  <div class="card"><h2>Settings</h2>
-    <input id="skey" placeholder="key"><input id="sval" placeholder="value"><button onclick="setSetting()">Set</button>
-    <input id="gkey" placeholder="get key"><button onclick="getSetting()">Get</button>
-    <div id="sout"></div></div>
-  <div class="card"><h2>Audit trail</h2><button onclick="loadAudit()">Refresh</button>
-    <table id="audit"></table></div>
-</div>
-</main>
-<script>
-const $ = id => document.getElementById(id);
-let token = null;
+/// Single-file admin dashboard. Self-contained: inline CSS, vanilla JS and our logo, no external assets, so
+/// the lite edition stays dependency-free.
+const DASHBOARD_HTML: &str = include_str!("dashboard.html");
 
-async function api(path, opts) {
-  opts = opts || {};
-  opts.headers = opts.headers || {};
-  opts.headers["content-type"] = "application/json";
-  if (token) opts.headers["authorization"] = "Bearer " + token;
-  const r = await fetch(path, opts);
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
-  return j;
-}
-const post = (path, body) => api(path, {method: "POST", body: JSON.stringify(body)});
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+mod art {
+    use std::path::{Path, PathBuf};
 
-async function login() {
-  try {
-    const j = await post("/console/login", {username: $("u").value, password: $("p").value});
-    token = j.token;
-    $("who").textContent = "logged in";
-    $("loginerr").textContent = "";
-    $("login").style.display = "none";
-    $("panels").style.display = "block";
-    loadAccounts();
-    loadUsers();
-  } catch (e) { $("loginerr").textContent = e.message; }
+    /// (file name, contents) of the pictures in assets/art/, listed by build.rs.
+    const BUILT_IN: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/art.rs"));
+
+    fn kind(name: &str) -> Option<&'static str> {
+        match name.rsplit_once('.')?.1 {
+            "jpg" => Some("image/jpeg"),
+            "png" => Some("image/png"),
+            "webp" => Some("image/webp"),
+            _ => None,
+        }
+    }
+
+    fn in_folder(dir: &Path) -> Vec<PathBuf> {
+        let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.to_str().and_then(kind).is_some() && p.is_file())
+            .collect();
+        found.sort();
+        found
+    }
+
+    pub fn count(dir: &Path) -> usize {
+        BUILT_IN.len() + in_folder(dir).len()
+    }
+
+    pub fn picture(dir: &Path, n: usize) -> Option<(&'static str, Vec<u8>)> {
+        if let Some((name, bytes)) = BUILT_IN.get(n) {
+            return Some((kind(name)?, bytes.to_vec()));
+        }
+        let path = in_folder(dir).into_iter().nth(n - BUILT_IN.len())?;
+        Some((kind(path.to_str()?)?, std::fs::read(path).ok()?))
+    }
+
+    #[cfg(test)]
+    mod tests {
+        #[test]
+        fn only_pictures_of_the_folder_are_served() {
+            let dir = std::env::temp_dir().join(format!("nakama-art-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("a.jpg"), "a").unwrap();
+            std::fs::write(dir.join("b.txt"), "secret").unwrap();
+            let built = super::BUILT_IN.len();
+            assert_eq!(super::count(&dir), built + 1);
+            assert_eq!(super::picture(&dir, built), Some(("image/jpeg", b"a".to_vec())));
+            assert_eq!(super::picture(&dir, built + 1), None);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
 }
 
-async function loadAccounts() {
-  try {
-    const {accounts} = await api("/console/accounts");
-    $("accounts").innerHTML = "<tr><th>number</th><th>name</th><th>state</th><th></th></tr>" +
-      accounts.map(a => `<tr><td>${esc(a.number)}</td><td>${esc(a.username)}</td>
-        <td>${a.disabled ? "disabled" : a.must_change ? "password reset" : "active"}</td>
-        <td><button onclick="accountCall('reset','${esc(a.id)}')">reset password</button>
-        <button onclick="accountCall('rename','${esc(a.id)}')">rename</button>
-        <button onclick="accountCall('disable','${esc(a.id)}',${!a.disabled})">${a.disabled ? "enable" : "disable"}</button>
-        <button onclick="accountCall('delete','${esc(a.id)}')">delete</button></td></tr>`).join("");
-  } catch (e) { $("accounts").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
-}
-async function accountCall(what, id, disabled) {
-  const body = {id};
-  if (what === "reset" && !confirm("Reset this password? The player is signed out.")) return;
-  if (what === "delete" && !confirm("Delete this account for good?")) return;
-  if (what === "rename") { body.username = prompt("New name"); if (!body.username) return; }
-  if (what === "disable") body.disabled = disabled;
-  try {
-    const j = await post("/console/accounts/" + what, body);
-    if (j.password) prompt("Temporary password. It is shown only now:", j.password);
-    loadAccounts();
-  } catch (e) { alert(e.message); }
-}
-async function loadUsers() {
-  try {
-    const {users} = await api("/console/users");
-    $("users").innerHTML = "<tr><th>id</th><th>username</th><th>email</th><th></th></tr>" +
-      users.map(u => `<tr><td><code>${esc(u.user_id)}</code></td><td>${esc(u.username)}</td><td>${esc(u.email || "")}</td>
-        <td><button onclick="renameUser('${esc(u.user_id)}')">rename</button>
-        <button onclick="deleteUser('${esc(u.user_id)}')">delete</button></td></tr>`).join("");
-  } catch (e) { $("users").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
-}
-async function renameUser(id) {
-  const name = prompt("new username for " + id);
-  if (!name) return;
-  try { await post("/console/users/update", {user_id: id, username: name}); loadUsers(); }
-  catch (e) { alert(e.message); }
-}
-async function deleteUser(id) {
-  if (!confirm("delete user " + id + "?")) return;
-  try { await post("/console/users/delete", {user_id: id}); loadUsers(); }
-  catch (e) { alert(e.message); }
+/// Resident memory, where the OS says (Linux).
+fn memory_bytes() -> Option<u64> {
+    let status = std::fs::read_to_string("/proc/self/status").ok()?;
+    let kb = status.lines().find_map(|l| l.strip_prefix("VmRSS:"))?;
+    kb.trim().trim_end_matches("kB").trim().parse::<u64>().ok().map(|kb| kb * 1024)
 }
 
-async function loadGroups() {
-  try {
-    const {groups} = await api("/console/groups");
-    $("groups").innerHTML = "<tr><th>id</th><th>name</th><th>members</th><th></th></tr>" +
-      groups.map(g => `<tr><td><code>${esc(g.id)}</code></td><td>${esc(g.name)}</td>
-        <td>${(g.members || []).length}</td>
-        <td><button onclick="showMembers('${esc(g.id)}')">members</button></td></tr>`).join("");
-  } catch (e) { $("groups").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+/// What the dashboard's overview and container screens show: the running server's own facts and its last
+/// log lines. Secrets are only ever "set" or "not set".
+fn status_json(server: &Server) -> String {
+    let c = &server.config;
+    let secret = |v: &str| if v.is_empty() { "not set" } else { "set" }.to_string();
+    let settings: Vec<serde_json::Value> = [
+        ("Server name", "MARAUDERS_NAME", c.name.clone()),
+        ("Game port", "MARAUDERS_SOCKET_PORT", c.socket_port.to_string()),
+        ("Dashboard port", "MARAUDERS_CONSOLE_PORT", c.console_port.to_string()),
+        ("Connection helper port", "MARAUDERS_PUNCH_PORT", c.punch_port.to_string()),
+        ("Database", "MARAUDERS_DB_DSN", secret(&c.database.dsn)),
+        ("Data folder", "MARAUDERS_DATA_DIR", c.data_dir.clone()),
+        ("Saves folder", "MARAUDERS_SAVES_DIR", c.saves_dir.clone()),
+        ("Log detail", "MARAUDERS_LOG_LEVEL", c.log_level.clone()),
+        ("Raid host", "MARAUDERS_RAID_HOST", c.raid_host.clone()),
+        ("Raid port", "MARAUDERS_RAID_PORT", c.raid_port.to_string()),
+        ("Raid host pool", "MARAUDERS_RAID_HOSTS", c.raid_hosts.clone()),
+        ("Admin name", "MARAUDERS_CONSOLE_USER", c.console_user.clone()),
+        ("Admin password", "MARAUDERS_CONSOLE_PASSWORD", secret(&c.console_password)),
+        ("Admin API key", "MARAUDERS_CONSOLE_API_KEY", secret(&c.console_api_key)),
+        ("Raid host key", "MARAUDERS_HOST_API_KEY", secret(&c.host_api_key)),
+        ("Steam publisher key", "MARAUDERS_STEAM_PUBLISHER_KEY", secret(&c.steam_publisher_key)),
+    ]
+    .into_iter()
+    .map(|(name, env, value)| serde_json::json!({"name": name, "env": env, "value": value}))
+    .collect();
+    json(&serde_json::json!({
+        "uptime": server.started.elapsed().as_secs(),
+        "version": env!("CARGO_PKG_VERSION"),
+        "edition": format!("{:?}", c.edition).to_lowercase(),
+        "memory": memory_bytes(),
+        "accounts": server.accounts.list().len(),
+        "server_ai": server.raid_ai.is_some(),
+        "settings": settings,
+        "log": server.log.recent(),
+    }))
 }
-async function showMembers(id) {
-  try {
-    const {members} = await api("/console/group-members?group=" + encodeURIComponent(id));
-    $("members").innerHTML = "<h3>" + esc(id) + "</h3><pre>" + esc(members.join("\n")) + "</pre>";
-  } catch (e) { $("members").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
-}
-
-async function loadStorage() {
-  try {
-    const {objects} = await api("/console/storage?prefix=" + encodeURIComponent($("prefix").value));
-    $("storage").innerHTML = "<tr><th>owner</th><th>collection</th><th>key</th><th>value</th><th></th></tr>" +
-      objects.map(o => `<tr><td><code>${esc(o.owner)}</code></td><td>${esc(o.object.collection)}</td>
-        <td>${esc(o.object.key)}</td><td><code>${esc(JSON.stringify(o.object.value).slice(0, 60))}</code></td>
-        <td><button onclick="deleteStorage('${esc(o.owner)}','${esc(o.object.collection)}','${esc(o.object.key)}')">delete</button></td></tr>`).join("");
-  } catch (e) { $("storage").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
-}
-async function deleteStorage(owner, collection, key) {
-  if (!confirm("delete " + owner + "." + collection + "." + key + "?")) return;
-  try { await post("/console/storage/delete", {user: owner, collection, key}); loadStorage(); }
-  catch (e) { alert(e.message); }
-}
-
-async function setSetting() {
-  try { await post("/console/settings", {key: $("skey").value, value: $("sval").value}); $("sout").textContent = "saved."; }
-  catch (e) { $("sout").textContent = e.message; }
-}
-async function getSetting() {
-  try {
-    const j = await api("/console/settings/" + encodeURIComponent($("gkey").value));
-    $("sout").textContent = j.key + " = " + j.value;
-  } catch (e) { $("sout").textContent = e.message; }
-}
-
-async function loadAudit() {
-  try {
-    const {entries} = await api("/console/audit");
-    $("audit").innerHTML = "<tr><th>admin</th><th>action</th><th>target</th><th>at</th></tr>" +
-      entries.slice().reverse().map(e => `<tr><td>${esc(e.admin)}</td><td>${esc(e.action)}</td>
-        <td><code>${esc(e.target)}</code></td><td class="muted">${new Date(e.at * 1000).toLocaleString()}</td></tr>`).join("");
-  } catch (e) { $("audit").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
-}
-</script>
-</body>
-</html>
-"#;
 
 #[cfg(test)]
 mod tests {
@@ -456,6 +395,27 @@ mod tests {
 
     fn body_of(resp: &str) -> &str {
         resp.split_once("\r\n\r\n").map(|(_, b)| b).unwrap_or("")
+    }
+
+    #[test]
+    fn status_needs_an_admin_and_tells_no_secret() {
+        let mut cfg = Config::test();
+        cfg.console_password = "s3cret-admin-pw".to_string();
+        cfg.host_api_key = "s3cret-host-key".to_string();
+        let server = Arc::new(Server::boot(cfg));
+        let port = spawn(server.clone(), 0).unwrap();
+        let get = |token: &str| {
+            request(port, &format!("GET /console/status HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {token}\r\n\r\n"))
+        };
+        assert_eq!(status_of(&get("nope")), 401);
+        let admin = server.console.login("admin", "s3cret-admin-pw").unwrap();
+        server.log.warn("a line for the page");
+        let ok = get(&admin);
+        assert_eq!(status_of(&ok), 200);
+        assert!(!body_of(&ok).contains("s3cret"), "{ok}");
+        let v: serde_json::Value = serde_json::from_str(body_of(&ok)).unwrap();
+        assert!(v["log"].as_array().unwrap().iter().any(|l| l["text"] == "a line for the page"));
+        assert!(server.console.audit_log(&admin).unwrap().iter().all(|e| e.action == "audit_log"));
     }
 
     #[test]

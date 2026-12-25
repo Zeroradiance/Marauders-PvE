@@ -146,6 +146,13 @@ impl ConsoleService {
         Ok(admin)
     }
 
+    /// The guard without an audit entry, for what an open dashboard reads on a timer.
+    pub fn check(&self, token: &str) -> Result<(), ConsoleError> {
+        let s = self.state.lock().unwrap();
+        let known = s.tokens.contains_key(token) || (!s.api_key.is_empty() && s.api_key == token);
+        known.then_some(()).ok_or(ConsoleError::Unauthorized)
+    }
+
     /// The same guard and audit entry, for admin calls the server answers itself (player accounts).
     pub fn authorize(&self, token: &str, action: &str, target: &str) -> Result<String, ConsoleError> {
         self.admin(token, action, target)

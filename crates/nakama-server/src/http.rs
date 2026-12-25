@@ -106,6 +106,17 @@ pub(crate) fn respond(stream: &mut TcpStream, status: u16, body: &str) {
     respond_with(stream, status, "application/json", body)
 }
 
+/// A picture, or anything else that is not text.
+pub(crate) fn respond_bytes(stream: &mut TcpStream, content_type: &str, body: &[u8]) -> std::io::Result<()> {
+    write!(
+        stream,
+        "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    )?;
+    stream.write_all(body)?;
+    stream.flush()
+}
+
 pub(crate) fn respond_html(stream: &mut TcpStream, status: u16, body: &str) {
     respond_with(stream, status, "text/html; charset=utf-8", body)
 }
