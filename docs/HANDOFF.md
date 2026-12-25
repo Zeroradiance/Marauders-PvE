@@ -50,7 +50,10 @@ forwards the game's friend requests and polls `/pve/events` every 2 s to push th
   with a string): the game crashed. Type instead: `HoverableEditBox:StartEdit()`, then `xdotool type` + Return.
 
 Real clicks work while the screen is unlocked (`click.sh`), but the mouse is shared with the user. Driving scripts:
-`~/.config/Claude/side-session-notes/local_eb341a8e-58fc-460d-8311-b4eff53e7819/drive-scripts/`.
+`~/.config/Claude/side-session-notes/local_eb341a8e-58fc-460d-8311-b4eff53e7819/drive-scripts/`. Game closed,
+save restored. Running (release): `nakama-server`, `pgos-standin` (no `--server` flags, log
+`capture/pgos-wire-run61.log`), `realtime-probe`, `socat`. `main.lua` still carries the uncommitted probe loader.
+`cargo test -p nakama-server` 159 and `-p pgos-standin` 28 pass.
 
 ## State (2026-12-25, about 19:00: profile ring, stash rules, pause menu box)
 
