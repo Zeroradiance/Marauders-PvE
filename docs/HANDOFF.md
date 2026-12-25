@@ -75,25 +75,17 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 ## Next
 
-The user wants all of the still-wrong list fixed, the native way (pak and decompile first), written into the repo.
+**The work list is [TODO.md](TODO.md)** (agreed 2026-12-26). Start at item 1 and keep to the order.
 
-1. ~~Profile card spinner~~ **Fixed and seen in game** (2026-12-25, evening): the reply now has `avatar_uri`. See
-   [PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md).
-2. **Waiting on the user.** The mod's own lobby summary says "Left" after a piloted gate escape (it hooks only
-   `Client_GetOutWithLoot`, so `raid.extractedAt` stays empty). The panel and its data are Lua, and no new Lua may be
-   committed; the game's own end screen is right. Choices: port the panel to Rust, drop it, or allow the small Lua
-   change. Its tally file books nothing on our server (see PROFILE-AND-PLAYER-DATA.md).
-3. ~~Upstream #370 stash rules~~ **Ported** (`crates/nakama-server/src/stash.rs`), see PROFILE-AND-PLAYER-DATA.md.
-   `repair_inventory` (#239) is still not ported.
-4. The second game copy was not tried ("one game instance only").
+Item 1, what is known (from the notes, not re-checked): accounts are built
+([design](superpowers/specs/2026-12-25-friends-and-accounts-design.md), stage 2 is friends). The stand-in answers
+`get_friend_list` with bots only; the request, accept, reject, remove and search calls are not handled, and live
+updates go over the websocket only the stand-in serves. The design's "Open, to be traced" points come first. A
+second player can be a scripted account (one game instance only).
 
-The coordinates box at top left of the pause menu is **the original game's** (proven, pak: `SIGIS_Exit_Widget`
-writes the pawn's location into `EditableTextBox_DebugCurrentLocation` and never hides it). Left as is.
-
-Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
-`get_player_kvdata`, `batch_get_*kvdata`, privacy, player info, blocklist, friend remarks.
-**Do not** read widget trees from a probe without checking `IsA` first, and touch only live widgets (full name
-has `RaidEngine`), never templates: each mistake crashed the game once.
+Driving scripts (newest): `~/.config/Claude/side-session-notes/local_f6d6390d-4e52-4080-8015-3a57538b026a/drive-scripts/`
+(`backup.txt` names the save backup `restart.sh` restores: **take a new backup and write its path there first**).
+`main.lua`'s uncommitted probe loader is what runs `bridge/probe.lua`.
 
 ## State (2026-12-24, late evening)
 
