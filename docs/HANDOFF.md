@@ -49,23 +49,22 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
 
 ## Next
 
-1. **End-of-raid results screen** (user said "Yes, do it", 2026-12-25; wants it in Rust, **no more Lua**). Vanilla
-   shows raid statistics before the lobby; we hide it. Found so far (read from the blueprint disassembly):
-   - Widget `SIGIS_EndMatch` sits inside `SIGIS_MainOverlay`. `Switch_EndMatchScreen(Close, result)`: Close true =
-     collapse; false = show and `Switch_EndMatch_State(result)` (`pak-extracted/misc/kismet_disasm.txt` 424686).
-   - Callers: `MainHUD` in the raid passes `GetLastMatchResult` (273135); the overlay itself calls
-     `(False, 1)` and `(True, 0)` (421829). Which events lead to those two is not traced.
-   - 7 states, 0-6, titles SERVER TERMINATED / SERVER DISCONNECTED / YOU DIED / YOU ESCAPED! State 1 looks like
-     died (it reads `GetLastKilledBy`): a guess, and the number-to-title mapping is not worked out.
-   - Data from the game instance: `GetEndMatchStats`, `GetLastKilledBy`, `GetLastRoundTime`, `GetLastMatchResult`
-     (native). What fills them offline is **not known**: check this first (probe after a raid).
-   - Leaving: buttons `MM_GenericSmallBtn01` / `Button_89` end in the `ED_CloseEndMatchMenu` delegate
-     (`mainmenu_kismet_disasm.txt` ~46270), bound by the overlay (~73532). The graph also has a re-login step
-     (`TriggerRelogin`, `TimedOutTryingToLogin`, `LoggedInSuccess`); that this is why it stuck offline is a guess.
-   - `mods/PvEDirector/Scripts/splash.lua` `hideEndMatch` (in `S.afterRaid`) hides it for 10 s after the return,
-     because it came up black with no way out. It must go or be limited once the screen works.
-   - Upstream `mods/PvEDirector/Scripts/endscreen.lua` only adds rows to this widget and says it was never tested.
-   - `crates/pve-mod` has nothing for this yet (see `lobbybar.rs`, `widgets.rs` for the pattern).
+1. **End-of-raid results screen** (user said "Yes, do it", 2026-12-25; wants it in Rust, **no more Lua**).
+   **Proven from the decompile (2026-12-25), not yet seen in the game:**
+   - The game's own exit function collects the numbers offline: `FUN_141826900` (the player controller's
+     `ClientReturnToMainMenuWithTextReason`; that name is inferred) reads the reason `DEATH`, `ESCAPED`, `GUILD`,
+     `TERMDISCONNECT`, `DISCONNECT` or other, fills the statistics list (GameInstance+0x28a0, read by
+     `GetEndMatchStats`) and round time (+0x2898) and stores the result (+0x241a).
+   - Results (`ERaidResult`): 0 Escaped, 1 Death, 2 LoggedIn, 3 Error, 4 Disconnected, 5 ServerIssues,
+     6 GuildMatch. `MainHUD` calls `Switch_EndMatchScreen(False, result)` for 0, 1, 4, 5, 6.
+   - `SIGIS_EndMatch` exists twice (under the in-game overlay and under `SIGIS_MenuMain`). On `Construct` it binds
+     `LoggedInSuccess` to the game instance's `OnLoadedAccount` and checks `ProfileGetPlayerReturnFromMatch` every
+     0.3 s. Which branch ends that loop is a guess (no bytecode offsets).
+   - Blueprint-internal calls do not pass the mod's ProcessEvent hook; `Construct`, delegates and button events do.
+   **Guess:** the black screen is the widget waiting for `OnLoadedAccount`, the same kind of missing event the title
+   had (`login.rs`); if so the mod calls `LoggedInSuccess(true)`. It may also just work since the sign-in fix.
+   **Done, uncommitted:** `hideEndMatch` removed from `splash.lua`. **Next:** user's go-ahead, raid, leave with the
+   `DEATH` reason, screenshot, probe both widgets, then write the Rust part.
 2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
 3. `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
 4. F9 / F10 menus not looked at with the side bar.
