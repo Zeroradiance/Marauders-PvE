@@ -21,7 +21,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, second copy moved to Rust; its start still fails)
+## State (2026-12-25, the second copy's box is copy protection)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 passed, 1 ignored.
 `scripts/test_pvemode.py`: 2 failures and 3 errors, the same ones as before this work.
@@ -30,26 +30,22 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 p
 - **Second copy is Rust now:** `pve-launcher second [--player N] [--addr A] [--resx W --resy H]`
   (`crates/pve-launcher/src/second.rs`); both windows use it; `joiner-run` is gone from `pvemode.py`. It needs the
   host running first. It runs for real; the game in it still shows "The server is not reachable" (Retry/Next).
-- **It did work once:** the same joiner prefix ran a second copy for about 16 minutes on 2026-12-21, with real
-  Steam's client and no emulator. A new prefix is therefore not the cause. The cause is **not known**.
-- Passive look while the box was up (2026-12-25): the second game's only TCP connections were to itself (four,
-  on this PC's Tailscale address); none to our server, stand-in or an outside host. DNS not looked at.
+- **That box is the game's Denuvo copy protection, not our code** (2026-12-25). Its text is in the game exe, which
+  also holds `support.codefusion.technology`, `srv01.`/`srv02.codefusion.technology` and `srv03.antitamper.net`.
+  Read from the exe; no connection attempt was watched live. **Stop here: no work on getting past it.** Likely
+  why real Steam worked on 2026-12-21, and why a new own prefix shows the same box (2026-12-24, below).
+- Likely risk, not tested: the first copy runs with the emulator on Steam's old prefix, so a Proton or PC change
+  could bring the box up there too.
 - **New launcher** `marauders-launcher` and new dashboard: as before; a real Proton download not tried.
 - About 750 old `socat` processes (port 7444) from earlier sessions.
 - The user asked for publisher art to be committed and built in; Claude declined. Apps build in `assets/art/`.
 
 ## Next
 
-1. **Logged start of the second copy (user said yes, 2026-12-25).** Asked: "Do you want me to do that logged start
-   now?" (the host and then the second copy open on screen); answer: "yes of course". Goal: see which address the
-   box fails on. Set `WINEDEBUG=+wininet,+winsock` in `config/linux_env.txt` for the second copy only if possible
-   (it is now `WINEDEBUG=-all`; put it back), then read `backend/joiner2_launch.log`. If it is ours or Steam's
-   side that GBE should cover, it is a bug: fix it. If it is a copy-protection server, stop there and say so
-   (Claude told the user it will not get a made-up ID past copy protection); test with a second PC instead.
-   **When this was written the user's own two copies were still running** (they started both): don't start a
-   third, don't close theirs without asking.
-2. The user thinks GBE with a made-up Steam ID should work. Alternatives offered, not chosen: the second copy
-   uses the user's own Steam ID with GBE, or real Steam as on 2026-12-21.
+1. **Two-player test: the user decides how.** A second PC whose Steam account owns the game (recommended), or
+   the second copy with real Steam as on 2026-12-21 (both copies are then one player on our server).
+2. The logged start was not done: not needed. On 2026-12-25 the user's own two copies were running; nothing was
+   started, closed or changed.
 3. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 4. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate before the server is
