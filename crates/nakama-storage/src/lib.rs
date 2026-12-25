@@ -24,6 +24,10 @@ pub trait Backend: Send + Sync {
     fn set(&self, key: &str, value: &str);
     fn delete(&self, key: &str) -> bool;
     fn keys_with_prefix(&self, prefix: &str) -> Vec<String>;
+    /// Reads and writes that failed so far (the calls above can't say). A backend that can't fail stays at 0.
+    fn errors(&self) -> u64 {
+        0
+    }
 }
 
 /// In-memory backend (working spine + tests).
@@ -245,6 +249,11 @@ impl StorageService {
     /// `SqlBackend::connect(dsn)`.
     pub fn with_backend(backend: Box<dyn Backend>) -> Self {
         Self { backend }
+    }
+
+    /// See [`Backend::errors`]: a caller that must know compares this before and after.
+    pub fn errors(&self) -> u64 {
+        self.backend.errors()
     }
 
     /// Read one object.

@@ -87,3 +87,12 @@ Failure even if it "works": one player can act as another by editing a file or a
 - Which of those the invite button uses, and what "party" and "crew" map to.
 - The request and reply shapes for search and friend requests, and the websocket messages for live updates.
 - Whether account data already survives a server restart in every edition.
+
+## Built 2026-12-25 (stage 1)
+
+- Accounts have a store of their own: `accounts.json` in the server's data folder, or the `accounts_kv` table on
+  PostgreSQL. Game requests choose storage keys, so sharing their store would let one forge an account.
+- Limits: 4 password checks at once, 30 new accounts a minute, 5 wrong tries lock a name for a minute.
+- Not tried against a real PostgreSQL, and not yet checked in the game.
+- Still open from review: sign-ins never expire; a server address without a port (port 80) signs in but the
+  stand-in cannot reach it.

@@ -10,6 +10,7 @@
 //! libpq's own default (`sslmode=prefer`) being unsafe only when the network
 //! is hostile — the deployment guidance in docs/PORT-PLAN.md is the control.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use postgres::{Client, NoTls};
@@ -20,12 +21,20 @@ use crate::Backend;
 /// value TEXT NOT NULL), created on connect if absent.
 pub struct SqlBackend {
     client: Mutex<Client>,
+    dsn: String,
+    table: &'static str,
+    errors: AtomicU64,
 }
 
 impl SqlBackend {
     /// Connect to the database at `dsn` (libpq connection string, e.g.
     /// `postgres://user:pass@host:5432/db`) and ensure the storage table exists.
     pub fn connect(dsn: &str) -> Result<Self, postgres::Error> {
+        Self::connect_table(dsn, "storage_kv")
+    }
+
+    /// The same, keeping the rows in `table` (a name from this program, never from a request).
+    pub fn connect_table(dsn: &str, table: &'static str) -> Result<Self, postgres::Error> {
         let mut client = Client::connect(dsn, NoTls)?;
         // CREATE TABLE IF NOT EXISTS is not atomic across sessions — two
         // concurrent connects to a fresh database can both pass the existence
@@ -33,14 +42,14 @@ impl SqlBackend {
         // advisory lock held across the DDL serialises the connects: the second
         // session waits until the first's create has committed (and the table is
         // visible), so IF NOT EXISTS does its job.
-        client.batch_execute(
+        client.batch_execute(&format!(
             "SELECT pg_advisory_xact_lock(73506752);
-             CREATE TABLE IF NOT EXISTS storage_kv (
+             CREATE TABLE IF NOT EXISTS {table} (
                  key TEXT PRIMARY KEY,
                  value TEXT NOT NULL
-             );",
-        )?;
-        Ok(Self { client: Mutex::new(client) })
+             );"
+        ))?;
+        Ok(Self { client: Mutex::new(client), dsn: dsn.to_string(), table, errors: AtomicU64::new(0) })
     }
 
     /// Run a query against the shared connection. The `Backend` trait has no
@@ -58,13 +67,21 @@ impl SqlBackend {
             Ok(g) => g,
             Err(_) => {
                 eprintln!("[nakama-storage] database connection poisoned during {what}");
+                self.errors.fetch_add(1, Ordering::SeqCst);
                 return None;
             }
         };
+        // a restarted database closes the connection for good: make a new one
+        if guard.is_closed() {
+            if let Ok(client) = Client::connect(&self.dsn, NoTls) {
+                *guard = client;
+            }
+        }
         match f(&mut guard) {
             Ok(v) => Some(v),
             Err(e) => {
                 eprintln!("[nakama-storage] database error during {what}: {e}");
+                self.errors.fetch_add(1, Ordering::SeqCst);
                 None
             }
         }
@@ -74,7 +91,7 @@ impl SqlBackend {
 impl Backend for SqlBackend {
     fn get(&self, key: &str) -> Option<String> {
         self.with("get", |c| {
-            let row = c.query_opt("SELECT value FROM storage_kv WHERE key = $1", &[&key])?;
+            let row = c.query_opt(&format!("SELECT value FROM {} WHERE key = $1", self.table), &[&key])?;
             match row {
                 Some(row) => Ok(Some(row.try_get::<_, String>(0)?)),
                 None => Ok(None),
@@ -86,8 +103,11 @@ impl Backend for SqlBackend {
     fn set(&self, key: &str, value: &str) {
         self.with("set", |c| {
             c.execute(
-                "INSERT INTO storage_kv (key, value) VALUES ($1, $2)
-                 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                &format!(
+                    "INSERT INTO {} (key, value) VALUES ($1, $2)
+                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                    self.table
+                ),
                 &[&key, &value],
             )?;
             Ok(())
@@ -96,7 +116,7 @@ impl Backend for SqlBackend {
 
     fn delete(&self, key: &str) -> bool {
         self.with("delete", |c| {
-            let n = c.execute("DELETE FROM storage_kv WHERE key = $1", &[&key])?;
+            let n = c.execute(&format!("DELETE FROM {} WHERE key = $1", self.table), &[&key])?;
             Ok(n > 0)
         })
         .unwrap_or(false)
@@ -105,12 +125,16 @@ impl Backend for SqlBackend {
     fn keys_with_prefix(&self, prefix: &str) -> Vec<String> {
         let pattern = like_escape(prefix);
         self.with("keys_with_prefix", move |c| {
-            let rows = c.query("SELECT key FROM storage_kv WHERE key LIKE $1", &[&pattern])?;
+            let rows = c.query(&format!("SELECT key FROM {} WHERE key LIKE $1", self.table), &[&pattern])?;
             rows.iter()
                 .map(|row| row.try_get::<_, String>(0))
                 .collect::<Result<Vec<String>, _>>()
         })
         .unwrap_or_default()
+    }
+
+    fn errors(&self) -> u64 {
+        self.errors.load(Ordering::SeqCst)
     }
 }
 

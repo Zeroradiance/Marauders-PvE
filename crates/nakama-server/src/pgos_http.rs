@@ -3,6 +3,7 @@
 //! server). The wire contract lives in nakama_protocol::pgos so the lite
 //! responder binary (pgos-standin) and the full server answer identically.
 
+use crate::accounts::AccountError;
 use std::net::TcpStream;
 
 use nakama_protocol::pgos;
@@ -29,6 +30,7 @@ fn answer(accounts: &Accounts, path: &str, token: Option<&str>) -> (u16, String)
     match token.map(|t| accounts.player_for(t)) {
         None => (200, pgos::body_for(path)),
         Some(Ok(p)) => (200, pgos::body_for_player(path, p.number, &p.username)),
+        Some(Err(e @ AccountError::Unavailable)) => (503, serde_json::json!({"error": e.to_string()}).to_string()),
         Some(Err(e)) => (401, serde_json::json!({"error": e.to_string()}).to_string()),
     }
 }

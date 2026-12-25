@@ -328,7 +328,20 @@ impl Server {
             log.warn("full edition selected but MARAUDERS_DB_DSN empty — set a database DSN");
         }
 
-        let accounts = Arc::new(accounts::Accounts::new(storage.clone()));
+        // A store of their own: game requests choose storage keys, so sharing theirs would let one forge an account.
+        let account_storage = if !config.database.dsn.is_empty() {
+            match nakama_storage::SqlBackend::connect_table(&config.database.dsn, "accounts_kv") {
+                Ok(backend) => Arc::new(StorageService::with_backend(Box::new(backend))),
+                Err(e) => panic!("database connect failed ({e}) — refusing to start: accounts must be saved"),
+            }
+        } else {
+            let path = std::path::Path::new(&config.data_dir).join("accounts.json");
+            StorageService::open(&path).map(Arc::new).unwrap_or_else(|e| {
+                log.warn(&format!("cannot open {} ({e}); accounts will not survive a restart", path.display()));
+                Arc::new(StorageService::new())
+            })
+        };
+        let accounts = Arc::new(accounts::Accounts::new(account_storage));
 
         let server = Server {
             accounts,

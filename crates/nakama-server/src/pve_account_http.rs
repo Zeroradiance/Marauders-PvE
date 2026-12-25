@@ -24,7 +24,8 @@ fn status_of(e: AccountError) -> u16 {
         AccountError::Disabled | AccountError::MustChange => 403,
         AccountError::NotFound => 404,
         AccountError::Taken => 409,
-        AccountError::Locked => 429,
+        AccountError::Locked | AccountError::Busy => 429,
+        AccountError::Unavailable => 503,
     }
 }
 

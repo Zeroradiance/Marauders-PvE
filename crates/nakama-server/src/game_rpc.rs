@@ -863,6 +863,17 @@ mod tests {
     }
 
     #[test]
+    fn no_rpc_can_write_an_account() {
+        let server = booted();
+        let ctx = CallContext::for_user("steam-7656", "Zero");
+        let forged = serde_json::json!({"id": "x.crew_meta.k", "number": 1000101, "username": "Bob",
+            "disabled": false, "must_change": false, "created": 0, "password": "1$00$00"});
+        let body = serde_json::json!({"crew_id": "system-accounts.players.x", "key": "k", "value": forged});
+        let _ = server.runtime.execute_rpc(&ctx, "AwsN_UpdateCrewMeta", body);
+        assert!(server.accounts.list().is_empty(), "an RPC wrote an account");
+    }
+
+    #[test]
     fn crew_and_leaderboard_round_trip() {
         let server = booted();
         let ctx = CallContext::for_user("steam-7656", "Zero");
