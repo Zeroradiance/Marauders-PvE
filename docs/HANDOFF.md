@@ -6,8 +6,9 @@ contradicting verdicts; trust this file where they disagree).
 ## Rules for every session
 
 - **One session writes code at a time.** Other tools (Qwen) read, or wait.
-- **No nested sessions or subagent teams** (user, 2026-12-24: it burns tokens). When a session gets long, commit
-  this file and ask the user to open a new one; if you must start one yourself, it detaches `"self"` first thing.
+- **No nested sessions** (user, 2026-12-24: it burns tokens). Subagents only when the user asks for one.
+- **Hand off automatically** when the context is nearly full (user, 2026-12-25): rewrite "State" and "Next",
+  commit, start the next session without asking; it detaches `"self"` first.
 - Read this file first. Before ending, rewrite "State" and "Next" below and commit it with the work.
 - Commit locally on `rust-rewrite` (new version; `rust-backend` stays as it was on GitHub). **Never push**
   without the user asking.
@@ -20,15 +21,37 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25): accounts stage 1 built, not yet tried in the game
+## State (2026-12-25, end of the accounts and launcher session)
 
-- Player accounts on the server (sign up, sign in, dashboard reset/rename/disable/delete), launcher sign-in
-  (`pve-launcher account ...`, Account page), and the stand-in answering the game as the signed-in player.
-  Plan: [superpowers/plans/2026-12-25-accounts-and-reset.md](superpowers/plans/2026-12-25-accounts-and-reset.md).
-  `cargo test --workspace --offline`: 422 passed, 0 failed.
-- Next: the in-game check (plan Task 8, needs the user's go-ahead); new launcher and dashboard in the approved
-  look (`superpowers/specs/mockups/`); SQLite choice (needs a download: ask); encrypted traffic (HTTPS, self-signed
-  like SPT) before the server is public; then friends and party invites.
+Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 436 passed, 1 ignored.
+
+- **Accounts, stage 1:** built and reviewed (server, dashboard reset/rename/disable/delete, `pve-launcher account`,
+  stand-in answers the game as the signed-in player). Design: `superpowers/specs/2026-12-25-friends-and-accounts-design.md`.
+  Not yet tried in the game.
+- **New launcher** `marauders-launcher` (Tauri, `crates/pve-app`) and **new dashboard** in the approved look:
+  full-width, equal-height, collapsible cards; Faugus-style Linux page (Proton downloads, toggles, saved
+  variables and arguments); second copy under Mods. Built by a subagent; it screenshot-checked them.
+  Not tried: a real Proton download, PLAY, the second copy, signing in on the launcher screen. `crates/pve-gui` is kept.
+- **Art:** real pictures come from Steam's cache and store screenshots fetched into `config/artwork/`.
+  The user asked (2026-12-25) for the publisher's images to be committed and built in. Claude declined to copy
+  them into the repo. Both apps build in whatever the user puts in `assets/art/`.
+
+## Next
+
+1. The user said "Yes, start it" (2026-12-25) to checking sign-in in the game once the builder had finished:
+   plan `superpowers/plans/2026-12-25-accounts-and-reset.md`, Task 8. Tell them before you start it.
+   The `nakama-server` and `pgos-standin` running since before are old builds (the stand-in, PID 3561421, was
+   started by the last session and may be stopped; the server was not). Use your own server on other ports.
+2. Give the second copy its own account token (two players on one PC, needed for friends).
+3. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate (as SPT does) before
+   the server is public; SQLite choice in the dashboard (a crate download: ask first).
+4. Known gaps: crew RPCs check no session or membership; console login has no rate limit; request bodies are
+   unbounded; a server address without a port fails in the stand-in; sign-ins never expire;
+   `crates/pve-gui/src/update.rs` gives a whole download 60 s.
+- `bridge/social.txt` was overwritten once by a test server and rebuilt by hand; a real server rewrites it.
+- `../AGENTS.md` (handoff rule) is edited and uncommitted in the parent repo. A project hook in
+  `.claude/settings.local.json` reminds a session to hand off after it is summarised.
+- The user dislikes windows flashing over their screen: keep screenshots of the launcher off their desktop.
 
 ## State (2026-12-24, late evening)
 
