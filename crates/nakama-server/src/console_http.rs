@@ -94,6 +94,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
         serde_json::from_slice(&req.body).unwrap_or(serde_json::json!({}));
     let str_field = |name: &str| body.get(name).and_then(|v| v.as_str()).unwrap_or("").to_string();
 
+    if let Some((status, out)) = accounts_route(&server, &token, &req.method, &req.path, &body) {
+        http::respond(&mut stream, status, &out);
+        return Ok(());
+    }
+
     let result: Result<String, ConsoleError> = match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/console/users") => server
             .console
@@ -172,6 +177,41 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     Ok(())
 }
 
+/// `/console/accounts*`: the admin's player accounts. None for any other path.
+fn accounts_route(server: &Server, token: &str, method: &str, path: &str, body: &serde_json::Value) -> Option<(u16, String)> {
+    let rest = path.strip_prefix("/console/accounts")?;
+    let field = |name: &str| body.get(name).and_then(|v| v.as_str()).unwrap_or("");
+    let id = field("id");
+    let action = match (method, rest) {
+        ("GET", "") => "list_accounts",
+        ("POST", "/reset") => "reset_password",
+        ("POST", "/rename") => "rename_account",
+        ("POST", "/disable") => "disable_account",
+        ("POST", "/delete") => "delete_account",
+        _ => return None,
+    };
+    let refused = |status: u16, e: String| Some((status, serde_json::json!({"error": e}).to_string()));
+    if let Err(e) = server.console.authorize(token, action, id) {
+        return refused(401, e.to_string());
+    }
+    let accounts = &server.accounts;
+    let ok = || serde_json::json!({"ok": true});
+    let result = match action {
+        "list_accounts" => Ok(serde_json::json!({"accounts": accounts.list()})),
+        "reset_password" => accounts.reset_password(id).map(|p| serde_json::json!({"password": p})),
+        "rename_account" => accounts.rename(id, field("username")).map(|_| ok()),
+        "disable_account" => {
+            let disabled = body.get("disabled").and_then(|v| v.as_bool()).unwrap_or(true);
+            accounts.set_disabled(id, disabled).map(|_| ok())
+        }
+        _ => accounts.delete(id).map(|_| ok()),
+    };
+    match result {
+        Ok(v) => Some((200, v.to_string())),
+        Err(e) => refused(400, e.to_string()),
+    }
+}
+
 /// Single-file admin dashboard. Self-contained: inline CSS + vanilla JS, no
 /// external assets, so the lite edition stays dependency-free.
 const DASHBOARD_HTML: &str = r#"<!doctype html>
@@ -207,6 +247,8 @@ pre{background:#14161a;padding:8px;border-radius:6px;overflow-x:auto;margin:6px 
   <button onclick="login()">Log in</button><span id="loginerr" class="err"></span>
 </div>
 <div id="panels" style="display:none">
+  <div class="card"><h2>Player accounts</h2><button onclick="loadAccounts()">Refresh</button>
+    <table id="accounts"></table></div>
   <div class="card"><h2>Players</h2><button onclick="loadUsers()">Refresh</button>
     <table id="users"></table></div>
   <div class="card"><h2>Crews (groups)</h2><button onclick="loadGroups()">Refresh</button>
@@ -246,10 +288,35 @@ async function login() {
     $("loginerr").textContent = "";
     $("login").style.display = "none";
     $("panels").style.display = "block";
+    loadAccounts();
     loadUsers();
   } catch (e) { $("loginerr").textContent = e.message; }
 }
 
+async function loadAccounts() {
+  try {
+    const {accounts} = await api("/console/accounts");
+    $("accounts").innerHTML = "<tr><th>number</th><th>name</th><th>state</th><th></th></tr>" +
+      accounts.map(a => `<tr><td>${esc(a.number)}</td><td>${esc(a.username)}</td>
+        <td>${a.disabled ? "disabled" : a.must_change ? "password reset" : "active"}</td>
+        <td><button onclick="accountCall('reset','${esc(a.id)}')">reset password</button>
+        <button onclick="accountCall('rename','${esc(a.id)}')">rename</button>
+        <button onclick="accountCall('disable','${esc(a.id)}',${!a.disabled})">${a.disabled ? "enable" : "disable"}</button>
+        <button onclick="accountCall('delete','${esc(a.id)}')">delete</button></td></tr>`).join("");
+  } catch (e) { $("accounts").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+}
+async function accountCall(what, id, disabled) {
+  const body = {id};
+  if (what === "reset" && !confirm("Reset this password? The player is signed out.")) return;
+  if (what === "delete" && !confirm("Delete this account for good?")) return;
+  if (what === "rename") { body.username = prompt("New name"); if (!body.username) return; }
+  if (what === "disable") body.disabled = disabled;
+  try {
+    const j = await post("/console/accounts/" + what, body);
+    if (j.password) prompt("Temporary password. It is shown only now:", j.password);
+    loadAccounts();
+  } catch (e) { alert(e.message); }
+}
 async function loadUsers() {
   try {
     const {users} = await api("/console/users");
@@ -328,6 +395,40 @@ async function loadAudit() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_admin_manages_player_accounts() {
+        let mut cfg = Config::test();
+        cfg.console_password = "pw".to_string();
+        let server = Server::boot(cfg);
+        let admin = server.console.login("admin", "pw").unwrap();
+        let (p, old) = server.accounts.register("Bob", "password1").unwrap();
+        let call = |token: &str, method: &str, path: &str, body: serde_json::Value| {
+            let (status, out) = accounts_route(&server, token, method, path, &body).unwrap();
+            (status, serde_json::from_str::<serde_json::Value>(&out).unwrap())
+        };
+        let id = serde_json::json!({"id": p.id});
+        assert_eq!(call("nope", "GET", "/console/accounts", id.clone()).0, 401);
+        assert_eq!(call("nope", "POST", "/console/accounts/reset", id.clone()).0, 401);
+        assert!(server.accounts.player_for(&old).is_ok(), "a refused call changes nothing");
+
+        let (status, list) = call(&admin, "GET", "/console/accounts", id.clone());
+        assert_eq!((status, list["accounts"][0]["username"].as_str()), (200, Some("Bob")));
+        assert!(!list.to_string().contains("password"));
+        let (status, v) = call(&admin, "POST", "/console/accounts/reset", id.clone());
+        assert_eq!(status, 200);
+        server.accounts.login("Bob", v["password"].as_str().unwrap()).unwrap();
+        assert_eq!(call(&admin, "POST", "/console/accounts/rename", serde_json::json!({"id": p.id, "username": "Rob"})).0, 200);
+        assert_eq!(call(&admin, "POST", "/console/accounts/disable", serde_json::json!({"id": p.id, "disabled": true})).0, 200);
+        assert!(server.accounts.list()[0].disabled);
+        assert_eq!(call(&admin, "POST", "/console/accounts/delete", id.clone()).0, 200);
+        assert!(server.accounts.list().is_empty());
+        assert_eq!(call(&admin, "POST", "/console/accounts/delete", id).0, 400);
+        let audit: Vec<String> = server.console.audit_log(&admin).unwrap().into_iter().map(|e| e.action).collect();
+        for action in ["list_accounts", "reset_password", "rename_account", "disable_account", "delete_account"] {
+            assert!(audit.iter().any(|a| a == action), "{action} not in the audit trail");
+        }
+    }
+
     use super::*;
     use crate::config::Config;
     use crate::Server;

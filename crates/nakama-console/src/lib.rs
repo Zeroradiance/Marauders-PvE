@@ -146,6 +146,11 @@ impl ConsoleService {
         Ok(admin)
     }
 
+    /// The same guard and audit entry, for admin calls the server answers itself (player accounts).
+    pub fn authorize(&self, token: &str, action: &str, target: &str) -> Result<String, ConsoleError> {
+        self.admin(token, action, target)
+    }
+
     // --- user admin (console_account / console_user) ---
 
     pub fn list_users(&self, token: &str) -> Result<Vec<Account>, ConsoleError> {
