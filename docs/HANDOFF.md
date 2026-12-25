@@ -20,6 +20,16 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
+## State (2026-12-25): accounts stage 1 built, not yet tried in the game
+
+- Player accounts on the server (sign up, sign in, dashboard reset/rename/disable/delete), launcher sign-in
+  (`pve-launcher account ...`, Account page), and the stand-in answering the game as the signed-in player.
+  Plan: [superpowers/plans/2026-12-25-accounts-and-reset.md](superpowers/plans/2026-12-25-accounts-and-reset.md).
+  `cargo test --workspace --offline`: 422 passed, 0 failed.
+- Next: the in-game check (plan Task 8, needs the user's go-ahead); new launcher and dashboard in the approved
+  look (`superpowers/specs/mockups/`); SQLite choice (needs a download: ask); encrypted traffic (HTTPS, self-signed
+  like SPT) before the server is public; then friends and party invites.
+
 ## State (2026-12-24, late evening)
 
 **Plan 1A: Tasks 1 to 6 done and reviewed; Task 7 (real game) partly done.** Branch `rust-rewrite`,
