@@ -53,7 +53,8 @@ impl Store {
                 let asked = request["player_id"].as_str().map_or_else(player, str::to_string);
                 let _lock = self.seen.lock().unwrap_or_else(|e| e.into_inner());
                 if let (Some(out), Some(kept)) = (reply["body"]["kvdata"].as_object_mut(), self.read()[&asked].as_object()) {
-                    out.extend(kept.clone());
+                    let kept = kept.iter().filter_map(|(k, v)| Some((k.clone(), nakama_protocol::pgos::kv(v.as_str()?))));
+                    out.extend(kept);
                 }
                 reply["body"]["player_id"] = asked.into();
                 Some(reply.to_string())
@@ -115,7 +116,13 @@ mod tests {
     fn card(s: &Store, player: &str) -> Value {
         let body = json!({"group_name": "PlayerProfile", "player_id": player}).to_string();
         let reply = s.answer("/player/get_player_group_kvdata", &request(1, "1000001", &body)).unwrap();
-        serde_json::from_str::<Value>(&reply).unwrap()["body"]["kvdata"].clone()
+        let kvdata = serde_json::from_str::<Value>(&reply).unwrap()["body"]["kvdata"].clone();
+        // the SDK reads `value` out of each entry; a bare string reaches the game empty
+        let entries = kvdata.as_object().unwrap().iter().map(|(key, entry)| {
+            assert_eq!(entry["type"], 0, "{key}: {entry}");
+            (key.clone(), entry["value"].clone())
+        });
+        Value::Object(entries.collect())
     }
 
     #[test]

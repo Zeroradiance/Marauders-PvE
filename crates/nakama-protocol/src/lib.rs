@@ -282,6 +282,12 @@ pub mod pgos {
         })
     }
 
+    /// One player value as the SDK reads it (pgos_client.dll `FUN_1800726a0`): `value` as a string and `type` 0
+    /// for a string. A bare string parses to nothing, and the profile card showed zeros and no gear.
+    pub fn kv(value: &str) -> serde_json::Value {
+        serde_json::json!({"type": 0, "value": value})
+    }
+
     /// Envelope body for a request path: the full typed AuthenticationRsp for
     /// /auth/authentication, empty-but-valid for the social reads, not-found
     /// for anything else under a PGOS prefix.
@@ -378,18 +384,19 @@ pub mod pgos {
             "/friend/get_received_friend_requests" | "/friend/get_sent_friend_requests" => {
                 r#"{"result":0,"msg":"success","body":{"friend_request_info_list":[]}}"#.to_string()
             }
-            // The profile card's stats and look (exe FUN_14091a1c0 reads all of them, all strings).
-            "/player/get_player_group_kvdata" => serde_json::to_string(&json!({
-                "result": 0,
-                "msg": "success",
-                "body": { "kvdata": {
-                    "deaths": "0", "Escapes": "0", "pk": "0", "raiderk": "0", "commandok": "0",
-                    "prisonerk": "0", "securityk": "0", "prestigerank": "0",
-                    "mylook": "1-None-None-None-None-None-None-None-None--",
-                    "ship": "", "level": "1", "factionlevels": "", "guildid": "1000001"
-                } }
-            }))
-            .unwrap_or_default(),
+            // The profile card's stats and look (exe FUN_14091a1c0 reads all of them).
+            "/player/get_player_group_kvdata" => {
+                let kvdata: serde_json::Map<String, serde_json::Value> = [
+                    ("deaths", "0"), ("Escapes", "0"), ("pk", "0"), ("raiderk", "0"), ("commandok", "0"),
+                    ("prisonerk", "0"), ("securityk", "0"), ("prestigerank", "0"),
+                    ("mylook", "1-None-None-None-None-None-None-None-None--"),
+                    ("ship", ""), ("level", "1"), ("factionlevels", ""), ("guildid", "1000001"),
+                ]
+                .into_iter()
+                .map(|(key, value)| (key.to_string(), kv(value)))
+                .collect();
+                json!({"result": 0, "msg": "success", "body": {"kvdata": kvdata}}).to_string()
+            }
             // The crew fill: a self-crew group list so the game's own group callback settles the
             // lobby natively (vanilla parity). Wire shape recovered from the dll's rsp parsers:
             // data reads group_list / recommend_group_list / next_offset / total_num
@@ -652,7 +659,9 @@ mod tests {
             "deaths", "Escapes", "pk", "raiderk", "commandok", "prisonerk", "securityk",
             "prestigerank", "mylook", "ship", "level", "factionlevels", "guildid",
         ] {
-            assert!(v["body"]["kvdata"][key].is_string(), "{key}");
+            // each is `{type, value}`, or the SDK reads an empty value (pgos_client.dll FUN_1800726a0)
+            let entry = &v["body"]["kvdata"][key];
+            assert!(entry["value"].is_string() && entry["type"] == 0, "{key}: {entry}");
         }
     }
 
