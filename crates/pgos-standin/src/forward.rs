@@ -23,16 +23,14 @@ pub fn test_friend(name: String) {
     let _ = FRIEND.set(name);
 }
 
-/// The friends list with one friend. The item's keys are a guess from the SDK's strings: extra ones are ignored.
+/// The friends list with one friend. The shape is what `pgos_client.dll` parses (`FUN_1803e5170`): who they are, whether
+/// they are on, and what they are to you. A missing part is read as empty, and the panel then shows nobody.
 fn friend_list(name: &str) -> String {
     serde_json::json!({"result": 0, "msg": "success", "body": {"friend_info_list": [{
-        "player_id": "2000001",
-        "display_name": name,
-        "account_platform": "5",
-        "account_provider": 5,
-        "remark": "",
-        "friend_remark": "",
-        "befriend_time": 1767225600
+        "player_info": {"player_id": "2000001", "display_name": name, "account_platform": "5", "account_provider": 5},
+        "player_presence": {"status": 1, "presence": ""},
+        "relationship_info": {"is_friend": true, "is_blocked": false, "friend_remark": "", "befriend_time": 1767225600},
+        "last_play_time": 0
     }]}})
     .to_string()
 }
@@ -120,9 +118,12 @@ mod tests {
         let body = friend_list("Hob");
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
         let one = &v["body"]["friend_info_list"][0];
-        assert_eq!((v["result"].as_u64(), one["display_name"].as_str()), (Some(0), Some("Hob")));
+        let player = &one["player_info"];
+        assert_eq!((v["result"].as_u64(), player["display_name"].as_str()), (Some(0), Some("Hob")));
         // ids are strings on this wire
-        assert!(one["player_id"].is_string(), "{body}");
+        assert!(player["player_id"].is_string(), "{body}");
+        assert_eq!(one["relationship_info"]["is_friend"], true);
+        assert!(one["player_presence"]["status"].is_u64(), "{body}");
     }
 
     #[test]

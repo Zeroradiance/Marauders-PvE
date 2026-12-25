@@ -61,27 +61,23 @@ is in the obfuscated `.xcode` section: not to be deobfuscated.) Next: item 2, th
 
 ## Next
 
-1. Confirm the lead: why the game drops the handshake and what changed since it last worked (certificate trust:
-   `native/pvenet.c`, the launcher's copy, the prefix). Then see if the banner clears (`BackEndConnected` on
-   `SIGIS_LoginWidget`, decompiled in `pak-extracted/misc/kismet_disasm.txt`), and delete the Lua lobby pushes it
-   makes needless. Ask before stopping any program you did not start.
-2. Friends panel: what fills the view (`RebuildFriendListView`, `OnFriendListChanged`; `friendsview.lua` calls
-   `SetSteamInfos`). Then invite on a bot friend = bot hire into the clicked crew slot (user wants it).
-3. Two-player test of the second copy (join fix, launcher "In game" fix). Both copies share one Steam ID.
-4. Then: party invites; HTTPS with a self-signed certificate before the server is public; SQLite choice in the
-   dashboard (a crate download: ask first).
-5. Known gaps: crew RPCs check no session or membership; console login has no rate limit; request bodies are
-   unbounded; a server address without a port fails in the stand-in; sign-ins never expire;
-   `crates/pve-gui/src/update.rs` gives a whole download 60 s.
+**User, 2026-12-25, gone to bed:** carry on alone and hand off when context fills. You may start, close and restart
+the game, the launcher, the dashboard and this project's servers, and take screenshots, to check things. One game
+copy. Never push; leave programs that aren't part of this project alone.
 
-**Temporary, uncommitted, never commit** (end and tick of `mods/PvEDirector/Scripts/main.lua`):
-- write Lua to `bridge/probe.lua`, it runs once in the game, output (`say(...)`) in `bridge/probe_out.txt`;
-- create `bridge/splash_native` before a start to leave title and lobby to the game (removed now, so the next start
-  is normal; the user's run stuck on the title needs closing).
-
-- `../AGENTS.md` (handoff rule) is edited and uncommitted in the parent repo.
-- The user wants plain short messages, dislikes windows or screenshots taking over their screen, and tests in
-  their own game. Ask before starting or closing a game.
+1. **Friends panel: see the fix in the game.** The friend's shape was wrong: the SDK wants each item as
+   `player_info` / `player_presence` / `relationship_info` / `last_play_time` (`pgos_client.dll` `FUN_1803e5170`),
+   we sent flat keys, so the panel showed nobody. Fixed and tested in `crates/pgos-standin/src/forward.rs`; **not
+   seen in the game.** Steps: `cargo build --release --offline -p pgos-standin`; the running server on 7352
+   (`--log capture/pgos-wire-run45.log --test-friend Hob`) has the
+   old answers: restart it with the same arguments; restart the game; open the panel
+   (`PgosBlueprintFunctionLibrary:ShowOverlayContactsPanel`); decrypted SDK log via `bridge/pgos-log-decrypt.py`
+   (contains tokens: scratchpad only). `player_presence.status` = 1 is a guess for "online": check what Hob shows.
+2. Then invite on a bot friend = bot hire into the clicked crew slot (user wants it).
+3. A raid and the return to the menu, with the native lobby (untried). Then shorten the 3 s after PLAY
+   (`SETTLE` in `crates/pve-mod/src/login.rs`).
+4. 838 `socat` children were alive on 7444 (mostly from the game retrying before the TLS fix). See whether the
+   count still grows with one game running.
 
 ## State (2026-12-24, late evening)
 
