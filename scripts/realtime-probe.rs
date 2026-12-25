@@ -74,6 +74,8 @@ fn pump(from: TcpStream, to: TcpStream, log: Logger, tag: &str) {
             }
         }
     }
+    // one side is done: pass it on, or the relay keeps the connection (and a child process) for ever
+    let _ = to.shutdown(std::net::Shutdown::Write);
 }
 
 fn main() {
