@@ -21,51 +21,48 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, the second copy's box is Denuvo's)
+## State (2026-12-25, lobby panel and friends)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 passed, 1 ignored.
-`scripts/test_pvemode.py`: 2 failures and 3 errors, the same ones as before this work.
+Branch `rust-rewrite`, nothing pushed. Last full test run: 435 passed, 8 failed, all in `tests/copy_command.rs`
+because the user's game was open ("the game is running"): re-run when closed. `scripts/test_pvemode.py`: 2
+failures and 3 errors from before this work.
 
 - **Accounts, stage 1: done, checked in the game** (plan Task 8).
-- **Second copy is Rust now:** `pve-launcher second [--player N] [--addr A] [--resx W --resy H]`
-  (`crates/pve-launcher/src/second.rs`); both windows use it; `joiner-run` is gone from `pvemode.py`. It needs the
-  host running first. It runs for real; the game in it still shows "The server is not reachable" (Retry/Next).
-- **That box is Denuvo's server check, not our code** (2026-12-25). The exe holds its text, Denuvo's server names
-  (`support.codefusion.technology`, `srv01.`/`srv02.codefusion.technology`, `srv03.antitamper.net`) and many
-  Denuvo Anti-Cheat strings. The user thinks it is the anti-cheat; the game does use Denuvo Anti-Cheat (Steam
-  store page). The same box text is reported in games with Denuvo Anti-Tamper only, so which part shows it is
-  **not proven**. No connection attempt was watched live. **Either way: no work on getting past it.**
-- Likely risk, not tested: the first copy runs with the emulator on Steam's old prefix, so a Proton or PC change
-  could bring the box up there too.
-- **New launcher** `marauders-launcher` and new dashboard: as before; a real Proton download not tried.
-- About 750 old `socat` processes (port 7444) from earlier sessions.
-- The user asked for publisher art to be committed and built in; Claude declined. Apps build in `assets/art/`.
+- **Second copy:** `pve-launcher second` and both windows use real Steam, start Steam themselves, use their own
+  join file and join only once your raid is hosting (`e347f89c`, not yet tried). The "server is not reachable"
+  box was Denuvo's check, not our code; which Denuvo part is not proven. **No work on getting past it.**
+- **Friends:** `pgos-standin --test-friend Hob` on 7352. The game takes it (`number_of_friends` = 1), the panel
+  shows nobody. The running server is older than the `unsubscribe_friend_presence` fix.
+- **Lobby bottom panel slow (user: "not bullshit lua ... the proper native menu"):** `splash.lua` pushes the panel
+  into shape and waits 30 s after PLAY (`P.dropUntil`). User chose **go native**.
+- Tried the game's own title with our splash calls off: stuck on "connecting to backend" (user). Read from the
+  running game: `HasAuthToken` true, `IsSteamRunning` true, login state 0, `Border_ConnectingToBackend` visible.
+  Lead, **not proven**: the realtime socket (wss) is sent to port 7443 (`native/pvenet.c`, expects a TLS relay in
+  front of 7350), and 7443 is held by an old program `realtime-probe`; no `/ws` upgrade has reached
+  `backend/nakama.log` since line 1198.
 
 ## Next
 
-1. **Two-player test, user said go ahead (2026-12-25).** `pve-launcher second` now always uses real Steam (as
-   upstream does): it puts Proton's Steam client back in its prefix and drops `PROTON_DISABLE_LSTEAMCLIENT`. The
-   first copy may stay on GBE. Release binary rebuilt; **not yet tried in the game**. To try: Steam running, host
-   up, START SECOND COPY (it now starts Steam itself, waits for the sign-in, and replaces a second copy that is
-   still open). Then see what breaks with both copies on one Steam ID.
-2. Only if it breaks: make our server tell the game side apart by our account, not the Steam ID (not sized yet).
-   8 tests in `tests/copy_command.rs` fail while a game is running ("the game is running"): re-run when closed.
-- **Bot crew as friends (user wants it, 2026-12-25):** `pgos-standin --test-friend Hob` is running on 7352. The game
-  takes the reply and its own metric `number_of_friends` is 1, but the panel shows nobody (user), also with the
-  `StartGetFriends` stub removed. Next: find what fills the view (`RebuildFriendListView`, `OnFriendListChanged` on
-  `PgosFriendsPanelFriendsView`; `friendsview.lua` calls `SetSteamInfos`). Probe in the running game (SIDE-BAR doc).
-- **Second copy (same day):** real Steam, started and launched by the launcher; own join file; joins only once your
-  raid is hosting (`e347f89c`, not yet tried). A join to nothing left either game in an empty hangar.
-3. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
-   with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
-4. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate before the server is
-   public; SQLite choice in the dashboard (a crate download: ask first).
+1. Confirm the lead: what `realtime-probe` is, what should serve 7443, whether the game's banner clears once a real
+   relay answers (`BackEndConnected` on `SIGIS_LoginWidget`, decompiled in `pak-extracted/misc/kismet_disasm.txt`).
+   Ask before stopping any program you did not start. Then delete the Lua lobby pushes it makes needless.
+2. Friends panel: what fills the view (`RebuildFriendListView`, `OnFriendListChanged`; `friendsview.lua` calls
+   `SetSteamInfos`). Then invite on a bot friend = bot hire into the clicked crew slot (user wants it).
+3. Two-player test of the second copy (join fix, launcher "In game" fix). Both copies share one Steam ID.
+4. Then: party invites; HTTPS with a self-signed certificate before the server is public; SQLite choice in the
+   dashboard (a crate download: ask first).
 5. Known gaps: crew RPCs check no session or membership; console login has no rate limit; request bodies are
    unbounded; a server address without a port fails in the stand-in; sign-ins never expire;
    `crates/pve-gui/src/update.rs` gives a whole download 60 s.
-- `../AGENTS.md` (handoff rule) is edited and uncommitted in the parent repo. A project hook in
-  `.claude/settings.local.json` reminds a session to hand off after it is summarised.
-- The user wants plain short messages and dislikes windows or screenshots taking over their screen.
+
+**Temporary, uncommitted, never commit** (end and tick of `mods/PvEDirector/Scripts/main.lua`):
+- write Lua to `bridge/probe.lua`, it runs once in the game, output (`say(...)`) in `bridge/probe_out.txt`;
+- create `bridge/splash_native` before a start to leave title and lobby to the game (removed now, so the next start
+  is normal; the user's run stuck on the title needs closing).
+
+- `../AGENTS.md` (handoff rule) is edited and uncommitted in the parent repo.
+- The user wants plain short messages, dislikes windows or screenshots taking over their screen, and tests in
+  their own game. Ask before starting or closing a game.
 
 ## State (2026-12-24, late evening)
 
