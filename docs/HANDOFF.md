@@ -22,10 +22,12 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 16:10: side bar menus, relay pile-up, profile card spinner)
+## State (2026-12-25, about 19:00: profile ring, stash rules, pause menu box)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test -p pve-mod` passes (40). Full workspace tests were not run in
-this session. `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
+Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin` passes (25) and `-p nakama-server` (153); full
+workspace tests were not run. `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never
+commit it. Game closed, save restored (`backup/sess-1225-*`, newest). Running: `nakama-server` and `pgos-standin`
+(both rebuilt, release), `realtime-probe`, `socat`.
 
 How the game loads and saves player data, with proof levels: **[PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md)**.
 
@@ -85,7 +87,8 @@ The user wants all of the still-wrong list fixed, the native way (pak and decomp
    `repair_inventory` (#239) is still not ported.
 4. The second game copy was not tried ("one game instance only").
 
-Seen, not looked into: the pause menu shows a debug box with coordinates at top left.
+The coordinates box at top left of the pause menu is **the original game's** (proven, pak: `SIGIS_Exit_Widget`
+writes the pawn's location into `EditableTextBox_DebugCurrentLocation` and never hides it). Left as is.
 
 Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
 `get_player_kvdata`, `batch_get_*kvdata`, privacy, player info, blocklist, friend remarks.
