@@ -50,9 +50,12 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 p
    still open). Then see what breaks with both copies on one Steam ID.
 2. Only if it breaks: make our server tell the game side apart by our account, not the Steam ID (not sized yet).
    8 tests in `tests/copy_command.rs` fail while a game is running ("the game is running"): re-run when closed.
-- **Bot crew as friends (user wants it, 2026-12-25):** first probe ready, not tried in the game:
-  `pgos-standin --test-friend NAME` lists one friend (item keys are a guess; a wrong type could crash the menu).
-  Needs the stand-in on 7352 restarted with it. Then: does the panel draw it, and what does invite send (wire log)?
+- **Bot crew as friends (user wants it, 2026-12-25):** `pgos-standin --test-friend Hob` is running on 7352. The game
+  takes the reply and its own metric `number_of_friends` is 1, but the panel shows nobody (user), also with the
+  `StartGetFriends` stub removed. Next: find what fills the view (`RebuildFriendListView`, `OnFriendListChanged` on
+  `PgosFriendsPanelFriendsView`; `friendsview.lua` calls `SetSteamInfos`). Probe in the running game (SIDE-BAR doc).
+- **Second copy (same day):** real Steam, started and launched by the launcher; own join file; joins only once your
+  raid is hosting (`e347f89c`, not yet tried). A join to nothing left either game in an empty hangar.
 3. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 4. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate before the server is
