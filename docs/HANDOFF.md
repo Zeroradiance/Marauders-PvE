@@ -50,10 +50,12 @@ side bar. Monitor layout changes when the user turns one off: take the game's of
 
 ## Next
 
-1. **After any Crew Invite the lobby stays in crew mode** until a raid or a restart: READY / LEAVE CREW instead
-   of START MATCHMAKING, empty "+" slots hidden. READY starts the raid. LEAVE CREW sends `/party/leave` and
-   nothing changes: the game probably waits for a push on the websocket (`pgos_client.dll` `FUN_180138500`,
-   `CPartyRaw::OnReceivePushMessage`, `msg_type` + `body`; not tried).
+1. **LEAVE CREW: fixed in `pgos-standin`, not yet seen in the game.** Cause: for `/party/leave` (also invite,
+   dismiss, kick, transfer_leader) the SDK reads `body` as `nullptr_t`, so `{}` gave error 200009 and the game stayed
+   in the crew. Those now answer `"body":null`. The server was restarted (log `capture/pgos-wire-run50.log`). To check:
+   Crew Invite, then LEAVE CREW, lobby should show START MATCHMAKING. If it does not, the game probably also wants a
+   websocket push (`pgos_client.dll` `FUN_180138500`, `msg_type` `OnPartyMemberLeft`). Likely same cause, not looked
+   at: `/player/set_one_player_kvdata` fails with 200009 too.
 2. The hiring page with the side bar showing: fine at 2560x1440 (seen). F9 / F10 menus not looked at.
 3. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
 4. About 840 old `socat` children on 7444 from before the TLS fix; the count did not grow over this session's

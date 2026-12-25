@@ -64,7 +64,9 @@ const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence
 const CREW: &str = r#"{"result":0,"msg":"success","body":{"party_info":{"party_id":"crew-1","leader":"1000001","max_player":5,"members":[],"created_time":0,"chat_channel_id":""}}}"#;
 /// The game tells the crew its mode, region and look; a "not found" there shows "Crew error" and takes the side bar.
 const DONE: &str = r#"{"result":0,"msg":"success","body":{}}"#;
-const NOBODY_FAILED: &str = r#"{"result":0,"msg":"success","body":{"fail_players":[]}}"#;
+/// For leave, dismiss, invite, kick and transfer the SDK reads the body as `nullptr_t`: anything but null, even
+/// `{}`, throws "type must be null" and the game gets error 200009 (LEAVE CREW then does nothing).
+const EMPTY: &str = r#"{"result":0,"msg":"success","body":null}"#;
 
 /// The reply to `path`, given the request's body.
 pub fn answer(path: &str, request_body: &str) -> String {
@@ -77,8 +79,9 @@ pub fn answer(path: &str, request_body: &str) -> String {
             if let Err(e) = written.and_then(|mut f| f.write_all(orders.as_bytes())) {
                 eprintln!("pgos-standin: cannot write {}: {e}", file.display());
             }
-            NOBODY_FAILED.to_string()
+            EMPTY.to_string()
         }
+        "/party/leave" | "/party/dismiss" | "/party/kick" | "/party/transfer_leader" => EMPTY.to_string(),
         _ if path.starts_with("/party/") => DONE.to_string(),
         "/player/get_presence" if request_body.contains("\"3000") => ONLINE.to_string(),
         "/friend/get_friend_list" => {
@@ -189,14 +192,23 @@ mod tests {
 
     #[test]
     fn no_crew_request_is_left_unanswered() {
-        for path in ["/party/set_global_custom_data", "/party/set_player_custom_data", "/party/leave"] {
+        for path in ["/party/set_global_custom_data", "/party/set_player_custom_data"] {
             assert_eq!(answer(path, "null"), DONE, "{path}");
         }
     }
 
     #[test]
+    fn requests_with_nothing_to_report_get_a_null_body() {
+        for path in ["/party/leave", "/party/dismiss", "/party/invite", "/party/kick", "/party/transfer_leader"] {
+            let v: serde_json::Value = serde_json::from_str(&answer(path, "null")).unwrap();
+            assert_eq!(v["result"], 0, "{path}");
+            assert!(v["body"].is_null(), "{path}");
+        }
+    }
+
+    #[test]
     fn the_canned_answers_are_json() {
-        for one in [ONLINE, CREW, DONE, NOBODY_FAILED] {
+        for one in [ONLINE, CREW, DONE, EMPTY] {
             assert_eq!(serde_json::from_str::<serde_json::Value>(one).unwrap()["result"], 0);
         }
     }
