@@ -35,9 +35,16 @@ upstream `backend/nakama_standin.py`. No game files are committed.
 - **Proven (seen):** right after a raid the card is one death behind until the next lobby load. **Guess:** the game
   writes kvdata from `masterstartfunction` before it books the death.
 
-- **Proven (in game, 2026-12-25):** the ring that keeps turning at top left of the card is
-  `img_CrewMemberAvatarImage` (`PgosOverlay_QuickViewFrame_WBP`) still holding `LoadingImage01_MIC`. **Guess:** it
-  waits for an avatar the stand-in never gives (`player_info` has no `avatar_url`). Not fixed.
+- **Fixed, seen in game (2026-12-25): the ring at top left of the card.** It is `img_CrewMemberAvatarImage`
+  (`PgosOverlay_QuickViewFrame_WBP`). **Proven (pak):** `UpdateWithPlayersInfo` puts `LoadingImage01_MIC` on it and
+  calls `SIGISGameInstance.GetPlayerInfo` (exe `FUN_140a53c80` to `FUN_14095b2c0`). `GetPlayerInfoSuccess` splits
+  `avatar_uri` at every `"`, takes piece 3 and calls `DownloadImage` with it; only that node's two results replace
+  the ring. `pgos_client.dll` `FUN_180072920` reads `avatar_uri` from the `get_player_info` reply.
+- **Proven (hooks in game):** the callback came back with an empty `avatar_uri`, and neither download result fired.
+  With `{"url":"http://127.0.0.1:7352/avatar/<id>.png"}` the download fired success and the picture showed.
+- The stand-in serves that picture (`crates/pgos-standin/src/avatar.rs`): yours is Steam's cached one
+  (`<Steam>/config/avatarcache/<id in config/player_id.txt>.png`), bots and anyone without one get a plain shape.
+  Not tried: the bots' pictures on screen, Windows.
 
 ## Where each shown value comes from
 

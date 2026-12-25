@@ -75,13 +75,8 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 The user wants all of the still-wrong list fixed, the native way (pak and decompile first), written into the repo.
 
-1. Profile card spinner, top left. **Proven:** it is `img_CrewMemberAvatarImage` in
-   `PgosPlayerProfileHoverPanel > PgosOverlay_GenericPlayerView > PgosOverlay_QuickViewFrame_WBP`, a UImage still
-   holding the loading material `LoadingImage01_MIC` (hiding it removes the ring, showing it brings it back).
-   **Not known:** what should replace that brush. Guess: an avatar that never arrives; the stand-in's `player_info`
-   (`crates/pgos-standin/src/forward.rs`) sends no `avatar_url`. Find in the pak/decompile what sets this image.
-   In the decompile, `FUN_141575090` gives `PgosOverlayImage` a default brush for a URL under 2 characters, but
-   this is a plain UImage, so that may not apply.
+1. ~~Profile card spinner~~ **Fixed and seen in game** (2026-12-25, evening): the reply now has `avatar_uri`. See
+   [PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md).
 2. The mod's raid summary says "Left" after a piloted gate escape (it hooks only `Client_GetOutWithLoot`).
 3. Upstream's `parents_first` and the home-container / twin-drop rules (upstream #370) are not ported; whether the
    Rust server needs them is unchecked.

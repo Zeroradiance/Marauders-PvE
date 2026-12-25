@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod avatar;
 mod forward;
 mod kvdata;
 mod h2;
@@ -152,6 +153,7 @@ fn main() {
         eprintln!("pgos-standin: asking {server} who the player is");
         forward::configure(server, token_file.into());
     }
+    let _ = avatar::PORT.set(port);
     let log = Arc::new(Mutex::new(
         OpenOptions::new().create(true).append(true).open(&log_path).expect("log file"),
     ));
@@ -330,6 +332,14 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         return;
     }
     let body_path = path.split('?').next().unwrap_or(&path).to_string();
+    if method == "GET" && body_path.starts_with(avatar::PATH) {
+        let steam_id = std::fs::read_to_string("config/player_id.txt").unwrap_or_default();
+        let image = avatar::image(&body_path, &forward::you_id(), steam_id.trim(), &avatar::steam_dirs());
+        let head = format!("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", image.len());
+        stream.set_write_timeout(Some(Duration::from_millis(2000))).ok();
+        let _ = stream.write_all(head.as_bytes()).and_then(|()| stream.write_all(&image));
+        return;
+    }
     if body_path.contains("group") {
         write_chrome_state();
     }

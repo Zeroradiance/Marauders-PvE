@@ -43,7 +43,10 @@ fn with_bots(base: &str, bots: &[(u64, &str)]) -> String {
     let Some(list) = reply["body"]["friend_info_list"].as_array_mut() else { return base.to_string() };
     list.extend(bots.iter().map(|(id, name)| {
         json!({
-            "player_info": {"player_id": (BOT + id).to_string(), "display_name": name, "account_platform": "5", "account_provider": 5},
+            "player_info": {
+                "player_id": (BOT + id).to_string(), "display_name": name, "account_platform": "5", "account_provider": 5,
+                "avatar_uri": crate::avatar::uri_for(&(BOT + id).to_string())
+            },
             "player_presence": {"status": 1, "presence": ""},
             "relationship_info": {"is_friend": true, "is_blocked": false, "friend_remark": "", "befriend_time": 1767225600},
             "last_play_time": 0
@@ -75,8 +78,9 @@ fn player_info(request_body: &str, bots: &[(u64, &str)]) -> String {
         },
         |b| b.1.to_string(),
     );
+    let avatar = crate::avatar::uri_for(&asked);
     json!({"result": 0, "msg": "success", "body": {
-        "player_id": asked, "display_name": name, "account_provider": 5, "account_platform": "5", "custom_info": {}
+        "player_id": asked, "avatar_uri": avatar, "display_name": name, "account_provider": 5, "account_platform": "5", "custom_info": {}
     }})
     .to_string()
 }
@@ -253,6 +257,7 @@ mod tests {
         assert_eq!(all.len(), 3);
         // ids are strings on this wire
         assert_eq!(all[1]["player_info"]["player_id"], "3000002");
+        assert_eq!(all[1]["player_info"]["avatar_uri"], crate::avatar::uri(7352, "3000002"));
         assert_eq!(all[2]["player_info"]["display_name"], "Juno");
         assert_eq!(all[2]["relationship_info"]["is_friend"], true);
         assert_eq!(all[2]["player_presence"]["status"], 1);
@@ -274,6 +279,8 @@ mod tests {
         assert_eq!(you["player_id"], "1000001");
         assert_eq!(you["display_name"], "Zeroradiance");
         assert_eq!(you["account_platform"], "5");
+        // no picture URL leaves the card's loading ring turning for ever
+        assert_eq!(you["avatar_uri"], crate::avatar::uri(7352, "1000001"));
         let bot = info("3000007", &[(7, "Juno")]);
         assert_eq!(bot["player_id"], "3000007");
         assert_eq!(bot["display_name"], "Juno");
