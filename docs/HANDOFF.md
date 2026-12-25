@@ -37,15 +37,17 @@ failures and 3 errors from before this work.
   into shape and waits 30 s after PLAY (`P.dropUntil`). User chose **go native**.
 - Tried the game's own title with our splash calls off: stuck on "connecting to backend" (user). Read from the
   running game: `HasAuthToken` true, `IsSteamRunning` true, login state 0, `Border_ConnectingToBackend` visible.
-  Lead, **not proven**: the realtime socket (wss) is sent to port 7443 (`native/pvenet.c`, expects a TLS relay in
-  front of 7350), and 7443 is held by an old program `realtime-probe`; no `/ws` upgrade has reached
-  `backend/nakama.log` since line 1198.
+  Lead, **not proven**: the realtime socket fails its TLS handshake. Chain: game -> 7443 (`realtime-probe`,
+  `scripts/realtime-probe.rs`) -> 7444 (`socat` with `backend/certs/realtime.crt`) -> 7350; all running. In
+  `capture/realtime-probe.log` the game sends its hello, gets the server's answer, then closes (certificate not
+  trusted?). No `/ws` upgrade in `backend/nakama.log` since line 1198 (about a day ago, when it worked).
 
 ## Next
 
-1. Confirm the lead: what `realtime-probe` is, what should serve 7443, whether the game's banner clears once a real
-   relay answers (`BackEndConnected` on `SIGIS_LoginWidget`, decompiled in `pak-extracted/misc/kismet_disasm.txt`).
-   Ask before stopping any program you did not start. Then delete the Lua lobby pushes it makes needless.
+1. Confirm the lead: why the game drops the handshake and what changed since it last worked (certificate trust:
+   `native/pvenet.c`, the launcher's copy, the prefix). Then see if the banner clears (`BackEndConnected` on
+   `SIGIS_LoginWidget`, decompiled in `pak-extracted/misc/kismet_disasm.txt`), and delete the Lua lobby pushes it
+   makes needless. Ask before stopping any program you did not start.
 2. Friends panel: what fills the view (`RebuildFriendListView`, `OnFriendListChanged`; `friendsview.lua` calls
    `SetSteamInfos`). Then invite on a bot friend = bot hire into the clicked crew slot (user wants it).
 3. Two-player test of the second copy (join fix, launcher "In game" fix). Both copies share one Steam ID.
