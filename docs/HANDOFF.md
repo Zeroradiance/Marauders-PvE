@@ -41,7 +41,7 @@ Seen in the game:
 
 Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
 `MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with player values kept, `capture/pgos-wire-run52.log`), `realtime-probe`, `socat`.
-Game closed, save restored (after the kvdata check).
+Game closed, save restored (after the profile card check).
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
 target/release/pve-launcher run`, wait about 95 s. `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves
@@ -85,8 +85,14 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
      gear change by hand. Game closed with the console's `quit` from the probe, exit code 0.
    - **Player values are now kept** (user, 2026-12-25: the server stores all character and player information).
      `crates/pgos-standin/src/kvdata.rs` keeps what `set_one_player_kvdata` and `set_player_kvdata` send in
-     `backend/pgos_kvdata.json` and gives it back in `get_player_group_kvdata`. Checked with `curl`, **not yet in
-     the game**: open the side bar's profile card after entering the lobby.
+     `backend/pgos_kvdata.json` and gives it back in `get_player_group_kvdata`. Saves arrive and are kept in the
+     game, **but the side bar's profile card does not show them** (2026-12-25, 12:00): with `level` 11, `deaths` 7,
+     `Escapes` 11 kept and the card's `get_player_group_kvdata` sent on opening it, the card showed LVL 0, DIED 0,
+     ESCAPED 0 and "Item NAME" placeholders for head and body. **Cause unknown.** Guesses: our reply shape is
+     wrong for the SDK parser (check `FUN_1803a48e0`'s response class), or that panel is filled from the game's own
+     account data and not from this reply (find who calls the exe's `FUN_14091a1c0`).
+     To open the card from a probe: `PgosNaviBar_BP_C:OnClicked_Profile_FocusWidget()`; it asks the server only
+     the first time, so restart the game to test again.
    - Not covered: `get_player_kvdata` and the three `batch_get_*kvdata` reads (never seen on the wire), and
      `nakama-server`'s own PGOS answers (the game talks to `pgos-standin`). Also still thrown away:
      `set_privacy_settings`, `update_player_info`, blocklist and friend remarks. The card's kill and death
