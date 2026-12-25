@@ -1,6 +1,7 @@
 //! With `--server`, ask the server who the player is: the request's path goes to it with the launcher's sign-in
 //! token. Signed out, refused or unreachable, the canned reply answers, so the game still starts. The token is
-//! added to the outgoing request only, never to the wire log, and the game's own request body is not sent on.
+//! added to the outgoing request only, never to the wire log. The game's own request body is sent on only where
+//! it names another player (`needs_body`).
 
 use serde_json::{json, Value};
 use std::io::{Read, Write};
@@ -165,31 +166,99 @@ pub fn answer(path: &str, request_body: &str) -> String {
         _ if path.starts_with("/party/") => DONE.to_string(),
         "/player/get_presence" if request_body.contains("\"3000") => ONLINE.to_string(),
         "/friend/get_friend_list" => with_bots(&body_for(path), &bots(&bot_list())),
-        "/player/get_player_info" => player_info(request_body, &bots(&bot_list())),
-        _ => body_for(path),
+        "/player/get_player_info" => other_player(path, request_body)
+            .unwrap_or_else(|| player_info(request_body, &bots(&bot_list()))),
+        _ => with_pictures(&asked(path, request_body)),
     }
 }
 
+/// The server's word on another account. None for yourself, a bot, or when the server has nothing to say.
+fn other_player(path: &str, request_body: &str) -> Option<String> {
+    let request: Value = serde_json::from_str(request_body).ok()?;
+    let id: u64 = request["player_id"].as_str()?.parse().ok()?;
+    if id >= BOT || id.to_string() == you_id() {
+        return None;
+    }
+    let reply = from_server(path, request_body)?;
+    let found: Value = serde_json::from_str(&reply).ok()?;
+    (found["body"]["player_id"] == request["player_id"]).then(|| with_pictures(&reply))
+}
+
+/// The server keeps no pictures: give every player in its reply the one this PC serves.
+fn with_pictures(reply: &str) -> String {
+    fn fill(v: &mut Value) {
+        match v {
+            Value::Object(map) => {
+                if map.get("avatar_uri").is_some_and(|a| a == "") {
+                    if let Some(id) = map.get("player_id").and_then(Value::as_str) {
+                        let uri = crate::avatar::uri_for(id);
+                        map.insert("avatar_uri".into(), uri.into());
+                    }
+                }
+                map.values_mut().for_each(fill);
+            }
+            Value::Array(all) => all.iter_mut().for_each(fill),
+            _ => {}
+        }
+    }
+    match serde_json::from_str::<Value>(reply) {
+        Ok(mut v) => {
+            fill(&mut v);
+            v.to_string()
+        }
+        Err(_) => reply.to_string(),
+    }
+}
+
+/// The requests the server cannot answer without knowing whom they are about.
+fn needs_body(path: &str) -> bool {
+    path.starts_with("/friend/") || matches!(path, "/player/search_player" | "/player/get_player_info")
+}
+
+fn from_server(path: &str, request_body: &str) -> Option<String> {
+    let (server, file) = SERVER.get().filter(|_| forwards(path))?;
+    let token = std::fs::read_to_string(file).ok()?;
+    fetch(server, token.trim(), path, if needs_body(path) { request_body } else { "" })
+}
+
 /// The reply body for `path`, from the server if it knows better than the canned one.
-pub fn body_for(path: &str) -> String {
-    SERVER
-        .get()
-        .filter(|_| forwards(path))
-        .and_then(|(server, file)| {
-            let token = std::fs::read_to_string(file).ok()?;
-            fetch(server, token.trim(), path)
+fn asked(path: &str, request_body: &str) -> String {
+    from_server(path, request_body).unwrap_or_else(|| nakama_protocol::pgos::body_for(path))
+}
+
+/// The live updates the server has for you, as messages for the game's socket. The header lines are what
+/// `pgos_client.dll` routes on (`Service`, then `MsgType`: `FUN_180438b20`).
+pub fn events() -> Vec<String> {
+    from_server("/pve/events", "").map(|reply| messages(&reply)).unwrap_or_default()
+}
+
+fn messages(reply: &str) -> Vec<String> {
+    let reply: Value = serde_json::from_str(&with_pictures(reply)).unwrap_or_default();
+    let all = reply["events"].as_array();
+    all.into_iter()
+        .flatten()
+        .filter_map(|e| {
+            let line = |s: &str| (!s.is_empty() && !s.contains(['\r', '\n'])).then(|| s.to_string());
+            let (kind, service) = (line(e["type"].as_str()?)?, line(e["service"].as_str()?)?);
+            Some(format!("MsgType:{kind}\nService:{service}\n\n{}", e["body"]))
         })
-        .unwrap_or_else(|| nakama_protocol::pgos::body_for(path))
+        .collect()
+}
+
+/// `asked` for the requests that say nothing the server needs.
+pub fn body_for(path: &str) -> String {
+    asked(path, "")
 }
 
 /// Telemetry and the message service stay local: they say nothing about who you are.
 pub fn forwards(path: &str) -> bool {
-    nakama_protocol::pgos::is_pgos_path(path)
+    path == "/pve/events"
+        || nakama_protocol::pgos::is_pgos_path(path)
         && !["/dr/", "/msgsvr/", "/online/"].iter().any(|p| path.starts_with(p))
 }
 
 /// The server's 200 body, or None.
-pub fn fetch(server: &str, token: &str, path: &str) -> Option<String> {
+pub fn fetch(server: &str, token: &str, path: &str, body: &str) -> Option<String> {
     let host = server.strip_prefix("http://")?.trim_end_matches('/');
     let clean = |s: &str| !s.is_empty() && !s.contains(['\r', '\n', ' ']);
     if !clean(token) || !clean(path) {
@@ -200,7 +269,7 @@ pub fn fetch(server: &str, token: &str, path: &str) -> Option<String> {
     stream.set_read_timeout(Some(WAIT)).ok()?;
     stream.set_write_timeout(Some(WAIT)).ok()?;
     // one write: `write!` straight to the socket would send it in pieces
-    let request = format!("POST {path} HTTP/1.1\r\nHost: {host}\r\nx-pve-token: {token}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+    let request = format!("POST {path} HTTP/1.1\r\nHost: {host}\r\nx-pve-token: {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
     stream.write_all(request.as_bytes()).ok()?;
     let mut reply = Vec::new();
     stream.take(1 << 20).read_to_end(&mut reply).ok()?;
@@ -233,7 +302,7 @@ mod tests {
     #[test]
     fn a_good_answer_comes_back_and_the_token_goes_in_a_header() {
         let (url, got) = one_shot("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
-        assert_eq!(fetch(&url, "abc123", "/player/get_player_detail").as_deref(), Some("{}"));
+        assert_eq!(fetch(&url, "abc123", "/player/get_player_detail", "").as_deref(), Some("{}"));
         let request = got.join().unwrap();
         assert!(request.starts_with("POST /player/get_player_detail HTTP/1.1\r\n"), "{request}");
         assert!(request.contains("x-pve-token: abc123\r\n"));
@@ -242,10 +311,31 @@ mod tests {
     #[test]
     fn refused_or_unreachable_is_none() {
         let (url, got) = one_shot("HTTP/1.1 401 Unauthorized\r\nContent-Length: 2\r\n\r\n{}");
-        assert_eq!(fetch(&url, "abc123", "/friend/get_friend_list"), None);
+        assert_eq!(fetch(&url, "abc123", "/friend/get_friend_list", ""), None);
         got.join().unwrap();
-        assert_eq!(fetch("http://127.0.0.1:1", "abc123", "/friend/get_friend_list"), None);
-        assert_eq!(fetch(&url, "two words", "/friend/get_friend_list"), None);
+        assert_eq!(fetch("http://127.0.0.1:1", "abc123", "/friend/get_friend_list", ""), None);
+        assert_eq!(fetch(&url, "two words", "/friend/get_friend_list", ""), None);
+    }
+
+    #[test]
+    fn the_games_words_go_to_the_server() {
+        let (url, got) = one_shot("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
+        assert!(fetch(&url, "abc123", "/friend/add_friend_request", r#"{"player_id":"1000102"}"#).is_some());
+        let request = got.join().unwrap();
+        assert!(request.ends_with("\r\nContent-Length: 23\r\nConnection: close\r\n\r\n{\"player_id\":\"1000102\"}"), "{request}");
+        assert!(needs_body("/player/search_player") && !needs_body("/auth/authentication") && !needs_body("/player/set_player_kvdata"));
+    }
+
+    #[test]
+    fn players_get_a_picture_and_updates_become_socket_messages() {
+        let reply = r#"{"events":[{"service":"friend","type":"OnFriendRequest","body":{"friend_request_info":
+            {"player_info":{"player_id":"1000102","avatar_uri":""}}}},{"service":"a\nb","type":"x","body":{}}]}"#;
+        let got = messages(reply);
+        assert_eq!(got.len(), 1);
+        let (head, body) = got[0].split_once("\n\n").unwrap();
+        assert_eq!(head, "MsgType:OnFriendRequest\nService:friend");
+        let body: Value = serde_json::from_str(body).unwrap();
+        assert_eq!(body["friend_request_info"]["player_info"]["avatar_uri"], crate::avatar::uri_for("1000102"));
     }
 
     #[test]

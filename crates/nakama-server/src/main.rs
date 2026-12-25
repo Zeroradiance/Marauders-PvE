@@ -7,6 +7,7 @@
 
 mod account_http;
 mod accounts;
+mod pve_friends;
 mod channel_http;
 mod config;
 mod console_http;
@@ -60,6 +61,8 @@ use shutdown::Shutdown;
 pub struct Server {
     /// Player accounts (name + password), saved in `storage`.
     pub accounts: Arc<accounts::Accounts>,
+    /// Friends between accounts, saved beside them.
+    pub pve_friends: Arc<pve_friends::Friends>,
     pub config: Config,
     pub log: Logger,
     pub metrics: Arc<Metrics>,
@@ -311,10 +314,12 @@ impl Server {
                 Arc::new(StorageService::new())
             })
         };
+        let pve_friends = Arc::new(pve_friends::Friends::new(account_storage.clone()));
         let accounts = Arc::new(accounts::Accounts::new(account_storage));
 
         let server = Server {
             accounts,
+            pve_friends,
             config,
             log,
             metrics: metrics.clone(),

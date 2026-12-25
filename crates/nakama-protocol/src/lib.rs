@@ -381,6 +381,8 @@ pub mod pgos {
             "/friend/get_friend_list" => {
                 r#"{"result":0,"msg":"success","body":{"friend_info_list":[]}}"#.to_string()
             }
+            // Signed out there is nobody to find (`FUN_18046cd80` reads `info_list`).
+            "/player/search_player" => r#"{"result":0,"msg":"success","body":{"info_list":[]}}"#.to_string(),
             "/friend/get_received_friend_requests" | "/friend/get_sent_friend_requests" => {
                 r#"{"result":0,"msg":"success","body":{"friend_request_info_list":[]}}"#.to_string()
             }

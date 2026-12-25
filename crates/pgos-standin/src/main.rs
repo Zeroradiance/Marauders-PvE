@@ -15,7 +15,7 @@
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -426,6 +426,13 @@ fn ws_handle(mut stream: TcpStream, key: &str, log: &Arc<Mutex<File>>, n: u64) {
         let _ = out.flush();
     }
     stream.set_read_timeout(Some(Duration::from_secs(60))).ok();
+    // one writer at a time: our replies and the server's live updates share the socket
+    let writer = match stream.try_clone() {
+        Ok(w) => Arc::new(Mutex::new(w)),
+        Err(_) => return,
+    };
+    let open = Arc::new(AtomicBool::new(true));
+    push_updates(Arc::clone(&writer), Arc::clone(&open), Arc::clone(log), n);
     loop {
         let mut hdr = [0u8; 2];
         match stream.read_exact(&mut hdr) {
@@ -473,21 +480,51 @@ fn ws_handle(mut stream: TcpStream, key: &str, log: &Arc<Mutex<File>>, n: u64) {
                 let mut pong = vec![0x8Au8];
                 pong.push(payload.len() as u8);
                 pong.extend_from_slice(&payload);
-                let _ = stream.write_all(&pong);
-                let _ = stream.flush();
+                let _ = writer.lock().unwrap_or_else(|e| e.into_inner()).write_all(&pong);
             }
             0x1 => {
-                // under 126 bytes, so the one-byte length form is enough
-                if let Some(pong) = pong_for(&text).filter(|p| p.len() < 126) {
-                    let mut out = vec![0x81u8, pong.len() as u8];
-                    out.extend_from_slice(pong.as_bytes());
-                    let _ = stream.write_all(&out);
-                    let _ = stream.flush();
+                if let Some(pong) = pong_for(&text) {
+                    let _ = writer.lock().unwrap_or_else(|e| e.into_inner()).write_all(&text_frame(&pong));
                 }
             }
             _ => {}
         }
     }
+    open.store(false, Ordering::SeqCst);
+}
+
+/// A server-to-client text frame (RFC6455: not masked).
+fn text_frame(text: &str) -> Vec<u8> {
+    let len = text.len();
+    let mut out = vec![0x81u8];
+    if len < 126 {
+        out.push(len as u8);
+    } else if let Ok(short) = u16::try_from(len) {
+        out.push(126);
+        out.extend_from_slice(&short.to_be_bytes());
+    } else {
+        out.push(127);
+        out.extend_from_slice(&(len as u64).to_be_bytes());
+    }
+    out.extend_from_slice(text.as_bytes());
+    out
+}
+
+/// Ask the server every few seconds what happened (a friend request, say) and tell the game, while it is listening.
+fn push_updates(writer: Arc<Mutex<TcpStream>>, open: Arc<AtomicBool>, log: Arc<Mutex<File>>, n: u64) {
+    thread::spawn(move || {
+        while open.load(Ordering::SeqCst) {
+            thread::sleep(Duration::from_secs(2));
+            for message in forward::events() {
+                if writer.lock().unwrap_or_else(|e| e.into_inner()).write_all(&text_frame(&message)).is_err() {
+                    return;
+                }
+                if let Ok(mut out) = log.lock() {
+                    let _ = writeln!(out, "--- ws-push {n} :: {message}");
+                }
+            }
+        }
+    });
 }
 
 /// Speak enough HTTP/2 (after 101) to observe what the client's nghttp2 stack
@@ -601,6 +638,14 @@ mod tests {
         let mut mat = b"dGhlIHNhbXBsZSBub25jZQ==".to_vec();
         mat.extend_from_slice(WS_GUID.as_bytes());
         assert_eq!(b64(&sha1(&mat)), "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=");
+    }
+
+    #[test]
+    fn long_socket_messages_carry_their_length() {
+        assert_eq!(text_frame("hi"), [0x81, 2, b'h', b'i']);
+        let long = text_frame(&"x".repeat(300));
+        assert_eq!(long[..4], [0x81, 126, 1, 44]);
+        assert_eq!(long.len(), 304);
     }
 
     #[test]

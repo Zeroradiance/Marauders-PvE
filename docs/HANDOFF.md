@@ -22,6 +22,28 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
+## State (2026-12-26: friends, TODO item 1)
+
+Done and seen in the game with a signed-in player and scripted second accounts: find by name, send a request, a
+request arriving (red dot on the side bar, no restart), accept, reject, un-friend from the profile, being accepted
+or un-friended by the other side while you watch. Server: `crates/nakama-server/src/pve_friends.rs`; the stand-in
+forwards the game's friend requests and polls `/pve/events` every 2 s to push them down the game's socket.
+
+- Shapes (proven, pgos_client.dll decompile and in game): requests lists `friend_request_info_list[{player_info,
+  message, created_time}]`; accept `{friend_info, total_received_num}`; reject `{total_received_num}`; search
+  `info_list[{player_info, player_presence, remark, is_friend, is_blocked}]`; socket messages are `MsgType:` /
+  `Service:friend` lines, a blank line, JSON (`OnFriendRequest`, `OnAddFriendResponse`, `OnFriendRemoved`).
+- Friends only work signed in (`pve-launcher account signup|signin`), and only when the stand-in was started with
+  `--server` and `--token-file` (the launcher does that; a hand-started one needs the flags).
+- Real players show OFFLINE (item 3). Another player's profile card shows made-up numbers and "Test Guild" (the
+  canned reply; guild is item 9, their stats need each player's save on the server).
+- Taking back a sent request (`del_sent_friend_request`) is built and tested, not tried in game.
+- Do not call the search box's own functions from a probe (`SetSearchText`, `OnEndSearch_AddFriend_SearchField`
+  with a string): the game crashed. Type instead: `HoverableEditBox:StartEdit()`, then `xdotool type` + Return.
+
+Real clicks work while the screen is unlocked (`click.sh`), but the mouse is shared with the user. Driving scripts:
+`~/.config/Claude/side-session-notes/local_eb341a8e-58fc-460d-8311-b4eff53e7819/drive-scripts/`.
+
 ## State (2026-12-25, about 19:00: profile ring, stash rules, pause menu box)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin` passes (25) and `-p nakama-server` (153); full
@@ -75,17 +97,10 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 ## Next
 
-**The work list is [TODO.md](TODO.md)** (agreed 2026-12-26). Start at item 1 and keep to the order.
-
-Item 1, what is known (from the notes, not re-checked): accounts are built
-([design](superpowers/specs/2026-12-25-friends-and-accounts-design.md), stage 2 is friends). The stand-in answers
-`get_friend_list` with bots only; the request, accept, reject, remove and search calls are not handled, and live
-updates go over the websocket only the stand-in serves. The design's "Open, to be traced" points come first. A
-second player can be a scripted account (one game instance only).
-
-Driving scripts (newest): `~/.config/Claude/side-session-notes/local_f6d6390d-4e52-4080-8015-3a57538b026a/drive-scripts/`
-(`backup.txt` names the save backup `restart.sh` restores: **take a new backup and write its path there first**).
-`main.lua`'s uncommitted probe loader is what runs `bridge/probe.lua`.
+**The work list is [TODO.md](TODO.md)** (agreed 2026-12-26), in order. Next is item 2 (block, blocked list): the
+profile has BLOCK and UNBLOCK buttons and the panel a BLOCKED tab; the calls are `/player/add_to_blocklist`,
+`remove_from_blocklist`, `get_blocklist` (null replies for the first two). Item 3 (who is online) can use the
+2 s `/pve/events` poll as the sign of life.
 
 ## State (2026-12-24, late evening)
 
