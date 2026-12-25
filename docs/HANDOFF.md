@@ -47,7 +47,10 @@ failures and 3 errors from before this work.
 **TLS fixed, seen in the game** (e8f64348): the Rust launcher never set `SSL_CERT_FILE`; now it does, and the
 game's `/ws` connects and stays up. The banner still stays: the game never calls `BackEndConnected` on its login
 widget. Calling it once from a probe cleared the banner (switcher 1 -> 0) with `bridge/splash_native` on. Why the
-native side does not call it is **not known** (its caller has not been looked for in the decompile). The relay
+native side does not call it is **not known** (its caller has not been looked for in the decompile). **Native PLAY does not work** (seen in the game, 2026-12-25): after `BackEndConnected` the title says PLAY;
+each click reads `/v2/storage`, calls `getsteaminfo`, fires `WaitingForLogIn`, and `LoginSucces` never comes.
+`MasterMenu:LogInSuccess` crashed the game on 2026-12-22 (splash.lua comment), so do not call into that chain
+without the user's OK. The Lua title push stays. `bridge/splash_native` is removed. The relay
 chain (`realtime-probe`, `socat`) is still started by hand. Delete `bridge/splash_native` after testing.
 
 ## Next
