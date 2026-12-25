@@ -209,6 +209,21 @@ pub fn close_copy(prefix: &Path) {
     }
 }
 
+/// The port to watch for a host on this PC, or None for another PC's (which can't be looked at from here).
+fn local_port(addr: &str) -> Option<u16> {
+    let (host, port) = addr.split_once(':').unwrap_or((addr, "7777"));
+    ["127.0.0.1", "localhost"].contains(&host).then(|| port.parse().ok()).flatten()
+}
+
+/// Whether a game on this PC listens for players: the port is in the kernel's UDP tables.
+fn hosting(port: u16) -> bool {
+    let suffix = format!(":{port:04X}");
+    ["/proc/net/udp", "/proc/net/udp6"].iter().any(|table| {
+        let text = fs::read_to_string(table).unwrap_or_default();
+        text.lines().skip(1).any(|row| row.split_whitespace().nth(1).is_some_and(|local| local.ends_with(&suffix)))
+    })
+}
+
 /// Run the second copy until it closes. Returns the game's exit code.
 pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
     let mut say = |text: String| {
@@ -279,7 +294,11 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
     let own_join = own.join("config/coop_join.txt");
     fs::create_dir_all(root.join("config"))
         .and_then(|()| fs::create_dir_all(own.join("config")))
-        .and_then(|()| fs::write(&own_join, &join))
+        // one left from last time would be read at the menu
+        .and_then(|()| match fs::remove_file(&own_join) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        })
         .and_then(|()| fs::write(root.join("config/coop_last.txt"), &join))
         .map_err(fail("can't write the address to join"))?;
 
@@ -306,7 +325,28 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
         .env("TEMP", wine_path(&temp))
         .env("TMPDIR", &temp)
         .env("WINEDLLOVERRIDES", dll_overrides(&std::env::var("WINEDLLOVERRIDES").unwrap_or_default()));
-    let status = game.status().map_err(fail("can't start the game"))?;
+    // A join with nothing hosting leaves the game in a broken lobby, so one for this PC waits for the raid. The mod
+    // reads the order whenever the game is at its menu.
+    let mut waiting = local_port(&setup.addr);
+    if waiting.is_none() {
+        fs::write(&own_join, &join).map_err(fail("can't write the address to join"))?;
+    } else {
+        say("it joins once you are in a raid with Host on".into());
+    }
+    let mut child = game.spawn().map_err(fail("can't start the game"))?;
+    let status = loop {
+        if let Some(status) = child.try_wait().map_err(fail("lost the game"))? {
+            break status;
+        }
+        if waiting.is_some_and(hosting) {
+            waiting = None;
+            say("your raid is hosting: telling the second copy to join".into());
+            if let Err(e) = fs::write(&own_join, &join) {
+                say(format!("can't write the address to join: {e}"));
+            }
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    };
     let code = status.code().unwrap_or(1);
     say(format!("the second copy exited with code {code}"));
     Ok(code)
@@ -415,6 +455,28 @@ mod tests {
         host.wait().unwrap();
     }
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn it_is_told_to_join_only_once_your_raid_is_hosting() {
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut s = setup("second-wait-host", &server.local_addr().unwrap().to_string());
+        let port = std::net::UdpSocket::bind("0.0.0.0:0").unwrap().local_addr().unwrap().port();
+        s.addr = format!("127.0.0.1:{port}");
+        // a game that stays open a while
+        fs::write(&s.umu, "#!/bin/sh\nsleep 3\n").unwrap();
+        let join = s.root.join("backend/joiners/2/config/coop_join.txt");
+        let root_log = s.root.join("backend/joiner2_launch.log");
+        let mut log = log_of(&s);
+        let running = std::thread::spawn(move || run(&s, &mut log));
+        std::thread::sleep(Duration::from_millis(1000));
+        assert!(!join.exists(), "told to join with nothing hosting");
+        let host = std::net::UdpSocket::bind(("0.0.0.0", port)).unwrap();
+        std::thread::sleep(Duration::from_millis(1200));
+        assert_eq!(line(&join), format!("127.0.0.1:{port}"), "{}", fs::read_to_string(root_log).unwrap());
+        drop(host);
+        assert_eq!(running.join().unwrap(), Ok(0));
+    }
+
     fn log_of(setup: &Setup) -> fs::File {
         fs::File::create(setup.root.join("backend/joiner2_launch.log")).unwrap()
     }
@@ -423,7 +485,7 @@ mod tests {
     #[test]
     fn the_second_copy_uses_real_steam_even_with_the_emulator_on() {
         let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let s = setup("second-run", &server.local_addr().unwrap().to_string());
+        let mut s = setup("second-run", &server.local_addr().unwrap().to_string());
         // what an earlier emulator start left in its prefix, and the setting the emulator needs
         let pfx = s.root.join("prefix-joiner2/pfx");
         fs::create_dir_all(&pfx).unwrap();
@@ -432,6 +494,7 @@ mod tests {
         fs::create_dir_all(s.root.join("config")).unwrap();
         fs::write(s.root.join("config/linux_env.txt"), "PROTON_DISABLE_LSTEAMCLIENT=1\n").unwrap();
 
+        s.addr = "10.0.0.2".into();
         assert_eq!(run(&s, &mut log_of(&s)), Ok(0));
         let reg = fs::read_to_string(pfx.join("user.reg")).unwrap();
         assert!(!reg.contains("steamemu"), "{reg}");
@@ -443,7 +506,7 @@ mod tests {
         }
         // its own join order: the host's game, at its menu, must not take it
         assert!(!s.root.join("config/coop_join.txt").exists());
-        assert_eq!(line(&s.root.join("backend/joiners/2/config/coop_join.txt")), "127.0.0.1");
+        assert_eq!(line(&s.root.join("backend/joiners/2/config/coop_join.txt")), "10.0.0.2");
         assert!(seen.contains("PVE_COOP_JOIN=Z:"), "{seen}");
     }
 
