@@ -55,6 +55,7 @@ impl Store {
                 if let (Some(out), Some(kept)) = (reply["body"]["kvdata"].as_object_mut(), self.read()[&asked].as_object()) {
                     out.extend(kept.clone());
                 }
+                reply["body"]["player_id"] = asked.into();
                 Some(reply.to_string())
             }
             _ => None,
@@ -125,6 +126,15 @@ mod tests {
         assert_eq!(card(&s, "1000001")["level"], "1");
         // somebody else's card is not yours
         assert_ne!(card(&s, "2000001")["mylook"], "1-6-M1Helmet--");
+    }
+
+    /// The SDK's reply struct is `player_id` and `kvdata` (pgos_client.dll `FUN_1803e91a0`).
+    #[test]
+    fn the_card_reply_says_whose_it_is() {
+        let s = store("whose");
+        let body = r#"{"group_name":"PlayerProfile","player_id":"2000001"}"#;
+        let reply = s.answer("/player/get_player_group_kvdata", &request(1, "1000001", body)).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&reply).unwrap()["body"]["player_id"], "2000001");
     }
 
     #[test]
