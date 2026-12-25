@@ -562,6 +562,7 @@ impl AuthService {
 
     fn store_profile(&self, user_id: &str, metadata: &serde_json::Value) {
         let Some(path) = self.profile_path(user_id) else { return };
+        let _lock = nakama_protocol::SAVE_FILE.lock().unwrap_or_else(|e| e.into_inner());
         let Ok(text) = std::fs::read_to_string(&path) else { return };
         let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(&text) else { return };
         if !doc["user"].is_object() {

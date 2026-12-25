@@ -9,6 +9,7 @@
 //! edition, `SqlBackend` to a real database for the full edition, and
 //! `MemoryBackend` is the in-memory spine (tests + last-resort fallback).
 
+mod save;
 mod sql;
 
 pub use sql::SqlBackend;
@@ -124,11 +125,12 @@ impl Backend for MemoryBackend {
 /// Storage service: CRUD over StorageObject with version bump on write.
 pub struct StorageService {
     backend: Box<dyn Backend>,
+    save: Mutex<Option<save::Save>>,
 }
 
 impl Default for StorageService {
     fn default() -> Self {
-        Self { backend: Box::new(MemoryBackend::default()) }
+        Self { backend: Box::new(MemoryBackend::default()), save: Mutex::default() }
     }
 }
 
@@ -242,13 +244,55 @@ impl StorageService {
     /// Embedded (lite) edition: storage that persists to a file on disk and
     /// reloads it at boot.
     pub fn open(path: impl Into<std::path::PathBuf>) -> std::io::Result<Self> {
-        Ok(Self { backend: Box::new(FileBackend::open(path)?) })
+        Ok(Self { backend: Box::new(FileBackend::open(path)?), save: Mutex::default() })
     }
 
     /// Full edition (or tests): bring your own backend, e.g.
     /// `SqlBackend::connect(dsn)`.
     pub fn with_backend(backend: Box<dyn Backend>) -> Self {
-        Self { backend }
+        Self { backend, save: Mutex::default() }
+    }
+
+    /// `user`'s objects are the save file at `path` from now on: read for every look, so another save
+    /// copied over it shows at once, and written back after a change.
+    pub fn bind_save(&self, user: &str, path: &std::path::Path) {
+        *self.save.lock().unwrap() = Some(save::Save::new(user, path));
+    }
+
+    /// Runs `f` on the save when `object_key` belongs in it.
+    fn in_save<T>(&self, object_key: &str, f: impl FnOnce(&save::Save, &str, &str) -> T) -> Option<T> {
+        let save = self.save.lock().unwrap();
+        let save = save.as_ref()?;
+        let (collection, key) = save.owns(object_key)?;
+        Some(f(save, collection, key))
+    }
+
+    fn get_raw(&self, object_key: &str) -> Option<String> {
+        self.in_save(object_key, |s, c, k| s.get(c, k)).unwrap_or_else(|| self.backend.get(object_key))
+    }
+
+    fn set_raw(&self, object_key: &str, value: &str) {
+        let saved = self.in_save(object_key, |s, c, k| {
+            if !serde_json::from_str(value).is_ok_and(|o| s.put(c, k, Some(&o))) {
+                eprintln!("nakama-storage: cannot write {c}/{k} to the save");
+            }
+        });
+        if saved.is_none() {
+            self.backend.set(object_key, value);
+        }
+    }
+
+    fn delete_raw(&self, object_key: &str) -> bool {
+        self.in_save(object_key, |s, c, k| s.put(c, k, None)).unwrap_or_else(|| self.backend.delete(object_key))
+    }
+
+    fn keys_raw(&self, prefix: &str) -> Vec<String> {
+        let mut keys = self.backend.keys_with_prefix(prefix);
+        if let Some(save) = self.save.lock().unwrap().as_ref() {
+            keys.retain(|k| save.owns(k).is_none());
+            keys.extend(save.keys(prefix));
+        }
+        keys
     }
 
     /// See [`Backend::errors`]: a caller that must know compares this before and after.
@@ -258,7 +302,7 @@ impl StorageService {
 
     /// Read one object.
     pub fn read(&self, user: &str, collection: &str, key: &str) -> Option<StorageObject> {
-        self.backend.get(&object_key(user, collection, key)).and_then(|s| {
+        self.get_raw(&object_key(user, collection, key)).and_then(|s| {
             serde_json::from_str(&s).ok()
         })
     }
@@ -290,7 +334,7 @@ impl StorageService {
     /// Delete one object, as an authoritative delete without OCC: a missing
     /// row is a no-op, as the oracle's authoritative path treats it.
     pub fn delete(&self, user: &str, collection: &str, key: &str) -> bool {
-        self.backend.delete(&object_key(user, collection, key))
+        self.delete_raw(&object_key(user, collection, key))
     }
 
     /// The oracle's `storageWriteObjects`: batch writes in a deadlock-free
@@ -340,7 +384,7 @@ impl StorageService {
                             update_time: now,
                         };
                         if let Ok(s) = serde_json::to_string(&obj) {
-                            self.backend.set(&object_key, &s);
+                            self.set_raw(&object_key, &s);
                         }
                         Some(ack_of(&obj, &op.owner_id))
                     } else {
@@ -410,7 +454,7 @@ impl StorageService {
         obj.permission_write = Some(op.permission_write());
         obj.update_time = now;
         if let Ok(s) = serde_json::to_string(&obj) {
-            self.backend.set(object_key, &s);
+            self.set_raw(object_key, &s);
         }
         ack_of(&obj, &op.owner_id)
     }
@@ -453,7 +497,7 @@ impl StorageService {
                     return Err(StorageDeleteError::Rejected);
                 }
             }
-            let removed = self.backend.delete(&object_key);
+            let removed = self.delete_raw(&object_key);
             if !removed && !(authoritative && op.version.is_empty()) {
                 return Err(StorageDeleteError::Rejected);
             }
@@ -473,12 +517,11 @@ impl StorageService {
     /// Admin listing across all users (console). Returns `(owner, object)` pairs
     /// whose full key starts with `prefix`. Owner is the part before the first dot.
     pub fn list_all(&self, prefix: &str) -> Vec<(String, StorageObject)> {
-        self.backend
-            .keys_with_prefix(prefix)
+        self.keys_raw(prefix)
             .iter()
             .filter_map(|k| {
                 let owner = k.split('.').next()?.to_string();
-                let raw = self.backend.get(k)?;
+                let raw = self.get_raw(k)?;
                 let obj = serde_json::from_str::<StorageObject>(&raw).ok()?;
                 Some((owner, obj))
             })
@@ -487,10 +530,9 @@ impl StorageService {
 
     /// List all objects in a user's collection.
     pub fn list(&self, user: &str, collection: &str) -> Vec<StorageObject> {
-        self.backend
-            .keys_with_prefix(&collection_prefix(user, collection))
+        self.keys_raw(&collection_prefix(user, collection))
             .iter()
-            .filter_map(|k| self.backend.get(k))
+            .filter_map(|k| self.get_raw(k))
             .filter_map(|s| serde_json::from_str::<StorageObject>(&s).ok())
             .collect()
     }
@@ -498,6 +540,42 @@ impl StorageService {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_bound_save_is_the_players_store() {
+        use serde_json::json;
+        let file = std::env::temp_dir().join(format!("nakama-save-{}.json", std::process::id()));
+        let cash = |amount: &str| {
+            json!({"user": {"id": "keep"}, "storage": {
+                "public": {"titleNews": {"value": "{}"}},
+                "playerstats": {"cash": {"value": format!("{{\r\n\t\"value\": \"{amount}\"\r\n}}"),
+                    "permission_read": 1, "permission_write": 1, "version": "v1",
+                    "create_time": "2026-12-02T18:51:28Z", "update_time": "2026-12-02T18:51:28Z"}}}})
+            .to_string()
+        };
+        std::fs::write(&file, cash("52743")).unwrap();
+        let store = super::StorageService::new();
+        store.bind_save("steam-1", &file);
+        let read = store.read("steam-1", "playerstats", "cash").expect("from the save");
+        assert_eq!((read.value["value"].as_str(), read.permission_read), (Some("52743"), Some(false)));
+        assert_eq!(nakama_protocol::rfc3339(read.create_time), "2026-12-02T18:51:28Z");
+        assert_eq!(store.list_all("").len(), 1, "server-wide objects are not the player's");
+
+        store.write("steam-1", "inventory", "7", json!({"equip": true}));
+        store.write("steam-2", "inventory", "8", json!({"equip": false}));
+        let doc: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(doc["storage"]["inventory"]["7"]["value"], "{\"equip\":true}");
+        assert!(doc["storage"]["inventory"].get("8").is_none(), "another player stays out of the save");
+        assert_eq!((doc["user"]["id"].as_str(), doc["storage"]["public"]["titleNews"].is_object()), (Some("keep"), true));
+        assert!(store.delete("steam-1", "inventory", "7"));
+        assert_eq!(store.list("steam-1", "inventory").len(), 0);
+        assert_eq!(store.list("steam-2", "inventory").len(), 1);
+
+        // the launcher copies another save over it
+        std::fs::write(&file, cash("10")).unwrap();
+        assert_eq!(store.read("steam-1", "playerstats", "cash").unwrap().value["value"], "10");
+        std::fs::remove_file(&file).unwrap();
+    }
+
     use super::*;
 
     fn op(

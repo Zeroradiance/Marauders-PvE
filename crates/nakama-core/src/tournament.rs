@@ -205,8 +205,7 @@ fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
     era * 146097 + doe - 719468
 }
 
-/// UTC day number (1970-01-01 = 0) to (year, month, day).
-pub fn civil_from_days(z: i64) -> (i64, usize, usize) {
+fn civil_from_days(z: i64) -> (i64, usize, usize) {
     let z = z + 719468;
     let era = if z >= 0 { z } else { z - 146096 } / 146097;
     let doe = z - era * 146097;

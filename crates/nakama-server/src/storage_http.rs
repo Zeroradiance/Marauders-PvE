@@ -147,8 +147,8 @@ fn object_with_owner(obj: &StorageObject, owner: &str) -> Value {
         "user_id": owner,
         "value": value,
         "version": obj.version,
-        "create_time": rfc3339(obj.create_time),
-        "update_time": rfc3339(obj.update_time),
+        "create_time": nakama_protocol::rfc3339(obj.create_time),
+        "update_time": nakama_protocol::rfc3339(obj.update_time),
     });
     // Read: 2 everyone, 1 the owner. Write: 1 the owner, 0 nobody.
     if let Some(public) = obj.permission_read {
@@ -160,13 +160,6 @@ fn object_with_owner(obj: &StorageObject, owner: &str) -> Value {
     v
 }
 
-/// Wall-clock milliseconds as the RFC 3339 text protobuf JSON wants for a time.
-fn rfc3339(millis: u64) -> String {
-    let secs = millis / 1000;
-    let (year, month, day) = nakama_core::tournament::civil_from_days((secs / 86_400) as i64);
-    let (hour, minute, second) = (secs / 3600 % 24, secs / 60 % 60, secs % 60);
-    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
-}
 
 /// Handle a request whose path is a storage route; returns true when the path
 /// was consumed here (the caller stops routing).
@@ -259,8 +252,8 @@ fn write(stream: &mut TcpStream, server: &Server, req: &Request, session: &nakam
                         "key": a.key,
                         "user_id": a.user_id,
                         "version": a.version,
-                        "create_time": rfc3339(a.create_time),
-                        "update_time": rfc3339(a.update_time),
+                        "create_time": nakama_protocol::rfc3339(a.create_time),
+                        "update_time": nakama_protocol::rfc3339(a.update_time),
                     })
                 })
                 .collect();
