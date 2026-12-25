@@ -1,6 +1,6 @@
 # Accounts, friends and party invites
 
-Status: draft, waiting for the user's approval.
+Status: approved (2026-12-25). Stage 1 plan: ../plans/2026-12-25-accounts-and-reset.md
 
 ## Intent
 
@@ -59,7 +59,7 @@ Failure even if it "works": one player can act as another by editing a file or a
 - **Players** can change their own password in the launcher when they know the old one.
 - **Usernames** are unique, ignoring case. The game shows the username. Each account gets its own player number
   (today everyone is 1000001).
-- **Before the server is public:** passwords stored with a slow hash (Argon2) instead of today's salted
+- **Before the server is public:** passwords stored with a slow hash (PBKDF2, already on this PC; no download) instead of today's salted
   SHA-256, sign-in attempts rate limited, and the connection encrypted.
 - **Testing** with one PC and one game: the second player is a test account driven by script.
 
