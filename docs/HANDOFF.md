@@ -50,15 +50,18 @@ side bar. Monitor layout changes when the user turns one off: take the game's of
 
 ## Next
 
-1. **Crew screen after an invite: fixed in `pgos-standin`, not yet seen in the game.** Two causes: `/party/create`
-   sent `leader` as a string and no members, so the game showed the **member** view (READY / LEAVE CREW, no "+");
-   and leave/dismiss/invite/kick/transfer need `"body":null` (`{}` gave error 200009). How it should work:
-   [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. The server was restarted (log
-   `capture/pgos-wire-run50.log`). To check: Crew Invite → captain view (START MATCHMAKING, "+" slots, DISBAND
-   CREW); DISBAND CREW returns to the solo lobby; START MATCHMAKING in the crew starts an offline raid (mod hook
-   `launch.lua` `hookCaptainButton`). If disband changes nothing on screen, look at `FUN_180138500` `OnPartyDismissed`.
-   Likely same null-body cause, not looked at: `/player/set_one_player_kvdata` fails with 200009. Also seen:
-   `/matchsvr/start` got 404 in run49.
+1. **Crew screen after an invite: fixed and seen in the game** (2026-12-25, 10:23). After Crew Invite the lobby
+   stays the captain's (START MATCHMAKING, three "+"), `/party/invite` returns result 0, and START MATCHMAKING in the
+   crew starts an offline raid. No DISBAND CREW or LEAVE CREW button shows. How it should work:
+   [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. Cash was 0, so the invite opened the hiring page.
+   The invite notification is titled "Guild Notification" ("You invited {who} to your crew"): that is the game's own
+   text (`SIGIS_MenuMain`), not ours. Left open:
+   - **After the crew raid and back (Main Menu, PLAY), the ship picture spins forever** (over 3 minutes; region and
+     mode fine, START MATCHMAKING showing). Solo raid returns showed the ship. Cause not looked at; one lead: the
+     captain's START also sends `/matchsvr/start`, which gets 404.
+   - REGION is blank after an invite until a raid: the game probably waits for the crew custom-data push
+     (`FUN_180138500` `OnPartyCustomDataChanged`; a guess).
+   - `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
 2. The hiring page with the side bar showing: fine at 2560x1440 (seen). F9 / F10 menus not looked at.
 3. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
 4. About 840 old `socat` children on 7444 from before the TLS fix; the count did not grow over this session's
