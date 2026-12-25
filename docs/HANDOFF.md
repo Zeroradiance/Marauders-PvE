@@ -50,9 +50,11 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 p
 1. **Two-copy test, 2026-12-25: failed.** The first copy hosted a raid and the user played it ("performing so much
    better" than before). The second copy stopped at start with "The server is not reachable. Check your Internet
    connection" (a Retry/Next box), before any request to our server or stand-in, and never wrote to its prefix's
-   `RaidGame/Saved`. Same symptom as plan 1A's new-own-prefix failure; likely the exe's Denuvo activation for a new
-   prefix (not proven). Do not work around the protection; a second player probably needs a second PC with its own
-   copy of the game, or a prefix Denuvo activates normally.
+   `RaidGame/Saved` during that start.
+   **Correction:** the same prefix did run the second copy on 2026-12-21 (its `Saved` folder, `bridge2`,
+   `backend/joiners/2`: about 16 minutes), with real Steam's client and no emulator. So a new prefix is not the
+   cause. Likely (not proven): the emulator and the made-up Steam ID added to the second copy. Next to try, if the
+   user agrees: start it as on 2026-12-21 (Steam running, no emulator, registry back to Steam's client).
    Since then the second copy was moved to Rust (`pve-launcher second`, `crates/pve-launcher/src/second.rs`; both
    windows use it) and `joiner-run` removed from `pvemode.py`. Tested with a fake umu only; the box above is not
    fixed by it.
