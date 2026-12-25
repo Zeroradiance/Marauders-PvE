@@ -21,63 +21,44 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, lobby panel and friends)
+## State (2026-12-25, early morning: friends, crew invite, raid return)
 
-Branch `rust-rewrite`, nothing pushed. Last full test run: 435 passed, 8 failed, all in `tests/copy_command.rs`
-because the user's game was open ("the game is running"): re-run when closed. `scripts/test_pvemode.py`: 2
-failures and 3 errors from before this work.
+Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin`: 15 passed. Last full run (before this work):
+435 passed, 8 failed in `tests/copy_command.rs` because the game was open: re-run with it closed.
+`scripts/test_pvemode.py`: 2 failures, 3 errors from before.
 
-- **Accounts, stage 1: done, checked in the game** (plan Task 8).
-- **Second copy:** `pve-launcher second` and both windows use real Steam, start Steam themselves, use their own
-  join file and join only once your raid is hosting (`e347f89c`, not yet tried). The "server is not reachable"
-  box was Denuvo's check, not our code; which Denuvo part is not proven. **No work on getting past it.**
-- **Friends:** `pgos-standin --test-friend Hob` on 7352. The game takes it (`number_of_friends` = 1), the panel
-  shows nobody. The running server is older than the `unsubscribe_friend_presence` fix.
-- **Lobby bottom panel slow (user: "not bullshit lua ... the proper native menu"):** `splash.lua` pushes the panel
-  into shape and waits 30 s after PLAY (`P.dropUntil`). User chose **go native**.
-- Tried the game's own title with our splash calls off: stuck on "connecting to backend" (user). Read from the
-  running game: `HasAuthToken` true, `IsSteamRunning` true, login state 0, `Border_ConnectingToBackend` visible.
-  Lead, **not proven**: the realtime socket fails its TLS handshake. Chain: game -> 7443 (`realtime-probe`,
-  `scripts/realtime-probe.rs`) -> 7444 (`socat` with `backend/certs/realtime.crt`) -> 7350; all running. In
-  `capture/realtime-probe.log` the game sends its hello, gets the server's answer, then closes (certificate not
-  trusted?). No `/ws` upgrade in `backend/nakama.log` since line 1198 (about a day ago, when it worked).
+All seen in the game this session:
 
-## Update (2026-12-25, realtime handshake)
+- **Friends panel lists your crew and the recruit pool**, online. The mod writes `bridge/bot_friends.tsv`
+  (`hire.lua`), `pgos-standin` adds them to the friends list. `--test-friend` is gone.
+- **Crew Invite on a bot friend hires it** into the next free slot (`/party/invite` -> `invite <id>` in
+  `bridge/crew_cmd`). Not enough money: the hiring page opens and says so. Order is crew order, not the slot
+  you clicked.
+- **No "Crew error", side bar stays** (every `/party/*` request is answered; the mod's menus no longer hide
+  the game's overlay).
+- **A raid and the return work with the native title and lobby**: title, PLAY, lobby with side bar; the gear
+  area, friends icon and exit door work after it (the gear itself was not clicked). `splash.lua`'s old re-open
+  is gone; `S.afterRaid` hides the stuck end-match view and shows the collapsed `PgosNaviBar_BP_C`.
 
-**TLS fixed, seen in the game** (e8f64348): the Rust launcher never set `SSL_CERT_FILE`; now it does, and the
-game's `/ws` connects and stays up. The banner still stays: the game never calls `BackEndConnected` on its login
-widget. Calling it once from a probe cleared the banner (switcher 1 -> 0) with `bridge/splash_native` on. Why the
-native side does not call it is **not known** (its caller has not been looked for in the decompile). **Native PLAY does not work** (seen in the game, 2026-12-25): after `BackEndConnected` the title says PLAY;
-each click reads `/v2/storage`, calls `getsteaminfo`, fires `WaitingForLogIn`, and `LoginSucces` never comes.
-`MasterMenu:LogInSuccess` crashed the game on 2026-12-22 (splash.lua comment), so do not call into that chain
-without the user's OK. The Lua title push stays. `bridge/splash_native` is removed. The relay
-chain (`realtime-probe`, `socat`) is still started by hand. Delete `bridge/splash_native` after testing.
+The test hires, cash and raids were undone (save restored from a copy, `nakama-server` restarted with the same
+environment). Running: `nakama-server`, `pgos-standin` (7352, log `capture/pgos-wire-run49.log`, no special
+arguments), `realtime-probe`, `socat`. The game is closed.
 
-**The game's own title-to-lobby is built in; the user says the lobby looks right (2026-12-25).** `crates/pve-mod/src/login.rs`
-sends `BackEndConnected()` while the banner is up and `LoginReturned(true)` 3 s after PLAY; `splash.lua`'s title
-watch, PLAY gate and offline lobby fix-ups are deleted (git has them). Still untried: a raid and the return to the
-menu (the post-raid reopen is kept), the second copy. The 3 s after PLAY can be shortened. (`LoginReturned`'s body
-is in the obfuscated `.xcode` section: not to be deobfuscated.) Next: item 2, the friends panel.
+Driving the game: `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves corrected by `xdotool
+getmouselocation` (`xdotool mousemove` does nothing under KDE Wayland); leave with the door at the bottom of the
+side bar. Monitor layout changes when the user turns one off: take the game's offset from the screenshot width.
 
 ## Next
 
-**User, 2026-12-25, gone to bed:** carry on alone and hand off when context fills. You may start, close and restart
-the game, the launcher, the dashboard and this project's servers, and take screenshots, to check things. One game
-copy. Never push; leave programs that aren't part of this project alone.
-
-1. **Friends panel: see the fix in the game.** The friend's shape was wrong: the SDK wants each item as
-   `player_info` / `player_presence` / `relationship_info` / `last_play_time` (`pgos_client.dll` `FUN_1803e5170`),
-   we sent flat keys, so the panel showed nobody. Fixed and tested in `crates/pgos-standin/src/forward.rs`; **not
-   seen in the game.** Steps: `cargo build --release --offline -p pgos-standin`; the running server on 7352
-   (`--log capture/pgos-wire-run45.log --test-friend Hob`) has the
-   old answers: restart it with the same arguments; restart the game; open the panel
-   (`PgosBlueprintFunctionLibrary:ShowOverlayContactsPanel`); decrypted SDK log via `bridge/pgos-log-decrypt.py`
-   (contains tokens: scratchpad only). `player_presence.status` = 1 is a guess for "online": check what Hob shows.
-2. Then invite on a bot friend = bot hire into the clicked crew slot (user wants it).
-3. A raid and the return to the menu, with the native lobby (untried). Then shorten the 3 s after PLAY
-   (`SETTLE` in `crates/pve-mod/src/login.rs`).
-4. 838 `socat` children were alive on 7444 (mostly from the game retrying before the TLS fix). See whether the
-   count still grows with one game running.
+1. **After any Crew Invite the lobby stays in crew mode** until a raid or a restart: READY / LEAVE CREW instead
+   of START MATCHMAKING, empty "+" slots hidden. READY starts the raid. LEAVE CREW sends `/party/leave` and
+   nothing changes: the game probably waits for a push on the websocket (`pgos_client.dll` `FUN_180138500`,
+   `CPartyRaw::OnReceivePushMessage`, `msg_type` + `body`; not tried).
+2. The hiring page with the side bar showing: fine at 2560x1440 (seen). F9 / F10 menus not looked at.
+3. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
+4. About 840 old `socat` children on 7444 from before the TLS fix; the count did not grow over this session's
+   runs. Restarting `socat` clears them.
+5. The second copy is still untried.
 
 ## State (2026-12-24, late evening)
 
