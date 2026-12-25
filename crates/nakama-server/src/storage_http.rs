@@ -135,11 +135,37 @@ fn query_num(query: &str, key: &str) -> Option<i64> {
 /// Serialize a stored object for a response, injecting the owner `user_id` the
 /// house's `StorageObject` does not carry.
 fn object_with_owner(obj: &StorageObject, owner: &str) -> Value {
-    let mut v = serde_json::to_value(obj).unwrap_or(Value::Null);
-    if let Value::Object(map) = &mut v {
-        map.insert("user_id".to_string(), json!(owner));
+    // Nakama's wire shapes (api.StorageObject), not the store's own: the game's
+    // client refuses the whole reply over any one of them.
+    let value = match &obj.value {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    };
+    let mut v = json!({
+        "collection": obj.collection,
+        "key": obj.key,
+        "user_id": owner,
+        "value": value,
+        "version": obj.version,
+        "create_time": rfc3339(obj.create_time),
+        "update_time": rfc3339(obj.update_time),
+    });
+    // Read: 2 everyone, 1 the owner. Write: 1 the owner, 0 nobody.
+    if let Some(public) = obj.permission_read {
+        v["permission_read"] = json!(if public { 2 } else { 1 });
+    }
+    if let Some(writable) = obj.permission_write {
+        v["permission_write"] = json!(i32::from(writable));
     }
     v
+}
+
+/// Wall-clock milliseconds as the RFC 3339 text protobuf JSON wants for a time.
+fn rfc3339(millis: u64) -> String {
+    let secs = millis / 1000;
+    let (year, month, day) = nakama_core::tournament::civil_from_days((secs / 86_400) as i64);
+    let (hour, minute, second) = (secs / 3600 % 24, secs / 60 % 60, secs % 60);
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
 /// Handle a request whose path is a storage route; returns true when the path
@@ -233,8 +259,8 @@ fn write(stream: &mut TcpStream, server: &Server, req: &Request, session: &nakam
                         "key": a.key,
                         "user_id": a.user_id,
                         "version": a.version,
-                        "create_time": a.create_time,
-                        "update_time": a.update_time,
+                        "create_time": rfc3339(a.create_time),
+                        "update_time": rfc3339(a.update_time),
                     })
                 })
                 .collect();
@@ -495,6 +521,47 @@ mod tests {
         }
     }
 
+    /// The game's Nakama client reads replies as protobuf JSON: a `value` that is
+    /// not a string, a numeric time or a true/false permission makes it drop the
+    /// whole reply (money, stash and worn gear then never load).
+    #[test]
+    fn replies_use_the_shapes_the_game_can_parse() {
+        let (_s, port) = booted();
+        let alice = session_for(port, "user-1", "alice");
+        let (_, written) = send(
+            port,
+            "PUT",
+            "/v2/storage",
+            Some(&alice),
+            &json!({"objects": [{"collection": "playerstats", "key": "cash",
+                                 "value": "{\"value\":\"52743\"}", "permission_read": true,
+                                 "permission_write": false}]}),
+        );
+        let (_, listed) = send(port, "GET", "/v2/storage/public?limit=100&user_id=", Some(&alice), &Value::Null);
+        let (_, read) = send(
+            port,
+            "POST",
+            "/v2/storage",
+            Some(&alice),
+            &json!({"object_ids": [{"collection": "playerstats", "key": "cash"}]}),
+        );
+        let time = |v: &Value| {
+            let t = v.as_str().expect("time is a string");
+            assert_eq!(t.len(), "2026-12-25T00:00:00Z".len(), "{t}");
+            assert!(t.ends_with('Z') && &t[10..11] == "T" && t > "2026", "{t}");
+        };
+        for reply in [&listed, &read] {
+            let o = &reply["objects"][0];
+            let value = o["value"].as_str().expect("value is a string");
+            assert_eq!(serde_json::from_str::<Value>(value).unwrap(), json!({"value": "52743"}));
+            assert_eq!((o["permission_read"].as_i64(), o["permission_write"].as_i64()), (Some(2), Some(0)));
+            time(&o["create_time"]);
+            time(&o["update_time"]);
+        }
+        time(&written["acks"][0]["create_time"]);
+        time(&written["acks"][0]["update_time"]);
+    }
+
     #[test]
     fn write_read_delete_flow() {
         let (_s, port) = booted();
@@ -523,7 +590,8 @@ mod tests {
         assert_eq!(status, 200);
         let objects = body.get("objects").and_then(|v| v.as_array()).unwrap();
         assert_eq!(objects.len(), 1);
-        assert_eq!(objects[0].get("value").and_then(|v| v.get("item")).and_then(|v| v.as_str()), Some("sword"));
+        let value: Value = serde_json::from_str(objects[0]["value"].as_str().unwrap()).unwrap();
+        assert_eq!(value["item"], "sword");
         assert_eq!(objects[0].get("user_id").and_then(|v| v.as_str()), Some("steam-user-1"));
         // Empty object_ids short-circuits.
         let (status, body) = send(port, "POST", "/v2/storage", Some(&alice), &json!({"object_ids": []}));
