@@ -196,9 +196,9 @@ launcher, egui.
 **Files:**
 - Modify: `docs/HANDOFF.md`, the spec's status line
 
-- [ ] **Step 1:** `cargo test --workspace --offline` with the game closed: 0 failed.
-- [ ] **Step 2:** Run the server with a data folder, sign up in the launcher, restart the stand-in, launch the
+- [x] **Step 1:** `cargo test --workspace --offline` with the game closed: 0 failed.
+- [x] **Step 2:** Run the server with a data folder, sign up in the launcher, restart the stand-in, launch the
   game (the user's go-ahead first), open the profile card: it shows the account's name. Screenshot it.
-- [ ] **Step 3:** Stop the server, launch again: the game reaches the menu signed out.
-- [ ] **Step 4:** Reset that account on the dashboard: the launcher asks for a new password.
-- [ ] **Step 5:** Commit the notes.
+- [x] **Step 3:** Stop the server, launch again: the game reaches the menu signed out.
+- [x] **Step 4:** Reset that account on the dashboard: the launcher asks for a new password.
+- [x] **Step 5:** Commit the notes.

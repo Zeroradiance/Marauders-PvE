@@ -21,13 +21,21 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, end of the accounts and launcher session)
+## State (2026-12-25, sign-in checked in the game; second copy signs in)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 436 passed, 1 ignored.
+Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 passed, 1 ignored.
 
-- **Accounts, stage 1:** built and reviewed (server, dashboard reset/rename/disable/delete, `pve-launcher account`,
-  stand-in answers the game as the signed-in player). Design: `superpowers/specs/2026-12-25-friends-and-accounts-design.md`.
-  Not yet tried in the game.
+- **Accounts, stage 1: done, checked in the game** (plan Task 8). Profile card showed the account name and number;
+  with the account server off the menu came up signed out; after a dashboard reset the launcher's old token is
+  refused ("Sign in again"), the temporary password signs in and must be changed (CLI; the window not clicked).
+- **Second copy's own account:** `pve-launcher account signin --player 2`, or the form under Mods > Second copy.
+  Token in `backend/joiners/<n>/config/`; `pvemode.py joiner-run` starts its own stand-in on 7420+n and points
+  `pgos_config.ini` there while it runs. Stand-in checked without the game; **the second copy itself not started.**
+- **Second copy's game backend is likely broken** (found by reading, not run): `joiner-run` starts
+  `backend/nakama_standin.py`, which is missing (`upstream_standin.py` is there), and its port 7351 for player 2
+  is the Rust server's console port.
+- Seen in passing: with the profile card open, the lobby's top row showed extra CREW and SETTINGS tabs.
+- About 750 old `socat` processes (port 7444) are still running from earlier sessions.
 - **New launcher** `marauders-launcher` (Tauri, `crates/pve-app`) and **new dashboard** in the approved look:
   full-width, equal-height, collapsible cards; Faugus-style Linux page (Proton downloads, toggles, saved
   variables and arguments); second copy under Mods. Built by a subagent; it screenshot-checked them.
@@ -38,11 +46,10 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 436 p
 
 ## Next
 
-1. The user said "Yes, start it" (2026-12-25) to checking sign-in in the game once the builder had finished:
-   plan `superpowers/plans/2026-12-25-accounts-and-reset.md`, Task 8. Tell them before you start it.
-   The `nakama-server` and `pgos-standin` running since before are old builds (the stand-in, PID 3561421, was
-   started by the last session and may be stopped; the server was not). Use your own server on other ports.
-2. Give the second copy its own account token (two players on one PC, needed for friends).
+1. Ask the user: fix the second copy's game backend (which server should it use?), then start both copies, with
+   their go-ahead, and check the two profile names.
+2. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
+   with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 3. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate (as SPT does) before
    the server is public; SQLite choice in the dashboard (a crate download: ask first).
 4. Known gaps: crew RPCs check no session or membership; console login has no rate limit; request bodies are

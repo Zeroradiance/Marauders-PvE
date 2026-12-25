@@ -1,6 +1,6 @@
 # Accounts, friends and party invites
 
-Status: approved (2026-12-25). Stage 1 plan: ../plans/2026-12-25-accounts-and-reset.md
+Status: approved (2026-12-25); stage 1 built and checked in the game (2026-12-25). Stage 1 plan: ../plans/2026-12-25-accounts-and-reset.md
 
 ## Intent
 
