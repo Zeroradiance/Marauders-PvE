@@ -24,7 +24,7 @@ contradicting verdicts; trust this file where they disagree).
 ## State (2026-12-25, about 11:30: kvdata error fixed and seen gone in the game)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test -p nakama-protocol --offline`: 12 passed.
-`cargo test -p pgos-standin --offline`: 17 tests, but `crew_data_comes_back_as_it_was_set` failed 4 runs of 15
+`cargo test -p pgos-standin --offline`: 21 tests, but `crew_data_comes_back_as_it_was_set` failed 4 runs of 15
 (it shares `CREW_DATA` with `you_are_the_captain_of_the_crew_you_create`, which runs at the same time; test-only,
 not fixed). Full workspace tests not re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the
 game open). `scripts/test_pvemode.py`: 2 failures, 3 errors from before.
@@ -40,7 +40,7 @@ Seen in the game:
 - "Guild Notification" on the invite is the game's own text, not ours.
 
 Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
-`MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with the fix, `capture/pgos-wire-run51.log`), `realtime-probe`, `socat`.
+`MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with player values kept, `capture/pgos-wire-run52.log`), `realtime-probe`, `socat`.
 Game closed, save restored (after the kvdata check).
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
@@ -83,8 +83,15 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
    - In the game: the two look saves on entering the lobby both report `result 0` in
      `capture/pgos-wire-run51.log` (they reported 200009 in run50). Only the lobby-entry saves were tried, not a
      gear change by hand. Game closed with the console's `quit` from the probe, exit code 0.
-   - **Still open:** the look is accepted but not saved. `get_player_group_kvdata` always answers the default
-     `mylook`, so the side bar's profile card cannot show your look or changes.
+   - **Player values are now kept** (user, 2026-12-25: the server stores all character and player information).
+     `crates/pgos-standin/src/kvdata.rs` keeps what `set_one_player_kvdata` and `set_player_kvdata` send in
+     `backend/pgos_kvdata.json` and gives it back in `get_player_group_kvdata`. Checked with `curl`, **not yet in
+     the game**: open the side bar's profile card after entering the lobby.
+   - Not covered: `get_player_kvdata` and the three `batch_get_*kvdata` reads (never seen on the wire), and
+     `nakama-server`'s own PGOS answers (the game talks to `pgos-standin`). Also still thrown away:
+     `set_privacy_settings`, `update_player_info`, blocklist and friend remarks. The card's kill and death
+     counts show only what the game uploads with `set_player_kvdata` (seen once, run28); the save's own counts
+     (`state.json`, `user.metadata`) are not mapped to it.
 4. F9 / F10 menus not looked at with the side bar.
 5. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
 6. About 840 old `socat` children on 7444 from before the TLS fix. Restarting `socat` clears them.

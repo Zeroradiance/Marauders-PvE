@@ -73,12 +73,17 @@ fn you() -> Value {
     auth["body"]["player_id"].clone()
 }
 
+pub fn you_id() -> String {
+    let id = you();
+    id.as_str().map_or_else(|| id.to_string(), str::to_string)
+}
+
 /// The reply to setting either half of the crew data. The SDK replaces all it knows with this body
 /// (`FUN_180155570`, `FUN_18016b410`), and the lobby draws the crew's mode, region and ship from it: with nothing
 /// here the region goes blank and the ship picture spins for ever.
 fn set_crew_data(request_body: &str) -> String {
     let request: Value = serde_json::from_str(request_body).unwrap_or_default();
-    let id = you().as_str().map(str::to_string).unwrap_or_else(|| you().to_string());
+    let id = you_id();
     let mut data = CREW_DATA.lock().unwrap_or_else(|e| e.into_inner());
     data.version += 1;
     if let Some(global) = request["global_custom_data"].as_str() {

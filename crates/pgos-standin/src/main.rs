@@ -21,6 +21,7 @@ use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 mod forward;
+mod kvdata;
 mod h2;
 
 const READ_DEADLINE: Duration = Duration::from_millis(2500);
@@ -333,7 +334,9 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         write_chrome_state();
     }
     let request_body = raw_str.split_once("\r\n\r\n").map_or("", |(_, b)| b);
-    let mut body = forward::answer(&body_path, request_body);
+    static KVDATA: std::sync::OnceLock<kvdata::Store> = std::sync::OnceLock::new();
+    let kvdata = KVDATA.get_or_init(|| kvdata::Store::new(kvdata::FILE.into()));
+    let mut body = kvdata.answer(&body_path, &raw_str).unwrap_or_else(|| forward::answer(&body_path, request_body));
     // Schema bisection probes (env-gated; default run unchanged):
     // PGOS_STANDIN_ECHO=1 splices the request's identity fields back into the
     // auth response (correlate hypothesis); PGOS_STANDIN_GZIP=1 wraps the body
