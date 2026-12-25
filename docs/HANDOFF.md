@@ -53,7 +53,9 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 p
    `RaidGame/Saved`. Same symptom as plan 1A's new-own-prefix failure; likely the exe's Denuvo activation for a new
    prefix (not proven). Do not work around the protection; a second player probably needs a second PC with its own
    copy of the game, or a prefix Denuvo activates normally.
-   The user also asked why `pvemode.py` is still used: port `joiner-run` to the Rust launcher (ask first).
+   Since then the second copy was moved to Rust (`pve-launcher second`, `crates/pve-launcher/src/second.rs`; both
+   windows use it) and `joiner-run` removed from `pvemode.py`. Tested with a fake umu only; the box above is not
+   fixed by it.
 2. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 3. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate (as SPT does) before

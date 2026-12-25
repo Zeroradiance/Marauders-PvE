@@ -7,7 +7,8 @@
 // (UE4SS + Mods copy, UE4SS.dll PE patch, pgos ini rewrite, GBE steamclient swap) -> umu-run
 // launch -> wait -> restore folder + settle save.
 //
-// Deliberately NOT ported (other lanes own them): steam-run (Steam's %command% path), joiner-run,
+// `second` is the co-op test's second copy (second.rs).
+// Deliberately NOT ported (other lanes own them): steam-run (Steam's %command% path),
 // install/status GUI, save creation. The stand-in backend spawn stays on the existing
 // backend/nakama_standin.py entry point until the Rust server takes over port 7350 (backend lane,
 // slice30) — the launcher itself is Rust.
@@ -22,7 +23,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use pve_launcher::account;
 use pve_launcher::gamecopy::{copy_source, ensure_copy, system_link, ADDED};
-use pve_launcher::launchenv::{game_env, parse_env_lines, toggle_env, toggled};
+use pve_launcher::launchenv::{dll_overrides, game_env, parse_env_lines, toggle_env, toggled, wine_path};
+use pve_launcher::second;
 use pve_launcher::player::player_id;
 use pve_launcher::prefixreg::{needs_init, needs_update, point_steam_client, restore_steam_client, Previous};
 use pve_launcher::steam::{find_game, library_folders, parse_manifest, SteamGame, EXE_REL};
@@ -92,12 +94,6 @@ fn setting(app: &App, rel: &str) -> String {
         .ok()
         .and_then(|t| t.lines().next().map(|l| l.trim().to_string()))
         .unwrap_or_default()
-}
-
-fn wine_path(p: &Path) -> String {
-    let s = p.to_string_lossy().replace('\\', "/");
-    let s = s.trim_end_matches('/');
-    format!("Z:{}", s)
 }
 
 fn read_game(app: &App) -> Option<PathBuf> {
@@ -405,16 +401,6 @@ fn umu_run() -> Option<PathBuf> {
     }
     let faugus = shelved("~/.local/share/faugus-launcher/umu-run");
     faugus.is_file().then_some(faugus)
-}
-
-fn dll_overrides(current: &str) -> String {
-    let mut parts: Vec<String> = current
-        .split(';')
-        .filter(|p| !p.is_empty() && !p.to_lowercase().starts_with("dwmapi="))
-        .map(|s| s.to_string())
-        .collect();
-    parts.push("dwmapi=n,b".to_string());
-    parts.join(";")
 }
 
 /// The emulator's identity file, with this install's own Steam ID.
@@ -1616,12 +1602,47 @@ fn lock(root: &Path) -> Result<fs::File, String> {
     }
 }
 
+/// pve-launcher second [--player N] [--addr HOST[:PORT]] [--resx W --resy H]. The host holds the launcher's
+/// lock, so this takes its own.
+fn second_command(app: &mut App, player: u64, addr: Option<String>, size: Option<(u32, u32)>) -> i32 {
+    let result = (|| -> Result<i32, String> {
+        let lock_path = app.root(&format!("backup/joiner{player}.lock"));
+        let _lock = fs::create_dir_all(app.root("backup"))
+            .and_then(|()| fs::File::create(&lock_path))
+            .and_then(|f| f.try_lock().map(|()| f).map_err(io::Error::from))
+            .map_err(|_| format!("player {player}'s copy is already running"))?;
+        let game = built_copy(app).ok_or("no game copy yet: start the host first (Play)")?;
+        let umu = umu_run().ok_or("umu-run isn't installed")?;
+        let proton = chosen_proton(app).ok_or("no Proton found or chosen")?;
+        let standin = env::current_exe().map_err(|e| e.to_string())?.with_file_name("pgos-standin");
+        let setup = second::Setup {
+            root: app.root.clone(),
+            game,
+            umu,
+            proton,
+            host_prefix: chosen_prefix(app),
+            legacycompat: shelved("~/.local/share/Steam/legacycompat"),
+            standin,
+            player,
+            addr: addr.unwrap_or_else(|| "127.0.0.1".into()),
+            size,
+        };
+        second::run(&setup, &mut app.log)
+    })();
+    result.unwrap_or_else(|e| {
+        app.say(&format!("pve-launcher: {e}"));
+        1
+    })
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let cmd = args.first().map(|s| s.as_str()).unwrap_or("run");
     let mut sid_arg: Option<String> = None;
     let mut server_arg: Option<String> = None;
     let mut player_arg: u64 = 1;
+    let mut addr_arg: Option<String> = None;
+    let (mut width, mut height): (Option<u32>, Option<u32>) = (None, None);
     let mut extra: Vec<String> = Vec::new();
     let mut i = 1usize;
     while i < args.len() {
@@ -1632,6 +1653,18 @@ fn main() {
             }
             "--player" => {
                 player_arg = args.get(i + 1).and_then(|n| n.parse().ok()).unwrap_or(1);
+                i += 1;
+            }
+            "--addr" => {
+                addr_arg = args.get(i + 1).cloned();
+                i += 1;
+            }
+            "--resx" => {
+                width = args.get(i + 1).and_then(|n| n.parse().ok());
+                i += 1;
+            }
+            "--resy" => {
+                height = args.get(i + 1).and_then(|n| n.parse().ok());
                 i += 1;
             }
             "--sid" => {
@@ -1657,15 +1690,22 @@ fn main() {
         },
         _ => None,
     };
-    let log_path = root.join("backend").join("linux_launch.log");
+    // the second copy writes its own: the host's log is still in use
+    let second = player_arg.max(2);
+    let log_path = root.join("backend").join(match cmd {
+        "second" => format!("joiner{second}_launch.log"),
+        _ => "linux_launch.log".to_string(),
+    });
     let _ = fs::create_dir_all(log_path.parent().unwrap());
-    let log = fs::File::create(&log_path).unwrap_or_else(|e| {
+    // appended to, so the second copy's lines and its game's output do not write over each other
+    let log = fs::File::create(&log_path).and_then(|_| fs::OpenOptions::new().append(true).open(&log_path)).unwrap_or_else(|e| {
         eprintln!("pve-launcher: can't write the launch log: {}", e);
         std::process::exit(1);
     });
     let mut app = App { root, log };
     let code = match cmd {
         "account" => account_command(&mut app, args.get(1).map_or("status", |s| s.as_str()), server_arg, player_arg),
+        "second" => second_command(&mut app, second, addr_arg, width.zip(height)),
         "run" => run(&mut app, sid_arg, extra),
         "copy" => match own_game(&mut app) {
             Ok(_) => 0,
@@ -1704,7 +1744,7 @@ fn main() {
             0
         }
         other => {
-            app.say(&format!("pve-launcher: unknown command '{}': use run, copy, online, status or account", other));
+            app.say(&format!("pve-launcher: unknown command '{}': use run, second, copy, online, status or account", other));
             1
         }
     };

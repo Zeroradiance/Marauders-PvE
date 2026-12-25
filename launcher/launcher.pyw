@@ -1395,8 +1395,8 @@ class App(tk.Tk):
         threading.Thread(target=work, daemon=True).start()
 
     def start_second_copy(self):
-        """The co-op test's second copy (docs/COOP.md): pvemode.py joiner-run starts another player on this PC — its
-        own save, backend and bridge — which joins the host's raid once its menu is up. The host has to be running
+        """The co-op test's second copy (docs/COOP.md): pve-launcher second starts another player on this PC — its
+        own account, save folder and bridge — which joins the host's raid once its menu is up. The host has to be running
         already (its start puts the game folder offline)."""
         problem = self.linux_settings()
         if problem:
@@ -1417,8 +1417,7 @@ class App(tk.Tk):
         if not game_running():
             self.say("Start your raid first (PLAY as host, with Host on in CO-OP), then start the second copy.")
             return
-        cmd = [sys.executable, os.path.join(ROOT, "scripts", "pvemode.py"), "joiner-run",
-               "--n", str(n), "--addr", addr]
+        cmd = [os.path.join(ROOT, "target", "release", "pve-launcher"), "second", "--player", str(n), "--addr", addr]
         try:  # windowed, at 80% of the screen, as scripts/launch-joiner.ps1 does on Windows
             cmd += ["--resx", str(int(self.winfo_screenwidth() * 0.8)),
                     "--resy", str(int(self.winfo_screenheight() * 0.8))]

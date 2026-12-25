@@ -11,7 +11,6 @@
     python3 scripts/pvemode.py protons                          the Proton builds found for a direct start
     python3 scripts/pvemode.py direct-run [--sid ID] [-- ARGS]  play a save without Steam's command (umu-run under
                                                                 the Proton in config/linux_proton.txt)
-    python3 scripts/pvemode.py joiner-run [--n N --addr A]      a second copy on this PC that joins the host's raid
 
 On Linux the game runs under Proton, started by Steam. Marauders' launch option is set to
     "<this folder>/linux/marauders-offline.sh" %command%
@@ -23,7 +22,6 @@ Stdlib only, Python 3.9+ (SteamOS has Python but not Tk or Pillow). Windows keep
 module works there too, but nothing on Windows calls it yet.
 """
 import os
-import random
 import re
 import shlex
 import shutil
@@ -69,7 +67,6 @@ STEAM_APPID = "1789480"  # Marauders: SteamAppId for a direct start, and the com
 # The LINUX page's settings (the launcher writes them; Faugus-style direct start, no Steam command):
 PROTON_SETTING = os.path.join(ROOT, "config", "linux_proton.txt")    # the Proton folder a direct start runs under
 PREFIX_SETTING = os.path.join(ROOT, "config", "linux_prefix.txt")    # the Wine prefix (else Steam's compatdata)
-JOINER_PREFIX_SETTING = os.path.join(ROOT, "config", "linux_prefix_joiner.txt")  # the joiner's own prefix (else a sibling of the host's)
 ARGS_SETTING = os.path.join(ROOT, "config", "linux_launch_args.txt")  # extra game parameters, one line
 ENV_SETTING = os.path.join(ROOT, "config", "linux_env.txt")          # KEY=VALUE lines, one per line
 BACKEND_SETTING = os.path.join(ROOT, "bridge", "backend.txt")        # host:port the game is pointed at offline; pvenet reads it
@@ -494,108 +491,6 @@ def stop(proc):
             proc.kill()
 
 
-# The second copy's account -------------------------------------------------------------------------------------------
-SERVER_URL_SETTING = os.path.join(ROOT, "config", "server_url.txt")
-
-
-def social_command(port, save_dir, server):
-    """The second copy's own stand-in: it answers as whoever that copy's token says it is."""
-    binary = os.path.join(ROOT, "target", "release", "pgos-standin" + ("" if LINUX else ".exe"))
-    return [binary, "--port", str(port), "--log", os.path.join(save_dir, "pgos-wire.log"), "--server", server,
-            "--token-file", os.path.join(save_dir, "config", "account_token")]
-
-
-def point_social(ini, port):
-    """Points the game's social address at this PC's port. Returns (what was written, what was there)."""
-    with open(ini, encoding="ascii", errors="replace", newline="") as f:
-        before = f.read()
-    after = re.sub(r"(?m)^((?:socket|http)_base_url\s*=\s*\w+://)[^\r\n]*", rf"\g<1>127.0.0.1:{port}", before)
-    with open(ini, "w", encoding="ascii", errors="replace", newline="") as f:
-        f.write(after)
-    return after, before
-
-
-def unpoint_social(ini, written, before):
-    """Puts the address back, unless something else rewrote the file since (the host closing puts stock back)."""
-    try:
-        with open(ini, encoding="ascii", errors="replace", newline="") as f:
-            if f.read() != written:
-                return
-        with open(ini, "w", encoding="ascii", errors="replace", newline="") as f:
-            f.write(before)
-    except OSError as e:
-        say(f"joiner-run: couldn't put the social address back: {e}")
-
-
-# The second copy's identity ------------------------------------------------------------------------------------------
-STEAM_ID_BASE = 76561197960265728  # an ordinary account is this plus a 32-bit number (crates/pve-launcher/src/player.rs)
-
-
-def joiner_steam_id(save_dir):
-    """The second copy's own Steam ID, made once: the server knows each player by it."""
-    path = os.path.join(save_dir, "player_id.txt")
-    kept = setting(path)
-    if kept.isdigit() and STEAM_ID_BASE < int(kept) <= STEAM_ID_BASE + 0xFFFFFFFF:
-        return kept
-    made = str(STEAM_ID_BASE + 1 + random.SystemRandom().randrange(0xFFFFFFFF))
-    os.makedirs(save_dir, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(made + "\n")
-    return made
-
-
-def point_steam_client(reg):
-    """The registry text with both of Steam's client libraries at the emulator in C:\\steamemu."""
-    section = "[Software\\\\Valve\\\\Steam\\\\ActiveProcess]"
-    lines = reg.splitlines()
-    start = next((i for i, line in enumerate(lines) if line.startswith(section)), None)
-    if start is None:
-        start = len(lines) + 1
-        lines += ["", section]
-    for key, value in (('"SteamClientDll"=', GBE_REG_DLL.replace("client64", "client")),
-                       ('"SteamClientDll64"=', GBE_REG_DLL)):
-        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))
-        at = next((i for i in range(start + 1, end) if lines[i].startswith(key)), None)
-        if at is None:
-            lines.insert(start + 1, f'{key}"{value}"')
-        else:
-            lines[at] = f'{key}"{value}"'
-    return "\n".join(lines) + "\n"
-
-
-def joiner_steam(prefix, steam_id):
-    """GBE mode for the second copy: the emulator in the joiner's own prefix, under its own Steam ID. The prefix is
-    the joiner's alone and every joiner start points it again, so nothing is put back afterwards."""
-    emu = os.path.join(prefix, "pfx", "drive_c", "steamemu")
-    ss = os.path.join(emu, "steam_settings")
-    os.makedirs(ss, exist_ok=True)
-    for name in ("steamclient64.dll", "steamclient.dll"):
-        shutil.copy2(GBE_STEAMCLIENT, os.path.join(emu, name))
-    with open(os.path.join(ss, "steam_appid.txt"), "w", encoding="utf-8") as f:
-        f.write(STEAM_APPID + "\n")
-    with open(os.path.join(ss, "configs.user.ini"), "w", encoding="utf-8") as f:
-        f.write(f"[user::general]\naccount_name=MaraudersPvE\naccount_steamid={steam_id}\n")
-    reg = os.path.join(prefix, "pfx", "user.reg")
-    with open(reg, encoding="utf-8", errors="surrogateescape") as f:
-        text = f.read()
-    with open(reg, "w", encoding="utf-8", errors="surrogateescape") as f:
-        f.write(point_steam_client(text))
-
-
-def server_address():
-    """Where the game is pointed for its backend (bridge/backend.txt, as pvenet.dll reads it)."""
-    host, _, port = setting(BACKEND_SETTING).rpartition(":")
-    return (host, int(port)) if host and port.isdigit() else ("127.0.0.1", STANDIN_PORT)
-
-
-def server_answers(address):
-    try:
-        with socket.create_connection(address, timeout=2):
-            return True
-    except OSError:
-        return False
-
-
 # Steam's %command% ----------------------------------------------------------------------------------------------------
 def game_command(argv, game=None):
     """Steam's command line with the EAC bootstrapper (RaidGame.exe) swapped for the game itself, as the Windows
@@ -989,42 +884,6 @@ def chosen_prefix(game=None):
     return pfx or os.path.join(ROOT, "prefix")
 
 
-def joiner_prefix(n, game=None):
-    """The second copy's own prefix: config/linux_prefix_joiner.txt, else a sibling of the host's prefix
-    (compatdata/1789480-joiner<n>). Two copies can't share one prefix: the host's wineserver holds pfx.lock
-    while its game runs and the joiner's wineserver blocks on that lock forever (found 2026-12-21 in the join
-    test: the joiner's game never started)."""
-    want = setting(JOINER_PREFIX_SETTING)
-    if want:
-        return os.path.expanduser(want)
-    host = chosen_prefix(game)
-    return os.path.join(os.path.dirname(host), os.path.basename(host) + "-joiner" + str(n))
-
-
-LEGACYCOMPAT = os.path.expanduser("~/.local/share/Steam/legacycompat")
-
-
-def seed_prefix_steam_files(prefix):
-    """The Steam client files the game needs in its prefix (steamclient64.dll and friends, #161). Proton is meant
-    to copy them from legacycompat on launch, but that copy didn't fire for a brand-new joiner prefix
-    (2026-12-21: the joiner's game exited 255 ~73 s in until the files were put there by hand). Copy the same set
-    Proton would, only what's missing; idempotent, and a no-op if legacycompat isn't there."""
-    dst = os.path.join(prefix, "pfx", "drive_c", "Program Files (x86)", "Steam")
-    pairs = [("steamclient.dll", "steamclient.dll"), ("steamclient64.dll", "steamclient64.dll"),
-             ("Steam.dll", "Steam.dll"), ("GameOverlayRenderer64.dll", "GameOverlayRenderer64.dll"),
-             ("SteamService.exe", "steam.exe")]
-    copied = []
-    for src, tgt in pairs:
-        s = os.path.join(LEGACYCOMPAT, src)
-        t = os.path.join(dst, tgt)
-        if os.path.isfile(s) and not os.path.exists(t):
-            os.makedirs(dst, exist_ok=True)
-            shutil.copy2(s, t)
-            copied.append(tgt)
-    if copied:
-        say("  seeded the prefix's Steam files (Proton's copy didn't): " + ", ".join(copied))
-
-
 def parse_env_lines(text):
     """KEY=VALUE lines (config/linux_env.txt, as the LINUX page's box holds them); blank and '#' lines are skipped.
     Returns (env, bad): bad lists the lines that had no '='."""
@@ -1151,103 +1010,6 @@ def direct_run(sid=None, extra_args=None):
     return proc.returncode if proc else 1
 
 
-def joiner_run(n=2, name=None, addr=None, res=None):
-    """The second copy on this PC (the Linux answer to scripts/launch-joiner.ps1), for co-op and the join test (#26):
-    another player with its own Steam ID (so its own account on the server), save folder and bridge, which joins the
-    host at addr once its menu is up. Start the server and the host first; this leaves both alone, adds
-    only the joiner's pieces, and runs the game through umu-run like a direct start. Its own %TEMP% keeps the game's
-    single-instance lock apart (NOTES.md, "Co-op host+join attempt"); if the two copies still won't run side by side
-    under one prefix, give the joiner its own via config/linux_prefix.txt and a second start."""
-    umu = umu_run()
-    if not umu:
-        sys.exit("joiner-run: umu-run isn't installed (the Faugus launcher ships one, or install umu-launcher).")
-    if not 2 <= n <= 9:
-        sys.exit("joiner-run: the player number is 2 to 9.")
-    game = played_game()
-    if not is_game(game):
-        sys.exit("joiner-run: no game folder set: run 'pvemode.py install' first.")
-    name = name or f"Marauder{n}"
-    addr = (addr or "127.0.0.1").strip()
-    if Folder(game).mode() != "offline":
-        sys.exit("joiner-run: the game folder isn't in offline mode: start the host first (PLAY).")
-    proton = chosen_proton()
-    if not proton:
-        sys.exit("joiner-run: no Proton found or chosen: pick one on the launcher's LINUX page.")
-    prefix = joiner_prefix(n, game)  # its own prefix: the host's wineserver holds the shared one's lock (#201 test)
-    os.makedirs(prefix, exist_ok=True)
-    seed_prefix_steam_files(prefix)  # a brand-new prefix otherwise boots without steamclient64.dll and exits 255
-    server = server_address()
-    if not server_answers(server):
-        sys.exit(f"joiner-run: no server answers at {server[0]}:{server[1]}: start the server first.")
-    save_dir = os.path.join(ROOT, "backend", "joiners", str(n))
-    os.makedirs(save_dir, exist_ok=True)
-    open_launch_log(["joiner-run", f"player {n} ({name}) joins {addr}", "Proton: " + proton],
-                    os.path.join(ROOT, "backend", f"joiner{n}_launch.log"))
-    say(f"Backend: the server at {server[0]}:{server[1]}, as its own player (raid files in {save_dir})")
-    if os.path.exists(GBE_FLAG):
-        # a new prefix has no registry yet, and Wine's update after a Proton change would undo what goes in
-        wineboot_env = dict(os.environ, **direct_env(proton, prefix, read_env_extra()))
-        subprocess.call([umu, "wineboot", "-u"], env=wineboot_env, stdout=_launch_log, stderr=subprocess.STDOUT
-                        if _launch_log else None)
-        steam_id = joiner_steam_id(save_dir)
-        try:
-            joiner_steam(prefix, steam_id)
-        except OSError as e:
-            sys.exit(f"joiner-run: couldn't give the second copy its own Steam ID: {e}")
-        say(f"Steam ID: {steam_id}")
-    else:
-        say("joiner-run: GBE mode is off: both copies use one Steam ID, so the server sees one player")
-    # Its bridge folder (tools drive each copy apart; PvEBridge loads its redirect only while the flag is there) and
-    # its %TEMP% (the game's single-instance lock file lives there).
-    bridge = os.path.join(ROOT, f"bridge{n}")
-    os.makedirs(bridge, exist_ok=True)
-    flag = os.path.join(ROOT, "bridge", "offline_backend")
-    if os.path.exists(flag):
-        shutil.copy2(flag, bridge)
-    temp = os.path.join(ROOT, f"tmp{n}")
-    os.makedirs(temp, exist_ok=True)
-    # The mod joins the host once, at the menu (launch.lua reads and deletes coop_join.txt; #201).
-    with open(COOP_JOIN, "w", encoding="utf-8") as f:
-        f.write(addr + "\n")
-    with open(COOP_LAST, "w", encoding="utf-8") as f:
-        f.write(addr + "\n")
-    env = dict(os.environ)
-    env.update(direct_env(proton, prefix, read_env_extra()))
-    env.update({"PVE_BRIDGE": wine_path(bridge).rstrip("/") + "/",   # the mods open these as Z: paths, like
-                "PVE_BACKEND": wine_path(save_dir).rstrip("/") + "/",  # pveproject.lua's, and gsub backslashes anyway
-                "TMP": wine_path(temp), "TEMP": wine_path(temp), "TMPDIR": temp})
-    env["WINEDLLOVERRIDES"] = dll_overrides(env.get("WINEDLLOVERRIDES"))
-    args = ["-windowed"] + ([f"-ResX={res[0]}", f"-ResY={res[1]}"] if res else []) + ["-nosplash"]
-    cmd = [umu, os.path.join(game, EXE_REL)] + args
-    say(f"Player {n} ({name}) joins {addr} once its menu is up (the mod does it 4 s in).")
-    say("running: " + " ".join(cmd))
-    # With a server set, the two copies are two players: the second gets its own stand-in with its own token
-    # (pve-launcher account signin --player N), and the game reads that address as it starts.
-    social, undo = None, None
-    server = setting(SERVER_URL_SETTING)
-    ini = Folder(game).ini
-    proc = None
-    try:
-        if server:
-            social_port = 7420 + n
-            command = social_command(social_port, save_dir, server)
-            if not os.path.isfile(command[0]) or port_open(social_port):
-                say(f"joiner-run: no own stand-in on {social_port}: the second copy shows the first one's account")
-            else:
-                social = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                          stderr=subprocess.DEVNULL)
-                undo = point_social(ini, social_port)
-        proc = subprocess.Popen(cmd, env=env, cwd=game, stdout=_launch_log,
-                                stderr=subprocess.STDOUT if _launch_log else None)
-        code = proc.wait()
-        say(f"the second copy exited with code {code}")
-    finally:
-        if undo:
-            unpoint_social(ini, *undo)
-        stop(social)
-    return proc.returncode if proc else 1
-
-
 # Commands ------------------------------------------------------------------------------------------------------------
 def cmd_direct(rest):
     """direct-run [--sid ID] [-- extra game parameters]: the LINUX page's 'play without Steam'. Without '--' arguments,
@@ -1262,21 +1024,6 @@ def cmd_direct(rest):
         rest = rest[1:]
     extra = shlex.split(" ".join(rest)) if rest else None
     return direct_run(sid, extra)
-
-
-def cmd_joiner(rest):
-    """joiner-run [--n N] [--name NAME] [--addr HOST[:PORT]] [--resx N --resy N]: the LINUX page's second copy."""
-    def value(flag, default=None):
-        if flag in rest:
-            i = rest.index(flag)
-            if i + 1 < len(rest):
-                return rest[i + 1]
-        return default
-    res = None
-    rx, ry = value("--resx"), value("--resy")
-    if rx and ry:
-        res = (int(rx), int(ry))
-    return joiner_run(int(value("--n", "2")), value("--name"), value("--addr"), res)
 
 
 def cmd_protons(_):
@@ -1368,8 +1115,6 @@ def main(args):
         return steam_run(rest)
     if cmd == "direct-run":
         return cmd_direct(rest)
-    if cmd == "joiner-run":
-        return cmd_joiner(rest)
     if cmd == "protons":
         return cmd_protons(rest)
     recover()

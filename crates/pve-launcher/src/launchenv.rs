@@ -47,6 +47,20 @@ pub fn game_env(user: &[(String, String)], emulator: bool) -> Vec<(String, Strin
     env
 }
 
+/// A Linux path as Wine sees it, on its Z: drive.
+pub fn wine_path(p: &std::path::Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    format!("Z:{}", s.trim_end_matches('/'))
+}
+
+/// The user's WINEDLLOVERRIDES with UE4SS's loader taken from the game folder.
+pub fn dll_overrides(current: &str) -> String {
+    let mut parts: Vec<&str> =
+        current.split(';').filter(|p| !p.is_empty() && !p.to_lowercase().starts_with("dwmapi=")).collect();
+    parts.push("dwmapi=n,b");
+    parts.join(";")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

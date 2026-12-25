@@ -778,9 +778,8 @@ impl Launcher {
                 }
                 let n = player(args);
                 let size = |key: &str, d: u64| args[key].as_u64().unwrap_or(d).clamp(640, 7680).to_string();
-                let mut child = Command::new("python3")
-                    .arg(root.join("scripts/pvemode.py"))
-                    .args(["joiner-run", "--n", &n.to_string(), "--addr", addr])
+                let mut child = Command::new(sibling("pve-launcher")?)
+                    .args(["second", "--player", &n.to_string(), "--addr", addr])
                     .args(["--resx", &size("width", 960), "--resy", &size("height", 620)])
                     .current_dir(root)
                     .stdout(Stdio::null())

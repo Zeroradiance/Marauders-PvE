@@ -1813,11 +1813,11 @@ fn start_second_copy(app: &OptionsApp, ctx: &egui::Context) -> String {
         return "Type the host's address, like 127.0.0.1 or 192.168.1.20.".to_string();
     }
     let screen = ctx.screen_rect().size();
-    let script = app.root.join("scripts/pvemode.py");
-    let cmd = std::process::Command::new("python3")
-        .arg(script)
-        .arg("joiner-run")
-        .arg("--n")
+    let name = format!("pve-launcher{}", std::env::consts::EXE_SUFFIX);
+    let launcher = std::env::current_exe().map(|e| e.with_file_name(name)).unwrap_or_default();
+    let cmd = std::process::Command::new(launcher)
+        .arg("second")
+        .arg("--player")
         .arg(app.c_n.to_string())
         .arg("--addr")
         .arg(addr)

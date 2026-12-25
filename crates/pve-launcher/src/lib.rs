@@ -4,6 +4,7 @@ pub mod launchenv;
 pub mod player;
 pub mod pvemod;
 pub mod prefixreg;
+pub mod second;
 pub mod steam;
 
 /// A fresh empty folder under the system temp dir.
