@@ -56,10 +56,10 @@ side bar. Monitor layout changes when the user turns one off: take the game's of
    [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. Cash was 0, so the invite opened the hiring page.
    The invite notification is titled "Guild Notification" ("You invited {who} to your crew"): that is the game's own
    text (`SIGIS_MenuMain`), not ours. Left open:
-   - **Ship picture spinning after a crew raid, and blank REGION after an invite: fixed, not yet seen in the game.**
-     The SDK replaces its crew data with the body of the `set_*_custom_data` reply (`FUN_180155570`), and `{}`
-     emptied it. `pgos-standin` now echoes `version`, `global_custom_data`, `player_custom_data` (`92c3ee1e`,
-     server restarted). To check: invite, region stays; raid, back, the ship shows.
+   - **Ship picture and REGION: fixed and seen in the game** (2026-12-25, 10:40, `92c3ee1e`): the region stays after an
+     invite and the ship shows after a crew raid and back. With money, Crew Invite hires: the portrait and name fill
+     the first box and the recruit stands in the hangar (Lotte; test money and save restored after). With too little
+     money the box stays "+" and the hiring page opens. The header's $ did not update after the test money.
    - **No end-of-raid results screen** (user, 2026-12-25: vanilla shows statistics before the lobby). The game has
      it (`SIGIS_EndMatch`, data from `GetEndMatchStats`); `splash.lua` `hideEndMatch` hides it because offline it
      came up black with no way out. User does **not** want more Lua: do this in the Rust mod. First find what fills
