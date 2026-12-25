@@ -234,6 +234,17 @@ pub mod pgos {
         )
     }
 
+    /// The one guild there is, with you in it.
+    const GUILD: &str = "Test Guild";
+
+    fn guild_detail() -> serde_json::Value {
+        json!({
+            "group_id": "1000001", "name": GUILD, "icon": "", "description": "", "announcement": "",
+            "owner_info": {"player_id": "1000001", "display_name": "Zeroradiance", "account_platform": "5", "account_provider": 5},
+            "member_count": 1, "max_members": 50, "is_official": false, "is_public": true, "created_time": 1767225600
+        })
+    }
+
     /// Envelope body for a request path: the full typed AuthenticationRsp for
     /// /auth/authentication, empty-but-valid for the social reads, not-found
     /// for anything else under a PGOS prefix.
@@ -338,7 +349,7 @@ pub mod pgos {
                     "deaths": "0", "Escapes": "0", "pk": "0", "raiderk": "0", "commandok": "0",
                     "prisonerk": "0", "securityk": "0", "prestigerank": "0",
                     "mylook": "1-None-None-None-None-None-None-None-None--",
-                    "ship": "", "level": "1", "factionlevels": "", "guildid": ""
+                    "ship": "", "level": "1", "factionlevels": "", "guildid": "1000001"
                 } }
             }))
             .unwrap_or_default(),
@@ -370,7 +381,9 @@ pub mod pgos {
                     "group_list": [{
                         "group_brief": {
                             "group_id": "1000001",
-                            "group_name": "Offline Crew",
+                            "name": GUILD,
+                            "icon": "",
+                            "group_name": GUILD,
                             "member_num": 1,
                             "owner_id": 1000001,
                             "join_type": 0,
@@ -391,6 +404,18 @@ pub mod pgos {
                     "recommend_group_list": []
                 }
             })).unwrap_or_default(),
+            "/group/get_group_detail" => {
+                json!({"result": 0, "msg": "success", "body": {"group_detail": guild_detail(), "badge_num": 0}}).to_string()
+            }
+            "/group/batch_get_group_detail" => {
+                json!({"result": 0, "msg": "success", "body": {"group_detail_list": [guild_detail()], "fails": []}}).to_string()
+            }
+            "/group/get_group_members" => json!({"result": 0, "msg": "success", "body": {
+                "group_members": [{"player_id": "1000001", "display_name": "Zeroradiance", "group_nickname": "",
+                    "remark": "", "joined_time": 1767225600}],
+                "muted_members": []
+            }})
+            .to_string(),
             // Region pings for the matchmaking region page. The SDK's rsp parser
             // (pgos_client.dll CRegionLatencyMgr) reads interval / *_ping_pkg_cnt /
             // items[]; the per-item field parser reads via data pointers so the
@@ -704,6 +729,27 @@ mod pgos_envelope_tests {
             assert!(v["msg"].is_string(), "{path}");
             assert!(v.get("body").is_some_and(|b| b.is_null()), "{path}: {v}");
         }
+    }
+
+    /// The guild's name and members, as `pgos_client.dll` reads them: a brief has `name`
+    /// (`FUN_1805916a0`), detail replies wrap `FUN_180591b50`, members are under `group_members`
+    /// (`FUN_180591310`).
+    #[test]
+    fn you_are_in_the_test_guild() {
+        let get = |path| serde_json::from_str::<serde_json::Value>(&body_for(path)).unwrap()["body"].clone();
+        let list = get("/group/get_group_list");
+        assert_eq!(list["group_list"][0]["group_brief"]["name"], "Test Guild");
+        let one = get("/group/get_group_detail")["group_detail"].clone();
+        let many = get("/group/batch_get_group_detail")["group_detail_list"].clone();
+        for detail in [&one, &many[0]] {
+            assert_eq!(detail["group_id"], "1000001");
+            assert_eq!(detail["name"], "Test Guild");
+            assert_eq!(detail["owner_info"]["player_id"], "1000001");
+            assert_eq!(detail["member_count"], 1);
+        }
+        let members = get("/group/get_group_members")["group_members"].clone();
+        assert_eq!(members[0]["player_id"], "1000001");
+        assert_eq!(members[0]["display_name"], "Zeroradiance");
     }
 
     /// The SDK reads `result`, `msg` and `body`. Without `msg` it reports error
