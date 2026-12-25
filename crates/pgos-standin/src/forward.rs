@@ -32,6 +32,10 @@ fn bots(list: &str) -> Vec<(u64, &str)> {
         .collect()
 }
 
+fn bot_list() -> String {
+    std::fs::read_to_string(Path::new(BRIDGE).join("bot_friends.tsv")).unwrap_or_default()
+}
+
 /// `base` (the friends list from the server, or the empty one) with the bots added. The shape is what `pgos_client.dll`
 /// parses (`FUN_1803e5170`): a missing part is read as empty, and the panel then shows nobody.
 fn with_bots(base: &str, bots: &[(u64, &str)]) -> String {
@@ -58,6 +62,24 @@ fn invited(request_body: &str) -> Vec<u64> {
 /// "Is this player on?" (rsp parser `FUN_18036b760`: the presence is the body itself; `EClientOnlineStatus` 1 is Online).
 /// The panel shows this over what the friends list said.
 const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence":""}}"#;
+
+/// Who a player is (`PlayerInfo`, parser `FUN_180072920`; ids and platform are strings).
+fn player_info(request_body: &str, bots: &[(u64, &str)]) -> String {
+    let request: Value = serde_json::from_str(request_body).unwrap_or_default();
+    let asked = request["player_id"].as_str().map_or_else(you_id, str::to_string);
+    let bot = asked.parse::<u64>().ok().and_then(|id| id.checked_sub(BOT));
+    let name = bot.and_then(|id| bots.iter().find(|b| b.0 == id)).map_or_else(
+        || {
+            let detail: Value = serde_json::from_str(&body_for("/player/get_player_detail")).unwrap_or_default();
+            detail["body"]["display_name"].as_str().unwrap_or_default().to_string()
+        },
+        |b| b.1.to_string(),
+    );
+    json!({"result": 0, "msg": "success", "body": {
+        "player_id": asked, "display_name": name, "account_provider": 5, "account_platform": "5", "custom_info": {}
+    }})
+    .to_string()
+}
 
 /// What the game last told the crew: `global` is its mode, region and ship, `player` your ready state and look.
 struct CrewData {
@@ -138,10 +160,8 @@ pub fn answer(path: &str, request_body: &str) -> String {
         "/party/leave" | "/party/dismiss" | "/party/kick" | "/party/transfer_leader" => EMPTY.to_string(),
         _ if path.starts_with("/party/") => DONE.to_string(),
         "/player/get_presence" if request_body.contains("\"3000") => ONLINE.to_string(),
-        "/friend/get_friend_list" => {
-            let list = std::fs::read_to_string(Path::new(BRIDGE).join("bot_friends.tsv")).unwrap_or_default();
-            with_bots(&body_for(path), &bots(&list))
-        }
+        "/friend/get_friend_list" => with_bots(&body_for(path), &bots(&bot_list())),
+        "/player/get_player_info" => player_info(request_body, &bots(&bot_list())),
         _ => body_for(path),
     }
 }
@@ -189,6 +209,9 @@ pub fn fetch(server: &str, token: &str, path: &str) -> Option<String> {
 mod tests {
     use super::*;
     use std::net::TcpListener;
+
+    /// The crew tests share the one `CREW_DATA`.
+    static CREW_TESTS: Mutex<()> = Mutex::new(());
 
     fn one_shot(reply: &'static str) -> (String, std::thread::JoinHandle<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -244,8 +267,28 @@ mod tests {
         assert!(invited("null").is_empty());
     }
 
+    /// The profile card asks this first and, on an empty answer, asks again every 10 seconds and never fills.
+    #[test]
+    fn player_info_says_who_was_asked_about() {
+        let you = info("1000001", &[]);
+        assert_eq!(you["player_id"], "1000001");
+        assert_eq!(you["display_name"], "Zeroradiance");
+        assert_eq!(you["account_platform"], "5");
+        let bot = info("3000007", &[(7, "Juno")]);
+        assert_eq!(bot["player_id"], "3000007");
+        assert_eq!(bot["display_name"], "Juno");
+    }
+
+    fn info(player: &str, list: &[(u64, &str)]) -> serde_json::Value {
+        let request = format!(r#"{{"player_id":"{player}"}}"#);
+        let reply: serde_json::Value = serde_json::from_str(&player_info(&request, list)).unwrap();
+        assert_eq!(reply["result"], 0);
+        reply["body"].clone()
+    }
+
     #[test]
     fn crew_data_comes_back_as_it_was_set() {
+        let _one = CREW_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let body = |path, request| serde_json::from_str::<serde_json::Value>(&answer(path, request)).unwrap();
         answer("/party/create", "null");
         let first = body("/party/set_global_custom_data", r#"{"global_custom_data":"ship-A#x","party_id":"crew-1"}"#);
@@ -264,6 +307,7 @@ mod tests {
 
     #[test]
     fn you_are_the_captain_of_the_crew_you_create() {
+        let _one = CREW_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let v: serde_json::Value = serde_json::from_str(&answer("/party/create", "null")).unwrap();
         let party = &v["body"]["party_info"];
         assert_eq!(party["leader"]["player_id"], "1000001");
