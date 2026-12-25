@@ -21,7 +21,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 11:00: results screen done)
+## State (2026-12-25, about 11:00: results screen done; next is the kvdata request)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin --offline`: 17 passed. Full workspace tests not
 re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the game open).
@@ -71,7 +71,12 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
      the `open /Game/Maps/Space_Solo_01?...` console command starts a raid, the screen's
      `BndEvt__MM_GenericSmallBtn01_..._7_...` is CONTINUE). The user minds the mouse being taken.
 2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
-3. `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
+3. **Do this first** (user said "continue", 2026-12-25): `/player/set_one_player_kvdata` fails with 200009.
+   Only started: the requests are in `capture/pgos-wire-run50.log` (from line 774, again from 1207; bodies not read
+   yet), the same log's `__api_qos_from_client` metrics show `result 200009`. It is the appearance save
+   (`docs/SPLASH-PLAY-DEAD-CLICK-2026-12-24.md` line 148). See how replies are built in `crates/nakama-protocol/src/lib.rs`
+   (lines ~142, ~581-640) and `crates/pgos-standin/src/forward.rs` (~111). The null-body cause is a guess. Check the
+   decompile and upstream before fixing; add a test.
 4. F9 / F10 menus not looked at with the side bar.
 5. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
 6. About 840 old `socat` children on 7444 from before the TLS fix. Restarting `socat` clears them.
