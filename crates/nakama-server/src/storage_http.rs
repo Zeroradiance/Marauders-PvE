@@ -228,6 +228,10 @@ fn write(stream: &mut TcpStream, server: &Server, req: &Request, session: &nakam
             permission_write: obj.get("permission_write").and_then(|v| v.as_bool()),
         });
     }
+    let save = &server.config.save_state_path;
+    if !save.is_empty() && session.user_id == format!("steam-{}", server.config.host_steam_id) {
+        crate::raid::Raid::new(std::path::Path::new(save)).writes(&mut ops);
+    }
     match server.storage.write_objects(&ops, false) {
         Ok(acks) => {
             let acks_json: Vec<Value> = acks

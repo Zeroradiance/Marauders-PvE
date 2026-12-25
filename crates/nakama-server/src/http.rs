@@ -279,6 +279,9 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     // native account surface (oracle api_account.go / api_authenticate.go:
     // the canonical /v2/account/authenticate/... routes + Get/Update/DeleteAccount)
     let save = &server.config.save_state_path;
+    if !save.is_empty() && req.path == "/v2/rpc/masterstartfunction" {
+        crate::raid::Raid::new(std::path::Path::new(save)).lobby();
+    }
     if !save.is_empty() && crate::raid::is_host_login(&req.path, &req.query, &server.config.host_steam_id) {
         crate::raid::Raid::new(std::path::Path::new(save)).give_back();
     }
