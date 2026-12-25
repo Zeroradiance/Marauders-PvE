@@ -264,6 +264,18 @@ pub mod pgos {
             "/friend/get_received_friend_requests" | "/friend/get_sent_friend_requests" => {
                 r#"{"result":0,"msg":"success","body":{"friend_request_info_list":[]}}"#.to_string()
             }
+            // The profile card's stats and look (exe FUN_14091a1c0 reads all of them, all strings).
+            "/player/get_player_group_kvdata" => serde_json::to_string(&json!({
+                "result": 0,
+                "msg": "success",
+                "body": { "kvdata": {
+                    "deaths": "0", "Escapes": "0", "pk": "0", "raiderk": "0", "commandok": "0",
+                    "prisonerk": "0", "securityk": "0", "prestigerank": "0",
+                    "mylook": "1-None-None-None-None-None-None-None-None--",
+                    "ship": "", "level": "1", "factionlevels": "", "guildid": ""
+                } }
+            }))
+            .unwrap_or_default(),
             // The crew fill: a self-crew group list so the game's own group callback settles the
             // lobby natively (vanilla parity). Wire shape recovered from the dll's rsp parsers:
             // data reads group_list / recommend_group_list / next_offset / total_num
@@ -482,6 +494,19 @@ mod tests {
         ] {
             let v: serde_json::Value = serde_json::from_str(&pgos::body_for(path)).unwrap();
             assert_eq!(v["body"][key], serde_json::json!([]), "{path}");
+        }
+    }
+
+    /// The profile card reads each of these without a null check (exe FUN_14091a1c0): a missing key
+    /// crashed the game on the side bar's profile icon.
+    #[test]
+    fn the_profile_card_gets_every_key_it_reads() {
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/player/get_player_group_kvdata")).unwrap();
+        for key in [
+            "deaths", "Escapes", "pk", "raiderk", "commandok", "prisonerk", "securityk",
+            "prestigerank", "mylook", "ship", "level", "factionlevels", "guildid",
+        ] {
+            assert!(v["body"]["kvdata"][key].is_string(), "{key}");
         }
     }
 
