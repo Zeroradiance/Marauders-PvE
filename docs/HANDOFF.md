@@ -43,10 +43,12 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 p
 
 ## Next
 
-1. **Two-player test: the user decides how.** A second PC whose Steam account owns the game (recommended), or
-   the second copy with real Steam as on 2026-12-21 (both copies are then one player on our server).
-2. The logged start was not done: not needed. On 2026-12-25 the user's own two copies were running; nothing was
-   started, closed or changed.
+1. **Two-player test, user said go ahead (2026-12-25).** `pve-launcher second` now always uses real Steam (as
+   upstream does): it puts Proton's Steam client back in its prefix and drops `PROTON_DISABLE_LSTEAMCLIENT`. The
+   first copy may stay on GBE. Release binary rebuilt; **not yet tried in the game**. To try: Steam running, host
+   up, START SECOND COPY. Then see what breaks with both copies on one Steam ID.
+2. Only if it breaks: make our server tell the game side apart by our account, not the Steam ID (not sized yet).
+   8 tests in `tests/copy_command.rs` fail while a game is running ("the game is running"): re-run when closed.
 3. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 4. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate before the server is

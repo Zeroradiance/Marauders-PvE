@@ -2,7 +2,7 @@
 
 /// Without this, Proton loads its own Steam client over the emulator's and the game stops at
 /// "create pipe failed".
-const STEAM_FIX: &str = "PROTON_DISABLE_LSTEAMCLIENT";
+pub(crate) const STEAM_FIX: &str = "PROTON_DISABLE_LSTEAMCLIENT";
 
 /// Variables the launcher itself works out for each start; a user's value would break the start.
 pub const OWN: [&str; 6] = ["PROTONPATH", "WINEPREFIX", "STEAM_COMPAT_DATA_PATH", "GAMEID", "SteamAppId", "SteamGameId"];

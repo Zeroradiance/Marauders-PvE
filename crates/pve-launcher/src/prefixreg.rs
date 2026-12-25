@@ -8,6 +8,9 @@ const KEY32: &str = "\"SteamClientDll\"=";
 const OURS64: &str = r#""SteamClientDll64"="C:\\steamemu\\steamclient64.dll""#;
 const OURS32: &str = r#""SteamClientDll"="C:\\steamemu\\steamclient.dll""#;
 
+const STOCK64: &str = r#""SteamClientDll64"="C:\\Program Files (x86)\\Steam\\steamclient64.dll""#;
+const STOCK32: &str = r#""SteamClientDll"="C:\\Program Files (x86)\\Steam\\steamclient.dll""#;
+
 /// The whole lines that were there before, `None` where there was no value.
 #[derive(Debug, Default, PartialEq)]
 pub struct Previous {
@@ -68,6 +71,11 @@ pub fn restore_steam_client(reg: &str, previous: &Previous) -> String {
         }
     }
     join(lines)
+}
+
+/// The registry text with any pointer at the emulator put back to Proton's own Steam client. Other values stay.
+pub fn unpoint_steam_client(reg: &str) -> String {
+    reg.replace(OURS64, STOCK64).replace(OURS32, STOCK32)
 }
 
 pub fn needs_init(prefix: &Path) -> bool {

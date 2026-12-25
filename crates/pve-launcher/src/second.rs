@@ -1,5 +1,6 @@
-//! The second copy of the game on this PC, for testing co-op: another player, with its own Steam ID (so its own
-//! account on the server), Proton prefix, save folder and bridge, which joins the host's raid once its menu is up.
+//! The second copy of the game on this PC, for testing co-op: its own Proton prefix, save folder, bridge and server
+//! sign-in, which joins the host's raid once its menu is up. It always runs with real Steam (so both copies have the
+//! same Steam ID): the game's server check refuses the emulator in a prefix real Steam hasn't run it in.
 //! The server and the host are started first; this leaves both alone and adds only the second copy's pieces.
 
 use std::fs;
@@ -10,9 +11,8 @@ use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
 use crate::account;
-use crate::launchenv::{dll_overrides, game_env, parse_env_lines, toggle_env, wine_path};
-use crate::player::player_id;
-use crate::prefixreg::point_steam_client;
+use crate::launchenv::{dll_overrides, game_env, parse_env_lines, toggle_env, wine_path, STEAM_FIX};
+use crate::prefixreg::unpoint_steam_client;
 use crate::steam::EXE_REL;
 
 const APPID: &str = "1789480";
@@ -84,31 +84,15 @@ fn seed_steam_files(from: &Path, prefix: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn emulator_dll(root: &Path) -> Option<PathBuf> {
-    [
-        "third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll",
-        "third-party/gbe_fork_src/build/win/gmake/release/steamclient_experimental/steamclient64.dll",
-    ]
-    .iter()
-    .map(|p| root.join(p))
-    .find(|p| p.is_file())
-}
-
-/// The emulator in the second copy's own prefix, under its own Steam ID. The prefix is its alone and every start
-/// points it again, so nothing is put back afterwards.
-fn emulator_identity(root: &Path, prefix: &Path, id: u64) -> io::Result<()> {
-    let dll = emulator_dll(root).ok_or_else(|| io::Error::other("the Steam emulator's steamclient64.dll is missing"))?;
-    let dir = prefix.join("pfx/drive_c/steamemu");
-    let settings = dir.join("steam_settings");
-    fs::create_dir_all(&settings)?;
-    fs::copy(&dll, dir.join("steamclient64.dll"))?;
-    fs::copy(&dll, dir.join("steamclient.dll"))?;
-    fs::write(settings.join("steam_appid.txt"), format!("{APPID}\n"))?;
-    let ini = format!("[user::general]\naccount_name=MaraudersPvE\naccount_steamid={id}\n");
-    fs::write(settings.join("configs.user.ini"), ini)?;
+/// An earlier emulator start left this prefix pointing at the emulator; real Steam needs Proton's client back.
+fn real_steam(prefix: &Path) -> io::Result<()> {
     let reg = prefix.join("pfx/user.reg");
-    let (pointed, _) = point_steam_client(&fs::read_to_string(&reg)?);
-    fs::write(reg, pointed)
+    match fs::read_to_string(&reg) {
+        Ok(text) => fs::write(reg, unpoint_steam_client(&text)),
+        // a new prefix: Proton writes its own values
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e),
+    }
 }
 
 /// The game's social address at this PC's `port`.
@@ -199,10 +183,11 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
     let own = account::player_root(root, n)?;
     say(format!("player {n} joins {} on the server at {server}; its files are in {}", setup.addr, own.display()));
 
-    let emulator = root.join("bridge/gbe_steam.txt").is_file();
     let toggles = fs::read_to_string(root.join("config/linux_toggles.txt")).unwrap_or_default();
     let user = fs::read_to_string(root.join("config/linux_env.txt")).map(|t| parse_env_lines(&t)).unwrap_or_default();
-    let mut env: Vec<(String, String)> = toggle_env(&toggles).into_iter().chain(game_env(&user, emulator)).collect();
+    let mut env: Vec<(String, String)> = toggle_env(&toggles).into_iter().chain(game_env(&user, false)).collect();
+    // it would cut the game off from the real Steam client
+    env.retain(|(k, _)| k != STEAM_FIX);
     let prefix_text = prefix.display().to_string();
     env.extend(
         [
@@ -217,23 +202,13 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
     );
     let umu = |log: &dyn Fn() -> io::Result<fs::File>| -> io::Result<Command> {
         let mut cmd = Command::new(&setup.umu);
-        cmd.envs(env.iter().map(|(k, v)| (k, v))).stdin(Stdio::null()).stdout(log()?).stderr(log()?);
+        cmd.env_remove(STEAM_FIX).envs(env.iter().map(|(k, v)| (k, v))).stdin(Stdio::null()).stdout(log()?).stderr(log()?);
         Ok(cmd)
     };
     let log_path = root.join(format!("backend/joiner{n}_launch.log"));
     let append = || fs::OpenOptions::new().append(true).create(true).open(&log_path);
 
-    if emulator {
-        // a new prefix has no registry yet, and Wine's update after a Proton change would undo what goes in
-        umu(&append)
-            .and_then(|mut c| c.args(["wineboot", "-u"]).status())
-            .map_err(fail("can't run umu-run"))?;
-        let id = player_id(&own).map_err(fail("can't keep the second Steam ID"))?;
-        emulator_identity(root, &prefix, id).map_err(fail("can't give the second copy its own Steam ID"))?;
-        say(format!("Steam ID: {id}"));
-    } else {
-        say("GBE mode is off: both copies use one Steam ID, so the server sees one player".into());
-    }
+    real_steam(&prefix).map_err(fail("can't point the second copy at real Steam"))?;
 
     // its own bridge folder, so tools drive the copies apart, and its own %TEMP% for the game's one-instance lock
     let bridge = root.join(format!("bridge{n}"));
@@ -296,7 +271,6 @@ mod tests {
         let game = root.join("game");
         for (path, text) in [
             ("game/RaidGame/Binaries/Win64/dwmapi.dll", "ue4ss"),
-            ("third-party/gbe_fork/extracted/release/steamclient_experimental/steamclient64.dll", "emu"),
             ("bridge/gbe_steam.txt", ""),
             ("bridge/offline_backend", ""),
         ] {
@@ -307,10 +281,7 @@ mod tests {
         fs::write(root.join("bridge/backend.txt"), backend).unwrap();
         fs::create_dir_all(root.join("backend")).unwrap();
         let umu = root.join("umu-run");
-        let script = format!(
-            "#!/bin/sh\nif [ \"$1\" = wineboot ]; then mkdir -p \"$WINEPREFIX/pfx\"; echo 'WINE REGISTRY Version 2' > \"$WINEPREFIX/pfx/user.reg\"\nelse env > '{}'; fi\n",
-            root.join("seen").display()
-        );
+        let script = format!("#!/bin/sh\nenv > '{}'\n", root.join("seen").display());
         fs::write(&umu, script).unwrap();
         #[cfg(unix)]
         fs::set_permissions(&umu, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
@@ -334,20 +305,24 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn the_second_copy_is_its_own_player_on_the_server() {
+    fn the_second_copy_uses_real_steam_even_with_the_emulator_on() {
         let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let s = setup("second-run", &server.local_addr().unwrap().to_string());
+        // what an earlier emulator start left in its prefix, and the setting the emulator needs
+        let pfx = s.root.join("prefix-joiner2/pfx");
+        fs::create_dir_all(&pfx).unwrap();
+        let (left, _) = crate::prefixreg::point_steam_client("WINE REGISTRY Version 2\n");
+        fs::write(pfx.join("user.reg"), left).unwrap();
+        fs::create_dir_all(s.root.join("config")).unwrap();
+        fs::write(s.root.join("config/linux_env.txt"), "PROTON_DISABLE_LSTEAMCLIENT=1\n").unwrap();
+
         assert_eq!(run(&s, &mut log_of(&s)), Ok(0));
-        let own = s.root.join("backend/joiners/2");
-        let id = line(&own.join("config/player_id.txt"));
-        assert_eq!(player_id(&own).unwrap().to_string(), id);
-        let prefix = s.root.join("prefix-joiner2/pfx");
-        let ini = fs::read_to_string(prefix.join("drive_c/steamemu/steam_settings/configs.user.ini")).unwrap();
-        assert!(ini.contains(&format!("account_steamid={id}")), "{ini}");
-        let reg = fs::read_to_string(prefix.join("user.reg")).unwrap();
-        assert_eq!(reg.matches("steamemu").count(), 2, "{reg}");
+        let reg = fs::read_to_string(pfx.join("user.reg")).unwrap();
+        assert!(!reg.contains("steamemu"), "{reg}");
+        assert_eq!(reg.matches("Program Files (x86)").count(), 2, "{reg}");
         let seen = fs::read_to_string(s.root.join("seen")).unwrap();
-        for wanted in ["PVE_BRIDGE=Z:", "PVE_BACKEND=Z:", "PROTON_DISABLE_LSTEAMCLIENT=1", "WINEDLLOVERRIDES=dwmapi=n,b"] {
+        assert!(!seen.contains("PROTON_DISABLE_LSTEAMCLIENT"), "{seen}");
+        for wanted in ["PVE_BRIDGE=Z:", "PVE_BACKEND=Z:", "WINEDLLOVERRIDES=dwmapi=n,b"] {
             assert!(seen.contains(wanted), "{wanted}");
         }
         assert_eq!(line(&s.root.join("config/coop_join.txt")), "127.0.0.1");
