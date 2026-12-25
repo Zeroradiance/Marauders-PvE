@@ -2,9 +2,10 @@
 //! token. Signed out, refused or unreachable, the canned reply answers, so the game still starts. The token is
 //! added to the outgoing request only, never to the wire log, and the game's own request body is not sent on.
 
+use serde_json::json;
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -16,37 +17,77 @@ pub fn configure(server: String, token_file: PathBuf) {
     let _ = SERVER.set((server, token_file));
 }
 
-/// A made-up friend to try the game's friends panel with (`--test-friend NAME`).
-static FRIEND: OnceLock<String> = OnceLock::new();
+/// Your crew and the recruits looking for work are your bot friends: the mod writes them to `bot_friends.tsv` in the
+/// bridge folder (`id<TAB>name`), and inviting one to your crew goes back to it as `invite <id>` in `crew_cmd`.
+const BRIDGE: &str = "bridge";
+/// A bot friend's player id is the mod's recruit id on top of this, clear of real accounts.
+const BOT: u64 = 3_000_000;
 
-pub fn test_friend(name: String) {
-    let _ = FRIEND.set(name);
+fn bots(list: &str) -> Vec<(u64, &str)> {
+    list.lines()
+        .filter_map(|line| {
+            let (id, name) = line.split_once('\t')?;
+            Some((id.trim().parse().ok()?, name.trim()))
+        })
+        .collect()
 }
 
-/// The friends list with one friend. The shape is what `pgos_client.dll` parses (`FUN_1803e5170`): who they are, whether
-/// they are on, and what they are to you. A missing part is read as empty, and the panel then shows nobody.
-fn friend_list(name: &str) -> String {
-    serde_json::json!({"result": 0, "msg": "success", "body": {"friend_info_list": [{
-        "player_info": {"player_id": "2000001", "display_name": name, "account_platform": "5", "account_provider": 5},
-        "player_presence": {"status": 1, "presence": ""},
-        "relationship_info": {"is_friend": true, "is_blocked": false, "friend_remark": "", "befriend_time": 1767225600},
-        "last_play_time": 0
-    }]}})
-    .to_string()
+/// `base` (the friends list from the server, or the empty one) with the bots added. The shape is what `pgos_client.dll`
+/// parses (`FUN_1803e5170`): a missing part is read as empty, and the panel then shows nobody.
+fn with_bots(base: &str, bots: &[(u64, &str)]) -> String {
+    let Ok(mut reply) = serde_json::from_str::<serde_json::Value>(base) else { return base.to_string() };
+    let Some(list) = reply["body"]["friend_info_list"].as_array_mut() else { return base.to_string() };
+    list.extend(bots.iter().map(|(id, name)| {
+        json!({
+            "player_info": {"player_id": (BOT + id).to_string(), "display_name": name, "account_platform": "5", "account_provider": 5},
+            "player_presence": {"status": 1, "presence": ""},
+            "relationship_info": {"is_friend": true, "is_blocked": false, "friend_remark": "", "befriend_time": 1767225600},
+            "last_play_time": 0
+        })
+    }));
+    reply.to_string()
+}
+
+/// The recruit ids among the players a `/party/invite` request asks for.
+fn invited(request_body: &str) -> Vec<u64> {
+    let Ok(request) = serde_json::from_str::<serde_json::Value>(request_body) else { return Vec::new() };
+    let ids = request["invitee_player_ids"].as_array();
+    ids.into_iter().flatten().filter_map(|id| id.as_str()?.parse::<u64>().ok()?.checked_sub(BOT)).collect()
 }
 
 /// "Is this player on?" (rsp parser `FUN_18036b760`: the presence is the body itself; `EClientOnlineStatus` 1 is Online).
 /// The panel shows this over what the friends list said.
 const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence":""}}"#;
 
-/// The reply body for `path`.
+/// The crew the game asks for before its first invite (rsp parser `FUN_18016b7b0`). Who is in it is the mod's business:
+/// it draws your hired crew in the slots.
+const CREW: &str = r#"{"result":0,"msg":"success","body":{"party_info":{"party_id":"crew-1","leader":"1000001","max_player":5,"members":[],"created_time":0,"chat_channel_id":""}}}"#;
+const NOBODY_FAILED: &str = r#"{"result":0,"msg":"success","body":{"fail_players":[]}}"#;
+
+/// The reply to `path`, given the request's body.
+pub fn answer(path: &str, request_body: &str) -> String {
+    match path {
+        "/party/create" => CREW.to_string(),
+        "/party/invite" => {
+            let orders: String = invited(request_body).iter().map(|id| format!("invite {id}\n")).collect();
+            let file = Path::new(BRIDGE).join("crew_cmd");
+            let written = std::fs::OpenOptions::new().create(true).append(true).open(&file);
+            if let Err(e) = written.and_then(|mut f| f.write_all(orders.as_bytes())) {
+                eprintln!("pgos-standin: cannot write {}: {e}", file.display());
+            }
+            NOBODY_FAILED.to_string()
+        }
+        "/player/get_presence" if request_body.contains("\"3000") => ONLINE.to_string(),
+        "/friend/get_friend_list" => {
+            let list = std::fs::read_to_string(Path::new(BRIDGE).join("bot_friends.tsv")).unwrap_or_default();
+            with_bots(&body_for(path), &bots(&list))
+        }
+        _ => body_for(path),
+    }
+}
+
+/// The reply body for `path`, from the server if it knows better than the canned one.
 pub fn body_for(path: &str) -> String {
-    if let Some(name) = FRIEND.get().filter(|_| path == "/friend/get_friend_list") {
-        return friend_list(name);
-    }
-    if FRIEND.get().is_some() && path == "/player/get_presence" {
-        return ONLINE.to_string();
-    }
     SERVER
         .get()
         .filter(|_| forwards(path))
@@ -121,22 +162,33 @@ mod tests {
     }
 
     #[test]
-    fn a_test_friend_is_listed_only_in_the_friends_list() {
-        let body = friend_list("Hob");
-        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
-        let one = &v["body"]["friend_info_list"][0];
-        let player = &one["player_info"];
-        assert_eq!((v["result"].as_u64(), player["display_name"].as_str()), (Some(0), Some("Hob")));
+    fn bot_friends_join_the_friends_list() {
+        let list = bots("2\tHob\nnot a line\n7\tJuno\n");
+        let base = r#"{"result":0,"msg":"success","body":{"friend_info_list":[{"player_info":{"player_id":"1"}}]}}"#;
+        let v: serde_json::Value = serde_json::from_str(&with_bots(base, &list)).unwrap();
+        let all = v["body"]["friend_info_list"].as_array().unwrap();
+        assert_eq!(all.len(), 3);
         // ids are strings on this wire
-        assert!(player["player_id"].is_string(), "{body}");
-        assert_eq!(one["relationship_info"]["is_friend"], true);
-        assert!(one["player_presence"]["status"].is_u64(), "{body}");
+        assert_eq!(all[1]["player_info"]["player_id"], "3000002");
+        assert_eq!(all[2]["player_info"]["display_name"], "Juno");
+        assert_eq!(all[2]["relationship_info"]["is_friend"], true);
+        assert_eq!(all[2]["player_presence"]["status"], 1);
+        // a reply that is not a friends list is left alone
+        assert_eq!(with_bots("{}", &list), "{}");
     }
 
     #[test]
-    fn the_online_answer_is_the_presence_itself() {
-        let v: serde_json::Value = serde_json::from_str(ONLINE).unwrap();
-        assert_eq!(v["body"]["status"], 1);
+    fn an_invite_names_only_bots() {
+        let body = r#"{"invitee_player_ids":["3000002","1000001","x"],"party_id":"crew-1"}"#;
+        assert_eq!(invited(body), [2]);
+        assert!(invited("null").is_empty());
+    }
+
+    #[test]
+    fn the_canned_answers_are_json() {
+        for one in [ONLINE, CREW, NOBODY_FAILED] {
+            assert_eq!(serde_json::from_str::<serde_json::Value>(one).unwrap()["result"], 0);
+        }
     }
 
     #[test]

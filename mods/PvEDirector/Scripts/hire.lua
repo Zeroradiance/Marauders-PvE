@@ -13,7 +13,8 @@ local GearScale = require("gearscale") -- kits follow your player level
 local Lines = require("voicelines")
 
 local SAVE_FILE = require("pvebackend") .. "crew.lua"
-local CMD_FILE = PROJECT .. "bridge/crew_cmd" -- testing: a menu action per line
+local CMD_FILE = PROJECT .. "bridge/crew_cmd" -- a menu action per line: testing, and pgos-standin's "invite <id>"
+local FRIENDS_FILE = PROJECT .. "bridge/bot_friends.tsv" -- your crew and the pool, as the game's friends (pgos-standin)
 
 local CFG = {
     MAX_CREW = 3,                               -- you + 3: a full live crew
@@ -65,7 +66,17 @@ local function ser(v, ind)
     return "{\n" .. table.concat(parts, ",\n") .. "\n" .. ind .. "}"
 end
 
+local function writeFriends()
+    local f = io.open(FRIENDS_FILE, "w")
+    if not f then return X.log("crew: couldn't write " .. FRIENDS_FILE) end
+    for _, list in ipairs({ D.crew, D.pool }) do
+        for _, r in ipairs(list) do f:write(r.id, "\t", r.name, "\n") end
+    end
+    f:close()
+end
+
 local function save()
+    writeFriends()
     local f = io.open(SAVE_FILE, "w")
     if not f then return X.log("crew: couldn't write " .. SAVE_FILE) end
     f:write("-- Your crew and the recruit pool (hire.lua). Delete this file for a fresh pool and no crew.\nreturn ",
@@ -161,7 +172,7 @@ local function load()
     -- Recruits from before kits followed your level: the ones still looking for work get a kit that does (your crew keep
     -- theirs until a promotion).
     for _, r in ipairs(D.pool) do if not r.kitG and X.rivals_scale() then giveKit(r) kitted = true end end
-    if not ok or kitted then save() end
+    if not ok or kitted then save() else writeFriends() end
     X.log(("crew: %d hired, %d recruits in the pool (%s)"):format(#D.crew, #D.pool, ok and "loaded" or "new"))
 end
 
@@ -742,6 +753,15 @@ local function command(pc, line)
     if verb == "goto" then return require("crew").goTo() end
     if verb == "hold" then return require("crew").toggleHold() end
     if not inLobby then return did(pc, "Crew changes happen in the lobby") end
+    -- "Invite to crew" on a bot friend in the game's friends panel: hire them into the next free slot. If that can't be
+    -- done, the hiring page opens and says why.
+    if verb == "invite" then
+        local id = tonumber(arg)
+        if find(D.crew, id) then return end
+        local said = hire(pc, id)
+        if not find(D.crew, id) and not H.isOpen() then open(pc, "hire") end
+        return did(pc, said)
+    end
     local n = tonumber(arg)
     local key = n and D.pool[n] and D.pool[n].id or arg
     if verb == "hire" then return did(pc, hire(pc, key)) end

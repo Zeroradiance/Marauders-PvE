@@ -139,12 +139,6 @@ fn main() {
                 server = args.get(i + 1).cloned().unwrap_or_default();
                 i += 1;
             }
-            "--test-friend" => {
-                if let Some(name) = args.get(i + 1) {
-                    forward::test_friend(name.clone());
-                }
-                i += 1;
-            }
             "--token-file" => {
                 token_file = args.get(i + 1).cloned().unwrap_or_default();
                 i += 1;
@@ -248,9 +242,6 @@ fn now_unix() -> u64 {
 
 // The wire contract lives in nakama-protocol (nakama_protocol::pgos) so the full
 // server (nakama-server's pgos_http) and this lite responder answer identically.
-fn body_for(path: &str) -> String {
-    forward::body_for(path)
-}
 
 fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     let n = seq.fetch_add(1, Ordering::SeqCst) + 1;
@@ -341,7 +332,8 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     if body_path.contains("group") {
         write_chrome_state();
     }
-    let mut body = body_for(&body_path);
+    let request_body = raw_str.split_once("\r\n\r\n").map_or("", |(_, b)| b);
+    let mut body = forward::answer(&body_path, request_body);
     // Schema bisection probes (env-gated; default run unchanged):
     // PGOS_STANDIN_ECHO=1 splices the request's identity fields back into the
     // auth response (correlate hypothesis); PGOS_STANDIN_GZIP=1 wraps the body
