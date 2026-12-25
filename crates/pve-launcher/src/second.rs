@@ -274,9 +274,12 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
         fs::copy(&flag, bridge.join("offline_backend")).map_err(fail("can't set up its bridge"))?;
     }
     // the mod joins the host once, at the menu (launch.lua reads and deletes coop_join.txt)
+    // in its own folder (PVE_COOP_JOIN below): from the shared one the host's game would take it and join itself
     let join = format!("{}\n", setup.addr);
+    let own_join = own.join("config/coop_join.txt");
     fs::create_dir_all(root.join("config"))
-        .and_then(|()| fs::write(root.join("config/coop_join.txt"), &join))
+        .and_then(|()| fs::create_dir_all(own.join("config")))
+        .and_then(|()| fs::write(&own_join, &join))
         .and_then(|()| fs::write(root.join("config/coop_last.txt"), &join))
         .map_err(fail("can't write the address to join"))?;
 
@@ -298,6 +301,7 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
     game.arg("-nosplash").current_dir(&setup.game);
     game.env("PVE_BRIDGE", wine_path(&bridge) + "/")
         .env("PVE_BACKEND", wine_path(&own) + "/")
+        .env("PVE_COOP_JOIN", wine_path(&own_join))
         .env("TMP", wine_path(&temp))
         .env("TEMP", wine_path(&temp))
         .env("TMPDIR", &temp)
@@ -437,7 +441,10 @@ mod tests {
         for wanted in ["PVE_BRIDGE=Z:", "PVE_BACKEND=Z:", "WINEDLLOVERRIDES=dwmapi=n,b"] {
             assert!(seen.contains(wanted), "{wanted}");
         }
-        assert_eq!(line(&s.root.join("config/coop_join.txt")), "127.0.0.1");
+        // its own join order: the host's game, at its menu, must not take it
+        assert!(!s.root.join("config/coop_join.txt").exists());
+        assert_eq!(line(&s.root.join("backend/joiners/2/config/coop_join.txt")), "127.0.0.1");
+        assert!(seen.contains("PVE_COOP_JOIN=Z:"), "{seen}");
     }
 
     #[test]

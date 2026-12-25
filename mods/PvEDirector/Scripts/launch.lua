@@ -89,7 +89,8 @@ end
 -- can join on UDP 7777. coop_join.txt "<host[:port]>": once, at the main menu, connect to that host's raid; the file
 -- is deleted as it's read, so a failed join (or coming home from the raid) doesn't try again.
 local COOP_HOST = PROJECT .. "config/coop_host.txt"
-local COOP_JOIN = PROJECT .. "config/coop_join.txt"
+-- (the second copy on this PC has its own, so your game never takes its join)
+local COOP_JOIN = os.getenv("PVE_COOP_JOIN") or (PROJECT .. "config/coop_join.txt")
 local JOIN_AFTER = 4 -- seconds at the menu first: the stand-in login and the menu's own setup
 local JOIN_GIVE_UP = 20 -- seconds a join may take to connect before it's cancelled (the engine's own wait is ~3 min, #532)
 local joinSeenAt -- os.clock() the menu was first seen with a join pending
