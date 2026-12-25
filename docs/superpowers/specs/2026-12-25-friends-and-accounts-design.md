@@ -34,6 +34,15 @@ Failure even if it "works": one player can act as another by editing a file or a
   player is by itself.
 - The admin never sees a password, old or new after the player changes it.
 
+## Added by the user (2026-12-25, during the build)
+
+- The dashboard offers the database: SQLite (nothing to set up, the default) or PostgreSQL. SQLite needs crates
+  from crates.io (`rusqlite`, bundled), so ask before fetching. A switch takes effect at the next server
+  restart; say what happens to the data already there before building it.
+- Encrypt the traffic. Fika's server (SPT) serves HTTPS and WSS with a self-signed certificate (seen in its
+  logs and community Docker setups, not in its source). Ours: the same, with the launcher remembering the
+  server's certificate at first sign-in. Its own step, before the server is public.
+
 ## Approaches (how the game's friends screen reaches the server)
 
 1. **The main Rust server answers the game's friend requests** (chosen). It already has accounts, friends
