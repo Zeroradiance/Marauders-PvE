@@ -78,3 +78,9 @@ Read from the game's code:
 Not provable from these (native game code or the lost server): whether the original server listed the creator in
 `members` (the client expects it: it removes itself from the list), when the game forgets its party after
 leave/dismiss, and what the friends overlay shows for a declined or expired invite.
+
+Upstream PvE (`upstream/master`, checked 2026-12-25) has no `/party/*` server at all, so it says nothing about the
+replies. It does show the normal offline lobby: you are "captain of a crew of one" with START MATCHMAKING
+(`docs/notes/space.md`), the game never completing the crew path; the three visible slots are Slot01-03 (Slot04 is
+collapsed) and the mod's "+" opens hiring, crew max 3 hires (`docs/notes/crew.md`). Crew size: the game itself asks
+`/party/create` for `max_player` 5 (wire log), while its help text says you plus up to 3 others.
