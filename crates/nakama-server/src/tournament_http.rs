@@ -32,11 +32,9 @@
 //!   carried (the store always works on the current iteration);
 //! - the oracle's `endTime = 0` sentinel ("only tournaments with no end time")
 //!   is not expressible in the store's window and behaves as "no end filter";
-//! - record JSON uses the store's field names (`expiry`, no `rank` /
-//!   `create_time` / `leaderboard_id`); `rank_count` mirrors the oracle's
-//!   owner-batch rank fill (the owner batch's length, 0 without owner ids);
-//!   timestamps are unix seconds, matching the rest of this port rather than
-//!   the oracle's REST ISO strings.
+//! - replies are Nakama's protobuf-JSON shapes (`wire.rs`); records carry no `rank`;
+//!   `rank_count` mirrors the oracle's owner-batch rank fill (the owner batch's length,
+//!   0 without owner ids).
 
 use std::net::TcpStream;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -44,7 +42,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use crate::http::{self, Request};
-use crate::Server;
+use crate::{wire, Server};
 
 fn now_secs() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
@@ -156,7 +154,7 @@ fn list_tournaments(stream: &mut TcpStream, server: &Server, req: &Request, now:
     http::respond(
         stream,
         200,
-        &json!({"tournaments": tournaments, "cursor": next_cursor}).to_string(),
+        &json!({"tournaments": tournaments.iter().map(wire::tournament).collect::<Vec<_>>(), "cursor": next_cursor}).to_string(),
     );
 }
 
@@ -206,8 +204,8 @@ fn list_records(stream: &mut TcpStream, server: &Server, req: &Request, id: &str
         stream,
         200,
         &json!({
-            "records": records,
-            "owner_records": owner_records,
+            "records": wire::records(&records, id),
+            "owner_records": wire::records(&owner_records, id),
             "next_cursor": next_cursor,
             "prev_cursor": "",
             "rank_count": owner_records.len(),
@@ -265,7 +263,7 @@ fn records_around(
             stream,
             200,
             &json!({
-                "records": records,
+                "records": wire::records(&records, id),
                 "owner_records": [],
                 "next_cursor": "",
                 "prev_cursor": "",
@@ -326,12 +324,12 @@ fn write_record(
             return;
         }
     }
-    let score = body.get("score").and_then(|v| v.as_i64()).unwrap_or(0);
-    let subscore = body.get("subscore").and_then(|v| v.as_i64()).unwrap_or(0);
+    let score = wire::int64(body.get("score"));
+    let subscore = wire::int64(body.get("subscore"));
     let operator = body.get("operator").and_then(|v| v.as_u64()).unwrap_or(0) as u8;
     match server.core.tournament_write(id, user_id, username, score, subscore, metadata, operator, now)
     {
-        Ok(rec) => http::respond(stream, 200, &json!(rec).to_string()),
+        Ok(rec) => http::respond(stream, 200, &wire::record(&rec, id).to_string()),
         Err(e) => {
             let (status, msg) = match e.as_str() {
                 "max-size-reached" => (400, "Tournament has reached max size."),
@@ -559,6 +557,11 @@ mod tests {
         let (status, body) = send(port, "GET", "/v2/tournament", Some(&token), &json!({}));
         assert_eq!(status, 200);
         let tournaments = body.get("tournaments").and_then(|v| v.as_array()).unwrap();
+        for t in tournaments {
+            for name in ["create_time", "start_time", "end_time"] {
+                assert!(t[name].is_null() || t[name].is_string(), "{name} in {t}");
+            }
+        }
         assert_eq!(tournaments.len(), 1);
         assert_eq!(tournaments[0].get("id").and_then(|v| v.as_str()), Some("cup"));
     }
@@ -586,7 +589,8 @@ mod tests {
             &json!({"score": 42, "subscore": 1, "metadata": "{\"k\":1}"}),
         );
         assert_eq!(status, 200);
-        assert_eq!(body.get("score").and_then(|v| v.as_i64()), Some(42));
+        assert_eq!(body["score"].as_str(), Some("42"));
+        assert!(body["update_time"].as_str().is_some_and(|t| t.ends_with('Z')), "{body}");
 
         // records page + owner batch (the main page is still returned)
         let (status, body) =

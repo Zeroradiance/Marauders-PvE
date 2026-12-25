@@ -27,9 +27,8 @@
 //!   exist here (an unknown cursor pages to an empty result);
 //! - the `expiry` override parameters on the listings are not carried (the
 //!   store always works on the current iteration);
-//! - record JSON uses the store's field names; `rank_count` mirrors the
-//!   oracle's owner-batch rank fill (the owner batch's length); timestamps are
-//!   unix seconds rather than the oracle's REST ISO strings.
+//! - replies are Nakama's protobuf-JSON shapes (`wire.rs`); records carry no `rank`;
+//!   `rank_count` mirrors the oracle's owner-batch rank fill (the owner batch's length).
 
 use std::net::TcpStream;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -37,7 +36,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use crate::http::{self, Request};
-use crate::Server;
+use crate::{wire, Server};
 
 fn now_secs() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
@@ -129,8 +128,8 @@ fn list_records(stream: &mut TcpStream, server: &Server, req: &Request, id: &str
                 stream,
                 200,
                 &json!({
-                    "records": records,
-                    "owner_records": owner_records,
+                    "records": wire::records(&records, id),
+                    "owner_records": wire::records(&owner_records, id),
                     "next_cursor": next_cursor,
                     "prev_cursor": "",
                     "rank_count": owner_records.len(),
@@ -177,7 +176,7 @@ fn records_around(
             stream,
             200,
             &json!({
-                "records": records,
+                "records": wire::records(&records, id),
                 "owner_records": [],
                 "next_cursor": "",
                 "prev_cursor": "",
@@ -224,14 +223,14 @@ fn write_record(
             return;
         }
     }
-    let score = body.get("score").and_then(|v| v.as_i64()).unwrap_or(0);
-    let subscore = body.get("subscore").and_then(|v| v.as_i64()).unwrap_or(0);
+    let score = wire::int64(body.get("score"));
+    let subscore = wire::int64(body.get("subscore"));
     let operator = body.get("operator").and_then(|v| v.as_u64()).unwrap_or(0) as u8;
     match server
         .leaderboards
         .leaderboard_write(id, user_id, username, score, subscore, metadata, operator, now)
     {
-        Ok(rec) => http::respond(stream, 200, &json!(rec).to_string()),
+        Ok(rec) => http::respond(stream, 200, &wire::record(&rec, id).to_string()),
         Err(e) => {
             let (status, msg) = match e.as_str() {
                 "leaderboard-not-found" => (404, "Leaderboard not found."),
@@ -358,10 +357,12 @@ mod tests {
             "POST",
             "/v2/leaderboard/lb",
             Some(&token),
-            &json!({"score": 42, "subscore": 1, "metadata": "{\"k\":1}"}),
+            &json!({"score": "42", "subscore": "1", "metadata": "{\"k\":1}"}),
         );
         assert_eq!(status, 200);
-        assert_eq!(body.get("score").and_then(|v| v.as_i64()), Some(42));
+        assert_eq!((body["score"].as_str(), body["subscore"].as_str()), (Some("42"), Some("1")));
+        assert_eq!(body["leaderboard_id"], "lb");
+        assert!(body["create_time"].as_str().is_some_and(|t| t.ends_with('Z')), "{body}");
         assert_eq!(body.get("owner_id").and_then(|v| v.as_str()), Some("steam-user-1"));
         // the default page limit is 1 (the oracle's records default)
         let (status, body) = send(port, "GET", "/v2/leaderboard/lb", Some(&token), &json!({}));

@@ -35,6 +35,7 @@ mod social_feed;
 mod storage_http;
 mod tournament_http;
 mod user_http;
+mod wire;
 mod ws;
 
 use std::sync::Arc;
