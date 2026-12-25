@@ -23,6 +23,7 @@ Stdlib only, Python 3.9+ (SteamOS has Python but not Tk or Pillow). Windows keep
 module works there too, but nothing on Windows calls it yet.
 """
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -490,6 +491,39 @@ def stop(proc):
             proc.wait(5)
         except subprocess.TimeoutExpired:
             proc.kill()
+
+
+# The second copy's account -------------------------------------------------------------------------------------------
+SERVER_URL_SETTING = os.path.join(ROOT, "config", "server_url.txt")
+
+
+def social_command(port, save_dir, server):
+    """The second copy's own stand-in: it answers as whoever that copy's token says it is."""
+    binary = os.path.join(ROOT, "target", "release", "pgos-standin" + ("" if LINUX else ".exe"))
+    return [binary, "--port", str(port), "--log", os.path.join(save_dir, "pgos-wire.log"), "--server", server,
+            "--token-file", os.path.join(save_dir, "config", "account_token")]
+
+
+def point_social(ini, port):
+    """Points the game's social address at this PC's port. Returns (what was written, what was there)."""
+    with open(ini, encoding="ascii", errors="replace", newline="") as f:
+        before = f.read()
+    after = re.sub(r"(?m)^((?:socket|http)_base_url\s*=\s*\w+://)[^\r\n]*", rf"\g<1>127.0.0.1:{port}", before)
+    with open(ini, "w", encoding="ascii", errors="replace", newline="") as f:
+        f.write(after)
+    return after, before
+
+
+def unpoint_social(ini, written, before):
+    """Puts the address back, unless something else rewrote the file since (the host closing puts stock back)."""
+    try:
+        with open(ini, encoding="ascii", errors="replace", newline="") as f:
+            if f.read() != written:
+                return
+        with open(ini, "w", encoding="ascii", errors="replace", newline="") as f:
+            f.write(before)
+    except OSError as e:
+        say(f"joiner-run: couldn't put the social address back: {e}")
 
 
 # Steam's %command% ----------------------------------------------------------------------------------------------------
@@ -1108,13 +1142,30 @@ def joiner_run(n=2, name=None, addr=None, res=None):
     cmd = [umu, os.path.join(game, EXE_REL)] + args
     say(f"Player {n} ({name}) joins {addr} once its menu is up (the mod does it 4 s in).")
     say("running: " + " ".join(cmd))
+    # With a server set, the two copies are two players: the second gets its own stand-in with its own token
+    # (pve-launcher account signin --player N), and the game reads that address as it starts.
+    social, undo = None, None
+    server = setting(SERVER_URL_SETTING)
+    ini = Folder(game).ini
     proc = None
     try:
+        if server:
+            social_port = 7420 + n
+            command = social_command(social_port, save_dir, server)
+            if not os.path.isfile(command[0]) or port_open(social_port):
+                say(f"joiner-run: no own stand-in on {social_port}: the second copy shows the first one's account")
+            else:
+                social = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL)
+                undo = point_social(ini, social_port)
         proc = subprocess.Popen(cmd, env=env, cwd=game, stdout=_launch_log,
                                 stderr=subprocess.STDOUT if _launch_log else None)
         code = proc.wait()
         say(f"the second copy exited with code {code}")
     finally:
+        if undo:
+            unpoint_social(ini, *undo)
+        stop(social)
         stop(standin)  # the joiner's backend goes with the copy; the host's stays
     return proc.returncode if proc else 1
 

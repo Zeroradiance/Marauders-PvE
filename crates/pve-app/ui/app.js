@@ -374,16 +374,33 @@ async function saveLinux() {
   return ok;
 }
 
+// the second copy is another player: its own sign-in, on the same server
+let secondPlayer = 2;
+function secondAccount(a) {
+  const field = (name, label, type = 'text') => `<div><label>${label}</label><input name="${name}" type="${type}" autocomplete="off"></div>`;
+  const who = `Player ${secondPlayer}'s account`;
+  if (!a.server) return line(who, 'Sign in on the Account page first: the second copy uses the same server.', button('Account', 'go', 'account'));
+  if (!a.signed) return `<form data-form="second_sign"><p class="sub">${who}: give the second copy its own name, or it plays signed out.</p>
+    <div class="fields">${field('name', 'Name')}${field('password', 'Password (8 characters or more)', 'password')}</div>
+    <div class="btns"><button class="sm" value="sign_in">Sign in</button><button class="sm" value="sign_up">Create account</button></div></form>`;
+  return line(who, `${esc(a.signed.username)}, player ${a.signed.number}`, button('Sign out', 'second_out'))
+    + (a.signed.must_change ? `<form data-form="second_password"><p class="warn">This password was reset. Pick a new one.</p>
+    <div class="fields">${field('old', 'Temporary password', 'password')}${field('new', 'New password', 'password')}${field('again', 'New password again', 'password')}</div>
+    <div class="btns"><button class="sm">Save password</button></div></form>` : '');
+}
+
 screens.mods = async () => {
-  const [m, c] = await Promise.all([invoke('mods'), invoke('coop')]);
+  const [m, c, a] = await Promise.all([invoke('mods'), invoke('coop'), invoke('account', { player: secondPlayer })]);
+  if (a.note) toast(a.note, true);
   data = m;
   const key = (id, label, i) => `<div><label>${label}</label><input name="${id}" value="${esc(m.keys[i])}"></div>`;
   return page('Mods', [[
     card('dev', 'Developer tools', `${m.mods.filter(x => x.on).length} of ${m.mods.length} on`, '<p class="sub">Diagnostic leftovers. Keep them off unless you are using them: a couple are heavy in raids.</p>'
     + m.mods.map(x => line(esc(x.name), esc(x.about), `<input type="checkbox" data-on="mod" data-arg="${esc(x.name)}" aria-label="${esc(x.name)}"${x.on ? ' checked' : ''}>`)).join('')),
     card('second', 'Second copy on this PC', 'Developer testing: two copies, both logs', `<p class="sub">A tool for testing and debugging co-op, not a way to play: starts a second copy with its own save and backend, which joins your raid once its menu is up. Start your raid first, with hosting on.</p>
-    <form data-form="second_copy"><div class="fields"><div><label>Host address</label><input name="address" value="${esc(c.last || '127.0.0.1')}"></div><div><label>Second copy's player number</label><input name="player" type="number" min="2" max="9" value="2"></div></div>
+    <form data-form="second_copy"><div class="fields"><div><label>Host address</label><input name="address" value="${esc(c.last || '127.0.0.1')}"></div><div><label>Second copy's player number</label><input name="player" type="number" min="2" max="9" value="${secondPlayer}" data-on="second_player"></div></div>
     <div class="btns"><button class="sm go">Start second copy</button></div></form>
+    ${secondAccount(a)}
     ${line('First copy', 'Its launch log, and the log of a server started from here', `<div class="acts">${button('Launch log', 'open_log', 'launch')}${button('Server log', 'open_log', 'server')}</div>`)}
     ${line('Second copy', 'backend/joiner&lt;number&gt;_launch.log; its save is in backend/joiners', button('Launch log', 'joiner_log'))}
     ${line('Game log while running (UE4SS)', 'Both copies run from one game folder, so they share this file', button('Open', 'open_log', 'live'))}`)], [
@@ -476,6 +493,7 @@ actions = {
   dashboard: () => run('dashboard'),
   open_log: which => run('open_log', { which }),
   sign_out: then('sign_out'),
+  second_out: then('sign_out', () => ({ player: secondPlayer })),
   rebuild_copy: async () => { if (await run('rebuild_copy', {}, 'Checking the game copy. The first time takes a while…')) await reload(); },
   copy_id: async () => { await navigator.clipboard.writeText(data.player); toast('Copied.'); },
   update_check: () => run('update_check', {}, 'Checking…'),
@@ -551,6 +569,7 @@ actions = {
 
 const changes = {
   switch: () => {},
+  second_player: async el => { secondPlayer = Math.min(9, Math.max(2, +el.value || 2)); await reload(); },
   all_builds: el => { data.allBuilds = el.checked; drawLibrary(); },
   store_art: async el => { if (await run('store_art', { on: el.checked }, el.checked ? 'Asking Steam…' : '')) await reload(); },
   save: async el => { if (el.value && await run('save_use', { id: el.value })) await reload(); },
@@ -593,6 +612,10 @@ const forms = {
     if (await run(op, { server: f.server.value, name: f.name.value, password: f.password.value }, 'Asking the server…')) await reload();
   },
   password: async f => { if (await run('password', { old: f.old.value, new: f.new.value, again: f.again.value }, 'Asking the server…')) await reload(); },
+  second_sign: async (f, by) => {
+    if (await run((by && by.value) || 'sign_in', { player: secondPlayer, name: f.name.value, password: f.password.value }, 'Asking the server…')) await reload();
+  },
+  second_password: async f => { if (await run('password', { player: secondPlayer, old: f.old.value, new: f.new.value, again: f.again.value }, 'Asking the server…')) await reload(); },
   coop_join: f => run('coop_join', { address: f.address.value }),
   second_copy: f => run('second_copy', { address: f.address.value, player: +f.player.value, width: Math.round(innerWidth * .8), height: Math.round(innerHeight * .8) }),
   keys_set: async f => { if (await run('keys_set', { modifier: f.modifier.value, key: f.key.value, backup: f.backup.value })) await reload(); },

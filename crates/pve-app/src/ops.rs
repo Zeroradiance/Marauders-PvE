@@ -714,14 +714,20 @@ impl Launcher {
 
             // ---- account
             "account" => {
-                let (signed, why) = account::refresh(root);
-                let signed = signed.or_else(|| account::status(root));
-                Ok(json!({"server": account::server_url(root), "signed": signed, "note": why}))
+                let own = account::player_root(root, args["player"].as_u64().unwrap_or(1))?;
+                let (signed, why) = account::refresh(&own);
+                let signed = signed.or_else(|| account::status(&own));
+                Ok(json!({"server": account::server_url(&own), "signed": signed, "note": why}))
             }
             "sign_in" | "sign_up" => {
-                account::set_server_url(root, text(args, "server"))?;
+                // the second copy is on the first one's server
+                let n = args["player"].as_u64().unwrap_or(1);
+                if n < 2 {
+                    account::set_server_url(root, text(args, "server"))?;
+                }
+                let own = account::player_root(root, n)?;
                 let call = if op == "sign_up" { account::sign_up } else { account::sign_in };
-                let signed = call(root, text(args, "name"), args["password"].as_str().unwrap_or(""))?;
+                let signed = call(&own, text(args, "name"), args["password"].as_str().unwrap_or(""))?;
                 note(format!("Signed in as {}.", signed.username))
             }
             "password" => {
@@ -729,11 +735,12 @@ impl Launcher {
                 if new != args["again"].as_str().unwrap_or("") {
                     return Err("The two new passwords differ.".into());
                 }
-                account::change_password(root, args["old"].as_str().unwrap_or(""), new)?;
+                let own = account::player_root(root, args["player"].as_u64().unwrap_or(1))?;
+                account::change_password(&own, args["old"].as_str().unwrap_or(""), new)?;
                 note("Password changed.")
             }
             "sign_out" => {
-                account::sign_out(root);
+                account::sign_out(&account::player_root(root, args["player"].as_u64().unwrap_or(1))?);
                 note("Signed out.")
             }
 

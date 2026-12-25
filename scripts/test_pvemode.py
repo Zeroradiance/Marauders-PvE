@@ -70,6 +70,44 @@ def snapshot(game):
     return out
 
 
+class JoinerAccount(unittest.TestCase):
+    """The second copy's own account: its own token, stand-in and social address."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.ini = os.path.join(self.tmp, "pgos_config.ini")
+        self.text = "[pgos]\r\nsocket_base_url = ws://127.0.0.1:7352\r\nhttp_base_url = http://127.0.0.1:7352\r\nother = 1\r\n"
+        with open(self.ini, "w", encoding="ascii", newline="") as f:
+            f.write(self.text)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def read(self):
+        with open(self.ini, encoding="ascii", newline="") as f:
+            return f.read()
+
+    def test_points_the_game_at_the_joiners_standin_and_back(self):
+        written = pvemode.point_social(self.ini, 7422)
+        self.assertEqual(self.read(), self.text.replace("7352", "7422"))
+        pvemode.unpoint_social(self.ini, *written)
+        self.assertEqual(self.read(), self.text)
+
+    def test_leaves_a_file_someone_else_has_rewritten_since(self):
+        written = pvemode.point_social(self.ini, 7422)
+        with open(self.ini, "w", encoding="ascii", newline="") as f:
+            f.write("stock\r\n")
+        pvemode.unpoint_social(self.ini, *written)
+        self.assertEqual(self.read(), "stock\r\n")
+
+    def test_standin_reads_the_joiners_token(self):
+        save = os.path.join(self.tmp, "joiners", "2")
+        cmd = pvemode.social_command(7422, save, "http://127.0.0.1:7350")
+        self.assertEqual(cmd[cmd.index("--token-file") + 1], os.path.join(save, "config", "account_token"))
+        self.assertEqual(cmd[cmd.index("--port") + 1], "7422")
+        self.assertEqual(cmd[cmd.index("--server") + 1], "http://127.0.0.1:7350")
+
+
 class Paths(unittest.TestCase):
     def test_wine_path(self):
         self.assertEqual(pvemode.wine_path("/home/deck/Marauders Offline"), "Z:/home/deck/Marauders Offline")

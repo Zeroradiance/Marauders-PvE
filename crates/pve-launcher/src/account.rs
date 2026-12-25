@@ -24,6 +24,17 @@ pub fn server_url(root: &Path) -> Option<String> {
     (!url.is_empty()).then(|| url.to_string())
 }
 
+/// The folder holding a copy's sign-in: the project for the first, backend/joiners/<n> for the second copy, which
+/// is another player on the same server (scripts/pvemode.py reads its token there).
+pub fn player_root(root: &Path, player: u64) -> Result<std::path::PathBuf, String> {
+    if player < 2 {
+        return Ok(root.to_path_buf());
+    }
+    let own = root.join(format!("backend/joiners/{}", player.min(9)));
+    set_server_url(&own, &server_url(root).unwrap_or_default())?;
+    Ok(own)
+}
+
 /// Saves the server's address. A changed address signs out: a token is only good on the server that gave it.
 pub fn set_server_url(root: &Path, url: &str) -> Result<(), String> {
     let url = url.trim().trim_end_matches('/');
@@ -243,5 +254,20 @@ mod tests {
         let (signed, why) = refresh(&dir);
         assert!(signed.unwrap().must_change);
         assert!(why.unwrap().contains("reset"));
+    }
+
+    #[test]
+    fn the_second_copy_signs_in_on_its_own_on_the_same_server() {
+        let url = one_shot("200 OK", r#"{"token":"two","username":"Bea","number":1000102,"must_change":false}"#);
+        let dir = root("second", &url);
+        write(&dir, TOKEN_FILE, "one").unwrap();
+        let own = player_root(&dir, 2).unwrap();
+        assert_eq!(server_url(&own), Some(url));
+        sign_in(&own, "Bea", "password1").unwrap();
+        assert_eq!(std::fs::read_to_string(own.join(TOKEN_FILE)).unwrap(), "two");
+        assert_eq!(std::fs::read_to_string(dir.join(TOKEN_FILE)).unwrap(), "one");
+        assert_eq!(player_root(&dir, 1).unwrap(), dir);
+        // the same address again keeps the second copy signed in
+        assert!(status(&player_root(&dir, 2).unwrap()).is_some());
     }
 }

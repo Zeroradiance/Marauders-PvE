@@ -644,16 +644,17 @@ fn ask(prompt: &str, secret: bool) -> String {
     line.trim_end_matches(['\r', '\n']).to_string()
 }
 
-/// pve-launcher account signup|signin|password|signout|status [--server URL]
-fn account_command(app: &mut App, what: &str, server: Option<String>) -> i32 {
-    let root = app.root.clone();
+/// pve-launcher account signup|signin|password|signout|status [--server URL] [--player N]  (N: the second copy)
+fn account_command(app: &mut App, what: &str, server: Option<String>, player: u64) -> i32 {
+    let project = app.root.clone();
     let result = (|| -> Result<String, String> {
         if let Some(url) = server {
-            account::set_server_url(&root, &url)?;
+            account::set_server_url(&project, &url)?;
         }
-        if what != "status" && what != "signout" && account::server_url(&root).is_none() {
-            account::set_server_url(&root, &ask("Server address", false))?;
+        if what != "status" && what != "signout" && account::server_url(&project).is_none() {
+            account::set_server_url(&project, &ask("Server address", false))?;
         }
+        let root = account::player_root(&project, player)?;
         match what {
             "signup" | "signin" => {
                 let name = ask("Name", false);
@@ -1620,12 +1621,17 @@ fn main() {
     let cmd = args.first().map(|s| s.as_str()).unwrap_or("run");
     let mut sid_arg: Option<String> = None;
     let mut server_arg: Option<String> = None;
+    let mut player_arg: u64 = 1;
     let mut extra: Vec<String> = Vec::new();
     let mut i = 1usize;
     while i < args.len() {
         match args[i].as_str() {
             "--server" => {
                 server_arg = args.get(i + 1).cloned();
+                i += 1;
+            }
+            "--player" => {
+                player_arg = args.get(i + 1).and_then(|n| n.parse().ok()).unwrap_or(1);
                 i += 1;
             }
             "--sid" => {
@@ -1659,7 +1665,7 @@ fn main() {
     });
     let mut app = App { root, log };
     let code = match cmd {
-        "account" => account_command(&mut app, args.get(1).map_or("status", |s| s.as_str()), server_arg),
+        "account" => account_command(&mut app, args.get(1).map_or("status", |s| s.as_str()), server_arg, player_arg),
         "run" => run(&mut app, sid_arg, extra),
         "copy" => match own_game(&mut app) {
             Ok(_) => 0,
