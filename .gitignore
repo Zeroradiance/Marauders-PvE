@@ -23,6 +23,8 @@ tools/
 __pycache__/
 # server runtime state (embedded storage writes here when run from the repo)
 data/backend/certs/
+# accounts and friends: password hashes, never commit
+data/accounts.json
 # third-party RE reference clones (headers/forks) stay local, never committed
 references/
 # nested live Luma base clone (upstream source) — local only, never committed
