@@ -166,6 +166,35 @@ pub mod pgos {
             || path.starts_with("/msgsvr/")
     }
 
+    /// The signed-out player every canned body is written for.
+    const NOBODY: (u64, &str) = (1_000_001, "Zeroradiance");
+
+    /// `body_for` as the account `number` called `name` sees it.
+    pub fn body_for_player(path: &str, number: u64, name: &str) -> String {
+        let canned = body_for(path);
+        let Ok(mut v) = serde_json::from_str::<serde_json::Value>(&canned) else { return canned };
+        rename(&mut v, number, name);
+        v.to_string()
+    }
+
+    fn rename(v: &mut serde_json::Value, number: u64, name: &str) {
+        use serde_json::Value;
+        let nobody = NOBODY.0.to_string();
+        match v {
+            Value::String(s) if *s == nobody => *s = number.to_string(),
+            Value::String(s) if *s == NOBODY.1 => *s = name.to_string(),
+            Value::Number(n) if n.as_u64() == Some(NOBODY.0) => *v = number.into(),
+            Value::Array(all) => all.iter_mut().for_each(|x| rename(x, number, name)),
+            Value::Object(map) => {
+                if let Some(x) = map.remove(&nobody) {
+                    map.insert(number.to_string(), x);
+                }
+                map.values_mut().for_each(|x| rename(x, number, name));
+            }
+            _ => {}
+        }
+    }
+
     /// Envelope body for a request path: the full typed AuthenticationRsp for
     /// /auth/authentication, empty-but-valid for the social reads, not-found
     /// for anything else under a PGOS prefix.
@@ -435,6 +464,22 @@ pub struct Envelope {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn replies_carry_the_signed_in_player() {
+        for path in ["/auth/authentication", "/player/get_player_detail", "/group/get_group_list"] {
+            let body = pgos::body_for_player(path, 1000101, "Bob");
+            assert!(body.contains("1000101") && !body.contains("1000001") && !body.contains("Zeroradiance"), "{path}: {body}");
+        }
+        let v: serde_json::Value =
+            serde_json::from_str(&pgos::body_for_player("/player/get_player_detail", 1000101, "a\"b")).unwrap();
+        assert_eq!(v["body"]["display_name"], "a\"b");
+        let g: serde_json::Value =
+            serde_json::from_str(&pgos::body_for_player("/group/get_group_list", 1000101, "Bob")).unwrap();
+        let group = &g["body"]["group_list"][0];
+        assert_eq!(group["group_brief"]["owner_id"], 1000101);
+        assert_eq!(group["player_info_map"]["1000101"]["display_name"], "Bob");
+    }
+
     use super::*;
 
     #[test]
