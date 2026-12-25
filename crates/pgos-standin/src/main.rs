@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod forward;
 mod h2;
 
 const READ_DEADLINE: Duration = Duration::from_millis(2500);
@@ -122,6 +123,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut port: u16 = 7352;
     let mut log_path = "capture/pgos-probe.log".to_string();
+    let (mut server, mut token_file) = (String::new(), String::new());
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -133,9 +135,21 @@ fn main() {
                 log_path = args.get(i + 1).cloned().unwrap_or(log_path);
                 i += 1;
             }
+            "--server" => {
+                server = args.get(i + 1).cloned().unwrap_or_default();
+                i += 1;
+            }
+            "--token-file" => {
+                token_file = args.get(i + 1).cloned().unwrap_or_default();
+                i += 1;
+            }
             _ => {}
         }
         i += 1;
+    }
+    if !server.is_empty() && !token_file.is_empty() {
+        eprintln!("pgos-standin: asking {server} who the player is");
+        forward::configure(server, token_file.into());
     }
     let log = Arc::new(Mutex::new(
         OpenOptions::new().create(true).append(true).open(&log_path).expect("log file"),
@@ -229,7 +243,7 @@ fn now_unix() -> u64 {
 // The wire contract lives in nakama-protocol (nakama_protocol::pgos) so the full
 // server (nakama-server's pgos_http) and this lite responder answer identically.
 fn body_for(path: &str) -> String {
-    nakama_protocol::pgos::body_for(path)
+    forward::body_for(path)
 }
 
 fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {

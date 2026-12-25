@@ -158,7 +158,7 @@ pub fn session(stream: &mut TcpStream, initial: &[u8], log: &Arc<Mutex<File>>, n
         st.responded = true;
         let path = classify(&st.body);
         on_path(path);
-        let body = nakama_protocol::pgos::body_for(path);
+        let body = crate::forward::body_for(path);
         let block = header_block(&[
             (":status", "200"),
             ("content-type", "application/json;charset=UTF-8"),
