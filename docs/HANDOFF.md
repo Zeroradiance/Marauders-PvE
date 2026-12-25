@@ -53,13 +53,15 @@ each click reads `/v2/storage`, calls `getsteaminfo`, fires `WaitingForLogIn`, a
 without the user's OK. The Lua title push stays. `bridge/splash_native` is removed. The relay
 chain (`realtime-probe`, `socat`) is still started by hand. Delete `bridge/splash_native` after testing.
 
-**Native login, static trace (user wants native, keep going).** Decompile in `../exe-re-specs/disasm/full-decomp/`.
-`OnSubmitBTNPressed` = `FUN_140a04350`: binds `ULoginWidget::LoginReturned(bool)` to the game instance delegate
-(+0x5d8) and calls the login `FUN_1408cf400` -> `FUN_1408cff10` (`USER#<id>`) and `FUN_1408da710` (`playerinfo`;
-only other bind seen: `EOS_OnEOS_LoginReturn`, skipped for build type 2). No broadcast of +0x5d8 was found, and
-`LoginReturned`'s body is in the obfuscated `.xcode` section: **do not deobfuscate it** (copy protection).
-Next test, needs the user's OK (may crash: `MasterMenu:LogInSuccess` did on 2026-12-22, before the TLS fix):
-with `bridge/splash_native`, call `BackEndConnected()`, user presses PLAY, then call `LoginReturned(true)`.
+**The native title-to-lobby works** (seen in the game, 2026-12-25, `bridge/splash_native`, no Lua title pushes).
+The mod has to send two of the game's own events on the `SIGIS_LoginWidget_C` under `/Engine/Transient`:
+1. `BackEndConnected()` when the "connecting to backend" banner is up and `HasAuthToken()` is true;
+2. `LoginReturned(true)` after the widget's `WaitingForLogIn` (the PLAY press); the test waited 3 s. The game then
+   fires `LoginSucces` and builds its own lobby. No crash.
+**To do:** have `crates/pve-mod` send both, then delete the title and lobby pushes in `splash.lua` (keep the post-raid
+reopen until a raid is tried). Without that, a start with `splash_native` sits on the title.
+(Static trace, for reference: `OnSubmitBTNPressed` = `FUN_140a04350`; `LoginReturned`'s body is in the obfuscated
+`.xcode` section, not to be deobfuscated.)
 
 ## Next
 
