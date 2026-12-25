@@ -3,6 +3,7 @@
 pub mod abi;
 pub mod endmatch;
 pub mod game;
+pub mod leave;
 pub mod lobbybar;
 pub mod login;
 pub mod settings;
@@ -17,6 +18,7 @@ use std::time::Instant;
 use abi::{PveApi, PveObj, PveStr};
 use endmatch::EndMatch;
 use game::{Game, Obj};
+use leave::Leave;
 use lobbybar::{Click, LobbyBar};
 use login::Login;
 use settings::GameSettings;
@@ -81,6 +83,7 @@ fn start(game: Game, dll_dir: &Path) -> Result<State, (Game, String)> {
     let parts = Arc::new(Mutex::new(Parts {
         login: Login::new(offline),
         end: EndMatch::new(offline),
+        leave: Leave::new(&root, offline, std::env::var("PVE_BACKEND").ok()),
         settings_file: root.join("config/ai_tuning.txt"),
         ..Parts::default()
     }));
@@ -116,9 +119,10 @@ enum Event {
     TitleTick,
     TitlePlay,
     Overlay,
+    LeftRaid,
 }
 
-fn watches() -> [(&'static str, &'static str, Event); 10] {
+fn watches() -> [(&'static str, &'static str, Event); 11] {
     const CLICK: &str = "BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature";
     [
         // the two ticks the Lua director also runs on: in a raid, and in the menus
@@ -132,6 +136,7 @@ fn watches() -> [(&'static str, &'static str, Event); 10] {
         ("SIGIS_MainOverlay_C", "Construct", Event::Overlay),
         ("SIGIS_LoginWidget_C", "Tick", Event::TitleTick),
         ("SIGIS_LoginWidget_C", "WaitingForLogIn", Event::TitlePlay),
+        ("SIGIS_Exit_Widget_C", leave::EXIT_BUTTON, Event::LeftRaid),
     ]
 }
 
@@ -143,6 +148,7 @@ struct Parts {
     settings: GameSettings,
     login: Login,
     end: EndMatch,
+    leave: Leave,
 }
 
 impl Parts {
@@ -177,6 +183,7 @@ impl Parts {
             Event::Overlay => self.settings.overlay_constructed(game, this),
             Event::TitleTick => self.login.tick(game, this, now),
             Event::TitlePlay => self.login.pressed(game, this, now),
+            Event::LeftRaid => self.leave.pressed(game),
         }
     }
 }
@@ -268,10 +275,38 @@ mod tests {
         assert_eq!(widgets::fakeui::calls_on(3, "QuitGame").len(), 1);
     }
 
-    /// As close to the original game as possible: its pause menu gets nothing added (user, 2026-12-24).
+    /// As close to the original game as possible: its pause menu gets nothing added (user, 2026-12-24). The one
+    /// watch on it only listens to the game's own EXIT button.
     #[test]
-    fn the_pause_menu_is_left_alone() {
-        assert!(watches().iter().all(|(class, _, _)| *class != "SIGIS_Exit_Widget_C"));
+    fn the_pause_menu_is_only_listened_to() {
+        let pause: Vec<_> = watches().into_iter().filter(|w| w.0 == "SIGIS_Exit_Widget_C").collect();
+        assert_eq!(pause.len(), 1);
+        assert!(matches!(pause[0].2, Event::LeftRaid));
+    }
+
+    #[test]
+    fn leaving_by_the_pause_menu_is_reported_as_a_loss() {
+        let _one = ONE_MOD.lock().unwrap_or_else(|e| e.into_inner());
+        fake::reset();
+        for (name, offline) in [("leave", true), ("leave-online", false)] {
+            let dlls = folder(&format!("{name}-dlls"));
+            let root = folder(&format!("{name}-root"));
+            let lost = root.join("backend/ship_lost.txt");
+            std::fs::create_dir_all(root.join("backend")).unwrap();
+            std::fs::create_dir_all(root.join("bridge")).unwrap();
+            let _ = std::fs::remove_file(&lost);
+            let _ = std::fs::remove_file(root.join("bridge/offline_backend"));
+            if offline {
+                std::fs::write(root.join("bridge/offline_backend"), "").unwrap();
+            }
+            std::fs::write(dlls.join("pveproject.txt"), format!("{}/\n", root.display())).unwrap();
+            fake::reset();
+            assert_eq!(unsafe { pve_mod_init(&fake::API, PveStr::new(dlls.to_str().unwrap())) }, 0);
+            let id = fake::watches().iter().position(|(c, _)| c == "SIGIS_Exit_Widget_C").expect("watched");
+            assert!(!lost.exists());
+            pve_mod_event(id as u32 + 1, 7);
+            assert_eq!(lost.exists(), offline, "{name}");
+        }
     }
 
     #[test]

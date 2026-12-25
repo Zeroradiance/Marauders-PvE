@@ -22,22 +22,22 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 15:35: gifts, stolen ships, found items, money guard)
+## State (2026-12-25, about 15:45: end-of-raid screen, leaving by the pause menu)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline` passes with the game closed (the
-`pve-launcher` copy tests fail while it runs); after the last change only `cargo test -p nakama-server` was run
-(147 passed). `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
+Branch `rust-rewrite`, nothing pushed. `cargo test -p pve-mod` passes (40). Full workspace tests last ran earlier
+today. `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
 
 How the game loads and saves player data, with proof levels: **[PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md)**.
 
-Done this session:
+Done in this session:
+- End screen seen with kills and a completed mission; loot count and stale DISCONNECT numbers: see that file.
+- Leaving a raid by Main Menu, then EXIT, gave the gear back. Fixed in `crates/pve-mod/src/leave.rs`, seen in game.
+
+Done in the session before:
 - The rest of upstream `watch_checkout` is ported (`crates/nakama-server/src/raid.rs`): gifts, stolen ships, found
   items, `in_raid` money guard. Gifts and found items seen in game; stolen ship and money guard unit tests only.
-- Extracted gear was lost (stale copies in `data/storage.json` made the write be skipped). Fixed and seen in game
-  for F9 Extract now and the piloted space gate; quit mid-raid also gives gear back (`b66ccbba`).
-- `public` storage is served as its own collection (`b66ccbba`). No visible effect confirmed.
-- Leaderboard and tournament replies and scores use Nakama's shapes (`56fbe7ba`). Not seen in game.
-- CONTINUE on the end screen closes it and returns to the lobby (called from a probe).
+- Extracted gear was lost (stale copies in `data/storage.json`). Fixed and seen in game (`b66ccbba`).
+- `public` storage is its own collection (`b66ccbba`); leaderboard and tournament shapes (`56fbe7ba`), not seen.
 
 Save restored after testing, game closed. Running: `nakama-server` (release, `MARAUDERS_SAVE_STATE`,
 `MARAUDERS_HOST_STEAM_ID`, log appended to `backend/nakama.log`), `pgos-standin` (7352,
@@ -55,6 +55,10 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 - F9 menu actions: write the id (`extract`, `gates`) to `bridge/debug_cmd`.
 - End screen CONTINUE: on the visible `SIGIS_EndMatch_C`, call
   `w["BndEvt__MM_GenericSmallBtn01_K2Node_ComponentBoundEvent_7_GenericSmallBtnPressed__DelegateSignature"](w)`.
+- Pause menu: `pc["InpActEvt_InGameMenu_K2Node_InputActionEvent_3"](pc, {})`; on `SIGIS_Exit_Widget_C` call the
+  `BndEvt__MM_GenericSmallBtn_MainMenu_..._11_...` then the `BndEvt__MM_GenericSmallBtn01_1_..._13_...` (EXIT) handler.
+  Keys and clicks sent with `xdotool` did not reach the game with the screen locked.
+- Kill for stats: `ApplyDamage(bot, 100000, pc, pc.Pawn, DamageType)` on `GOAPNodeBot_Raider_C`.
 - Die: `GameplayStatics:ApplyDamage` on the `PlayerPawn_C` of `MainPlayerController_C`.
 - Screenshot: console command `shot showui`; the PNG is in the prefix's
   `AppData/Local/RaidGame/Saved/Screenshots/WindowsNoEditor/`. Quit: console command `quit`.
@@ -69,8 +73,6 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 The user wants all of the still-wrong list fixed, the native way (pak and decompile first), written into the repo.
 
-3. End-of-raid screen (`crates/pve-mod/src/endmatch.rs`): not tried with non-zero kills, loot and missions, or
-   DISCONNECT.
 4. F9 / F10 menus not looked at with the side bar. `login.rs` seems unused on a normal PLAY (no log line);
    find when it is needed before changing it. About 840 old `socat` children on 7444. The second copy is untried.
 5. The spinner at the top left of the profile card keeps turning (cause unknown).

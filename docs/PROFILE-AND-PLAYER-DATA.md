@@ -101,3 +101,20 @@ Port of the rest of upstream `watch_checkout`, in `raid.rs`.
   (`nakama-server/src/wire.rs`): RFC3339 times, 64-bit numbers as strings, and string scores are read (they were
   stored as 0). No screen that shows them was tried, and the server keeps the records in memory only (**guess**:
   they are gone after a restart).
+
+## End-of-raid screen
+
+- **Proven (in game, 2026-12-25):** kills, stats, XP and completed missions show. A finished kill contract showed its
+  title and reward, and CONTINUE then wrote the cash (+5000) and faction XP into the save. The contract stayed on the
+  board (**guess**: the game rerolls it weekly). The events were sent by hand (`Client_CheckMissionEvent`), with
+  in-raid contracts put into the save for the test.
+- **Not tried:** a non-zero loot count. The screen reads it from the same stat list as the kills (pak,
+  `CheckMatchStats`); nothing was looted, since that needs a player at a station.
+- **Proven (in game, fixed):** leaving by the pause menu's Main Menu, then EXIT, shows "YOU DIED" and books XP
+  (`DeathToMainMenu`), but never runs `Client_DiedCloseInv`, the death call the director listens for. No
+  `ship_lost.txt` was written, so the 12 worn items came back at the next raid, against the game's own warning. The
+  Rust mod now writes the note when EXIT is pressed (`crates/pve-mod/src/leave.rs`); seen: gear stays lost.
+- **Proven (in game):** ending with the reason DISCONNECT shows "SERVER DISCONNECTED" with the **previous** raid's
+  kills, length and XP, and that XP was added again (+878, twice 439). Nothing on a normal solo exit sends this
+  reason; only the off-by-default `KEEP_PROGRESS_ON_DEATH` and a real lost connection would. Left as is.
+  **Guess:** this path never copies the raid's stats to the game instance.
