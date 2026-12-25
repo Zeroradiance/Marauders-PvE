@@ -44,14 +44,11 @@ failures and 3 errors from before this work.
 
 ## Update (2026-12-25, realtime handshake)
 
-**Cause found, fix not yet tried in the game.** The game's own OpenSSL only trusts the relay's self-signed
-certificate when `SSL_CERT_FILE` names it (MASTER-PLAN, boot3-4 and boot25). The Rust launcher never set it; it
-worked only on starts whose shell happened to have it. `pve-launcher` (both copies) now sets it
-(`realtime_trust` in `launchenv.rs`), release build done. A `linux_env.txt` value still wins.
-
-To check after the next start: `/proc/<game>/environ` has `SSL_CERT_FILE`, `backend/nakama.log` gets a new
-`GET /ws`, and with `bridge/splash_native` set the banner clears. Only then delete the Lua lobby pushes. The relay
-chain (`realtime-probe`, `socat`) is still started by hand.
+**TLS fixed, seen in the game** (e8f64348): the Rust launcher never set `SSL_CERT_FILE`; now it does, and the
+game's `/ws` connects and stays up. The banner still stays: the game never calls `BackEndConnected` on its login
+widget. Calling it once from a probe cleared the banner (switcher 1 -> 0) with `bridge/splash_native` on. Why the
+native side does not call it is **not known** (its caller has not been looked for in the decompile). The relay
+chain (`realtime-probe`, `socat`) is still started by hand. Delete `bridge/splash_native` after testing.
 
 ## Next
 
