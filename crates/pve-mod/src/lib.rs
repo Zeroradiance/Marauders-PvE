@@ -3,6 +3,7 @@
 pub mod abi;
 pub mod game;
 pub mod lobbybar;
+pub mod login;
 pub mod settings;
 pub mod upscale;
 pub mod widgets;
@@ -15,6 +16,7 @@ use std::time::Instant;
 use abi::{PveApi, PveObj, PveStr};
 use game::{Game, Obj};
 use lobbybar::{Click, LobbyBar};
+use login::Login;
 use settings::GameSettings;
 use upscale::Upscale;
 
@@ -72,8 +74,10 @@ fn start(game: Game, dll_dir: &Path) -> Result<State, (Game, String)> {
     if root.is_empty() {
         return Err((game, format!("{} is empty", file.display())));
     }
+    let root = PathBuf::from(root);
     let parts = Arc::new(Mutex::new(Parts {
-        settings_file: PathBuf::from(root).join("config/ai_tuning.txt"),
+        login: Login::new(root.join("bridge/offline_backend").is_file()),
+        settings_file: root.join("config/ai_tuning.txt"),
         ..Parts::default()
     }));
     let mut handlers: Vec<(u32, Handler)> = Vec::new();
@@ -103,10 +107,12 @@ enum Event {
     TabClicked,
     ButtonClicked,
     Login,
+    TitleTick,
+    TitlePlay,
     Overlay,
 }
 
-fn watches() -> [(&'static str, &'static str, Event); 7] {
+fn watches() -> [(&'static str, &'static str, Event); 9] {
     const CLICK: &str = "BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature";
     [
         // the two ticks the Lua director also runs on: in a raid, and in the menus
@@ -117,6 +123,8 @@ fn watches() -> [(&'static str, &'static str, Event); 7] {
         ("MM_GenericSmallBtn01_C", CLICK, Event::ButtonClicked),
         ("SIGIS_LoginWidget_C", "Construct", Event::Login),
         ("SIGIS_MainOverlay_C", "Construct", Event::Overlay),
+        ("SIGIS_LoginWidget_C", "Tick", Event::TitleTick),
+        ("SIGIS_LoginWidget_C", "WaitingForLogIn", Event::TitlePlay),
     ]
 }
 
@@ -126,6 +134,7 @@ struct Parts {
     upscale: Upscale,
     bar: LobbyBar,
     settings: GameSettings,
+    login: Login,
 }
 
 impl Parts {
@@ -154,6 +163,8 @@ impl Parts {
             Event::ButtonClicked => self.settings.clicked(game, this),
             Event::Login => self.settings.login_constructed(game, this),
             Event::Overlay => self.settings.overlay_constructed(game, this),
+            Event::TitleTick => self.login.tick(game, this, now),
+            Event::TitlePlay => self.login.pressed(game, this, now),
         }
     }
 }

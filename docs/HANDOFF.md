@@ -53,15 +53,13 @@ each click reads `/v2/storage`, calls `getsteaminfo`, fires `WaitingForLogIn`, a
 without the user's OK. The Lua title push stays. `bridge/splash_native` is removed. The relay
 chain (`realtime-probe`, `socat`) is still started by hand. Delete `bridge/splash_native` after testing.
 
-**The native title-to-lobby works** (seen in the game, 2026-12-25, `bridge/splash_native`, no Lua title pushes).
-The mod has to send two of the game's own events on the `SIGIS_LoginWidget_C` under `/Engine/Transient`:
-1. `BackEndConnected()` when the "connecting to backend" banner is up and `HasAuthToken()` is true;
-2. `LoginReturned(true)` after the widget's `WaitingForLogIn` (the PLAY press); the test waited 3 s. The game then
-   fires `LoginSucces` and builds its own lobby. No crash.
-**To do:** have `crates/pve-mod` send both, then delete the title and lobby pushes in `splash.lua` (keep the post-raid
-reopen until a raid is tried). Without that, a start with `splash_native` sits on the title.
-(Static trace, for reference: `OnSubmitBTNPressed` = `FUN_140a04350`; `LoginReturned`'s body is in the obfuscated
-`.xcode` section, not to be deobfuscated.)
+**The game's own title-to-lobby is built in, not yet seen in the game as built.** `crates/pve-mod/src/login.rs`
+sends `BackEndConnected()` while the banner is up and `LoginReturned(true)` 3 s after PLAY; `splash.lua`'s title
+watch, PLAY gate and offline lobby fix-ups are deleted (git has them). Check on the next start: PLAY appears, the
+lobby opens, bottom panel / MODE and REGION / left side bar look right, `UE4SS.log` has two `[PvEMod] login:` lines;
+then a raid and the return to the menu (the post-raid reopen is kept but untried this way). The hand-run test of the
+two calls worked (2026-12-25). (`LoginReturned`'s body is in the obfuscated `.xcode` section: not to be
+deobfuscated.) The DLLs are built.
 
 ## Next
 

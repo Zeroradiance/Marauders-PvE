@@ -748,8 +748,6 @@ local function onTick(ctx)
         pcall(Voice.step)
     end
     UN.C = UN.C + os.clock() * 1000 - t; t = os.clock() * 1000
-    pcall(Splash.gatePlay) -- PLAY hidden until the backend login is done (splash.lua)
-    pcall(Splash.clickPlay) -- offline: a real click on the title PLAY drops the title and exposes the lobby (splash.lua; upstream's build-68 tick dropped this wiring, re-added with the offline layer)
     pcall(Splash.postRaidReopen) -- post-raid black screen: re-run the menu-open against the fresh world (splash.lua)
     if InvKeys then pcall(InvKeys.tick) end -- Esc / lean with the inventory open (invkeys.lua)
     if InvSync then
