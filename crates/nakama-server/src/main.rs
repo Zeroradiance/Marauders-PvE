@@ -181,6 +181,11 @@ impl Server {
                 }
             }
         };
+        // The player's stats are the save's too: without this the game reads an
+        // empty account and shows zeros everywhere.
+        if let (Some(user), false) = (host_user.as_deref(), config.save_state_path.is_empty()) {
+            auth.bind_profile(user, std::path::Path::new(&config.save_state_path));
+        }
         // Offline save authority: the launcher's save state carries the player's
         // profile (playerstats/gifts/cosequipped/inventory). The lite edition
         // starts with empty storage, so without this the client logs in at level

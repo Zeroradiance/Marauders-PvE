@@ -144,6 +144,8 @@ pub struct AuthService {
     /// first segment; Nakama-shaped JWTs do not, and refresh() needs the
     /// provider to reissue one.
     token_provider: Mutex<HashMap<String, Provider>>,
+    /// The account whose stats live in a save file, and that file.
+    profile: Mutex<Option<(String, std::path::PathBuf)>>,
 }
 
 impl AuthService {
@@ -537,13 +539,51 @@ impl AuthService {
 
     // --- accounts (core_account parity; the console admin rides on these) ---
 
+    /// `user_id`'s stats are `user.metadata` in the save file at `path`: read for every look, so another
+    /// save copied over it shows at once, and written back after a change.
+    pub fn bind_profile(&self, user_id: &str, path: &std::path::Path) {
+        *self.profile.lock().unwrap() = Some((user_id.to_string(), path.to_path_buf()));
+    }
+
+    fn profile_path(&self, user_id: &str) -> Option<std::path::PathBuf> {
+        let profile = self.profile.lock().unwrap();
+        profile.as_ref().filter(|p| p.0 == user_id).map(|p| p.1.clone())
+    }
+
+    /// Take the bound save's stats into the account; a missing or unreadable file changes nothing.
+    fn load_profile(&self, user_id: &str, account: &mut Account) {
+        let Some(path) = self.profile_path(user_id) else { return };
+        let Ok(text) = std::fs::read_to_string(path) else { return };
+        let Ok(doc) = serde_json::from_str::<serde_json::Value>(&text) else { return };
+        if doc["user"]["metadata"].is_object() {
+            account.metadata = doc["user"]["metadata"].clone();
+        }
+    }
+
+    fn store_profile(&self, user_id: &str, metadata: &serde_json::Value) {
+        let Some(path) = self.profile_path(user_id) else { return };
+        let Ok(text) = std::fs::read_to_string(&path) else { return };
+        let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(&text) else { return };
+        if !doc["user"].is_object() {
+            return;
+        }
+        doc["user"]["metadata"] = metadata.clone();
+        // whole file or nothing, so a crash cannot leave half a save
+        let tmp = path.with_extension("tmp");
+        if let Err(e) = std::fs::write(&tmp, doc.to_string()).and_then(|()| std::fs::rename(&tmp, &path)) {
+            eprintln!("nakama-auth: cannot write {}: {e}", path.display());
+        }
+    }
+
     pub fn get_user(&self, user_id: &str) -> Result<Account, AuthError> {
-        self.accounts
+        let mut account = self.accounts
             .lock()
             .unwrap()
             .get(user_id)
             .cloned()
-            .ok_or(AuthError::AccountNotFound)
+            .ok_or(AuthError::AccountNotFound)?;
+        self.load_profile(user_id, &mut account);
+        Ok(account)
     }
 
     /// Merge `arrayIn`-style stat deltas into the account metadata (the mod's
@@ -559,6 +599,7 @@ impl AuthService {
         let acc = accounts
             .get_mut(user_id)
             .ok_or(AuthError::AccountNotFound)?;
+        self.load_profile(user_id, acc);
         if !acc.metadata.is_object() {
             acc.metadata = serde_json::json!({});
         }
@@ -568,6 +609,7 @@ impl AuthService {
                 map.insert(stat.clone(), serde_json::json!(current + amount));
             }
         }
+        self.store_profile(user_id, &acc.metadata);
         Ok(acc.clone())
     }
 
@@ -1741,6 +1783,30 @@ mod tests {
             vec!["device-id-123456".to_string()]
         );
         assert!(auth.user_devices("steam-user-none").is_empty());
+    }
+
+    /// Offline, the save file holds the player's stats: the game reads them from the account and adds to
+    /// them with `statChangeArray`, and both have to reach the file.
+    #[test]
+    fn a_bound_save_file_holds_the_accounts_stats() {
+        let file = std::env::temp_dir().join(format!("profile-{}.json", std::process::id()));
+        std::fs::write(&file, r#"{"user":{"username":"offline","metadata":{"Matches":16}},"storage":{"a":1}}"#).unwrap();
+        let auth = AuthService::new();
+        let a = auth.authenticate(Provider::Custom, "profile-host", None).unwrap();
+        auth.bind_profile(&a.user_id, &file);
+        assert_eq!(auth.get_user(&a.user_id).unwrap().metadata["Matches"], 16);
+
+        auth.apply_stat_deltas(&a.user_id, &[("Matches".to_string(), 1)]).unwrap();
+        let doc: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(doc["user"]["metadata"]["Matches"], 17);
+        // the rest of the save is left alone
+        assert_eq!(doc["user"]["username"], "offline");
+        assert_eq!(doc["storage"]["a"], 1);
+
+        // the launcher swaps the file when another save is picked
+        std::fs::write(&file, r#"{"user":{"metadata":{"Matches":3}}}"#).unwrap();
+        assert_eq!(auth.get_user(&a.user_id).unwrap().metadata["Matches"], 3);
+        std::fs::remove_file(&file).unwrap();
     }
 
     #[test]
