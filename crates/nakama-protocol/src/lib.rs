@@ -195,6 +195,45 @@ pub mod pgos {
         }
     }
 
+    /// The requests `pgos_client.dll` parses as `HttpResponse<nullptr_t>` (`FUN_180027790`, reached
+    /// through the send templates `FUN_1800454e0`, `FUN_1801590e0` and `FUN_18032cbb0`). Anything but
+    /// null, even `{}`, throws "type must be null" (`FUN_18001e7c0`) and the game gets error 200009.
+    /// The `/party/` ones are answered by `pgos-standin`.
+    fn takes_no_data(path: &str) -> bool {
+        matches!(
+            path,
+            "/auth/update_account_token"
+                | "/dr/metrics"
+                | "/dr/qos_metrics"
+                | "/dsm/leave_world"
+                | "/dsm/terminate_player"
+                | "/friend/add_friend_request"
+                | "/friend/del_sent_friend_request"
+                | "/friend/remove_friend"
+                | "/friend/set_friend_remark"
+                | "/friend/subscribe_friend_presence"
+                | "/friend/unsubscribe_friend_presence"
+                | "/group/batch_remove_members"
+                | "/group/clear_group_global_custom_data"
+                | "/group/dismiss_group"
+                | "/group/leave_group"
+                | "/group/remove_member"
+                | "/group/revoke_admin"
+                | "/group/set_admin"
+                | "/group/set_member_remark"
+                | "/group/set_my_group_nickname"
+                | "/group/transfer_ownership"
+                | "/online/logout"
+                | "/player/add_to_blocklist"
+                | "/player/remove_from_blocklist"
+                | "/player/set_one_player_kvdata"
+                | "/player/set_player_kvdata"
+                | "/player/set_presence"
+                | "/player/set_privacy_settings"
+                | "/player/update_player_info"
+        )
+    }
+
     /// Envelope body for a request path: the full typed AuthenticationRsp for
     /// /auth/authentication, empty-but-valid for the social reads, not-found
     /// for anything else under a PGOS prefix.
@@ -282,10 +321,8 @@ pub mod pgos {
                 }
             }))
             .unwrap_or_default(),
-            // The SDK wants no payload here.
-            "/friend/subscribe_friend_presence" | "/friend/unsubscribe_friend_presence" => {
-                r#"{"result":0,"msg":"success","body":null}"#.to_string()
-            }
+            // The SDK reads no data here and wants `null`, not `{}`.
+            _ if takes_no_data(path) => r#"{"result":0,"msg":"success","body":null}"#.to_string(),
             // The friends panel (rsp parsers FUN_18046b7d0 / FUN_18046b690): nobody yet.
             "/friend/get_friend_list" => {
                 r#"{"result":0,"msg":"success","body":{"friend_info_list":[]}}"#.to_string()
@@ -627,6 +664,48 @@ mod tests {
 mod pgos_envelope_tests {
     use super::pgos::body_for;
 
+    /// The requests whose reply `pgos_client.dll` parses as `HttpResponse<nullptr_t>`: any body but
+    /// null throws "type must be null" and the game gets error 200009 (the appearance save did).
+    #[test]
+    fn requests_with_no_reply_data_get_a_null_body() {
+        for path in [
+            "/auth/update_account_token",
+            "/dr/metrics",
+            "/dr/qos_metrics",
+            "/dsm/leave_world",
+            "/dsm/terminate_player",
+            "/friend/add_friend_request",
+            "/friend/del_sent_friend_request",
+            "/friend/remove_friend",
+            "/friend/set_friend_remark",
+            "/friend/subscribe_friend_presence",
+            "/friend/unsubscribe_friend_presence",
+            "/group/batch_remove_members",
+            "/group/clear_group_global_custom_data",
+            "/group/dismiss_group",
+            "/group/leave_group",
+            "/group/remove_member",
+            "/group/revoke_admin",
+            "/group/set_admin",
+            "/group/set_member_remark",
+            "/group/set_my_group_nickname",
+            "/group/transfer_ownership",
+            "/online/logout",
+            "/player/add_to_blocklist",
+            "/player/remove_from_blocklist",
+            "/player/set_one_player_kvdata",
+            "/player/set_player_kvdata",
+            "/player/set_presence",
+            "/player/set_privacy_settings",
+            "/player/update_player_info",
+        ] {
+            let v: serde_json::Value = serde_json::from_str(&body_for(path)).unwrap();
+            assert_eq!(v["result"], 0, "{path}");
+            assert!(v["msg"].is_string(), "{path}");
+            assert!(v.get("body").is_some_and(|b| b.is_null()), "{path}: {v}");
+        }
+    }
+
     /// The SDK reads `result`, `msg` and `body`. Without `msg` it reports error
     /// 200009; without `body` it reports success with no data and crashes.
     #[test]
@@ -636,7 +715,6 @@ mod pgos_envelope_tests {
             "/auth/get_gme_ticket",
             "/group/get_group_list",
             "/friend/get_friend_list",
-            "/player/set_one_player_kvdata",
             "/store/nothing_here",
         ] {
             let v: serde_json::Value = serde_json::from_str(&body_for(path)).unwrap();
