@@ -22,53 +22,51 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 14:00: server fixed in three places; the game still does not load the player data)
+## State (2026-12-25, about 14:30: money, card, raid results and gear all seen working in the game)
 
-Branch `rust-rewrite`, nothing pushed. Passing, `--offline`: `-p nakama-storage -p nakama-server -p nakama-auth
--p nakama-protocol -p nakama-core -p nakama-console` (full workspace not re-run).
+Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline` passes (1 ignored).
 `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
 
 How the game loads and saves player data, with proof levels: **[PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md)**.
 
-Fixed this session, with tests:
-- Storage replies were unreadable to the game (`7d8117ae`).
-- RPC arguments arrive as a JSON string and replies must be a string. **Raid results really were lost**: the server
-  applied no `statChangeArray`. An earlier handoff said nothing was lost; that was wrong.
-- Stash, money and look are now kept in the save in play, not `data/storage.json`.
+Seen in game this session:
+- Money, level and skill points in the header after the real PLAY click. The earlier "nothing loads" was a bad
+  test: the probe called `WaitingForLogIn()`, which is not the PLAY click.
+- Profile card: raids, deaths, escapes, level, guild and gear (`2a6fbfcc`, kvdata values need `{type, value}`).
+- A death is booked and survives quit and restart (the card is one behind until the next lobby load).
+- Gear worn into a raid leaves the stash and a death loses it (`crates/nakama-server/src/raid.rs`). Not yet tried
+  in game: extraction, F9 Extract now, quitting mid-raid (all three have unit tests).
 
-In game after this: `getbuildinfo` is asked at the title again, but after PLAY there is no `social/created`,
-`masterstartfunction` or inventory request, so money / level / points, the card rows and gear are **not yet fixed
-or seen**. Save restored after the test (the test changed nothing in `backend/state.json`; the new
-`backend/pgos_kvdata.json` was deleted). Game closed.
+Save restored after testing, game closed. Running: `nakama-server` (release, `MARAUDERS_SAVE_STATE`,
+`MARAUDERS_HOST_STEAM_ID`, log appended to `backend/nakama.log`), `pgos-standin` (7352,
+`capture/pgos-wire-run56.log`), `realtime-probe`, `socat`.
 
-Running: `nakama-server` (release, `MARAUDERS_SAVE_STATE`, `MARAUDERS_HOST_STEAM_ID`, no `MARAUDERS_SAVES_DIR`,
-log appended to `backend/nakama.log`), `pgos-standin` (7352, `capture/pgos-wire-run55.log`), `realtime-probe`,
-`socat`.
-
-Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
-target/release/pve-launcher run`, wait about 120 s, then in `bridge/probe.lua` call `WaitingForLogIn()` on
-`SIGIS_LoginWidget_C` (PLAY), wait 90 s. Card: `PgosNaviBar_BP_C:OnClicked_Profile_FocusWidget()` (asks the server
-only the first time). Quit: console command `quit` through `KismetSystemLibrary`. Widget texts read well with
-`FindAllOf("TextBlock")`, better than screenshots. Screenshot: `spectacle -b -n -f -o FILE`, delete it after
-(it can catch the user's other windows). Back up `backend/saves`, `backend/crew.lua`, `backend/state.json`,
-`data/storage.json` before a test.
+Driving the game (screen may be locked, so desktop screenshots show the lock screen):
+- Start: `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pve-launcher run`, wait
+  about 115 s. Probes go in `bridge/probe.lua`, output in `bridge/probe_out.txt` (`say(...)`).
+- PLAY: on the `SIGIS_LoginWidget_C` whose full name has `RaidEngine`, call
+  `w["BndEvt__MM_GenericSmallBtn01_1_K2Node_ComponentBoundEvent_6_GenericSmallBtnPressed__DelegateSignature"](w)`.
+- Profile card: `PgosNaviBar_BP_C:OnClicked_Profile_FocusWidget()`.
+- Raid: on `Crew_LaunchToMatchBtn_SubWidget_C` (name has `Captain`), call
+  `w["BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonPressedEvent__DelegateSignature"](w)`, wait 45 s.
+- Die: `GameplayStatics:ApplyDamage` on the `PlayerPawn_C` of `MainPlayerController_C`.
+- Screenshot: console command `shot showui`; the PNG is in the prefix's
+  `AppData/Local/RaidGame/Saved/Screenshots/WindowsNoEditor/`. Quit: console command `quit`.
+- Back up `backend/saves`, `backend/crew.lua`, `backend/state.json`, `data/storage.json` before a test. After
+  restoring, delete `backend/pgos_kvdata.json`, `checkout.txt` and `ship_lost.txt`.
 
 ## Next
 
 The user wants all of the still-wrong list fixed, the native way (pak and decompile first), written into the repo.
 
-1. **Make the game load the player data after PLAY.** Check the guess in PROFILE-AND-PLAYER-DATA.md step 6: what
-   the game's own login (`FUN_140a04350`, bound by `FUN_1409f8ab0`; `FUN_1408cf400`) does that the mod's
-   `LoginReturned(true)` skips, then change `crates/pve-mod/src/login.rs` (test first; `scripts/build-mod.sh`).
-2. **See it in the game**: `nakama.log` shows `masterstartfunction` and `storage/inventory` after PLAY; then header
-   money / level / points, card rows, worn gear. Then play or end one raid: `backend/state.json` changes and
-   survives quit.
-3. The real `public` collection is not served (`storage_http.rs`, `wildcard`); upstream seeds it. Gear is not
-   removed at raid start (upstream `backend/checkout.txt`). Tournament and leaderboard reply shapes are unchecked.
-4. End-of-raid screen (`crates/pve-mod/src/endmatch.rs`): not tried with non-zero kills, loot and missions;
-   DISCONNECT; clicking lobby tabs by hand after it.
-5. F9 / F10 menus not looked at with the side bar. Shorten the 3 s after PLAY (`SETTLE`). About 840 old `socat`
-   children on 7444. The second copy is untried.
+1. The real `public` collection is not served (`storage_http.rs`, `wildcard`); upstream seeds it. Tournament and
+   leaderboard reply shapes are unchecked against the decompile.
+2. Not ported from upstream `watch_checkout`: gifts, stolen ships, found items; also its `in_raid` stats guard.
+3. End-of-raid screen (`crates/pve-mod/src/endmatch.rs`): not tried with non-zero kills, loot and missions;
+   DISCONNECT. CONTINUE called from a probe did not visibly close it (not checked by hand).
+4. F9 / F10 menus not looked at with the side bar. `login.rs` seems unused on a normal PLAY (no log line);
+   find when it is needed before changing it. About 840 old `socat` children on 7444. The second copy is untried.
+5. The spinner at the top left of the profile card keeps turning (cause unknown).
 
 Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
 `get_player_kvdata`, `batch_get_*kvdata`, privacy, player info, blocklist, friend remarks.
