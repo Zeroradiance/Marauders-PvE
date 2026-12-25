@@ -26,6 +26,7 @@ mod notification_http;
 mod party_http;
 mod pgos_http;
 mod pve_account_http;
+mod raid;
 mod raid_ai_http;
 mod saves_http;
 mod session_http;
@@ -394,6 +395,9 @@ fn main() {
     }
     // Lobby social feed: bridge/social.txt for the mod's left bar (pvesocial.lua).
     social_feed::spawn(server.clone());
+    if !server.config.save_state_path.is_empty() {
+        raid::spawn(raid::Raid::new(std::path::Path::new(&server.config.save_state_path)));
+    }
     // NAT-punch rendezvous (full edition play between NATted friends).
     match nakama_punch::PunchService::new(server.config.punch_port) {
         Ok(_) => server.log.info(&format!(
