@@ -748,7 +748,7 @@ local function onTick(ctx)
         pcall(Voice.step)
     end
     UN.C = UN.C + os.clock() * 1000 - t; t = os.clock() * 1000
-    pcall(Splash.postRaidReopen) -- post-raid black screen: re-run the menu-open against the fresh world (splash.lua)
+    pcall(Splash.afterRaid) -- back at the menu: the stuck end screen and the side bar (splash.lua)
     if InvKeys then pcall(InvKeys.tick) end -- Esc / lean with the inventory open (invkeys.lua)
     if InvSync then
         -- stale cells in the inventory grids cleared (invsync.lua); timed, so its cost shows in the frames line (#369)
@@ -1352,7 +1352,7 @@ update = function(pc)
     patchClientBranches()
     raid.pcAddr = pc:GetAddress()
     -- The game's social overlay (PgosOverlay_BP). In the main menu it is the lobby's left side bar, so it is left
-    -- alone there (splash.lua builds it). In raids keep it collapsed (removing it crashes the next travel). It comes
+    -- alone there (the game builds it). In raids keep it collapsed (removing it crashes the next travel). It comes
     -- back on its own at any time, not only while a map loads. The overlay belongs to the game instance, so it lives
     -- as long as the game: it's found once (FindFirstOf scans every object, and never in a space raid past the veil,
     -- where a scan is a visible hitch), then this update checks the remembered widget. While missing: every second for
