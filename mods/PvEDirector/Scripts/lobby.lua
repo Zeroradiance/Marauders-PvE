@@ -7,6 +7,7 @@ local Hire = require("hire")
 local Launch = require("launch")
 local Female = require("female")
 local Splash = require("splash")
+local Friends = require("friendsview")
 local M = {}
 
 local X -- log, valid, stashRows (main.lua's pve_stash_rows: inventory component, rows)
@@ -20,12 +21,17 @@ local STASH_UNLOCK_ROWS = 2 -- each one's StashSizeIncrease
 
 function M.setRaid(r) raid = r end
 
-function M.init(ctx) X = ctx valid = ctx.valid end
+function M.init(ctx)
+    X = ctx valid = ctx.valid
+    Friends.init(require("cache").all, valid)
+end
 
 -- age: this map's age (s); inMenu: the world is the main menu.
 function M.tick(pc, age, inMenu)
     if inMenu then
         Launch.hookCaptainButton()
+        local okf, errf = pcall(Friends.tick)
+        if not okf then X.log("friends list: " .. tostring(errf)) end
         -- Your player level, for gear that follows it (gearscale.lua): only the menu's controller knows it. The cap is the
         -- last level GetXPForLevel still climbs at (asked once).
         if os.clock() - (raid.levelReadAt or -100) > 5 then
