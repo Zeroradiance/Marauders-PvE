@@ -15,9 +15,12 @@ use eframe::egui;
 use pve_gui::{OptionsPage, GATE_TIMES, RAID_LENGTHS, Preset, Tab};
 use serde_json::{json, Value};
 
+mod account_page;
+
 #[derive(PartialEq, Clone, Copy)]
 enum Page {
     Home,
+    Account,
     Server,
     Saves,
     Coop,
@@ -27,8 +30,9 @@ enum Page {
     About,
 }
 
-const NAV: [(Page, &str); 8] = [
+const NAV: [(Page, &str); 9] = [
     (Page::Home, "Home"),
+    (Page::Account, "Account"),
     (Page::Server, "Server"),
     (Page::Saves, "Saves"),
     (Page::Coop, "Co-op"),
@@ -42,6 +46,7 @@ struct OptionsApp {
     root: PathBuf,
     loaded: bool,
     page: Page,
+    account: account_page::AccountPage,
     // Settings page state (raid conditions + schema-driven rows + presets).
     length: usize,
     gate: usize,
@@ -277,7 +282,12 @@ impl eframe::App for OptionsApp {
                         ui.painter(),
                         egui::pos2(rect.left() + 17.0, rect.center().y),
                         13.0,
-                        i as u8,
+                        // the drawn icons are numbered in the order the pages had before Account
+                        match i {
+                            0 => 0,
+                            1 => 8,
+                            _ => i as u8 - 1,
+                        },
                         fg,
                     );
                     let label_rect = egui::Rect::from_min_max(
@@ -304,6 +314,10 @@ impl eframe::App for OptionsApp {
             .frame(egui::Frame::none().inner_margin(10.0))
             .show(ctx, |ui| match self.page {
             Page::Home => page_home(self, ui),
+            Page::Account => card(ui, "Account", |ui| {
+                let look = account_page::Look { muted: MUTED, good: GOOD };
+                self.account.show(ui, &self.root, &look);
+            }),
             Page::Server => page_server(self, ui),
             Page::Saves => page_saves(self, ui),
             Page::Coop => page_coop(self, ui),
@@ -1314,6 +1328,19 @@ fn pill(ui: &mut egui::Ui, text: &str, color: egui::Color32) {
 fn nav_icon(painter: &egui::Painter, c: egui::Pos2, s: f32, kind: u8, color: egui::Color32) {
     let st = egui::Stroke::new(1.5_f32, color);
     match kind {
+        8 => {
+            // account: head and shoulders
+            painter.circle_stroke(egui::pos2(c.x, c.y - s * 0.22), s * 0.22, st);
+            painter.add(egui::Shape::line(
+                vec![
+                    egui::pos2(c.x - s * 0.45, c.y + s * 0.5),
+                    egui::pos2(c.x - s * 0.3, c.y + s * 0.14),
+                    egui::pos2(c.x + s * 0.3, c.y + s * 0.14),
+                    egui::pos2(c.x + s * 0.45, c.y + s * 0.5),
+                ],
+                st,
+            ));
+        }
         0 => {
             // home: roof + body
             let r = s * 0.55;
@@ -1992,6 +2019,7 @@ fn main() -> eframe::Result<()> {
         Ok("coop") => Page::Coop,
         Ok("linux") => Page::Linux,
         Ok("settings") => Page::Settings,
+        Ok("account") => Page::Account,
         Ok("about") => Page::About,
         _ => Page::Home,
     };
@@ -2005,6 +2033,7 @@ fn main() -> eframe::Result<()> {
         },
         Box::new(move |_cc| {
             Box::new(OptionsApp {
+                account: Default::default(),
                 root: root.clone(),
                 loaded: false,
                 page,

@@ -2895,6 +2895,7 @@ version = "0.1.0"
 dependencies = [
  "eframe",
  "image 0.25.10",
+ "pve-launcher",
  "serde",
  "serde_json",
  "sha2 0.10.9",
