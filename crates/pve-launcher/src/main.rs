@@ -1606,11 +1606,6 @@ fn lock(root: &Path) -> Result<fs::File, String> {
 /// lock, so this takes its own.
 fn second_command(app: &mut App, player: u64, addr: Option<String>, size: Option<(u32, u32)>) -> i32 {
     let result = (|| -> Result<i32, String> {
-        let lock_path = app.root(&format!("backup/joiner{player}.lock"));
-        let _lock = fs::create_dir_all(app.root("backup"))
-            .and_then(|()| fs::File::create(&lock_path))
-            .and_then(|f| f.try_lock().map(|()| f).map_err(io::Error::from))
-            .map_err(|_| format!("player {player}'s copy is already running"))?;
         let game = built_copy(app).ok_or("no game copy yet: start the host first (Play)")?;
         let umu = umu_run().ok_or("umu-run isn't installed")?;
         let proton = chosen_proton(app).ok_or("no Proton found or chosen")?;
@@ -1626,7 +1621,25 @@ fn second_command(app: &mut App, player: u64, addr: Option<String>, size: Option
             player,
             addr: addr.unwrap_or_else(|| "127.0.0.1".into()),
             size,
+            steam: PathBuf::from("steam"),
+            steam_dir: shelved("~/.steam"),
+            steam_wait: Duration::from_secs(180),
         };
+        let lock = fs::create_dir_all(app.root("backup"))
+            .and_then(|()| fs::File::create(app.root(&format!("backup/joiner{player}.lock"))))
+            .map_err(|e| format!("can't make the lock file: {e}"))?;
+        if lock.try_lock().is_err() {
+            // a copy of this player is still open: close it and start afresh
+            app.say(&format!("closing the copy of player {player} that is still open"));
+            second::close_copy(&second::prefix_of(&setup));
+            let gone = (0..150).any(|_| {
+                std::thread::sleep(Duration::from_millis(200));
+                lock.try_lock().is_ok()
+            });
+            if !gone {
+                return Err(format!("player {player}'s copy is still running: close it first"));
+            }
+        }
         second::run(&setup, &mut app.log)
     })();
     result.unwrap_or_else(|e| {

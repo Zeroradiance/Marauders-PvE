@@ -46,7 +46,8 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 p
 1. **Two-player test, user said go ahead (2026-12-25).** `pve-launcher second` now always uses real Steam (as
    upstream does): it puts Proton's Steam client back in its prefix and drops `PROTON_DISABLE_LSTEAMCLIENT`. The
    first copy may stay on GBE. Release binary rebuilt; **not yet tried in the game**. To try: Steam running, host
-   up, START SECOND COPY. Then see what breaks with both copies on one Steam ID.
+   up, START SECOND COPY (it now starts Steam itself, waits for the sign-in, and replaces a second copy that is
+   still open). Then see what breaks with both copies on one Steam ID.
 2. Only if it breaks: make our server tell the game side apart by our account, not the Steam ID (not sized yet).
    8 tests in `tests/copy_command.rs` fail while a game is running ("the game is running"): re-run when closed.
 3. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test

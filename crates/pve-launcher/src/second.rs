@@ -8,7 +8,7 @@ use std::io::{self, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::account;
 use crate::launchenv::{dll_overrides, game_env, parse_env_lines, toggle_env, wine_path, STEAM_FIX};
@@ -29,6 +29,10 @@ pub struct Setup {
     pub host_prefix: PathBuf,
     /// Where Proton keeps the Steam client files a new prefix needs.
     pub legacycompat: PathBuf,
+    /// The Steam program, its ~/.steam folder, and how long to wait for it to sign in.
+    pub steam: PathBuf,
+    pub steam_dir: PathBuf,
+    pub steam_wait: Duration,
     /// The pgos-standin program.
     pub standin: PathBuf,
     pub player: u64,
@@ -40,7 +44,7 @@ fn line(path: &Path) -> String {
     fs::read_to_string(path).ok().and_then(|t| t.lines().next().map(|l| l.trim().to_string())).unwrap_or_default()
 }
 
-fn prefix_of(setup: &Setup) -> PathBuf {
+pub fn prefix_of(setup: &Setup) -> PathBuf {
     let want = line(&setup.root.join("config/linux_prefix_joiner.txt"));
     if let (Some(rest), Ok(home)) = (want.strip_prefix("~/"), std::env::var("HOME")) {
         return PathBuf::from(home).join(rest);
@@ -155,6 +159,56 @@ fn social(setup: &Setup, own: &Path, server: &str) -> io::Result<Social> {
     Ok(social)
 }
 
+fn steam_running(dir: &Path) -> bool {
+    let pid = line(&dir.join("steam.pid"));
+    !pid.is_empty() && line(&Path::new("/proc").join(pid).join("comm")) == "steam"
+}
+
+/// Real Steam has to be up and signed in before the game starts. It is started if it isn't running; a password, if
+/// it asks for one, is typed in Steam's own window.
+fn ensure_steam(setup: &Setup, say: &mut dyn FnMut(String)) -> Result<(), String> {
+    if steam_running(&setup.steam_dir) {
+        return Ok(());
+    }
+    say("Steam isn't running: starting it (sign in if it asks)".into());
+    let log = setup.steam_dir.join("steam/logs/connection_log.txt");
+    let before = fs::metadata(&log).map_or(0, |m| m.len()) as usize;
+    let mut cmd = Command::new(&setup.steam);
+    cmd.arg("-silent").env_remove(STEAM_FIX).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    // its own process group, so it stays when the launcher's is closed
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut cmd, 0);
+    cmd.spawn().map_err(|e| format!("can't start Steam: {e}"))?;
+    let until = Instant::now() + setup.steam_wait;
+    while Instant::now() < until {
+        let text = fs::read(&log).unwrap_or_default();
+        // a log shorter than before is a new one
+        let new = text.get(before..).unwrap_or(&text);
+        if steam_running(&setup.steam_dir) && String::from_utf8_lossy(new).contains("RecvMsgClientLogOnResponse() : processing complete") {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    Err("Steam did not finish signing in: sign in, then start the second copy again".into())
+}
+
+/// Close a second copy still running from this prefix (a game left at a message box, say). Only programs started
+/// with exactly this prefix are closed, so the host's game stays.
+pub fn close_copy(prefix: &Path) {
+    let mark = format!("STEAM_COMPAT_DATA_PATH={}", prefix.display());
+    let Ok(all) = fs::read_dir("/proc") else { return };
+    for entry in all.flatten() {
+        let pid = entry.file_name().to_string_lossy().into_owned();
+        if pid.parse::<u32>().is_err() {
+            continue;
+        }
+        let env = fs::read(entry.path().join("environ")).unwrap_or_default();
+        if env.split(|b| *b == 0).any(|v| v == mark.as_bytes()) {
+            let _ = Command::new("kill").arg(&pid).status();
+        }
+    }
+}
+
 /// Run the second copy until it closes. Returns the game's exit code.
 pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
     let mut say = |text: String| {
@@ -177,6 +231,7 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
         let what = what.to_string();
         move |e: io::Error| format!("{what}: {e}")
     };
+    ensure_steam(setup, &mut say)?;
     let prefix = prefix_of(setup);
     fs::create_dir_all(&prefix).map_err(fail("can't make the second prefix"))?;
     seed_steam_files(&setup.legacycompat, &prefix).map_err(fail("can't fill the second prefix"))?;
@@ -285,7 +340,13 @@ mod tests {
         fs::write(&umu, script).unwrap();
         #[cfg(unix)]
         fs::set_permissions(&umu, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        fs::create_dir_all(root.join("dot-steam/steam/logs")).unwrap();
+        let steam = root.join("steam");
+        fake_steam(&steam, &root, "RecvMsgClientLogOnResponse() : processing complete");
         Setup {
+            steam,
+            steam_dir: root.join("dot-steam"),
+            steam_wait: Duration::from_secs(5),
             game,
             umu,
             proton: root.join("proton"),
@@ -297,6 +358,57 @@ mod tests {
             size: None,
             root,
         }
+    }
+
+    fn fake_steam(at: &Path, root: &Path, says: &str) {
+        let dot = root.join("dot-steam");
+        let script = format!(
+            "#!/bin/sh\necho start >> '{}'\necho $$ > '{}'\necho '{says}' >> '{}'\nsleep 3\n",
+            root.join("steam-starts").display(),
+            dot.join("steam.pid").display(),
+            dot.join("steam/logs/connection_log.txt").display(),
+        );
+        fs::write(at, script).unwrap();
+        #[cfg(unix)]
+        fs::set_permissions(at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn steam_is_started_once_when_it_is_not_running() {
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let s = setup("second-steam", &server.local_addr().unwrap().to_string());
+        assert_eq!(run(&s, &mut log_of(&s)), Ok(0));
+        assert_eq!(run(&s, &mut log_of(&s)), Ok(0));
+        let starts = fs::read_to_string(s.root.join("steam-starts")).unwrap();
+        assert_eq!(starts.lines().count(), 1, "{starts}");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn no_sign_in_no_game() {
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut s = setup("second-no-sign-in", &server.local_addr().unwrap().to_string());
+        s.steam_wait = Duration::from_millis(700);
+        fake_steam(&s.steam, &s.root, "waiting at the sign-in window");
+        assert!(run(&s, &mut log_of(&s)).unwrap_err().contains("sign in"));
+        assert!(!s.root.join("seen").exists());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn only_the_old_second_copy_is_closed() {
+        let prefix = testdir("second-close").join("1789480-joiner2");
+        let start = |path: &Path| Command::new("sleep").arg("30").env("STEAM_COMPAT_DATA_PATH", path).spawn().unwrap();
+        let mut old = start(&prefix);
+        let mut host = start(&prefix.with_file_name("1789480"));
+        std::thread::sleep(Duration::from_millis(100));
+        close_copy(&prefix);
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(old.try_wait().unwrap().is_some(), "the old copy still runs");
+        assert!(host.try_wait().unwrap().is_none(), "the host was closed");
+        host.kill().unwrap();
+        host.wait().unwrap();
     }
 
     fn log_of(setup: &Setup) -> fs::File {
