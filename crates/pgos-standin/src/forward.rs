@@ -62,6 +62,8 @@ const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence
 /// The crew the game asks for before its first invite (rsp parser `FUN_18016b7b0`). Who is in it is the mod's business:
 /// it draws your hired crew in the slots.
 const CREW: &str = r#"{"result":0,"msg":"success","body":{"party_info":{"party_id":"crew-1","leader":"1000001","max_player":5,"members":[],"created_time":0,"chat_channel_id":""}}}"#;
+/// The game tells the crew its mode, region and look; a "not found" there shows "Crew error" and takes the side bar.
+const DONE: &str = r#"{"result":0,"msg":"success","body":{}}"#;
 const NOBODY_FAILED: &str = r#"{"result":0,"msg":"success","body":{"fail_players":[]}}"#;
 
 /// The reply to `path`, given the request's body.
@@ -77,6 +79,7 @@ pub fn answer(path: &str, request_body: &str) -> String {
             }
             NOBODY_FAILED.to_string()
         }
+        _ if path.starts_with("/party/") => DONE.to_string(),
         "/player/get_presence" if request_body.contains("\"3000") => ONLINE.to_string(),
         "/friend/get_friend_list" => {
             let list = std::fs::read_to_string(Path::new(BRIDGE).join("bot_friends.tsv")).unwrap_or_default();
@@ -185,8 +188,15 @@ mod tests {
     }
 
     #[test]
+    fn no_crew_request_is_left_unanswered() {
+        for path in ["/party/set_global_custom_data", "/party/set_player_custom_data", "/party/leave"] {
+            assert_eq!(answer(path, "null"), DONE, "{path}");
+        }
+    }
+
+    #[test]
     fn the_canned_answers_are_json() {
-        for one in [ONLINE, CREW, NOBODY_FAILED] {
+        for one in [ONLINE, CREW, DONE, NOBODY_FAILED] {
             assert_eq!(serde_json::from_str::<serde_json::Value>(one).unwrap()["result"], 0);
         }
     }

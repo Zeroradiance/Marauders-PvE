@@ -699,11 +699,6 @@ local function open(pc, tab, crewmate)
     ui.open, ui.pc, ui.tab = true, pc, tab
     ui.selCrew = crewmate and crewmate.id or nil
     ui.sel = nil
-    -- the PGOS "social service unavailable" overlay draws over every viewport widget in the lobby: hide it (as main.lua's
-    -- sweep does; one object scan, only when the menu opens)
-    for _, w in ipairs(require("census").any("PgosOverlay_BP_C") and FindAllOf("PgosOverlay_BP_C") or {}) do
-        if X.valid(w) and w:GetVisibility() ~= 1 then w:SetVisibility(1) end
-    end
     refresh(pc)
     ui.host:SetVisibility(0)
     pc.bShowMouseCursor = true
