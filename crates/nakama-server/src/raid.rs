@@ -42,6 +42,9 @@ impl Raid {
                 self.take("raid_found.txt"); // the game's own end handles the loot
             }
             self.change(|doc| ended(doc, lost || in_gate || keep, keep));
+            if lost || in_gate || keep {
+                self.change(|doc| crate::stash::mark_home(doc, now_secs()));
+            }
         }
         if lost || stolen.is_some() || gate.is_some() {
             self.change(|doc| ship(doc, lost, stolen.as_deref(), gate.as_deref()));
@@ -75,13 +78,32 @@ impl Raid {
         });
     }
 
-    /// The host's storage writes, before they are stored.
-    pub fn writes(&self, ops: &mut [StorageOpWrite]) {
+    /// The host's storage writes, before they are stored. Returns the ones taken out, not to be stored.
+    pub fn writes(&self, ops: &mut Vec<StorageOpWrite>) -> Vec<StorageOpWrite> {
+        let mut refused = Vec::new();
         self.change(|doc| {
             for op in ops.iter_mut() {
                 settle_ship(doc, op);
                 keep_stat(doc, op);
             }
+            refused = crate::stash::refuse(doc, ops, now_secs());
+        });
+        refused
+    }
+
+    /// Once, as the server starts: items written twice by an earlier game go, with a copy of the save kept.
+    pub fn repair(&self) {
+        let Some(mut doc) = self.read().filter(Value::is_object) else { return };
+        if crate::stash::drop_twins(&mut doc) == 0 {
+            return;
+        }
+        let kept = self.file(&format!("state.before-twins-{}.json", now_secs()));
+        if std::fs::copy(&self.save, &kept).is_err() {
+            return;
+        }
+        self.change(|doc| {
+            let gone = crate::stash::drop_twins(doc);
+            eprintln!("stash: {gone} duplicate item(s) removed; the save before is {}", kept.display());
         });
     }
 
@@ -123,12 +145,17 @@ impl Raid {
     }
 }
 
+fn now_secs() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
 /// Looks every second for as long as the server runs.
 pub fn spawn(raid: Raid) {
     std::thread::Builder::new()
         .name("raid".into())
         .spawn(move || {
             raid.give_back();
+            raid.repair();
             loop {
                 raid.tick();
                 std::thread::sleep(Duration::from_secs(1));
@@ -474,13 +501,13 @@ mod tests {
         let raid = save("own");
         signal(&raid, "checkout.txt", "5\n");
         signal(&raid, "ship_gate.txt", "1");
-        let mut ops = [write_op("inventory", "77", json!({"value": "77-Other_Ship-1-Name-0", "equip": true}))];
+        let mut ops = vec![write_op("inventory", "77", json!({"value": "77-Other_Ship-1-Name-0", "equip": true}))];
         raid.writes(&mut ops);
         assert_eq!((ops[0].key.as_str(), ops[0].value["value"].as_str()), ("5", Some("5-New_Ship-1")));
 
         signal(&raid, "ship_stolen.txt", "Strike_Ship\nWidow-maker");
         signal(&raid, "ship_gate.txt", "1");
-        let mut ops = [write_op("inventory", "88", json!({"value": "88-Wrong_Ship-1-Deliverance-0"}))];
+        let mut ops = vec![write_op("inventory", "88", json!({"value": "88-Wrong_Ship-1-Deliverance-0"}))];
         raid.writes(&mut ops);
         assert_eq!(ops[0].value["value"], "88-Strike_Ship-1-Widow maker-0");
     }
@@ -489,7 +516,7 @@ mod tests {
     fn a_ship_bought_without_a_gate_is_left_alone() {
         let raid = save("bought");
         signal(&raid, "checkout.txt", "5\n");
-        let mut ops = [write_op("inventory", "77", json!({"value": "77-Other_Ship-1-Name-0"}))];
+        let mut ops = vec![write_op("inventory", "77", json!({"value": "77-Other_Ship-1-Name-0"}))];
         raid.writes(&mut ops);
         assert_eq!(ops[0].key, "77");
     }
@@ -500,7 +527,7 @@ mod tests {
         raid.change(|doc| doc["storage"]["playerstats"] = json!({"cash": {"value": "{\"value\":\"50\"}"}}));
         signal(&raid, "checkout.txt", "1\n");
         let cash = |amount: &str| {
-            let mut ops = [write_op("playerstats", "cash", json!({"value": amount}))];
+            let mut ops = vec![write_op("playerstats", "cash", json!({"value": amount}))];
             raid.writes(&mut ops);
             ops[0].value["value"].as_str().unwrap().to_string()
         };

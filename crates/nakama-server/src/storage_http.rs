@@ -229,12 +229,13 @@ fn write(stream: &mut TcpStream, server: &Server, req: &Request, session: &nakam
         });
     }
     let save = &server.config.save_state_path;
+    let mut refused = Vec::new();
     if !save.is_empty() && session.user_id == format!("steam-{}", server.config.host_steam_id) {
-        crate::raid::Raid::new(std::path::Path::new(save)).writes(&mut ops);
+        refused = crate::raid::Raid::new(std::path::Path::new(save)).writes(&mut ops);
     }
     match server.storage.write_objects(&ops, false) {
         Ok(acks) => {
-            let acks_json: Vec<Value> = acks
+            let mut acks_json: Vec<Value> = acks
                 .iter()
                 .map(|a| {
                     json!({
@@ -247,6 +248,14 @@ fn write(stream: &mut TcpStream, server: &Server, req: &Request, session: &nakam
                     })
                 })
                 .collect();
+            // the game is told a refused item was written, so it carries on
+            let now = nakama_protocol::rfc3339(
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
+            );
+            acks_json.extend(refused.iter().map(|op| {
+                json!({"collection": op.collection, "key": op.key, "user_id": op.owner_id,
+                       "version": format!("{:032x}", rand::random::<u128>()), "create_time": now, "update_time": now})
+            }));
             http::respond(stream, 200, &json!({"acks": acks_json}).to_string());
         }
         // OCC version mismatch (FailedPrecondition) or write-permission denial
@@ -390,10 +399,26 @@ fn list(
             .collect(),
     };
     // Keyset order (user_id, key): the oracle orders by (read, key, user_id), a documented divergence.
-    candidates.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.key.cmp(&b.1.key)));
+    // The stash goes containers first (see `stash::depths`), and its cursor's key is then "depth/key".
+    let stash = collection == "inventory";
+    let depth = if stash {
+        crate::stash::depths(candidates.iter().map(|(_, o)| (o.key.as_str(), &o.value)))
+    } else {
+        Default::default()
+    };
+    let rank = |key: &str| depth.get(key).copied().unwrap_or(0);
+    candidates.sort_by(|a, b| (rank(&a.1.key), &a.0, &a.1.key).cmp(&(rank(&b.1.key), &b.0, &b.1.key)));
     if !cursor.is_empty() {
-        match decode_cursor(cursor) {
-            Some((cu, ck)) => candidates.retain(|(u, o)| (u.as_str(), o.key.as_str()) > (cu.as_str(), ck.as_str())),
+        let after = decode_cursor(cursor).and_then(|(cu, ck)| {
+            if !stash {
+                return Some((0, cu, ck));
+            }
+            let (d, k) = ck.split_once('/')?;
+            Some((d.parse().ok()?, cu, k.to_string()))
+        });
+        match after {
+            Some((cd, cu, ck)) => candidates
+                .retain(|(u, o)| (rank(&o.key), u.as_str(), o.key.as_str()) > (cd, cu.as_str(), ck.as_str())),
             None => {
                 http::respond(stream, 400, r#"{"error":"Malformed cursor was used."}"#);
                 return;
@@ -404,7 +429,11 @@ fn list(
     let page: Vec<(String, StorageObject)> = candidates.into_iter().take(limit).collect();
     let next_cursor = if has_more {
         let (u, o) = page.last().expect("page non-empty when has_more");
-        encode_cursor(u, &o.key)
+        if stash {
+            encode_cursor(u, &format!("{}/{}", rank(&o.key), o.key))
+        } else {
+            encode_cursor(u, &o.key)
+        }
     } else {
         String::new()
     };
@@ -697,6 +726,32 @@ mod tests {
             &json!({"objects": [{"collection": "inv", "key": "str", "value": "{\"a\":1}"}]}),
         );
         assert_eq!(status, 200);
+    }
+
+    #[test]
+    fn the_stash_lists_a_bag_before_what_is_in_it() {
+        let (_server, port) = booted();
+        let token = session_for(port, "device-stash-player", "stash-player");
+        let item = |key: &str, container: &str| {
+            json!({"collection": "inventory", "key": key,
+                   "value": json!({"value": format!("{key}-Item-1-1-0-0-0-{container}")}).to_string()})
+        };
+        // by key alone the ammo would be listed a page before its bag
+        let objects = json!({"objects": [item("1", "9"), item("5", "Stash"), item("9", "Stash")]});
+        assert_eq!(send(port, "PUT", "/v2/storage", Some(&token), &objects).0, 200);
+        let mut seen = Vec::new();
+        let mut cursor = String::new();
+        loop {
+            let path = format!("/v2/storage/inventory?limit=1&cursor={cursor}");
+            let (status, page) = send(port, "GET", &path, Some(&token), &Value::Null);
+            assert_eq!(status, 200, "{page}");
+            seen.extend(page["objects"].as_array().unwrap().iter().map(|o| o["key"].as_str().unwrap().to_string()));
+            cursor = page["cursor"].as_str().unwrap_or("").to_string();
+            if cursor.is_empty() {
+                break;
+            }
+        }
+        assert_eq!(seen, ["5", "9", "1"]);
     }
 
     #[test]

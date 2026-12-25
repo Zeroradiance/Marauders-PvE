@@ -77,9 +77,12 @@ The user wants all of the still-wrong list fixed, the native way (pak and decomp
 
 1. ~~Profile card spinner~~ **Fixed and seen in game** (2026-12-25, evening): the reply now has `avatar_uri`. See
    [PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md).
-2. The mod's raid summary says "Left" after a piloted gate escape (it hooks only `Client_GetOutWithLoot`).
-3. Upstream's `parents_first` and the home-container / twin-drop rules (upstream #370) are not ported; whether the
-   Rust server needs them is unchecked.
+2. **Waiting on the user.** The mod's own lobby summary says "Left" after a piloted gate escape (it hooks only
+   `Client_GetOutWithLoot`, so `raid.extractedAt` stays empty). The panel and its data are Lua, and no new Lua may be
+   committed; the game's own end screen is right. Choices: port the panel to Rust, drop it, or allow the small Lua
+   change. Its tally file books nothing on our server (see PROFILE-AND-PLAYER-DATA.md).
+3. ~~Upstream #370 stash rules~~ **Ported** (`crates/nakama-server/src/stash.rs`), see PROFILE-AND-PLAYER-DATA.md.
+   `repair_inventory` (#239) is still not ported.
 4. The second game copy was not tried ("one game instance only").
 
 Seen, not looked into: the pause menu shows a debug box with coordinates at top left.

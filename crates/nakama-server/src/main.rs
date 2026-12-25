@@ -28,6 +28,7 @@ mod pgos_http;
 mod pve_account_http;
 mod raid;
 mod raid_ai_http;
+mod stash;
 mod saves_http;
 mod session_http;
 mod shutdown;

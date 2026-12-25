@@ -129,3 +129,26 @@ Port of the rest of upstream `watch_checkout`, in `raid.rs`.
   kills, length and XP, and that XP was added again (+878, twice 439). Nothing on a normal solo exit sends this
   reason; only the off-by-default `KEEP_PROGRESS_ON_DEATH` and a real lost connection would. Left as is.
   **Guess:** this path never copies the raid's stats to the game instance.
+
+## Stash rules taken from upstream (#370)
+
+`crates/nakama-server/src/stash.rs`, ported from upstream `backend/nakama_standin.py`.
+
+- The stash is listed containers first, so no page holds an item whose bag comes on a later one. **Upstream says** the
+  lobby otherwise showed those bags empty. **Not reproduced here:** with 194 items (two pages) and the old listing, the
+  worn vest still showed its ammo from the first page. Bags lying in the stash were not opened.
+- A new item in the same place as one already there (every field but the key) is not stored, and that key is refused
+  from then on. The game is told it was written.
+- After a raid, the first write of new items refuses any put into a bag or box that stayed in the stash (30 minutes).
+- At server start, twins already in a save are removed, with `state.before-twins-<time>.json` kept beside it.
+- **Proven (in game, 2026-12-25):** the game names some items twice in one write after a gate escape. The first
+  version of the port took the second for a copy and black-listed all the worn gear keys; fixed, and a later gate
+  escape ended with all 84 items unchanged and nothing refused.
+- Unit tests only: a real copy or stray item from the game was never seen here.
+- **Not ported:** upstream's `repair_inventory` (#239, items on top of each other).
+
+## The mod's raid tally
+
+- **Proven (code, log):** `main.lua` writes `bridge/raid_tally.json` and `native/pvecp.c` posts it to
+  `/saves/<id>/settle`. Our server answers 404 there (no `MARAUDERS_SAVES_DIR`), so it changes nothing.
+  **If that is ever set, a solo raid is booked twice** (the game's own `statChangeArray` and the tally).
