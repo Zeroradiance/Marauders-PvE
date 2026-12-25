@@ -372,7 +372,7 @@ local lastUpdate, lastInteract = 0, 0
 local update, Rivals -- forward
 
 local raid -- forward: per-raid state (below)
-local resetRaid, patchFriendsRefresh -- forward (below; onTick calls them)
+local resetRaid -- forward (below; onTick calls it)
 local Quit, GameSettings, InvKeys, LobbyLabel, InvQol, InvSync -- forward: menu helpers onTick polls (required below)
 local CrewLobby, Hire, Crew, PveMapPick, PveGuild, Conditions, Minefield, Civilians, Missions -- forward (required below)
 -- onTick's own state: the world it last saw (whether it's the main menu, since when) and the lobby's friends stub retries
@@ -890,19 +890,6 @@ local function onTick(ctx)
     end
     -- The crew menu (F11, hire.lua), the AI tuning menu (F10) and the debug menu (F9) work in the lobby too: they're polled
     -- with the controller hire.lua takes from this ticker (in the lobby the ticker is a menu widget).
-    -- The 1 s friends refresh hitch (~150 ms, see patchFriendsRefresh) is in the lobby too, where it made the mouse stutter in
-    -- the menu, loadout and market; it was only patched inside raids. Repeating is safe (the DLL checks the bytes).
-    if tick.menu and patchFriendsRefresh and os.clock() >= (tick.friendsAt or 0) then
-        tick.friendsAt = os.clock() + 5
-        local okF, doneF = pcall(patchFriendsRefresh)
-        if okF and doneF and tick.friendsLogged ~= tick.world then
-            tick.friendsLogged = tick.world -- (once per world: it comes back after every raid)
-            log("lobby: friends refresh stubbed (the once a second hitch in the menu)")
-        elseif not (okF and doneF) and tick.friendsMissed ~= tick.world then
-            tick.friendsMissed = tick.world
-            log("lobby: friends refresh function not found yet (" .. tostring(okF) .. "), retrying every 5 s")
-        end
-    end
     UN.I = UN.I + os.clock() * 1000 - t; t = os.clock() * 1000
     if Hire then
         local ok, err = ppcall("hire", Hire.tick, ticker)
@@ -1109,19 +1096,6 @@ local FOOTSTEP_BRANCHES = {
     ["/Game/Characters/MainPlayer/rc_AI_FPS_AnimBP.rc_AI_FPS_AnimBP_C:ExecuteUbergraph_rc_AI_FPS_AnimBP"] =
         { 11338, 11609, 12116, 13292, 13409, 14327 },
 }
-
--- The PGOS overlay's friends view: a looping 1 s native timer calls StartGetFriends, which walks the whole Steam friends list
--- with blocking Steam calls on the game thread (GetAdditionalSteamFriendsPGOS, ~70 ms): a hitch every second, in the menu
--- and in raids (the overlay lives on, hidden). Offline that panel only says "social service unavailable", so its stub is
--- made to return at once. Per world, like the footsteps (the DLL checks the bytes, so repeating is safe).
-local FRIENDS_REFRESH = "/PgosOverlay/BlueprintUI/Friends/Subview/PgosFriendsPanel_FriendsView_WBP.PgosFriendsPanel_FriendsView_WBP_C:StartGetFriends"
-function patchFriendsRefresh()
-    if not pveBpStubReturn then return true end
-    local fn = StaticFindObject(FRIENDS_REFRESH)
-    if not valid(fn) then return false end
-    pveBpStubReturn(fn:GetAddress())
-    return true
-end
 
 local function patchFootsteps()
     local done = true
@@ -1378,7 +1352,6 @@ update = function(pc)
     if worldKey ~= raid.world then resetRaid(worldKey) Cover.reset(world) raid.startedAt = os.clock() end
     if not raid.footsteps then raid.footsteps = patchFootsteps() end
     patchClientBranches()
-    if not raid.friendsRefresh then raid.friendsRefresh = patchFriendsRefresh() end
     raid.pcAddr = pc:GetAddress()
     -- The game's social overlay (PgosOverlay_BP). In the main menu it is the lobby's left side bar, so it is left
     -- alone there (splash.lua builds it). In raids keep it collapsed (removing it crashes the next travel). It comes

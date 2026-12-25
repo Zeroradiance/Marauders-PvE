@@ -283,7 +283,7 @@ pub mod pgos {
             }))
             .unwrap_or_default(),
             // The SDK wants no payload here.
-            "/friend/subscribe_friend_presence" => {
+            "/friend/subscribe_friend_presence" | "/friend/unsubscribe_friend_presence" => {
                 r#"{"result":0,"msg":"success","body":null}"#.to_string()
             }
             // The friends panel (rsp parsers FUN_18046b7d0 / FUN_18046b690): nobody yet.
@@ -523,10 +523,12 @@ mod tests {
     /// The SDK rejects an object here ("type must be null, but is object").
     #[test]
     fn friend_presence_subscription_answers_a_null_body() {
-        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/friend/subscribe_friend_presence")).unwrap();
-        assert_eq!(v["result"], 0);
-        assert!(v.as_object().unwrap().contains_key("body"));
-        assert!(v["body"].is_null());
+        for path in ["/friend/subscribe_friend_presence", "/friend/unsubscribe_friend_presence"] {
+            let v: serde_json::Value = serde_json::from_str(&pgos::body_for(path)).unwrap();
+            assert_eq!(v["result"], 0);
+            assert!(v.as_object().unwrap().contains_key("body"));
+            assert!(v["body"].is_null(), "{path}");
+        }
     }
 
     /// The friends panel's lists: present and empty, under the keys pgos_client.dll reads.
