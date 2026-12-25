@@ -21,91 +21,66 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 11:30: kvdata error fixed and seen gone in the game)
+## State (2026-12-25, about 12:40: stats reach the game; money and some card numbers do not yet)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test -p nakama-protocol --offline`: 12 passed.
-`cargo test -p pgos-standin --offline`: 21 tests, but `crew_data_comes_back_as_it_was_set` failed 4 runs of 15
-(it shares `CREW_DATA` with `you_are_the_captain_of_the_crew_you_create`, which runs at the same time; test-only,
-not fixed). Full workspace tests not re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the
-game open). `scripts/test_pvemode.py`: 2 failures, 3 errors from before.
+Branch `rust-rewrite`, nothing pushed. Passing, `--offline`: `-p nakama-protocol` 13, `-p pgos-standin` 23
+(crew test race fixed), `-p nakama-auth`, `-p nakama-server`. Full workspace not re-run (last: 435 passed, 8 failed
+in `tests/copy_command.rs` with the game open). `scripts/test_pvemode.py`: 2 failures, 3 errors from before.
 `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader (runs `bridge/probe.lua`, output in
-`bridge/probe_out.txt`): never commit it.
+`bridge/probe_out.txt`): never commit it. All other work is committed.
 
-Seen in the game:
-- Crew Invite keeps the captain's lobby; region and ship picture stay, also after a crew raid and back
-  (`92c3ee1e`). With money it hires: portrait in the first box, recruit in the hangar. Without: hiring page.
-- START MATCHMAKING in a crew starts an offline raid. No DISBAND CREW or LEAVE CREW button shows. How it should
-  work: [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. The SDK replaces its crew data with the
-  `set_*_custom_data` reply, so the server must echo it.
-- "Guild Notification" on the invite is the game's own text, not ours.
+**The user is away (2026-12-25, midday) and asked for development to continue by driving the game.** Ask again
+before starting it once they are back.
 
-Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
-`MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with player values kept, `capture/pgos-wire-run53.log`), `realtime-probe`, `socat`.
-Game closed, save restored (after the profile card check).
+Running: `nakama-server` (current release binary, `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
+`MARAUDERS_HOST_STEAM_ID` set, log appended to `backend/nakama.log`), `pgos-standin` (7352,
+`capture/pgos-wire-run55.log`), `realtime-probe`, `socat`. Game closed, save checked (Matches 16),
+`backend/pgos_kvdata.json` test values deleted.
+
+Done today, each seen in the game unless said:
+- Saving the look no longer fails with 200009 (`c420abdf`: requests with no reply data get `body: null`).
+- What the game saves through PGOS is kept in `backend/pgos_kvdata.json` (`pgos-standin/src/kvdata.rs`).
+- `get_player_info` is answered (`1d94e6a8`); it was retried every 10 s.
+- A test guild (`64430a09`): the profile card shows "Test Guild", captain, 1 member.
+- A finished raid was sent to `/saves/save-1/settle` every 30 s for ever (`1b211f84`, `native/pvecp.c`,
+  Windows `rename` over an existing file). Seen after the fix: one start, no repeats.
+- The account now carries the save's stats (`654558d9`): `GET /v2/account` gives `user.metadata` from
+  `MARAUDERS_SAVE_STATE` (`backend/state.json`), and `statChangeArray` writes it back. **Tests can now change the
+  live save: back up and restore.** The game holds the numbers (`MyNakamaAccount.User.Metadata`), and the card
+  shows the kills: total 17, raider 4, commando 1, marauder 7.
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
-target/release/pve-launcher run`, wait about 95 s. `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves
-corrected by `xdotool getmouselocation`. If the user moves the mouse, clicks miss: check by screenshot and retry.
-Monitor layout can change: take the game's offset from the screenshot width. Back up `backend/saves`,
-`backend/crew.lua`, `backend/state.json`, `data/storage.json` before a test and restore with `nakama-server` stopped.
+target/release/pve-launcher run`, wait about 120 s, then in `bridge/probe.lua` call `WaitingForLogIn()` on
+`SIGIS_LoginWidget_C` (PLAY), wait 90 s. Card: `PgosNaviBar_BP_C:OnClicked_Profile_FocusWidget()` (asks the server
+only the first time). Quit: console command `quit` through `KismetSystemLibrary`. Widget texts read well with
+`FindAllOf("TextBlock")`, better than screenshots. Screenshot: `spectacle -b -n -f -o FILE`, delete it after
+(it can catch the user's other windows). Back up `backend/saves`, `backend/crew.lua`, `backend/state.json`,
+`data/storage.json` before a test.
 
 ## Next
 
-1. **End-of-raid results screen: working, seen in the game (2026-12-25).** `crates/pve-mod/src/endmatch.rs`
-   calls the screen's `LoggedInSuccess(true)` one second after it comes up (offline only); without it the screen
-   stays black, because the game instance's `OnLoadedAccount` never fires offline. `hideEndMatch` is gone from
-   `splash.lua`. Seen: YOU DIED and YOU ESCAPED! with real raid length and XP (other numbers 0, nothing was done in
-   the raid), CONTINUE back to the lobby. Deaths and escapes were forced with the probe
-   (`ClientReturnToMainMenuWithTextReason`), not played out.
-   - **Background: plain black is the game's own** (checked 2026-12-25). The widget's `Border_0` is solid black
-     (alpha 1) with a blur inside it; no script touches it, the animations have no colour track, and the asset
-     imports no picture. `MM_Core_BG_Widget` is the panels' dotted texture.
-   - **Side bar:** the game hides it while the screen is up (`FORCE_HideAllPGOS_UI`) and brings it back on
-     CONTINUE. Our `splash.lua` `afterRaid` re-showed it over the screen; it is removed. Seen: no bar on the screen,
-     bar back in the lobby after CONTINUE. Not tried: clicking the lobby tabs by hand after that (the game sets the
-     bar to Visible, the removed code used click-through). Also not looked at: the bar after an exit that shows
-     no screen (results 2 and 3).
-   - **Do not** read widget trees from a probe without checking `IsA` first: one crashed the game (2026-12-25).
-   - The numbers: the game's own exit function `FUN_141826900` fills them by reason string (`DEATH`, `ESCAPED`,
-     `GUILD`, `TERMDISCONNECT`, `DISCONNECT`); `ERaidResult` 0 Escaped, 1 Death, 4 Disconnected, 5 ServerIssues,
-     6 GuildMatch. Not tried: kills, loot and missions showing non-zero; DISCONNECT.
-   - Driving without the user's mouse: put Lua in `bridge/probe.lua` (`WaitingForLogIn()` on the title is PLAY,
-     the `open /Game/Maps/Space_Solo_01?...` console command starts a raid, the screen's
-     `BndEvt__MM_GenericSmallBtn01_..._7_...` is CONTINUE). The user minds the mouse being taken.
-2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
-3. **`set_one_player_kvdata` error 200009: fixed (`c420abdf`), seen gone in the game (11:48).**
-   - Proven from `pgos_client.dll`: the request (`FUN_18034a020`) sends through `FUN_1800454e0`, whose handler
-     builds `HttpResponse<nullptr_t>` (`FUN_180027790`); its parser reaches `FUN_18001e7c0`, which throws
-     "type must be null" for anything but `null`. The same class serves `/party/leave`, where `{}` was seen to give
-     200009. Our reply was `{}` (the catch-all).
-   - The same list of 29 non-party requests now gets `null` (`takes_no_data` in
-     `crates/nakama-protocol/src/lib.rs`).
-   - In the game: the two look saves on entering the lobby both report `result 0` in
-     `capture/pgos-wire-run51.log` (they reported 200009 in run50). Only the lobby-entry saves were tried, not a
-     gear change by hand. Game closed with the console's `quit` from the probe, exit code 0.
-   - **Player values are now kept** (user, 2026-12-25: the server stores all character and player information).
-     `crates/pgos-standin/src/kvdata.rs` keeps what `set_one_player_kvdata` and `set_player_kvdata` send in
-     `backend/pgos_kvdata.json` and gives it back in `get_player_group_kvdata`. Saves arrive and are kept in the
-     game, **but the side bar's profile card does not show them** (2026-12-25, 12:00): with `level` 11, `deaths` 7,
-     `Escapes` 11 kept and the card's `get_player_group_kvdata` sent on opening it, the card showed LVL 0, DIED 0,
-     ESCAPED 0 and "Item NAME" placeholders for head and body. **Cause unknown.** Guesses: our reply shape is
-     wrong for the SDK parser (check `FUN_1803a48e0`'s response class), or that panel is filled from the game's own
-     account data and not from this reply (find who calls the exe's `FUN_14091a1c0`).
-     Next step: the reply now
-     carries `player_id` too (the SDK's struct, `FUN_1803e91a0`; `player_id` string, `kvdata` object), **not yet
-     tried in the game**. The panel is `SIGIS_Stats_Widget` inside `PgosOverlay_GenericPlayerView_WBP`; if it is
-     still empty, list that widget's functions from a probe to see where it reads from.
-     To open the card from a probe: `PgosNaviBar_BP_C:OnClicked_Profile_FocusWidget()`; it asks the server only
-     the first time, so restart the game to test again.
-   - Not covered: `get_player_kvdata` and the three `batch_get_*kvdata` reads (never seen on the wire), and
-     `nakama-server`'s own PGOS answers (the game talks to `pgos-standin`). Also still thrown away:
-     `set_privacy_settings`, `update_player_info`, blocklist and friend remarks. The card's kill and death
-     counts show only what the game uploads with `set_player_kvdata` (seen once, run28); the save's own counts
-     (`state.json`, `user.metadata`) are not mapped to it.
-4. F9 / F10 menus not looked at with the side bar.
-5. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
-6. About 840 old `socat` children on 7444 from before the TLS fix. Restarting `socat` clears them.
-7. The second copy is still untried.
+1. **Raid results are lost on quit (seen 2026-12-25).** `settle` (`nakama-server/src/saves_http.rs`) writes
+   `backend/saves/<id>/state.json`, but the launcher on quit copies `backend/state.json` over it
+   (`pve-launcher/src/main.rs` about line 1246). Matches in the slot went 16 to 24 during a run and was 16 again
+   after quitting. The account now reads `backend/state.json`, so settle should book there (test first; check
+   what upstream's `launcher/saves.py` expects).
+2. **Money, level and skill points show 0** in the header and card, though the save has cash 52743, xp and
+   points 9 (`state.json`, `storage.playerstats`). Lead, not proven: the game reads these from the
+   `masterstartfunction` reply, which `nakama.log` shows it did not ask for in the runs after 11:22.
+3. **Card: DIED, ESCAPED, TOTAL RAIDS, FIRST LOGIN, PLAYER KILLS show 0** although the account has Deaths 5,
+   Escapes 6, Matches 16. Guess: the card wants other names. Find them in the card widget's blueprint
+   (`PgosOverlay_GenericPlayerView_WBP`, `SIGIS_GamePlay_Statistic_*`, in `../pak-extracted/`).
+4. **Put gear on the character** (user asked): head and body show "Item NAME", nothing else is worn. The game
+   writes the look (`mylook`) from the worn loadout on entering the lobby, so equip it through the game or save
+   (look at `backend/loadout.json`), then check the card.
+5. End-of-raid results screen works (`crates/pve-mod/src/endmatch.rs`). Not tried: non-zero kills, loot and
+   missions; DISCONNECT; clicking lobby tabs by hand after it.
+6. F9 / F10 menus not looked at with the side bar. Shorten the 3 s after PLAY (`SETTLE`,
+   `crates/pve-mod/src/login.rs`). About 840 old `socat` children on 7444. The second copy is untried.
+
+Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
+`get_player_kvdata`, `batch_get_*kvdata`, privacy, player info, blocklist, friend remarks.
+**Do not** read widget trees from a probe without checking `IsA` first: it crashed the game once.
 
 ## State (2026-12-24, late evening)
 
