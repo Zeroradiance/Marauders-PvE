@@ -21,55 +21,57 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, early morning: friends, crew invite, raid return)
+## State (2026-12-25, about 10:45: crew screen done, results screen next)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin`: 15 passed. Last full run (before this work):
-435 passed, 8 failed in `tests/copy_command.rs` because the game was open: re-run with it closed.
+Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin --offline`: 17 passed. Full workspace tests not
+re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the game open).
 `scripts/test_pvemode.py`: 2 failures, 3 errors from before.
+`mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader (runs `bridge/probe.lua`, output in
+`bridge/probe_out.txt`): never commit it.
 
-All seen in the game this session:
+Seen in the game:
+- Crew Invite keeps the captain's lobby; region and ship picture stay, also after a crew raid and back
+  (`92c3ee1e`). With money it hires: portrait in the first box, recruit in the hangar. Without: hiring page.
+- START MATCHMAKING in a crew starts an offline raid. No DISBAND CREW or LEAVE CREW button shows. How it should
+  work: [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. The SDK replaces its crew data with the
+  `set_*_custom_data` reply, so the server must echo it.
+- "Guild Notification" on the invite is the game's own text, not ours.
 
-- **Friends panel lists your crew and the recruit pool**, online. The mod writes `bridge/bot_friends.tsv`
-  (`hire.lua`), `pgos-standin` adds them to the friends list. `--test-friend` is gone.
-- **Crew Invite on a bot friend hires it** into the next free slot (`/party/invite` -> `invite <id>` in
-  `bridge/crew_cmd`). Not enough money: the hiring page opens and says so. Order is crew order, not the slot
-  you clicked.
-- **No "Crew error", side bar stays** (every `/party/*` request is answered; the mod's menus no longer hide
-  the game's overlay).
-- **A raid and the return work with the native title and lobby**: title, PLAY, lobby with side bar; the gear
-  area, friends icon and exit door work after it (the gear itself was not clicked). `splash.lua`'s old re-open
-  is gone; `S.afterRaid` hides the stuck end-match view and shows the collapsed `PgosNaviBar_BP_C`.
+Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
+`MARAUDERS_HOST_STEAM_ID` set), `pgos-standin` (7352, `capture/pgos-wire-run50.log`), `realtime-probe`, `socat`.
+Game closed, save restored.
 
-The test hires, cash and raids were undone (save restored from a copy, `nakama-server` restarted with the same
-environment). Running: `nakama-server`, `pgos-standin` (7352, log `capture/pgos-wire-run49.log`, no special
-arguments), `realtime-probe`, `socat`. The game is closed.
-
-Driving the game: `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves corrected by `xdotool
-getmouselocation` (`xdotool mousemove` does nothing under KDE Wayland); leave with the door at the bottom of the
-side bar. Monitor layout changes when the user turns one off: take the game's offset from the screenshot width.
+Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
+target/release/pve-launcher run`, wait about 95 s. `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves
+corrected by `xdotool getmouselocation`. If the user moves the mouse, clicks miss: check by screenshot and retry.
+Monitor layout can change: take the game's offset from the screenshot width. Back up `backend/saves`,
+`backend/crew.lua`, `backend/state.json`, `data/storage.json` before a test and restore with `nakama-server` stopped.
 
 ## Next
 
-1. **Crew screen after an invite: fixed and seen in the game** (2026-12-25, 10:23). After Crew Invite the lobby
-   stays the captain's (START MATCHMAKING, three "+"), `/party/invite` returns result 0, and START MATCHMAKING in the
-   crew starts an offline raid. No DISBAND CREW or LEAVE CREW button shows. How it should work:
-   [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. Cash was 0, so the invite opened the hiring page.
-   The invite notification is titled "Guild Notification" ("You invited {who} to your crew"): that is the game's own
-   text (`SIGIS_MenuMain`), not ours. Left open:
-   - **Ship picture and REGION: fixed and seen in the game** (2026-12-25, 10:40, `92c3ee1e`): the region stays after an
-     invite and the ship shows after a crew raid and back. With money, Crew Invite hires: the portrait and name fill
-     the first box and the recruit stands in the hangar (Lotte; test money and save restored after). With too little
-     money the box stays "+" and the hiring page opens. The header's $ did not update after the test money.
-   - **No end-of-raid results screen** (user, 2026-12-25: vanilla shows statistics before the lobby). The game has
-     it (`SIGIS_EndMatch`, data from `GetEndMatchStats`); `splash.lua` `hideEndMatch` hides it because offline it
-     came up black with no way out. User does **not** want more Lua: do this in the Rust mod. First find what fills
-     `GetEndMatchStats` and what closes the screen; upstream `endscreen.lua` only adds rows to it, untested.
-   - `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
-2. The hiring page with the side bar showing: fine at 2560x1440 (seen). F9 / F10 menus not looked at.
-3. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
-4. About 840 old `socat` children on 7444 from before the TLS fix; the count did not grow over this session's
-   runs. Restarting `socat` clears them.
-5. The second copy is still untried.
+1. **End-of-raid results screen** (user said "Yes, do it", 2026-12-25; wants it in Rust, **no more Lua**). Vanilla
+   shows raid statistics before the lobby; we hide it. Found so far (read from the blueprint disassembly):
+   - Widget `SIGIS_EndMatch` sits inside `SIGIS_MainOverlay`. `Switch_EndMatchScreen(Close, result)`: Close true =
+     collapse; false = show and `Switch_EndMatch_State(result)` (`pak-extracted/misc/kismet_disasm.txt` 424686).
+   - Callers: `MainHUD` in the raid passes `GetLastMatchResult` (273135); the overlay itself calls
+     `(False, 1)` and `(True, 0)` (421829). Which events lead to those two is not traced.
+   - 7 states, 0-6, titles SERVER TERMINATED / SERVER DISCONNECTED / YOU DIED / YOU ESCAPED! State 1 looks like
+     died (it reads `GetLastKilledBy`): a guess, and the number-to-title mapping is not worked out.
+   - Data from the game instance: `GetEndMatchStats`, `GetLastKilledBy`, `GetLastRoundTime`, `GetLastMatchResult`
+     (native). What fills them offline is **not known**: check this first (probe after a raid).
+   - Leaving: buttons `MM_GenericSmallBtn01` / `Button_89` end in the `ED_CloseEndMatchMenu` delegate
+     (`mainmenu_kismet_disasm.txt` ~46270), bound by the overlay (~73532). The graph also has a re-login step
+     (`TriggerRelogin`, `TimedOutTryingToLogin`, `LoggedInSuccess`); that this is why it stuck offline is a guess.
+   - `mods/PvEDirector/Scripts/splash.lua` `hideEndMatch` (in `S.afterRaid`) hides it for 10 s after the return,
+     because it came up black with no way out. It must go or be limited once the screen works.
+   - Upstream `mods/PvEDirector/Scripts/endscreen.lua` only adds rows to this widget and says it was never tested.
+   - `crates/pve-mod` has nothing for this yet (see `lobbybar.rs`, `widgets.rs` for the pattern).
+2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
+3. `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
+4. F9 / F10 menus not looked at with the side bar.
+5. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
+6. About 840 old `socat` children on 7444 from before the TLS fix. Restarting `socat` clears them.
+7. The second copy is still untried.
 
 ## State (2026-12-24, late evening)
 
@@ -199,7 +201,7 @@ Done and tested without the game:
 - Part of Task 5: `pve-mod` watches the two ticks and applies the settings; the launcher and `mode.ps1` write
   `pveproject.txt` and say "PvE mod not built" when the DLLs are missing.
 
-## Next
+## Older list (2026-12-24)
 
 1. Stage 2A was reviewed once: one real finding (`pvemode.py` did not write `pveproject.txt`), fixed. Small
    ones left open: F10 changes now take about 3 s; hand edits to `features.lua` and raid conditions no longer
