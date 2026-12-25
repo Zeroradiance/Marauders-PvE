@@ -21,11 +21,13 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 11:00: results screen done; next is the kvdata request)
+## State (2026-12-25, about 11:30: kvdata error fixed, not yet seen in the game)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin --offline`: 17 passed. Full workspace tests not
-re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the game open).
-`scripts/test_pvemode.py`: 2 failures, 3 errors from before.
+Branch `rust-rewrite`, nothing pushed. `cargo test -p nakama-protocol --offline`: 12 passed.
+`cargo test -p pgos-standin --offline`: 17 tests, but `crew_data_comes_back_as_it_was_set` failed 4 runs of 15
+(it shares `CREW_DATA` with `you_are_the_captain_of_the_crew_you_create`, which runs at the same time; test-only,
+not fixed). Full workspace tests not re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the
+game open). `scripts/test_pvemode.py`: 2 failures, 3 errors from before.
 `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader (runs `bridge/probe.lua`, output in
 `bridge/probe_out.txt`): never commit it.
 
@@ -38,7 +40,7 @@ Seen in the game:
 - "Guild Notification" on the invite is the game's own text, not ours.
 
 Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
-`MARAUDERS_HOST_STEAM_ID` set), `pgos-standin` (7352, `capture/pgos-wire-run50.log`), `realtime-probe`, `socat`.
+`MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with the fix, `capture/pgos-wire-run51.log`), `realtime-probe`, `socat`.
 Game closed, save restored (after the results screen tests).
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
@@ -71,12 +73,17 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
      the `open /Game/Maps/Space_Solo_01?...` console command starts a raid, the screen's
      `BndEvt__MM_GenericSmallBtn01_..._7_...` is CONTINUE). The user minds the mouse being taken.
 2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
-3. **Do this first** (user said "continue", 2026-12-25): `/player/set_one_player_kvdata` fails with 200009.
-   Only started: the requests are in `capture/pgos-wire-run50.log` (from line 774, again from 1207; bodies not read
-   yet), the same log's `__api_qos_from_client` metrics show `result 200009`. It is the appearance save
-   (`docs/SPLASH-PLAY-DEAD-CLICK-2026-12-24.md` line 148). See how replies are built in `crates/nakama-protocol/src/lib.rs`
-   (lines ~142, ~581-640) and `crates/pgos-standin/src/forward.rs` (~111). The null-body cause is a guess. Check the
-   decompile and upstream before fixing; add a test.
+3. **`set_one_player_kvdata` error 200009: fixed (`c420abdf`), not yet seen in the game.**
+   - Proven from `pgos_client.dll`: the request (`FUN_18034a020`) sends through `FUN_1800454e0`, whose handler
+     builds `HttpResponse<nullptr_t>` (`FUN_180027790`); its parser reaches `FUN_18001e7c0`, which throws
+     "type must be null" for anything but `null`. The same class serves `/party/leave`, where `{}` was seen to give
+     200009. Our reply was `{}` (the catch-all).
+   - The same list of 29 non-party requests now gets `null` (`takes_no_data` in
+     `crates/nakama-protocol/src/lib.rs`).
+   - To check: change the appearance or gear in the game; `__api_qos_from_client` in the new wire log should show
+     `result 0` for the request.
+   - **Still open:** the look is accepted but not saved. `get_player_group_kvdata` always answers the default
+     `mylook`, so the side bar's profile card cannot show your look or changes.
 4. F9 / F10 menus not looked at with the side bar.
 5. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
 6. About 840 old `socat` children on 7444 from before the TLS fix. Restarting `socat` clears them.
