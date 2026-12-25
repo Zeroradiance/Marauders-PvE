@@ -21,7 +21,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 11:30: kvdata error fixed, not yet seen in the game)
+## State (2026-12-25, about 11:30: kvdata error fixed and seen gone in the game)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test -p nakama-protocol --offline`: 12 passed.
 `cargo test -p pgos-standin --offline`: 17 tests, but `crew_data_comes_back_as_it_was_set` failed 4 runs of 15
@@ -41,7 +41,7 @@ Seen in the game:
 
 Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
 `MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with the fix, `capture/pgos-wire-run51.log`), `realtime-probe`, `socat`.
-Game closed, save restored (after the results screen tests).
+Game closed, save restored (after the kvdata check).
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
 target/release/pve-launcher run`, wait about 95 s. `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves
@@ -73,15 +73,16 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
      the `open /Game/Maps/Space_Solo_01?...` console command starts a raid, the screen's
      `BndEvt__MM_GenericSmallBtn01_..._7_...` is CONTINUE). The user minds the mouse being taken.
 2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
-3. **`set_one_player_kvdata` error 200009: fixed (`c420abdf`), not yet seen in the game.**
+3. **`set_one_player_kvdata` error 200009: fixed (`c420abdf`), seen gone in the game (11:48).**
    - Proven from `pgos_client.dll`: the request (`FUN_18034a020`) sends through `FUN_1800454e0`, whose handler
      builds `HttpResponse<nullptr_t>` (`FUN_180027790`); its parser reaches `FUN_18001e7c0`, which throws
      "type must be null" for anything but `null`. The same class serves `/party/leave`, where `{}` was seen to give
      200009. Our reply was `{}` (the catch-all).
    - The same list of 29 non-party requests now gets `null` (`takes_no_data` in
      `crates/nakama-protocol/src/lib.rs`).
-   - To check: change the appearance or gear in the game; `__api_qos_from_client` in the new wire log should show
-     `result 0` for the request.
+   - In the game: the two look saves on entering the lobby both report `result 0` in
+     `capture/pgos-wire-run51.log` (they reported 200009 in run50). Only the lobby-entry saves were tried, not a
+     gear change by hand. Game closed with the console's `quit` from the probe, exit code 0.
    - **Still open:** the look is accepted but not saved. `get_player_group_kvdata` always answers the default
      `mylook`, so the side bar's profile card cannot show your look or changes.
 4. F9 / F10 menus not looked at with the side bar.
