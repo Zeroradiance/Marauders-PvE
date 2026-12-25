@@ -31,9 +31,10 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 p
 - **Second copy's own account:** `pve-launcher account signin --player 2`, or the form under Mods > Second copy.
   Token in `backend/joiners/<n>/config/`; `pvemode.py joiner-run` starts its own stand-in on 7420+n and points
   `pgos_config.ini` there while it runs. Stand-in checked without the game; **the second copy itself not started.**
-- **Second copy's game backend is likely broken** (found by reading, not run): `joiner-run` starts
-  `backend/nakama_standin.py`, which is missing (`upstream_standin.py` is there), and its port 7351 for player 2
-  is the Rust server's console port.
+- **Second copy's game backend fixed** (not started): `joiner-run` uses the server in `bridge/backend.txt` (no
+  Python stand-in), and in GBE mode gets its own Steam ID (`backend/joiners/<n>/player_id.txt`) with the emulator
+  in its own prefix, so the server sees a second player. Tested with a fake game and umu only. Its server account
+  starts empty. `bridge/pvenet.dll` reads `PVE_standinPort`, not the `PVE_STANDIN_PORT` `launch-joiner.ps1` sets.
 - Seen in passing: with the profile card open, the lobby's top row showed extra CREW and SETTINGS tabs.
 - About 750 old `socat` processes (port 7444) are still running from earlier sessions.
 - **New launcher** `marauders-launcher` (Tauri, `crates/pve-app`) and **new dashboard** in the approved look:
@@ -46,8 +47,8 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 p
 
 ## Next
 
-1. Ask the user: fix the second copy's game backend (which server should it use?), then start both copies, with
-   their go-ahead, and check the two profile names.
+1. With the user's go-ahead, start both copies (server and host first, hosting on) and check the two profile
+   names and the join.
 2. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 3. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate (as SPT does) before

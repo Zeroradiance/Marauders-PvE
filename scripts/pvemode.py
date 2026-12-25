@@ -23,6 +23,7 @@ Stdlib only, Python 3.9+ (SteamOS has Python but not Tk or Pillow). Windows keep
 module works there too, but nothing on Windows calls it yet.
 """
 import os
+import random
 import re
 import shlex
 import shutil
@@ -524,6 +525,75 @@ def unpoint_social(ini, written, before):
             f.write(before)
     except OSError as e:
         say(f"joiner-run: couldn't put the social address back: {e}")
+
+
+# The second copy's identity ------------------------------------------------------------------------------------------
+STEAM_ID_BASE = 76561197960265728  # an ordinary account is this plus a 32-bit number (crates/pve-launcher/src/player.rs)
+
+
+def joiner_steam_id(save_dir):
+    """The second copy's own Steam ID, made once: the server knows each player by it."""
+    path = os.path.join(save_dir, "player_id.txt")
+    kept = setting(path)
+    if kept.isdigit() and STEAM_ID_BASE < int(kept) <= STEAM_ID_BASE + 0xFFFFFFFF:
+        return kept
+    made = str(STEAM_ID_BASE + 1 + random.SystemRandom().randrange(0xFFFFFFFF))
+    os.makedirs(save_dir, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(made + "\n")
+    return made
+
+
+def point_steam_client(reg):
+    """The registry text with both of Steam's client libraries at the emulator in C:\\steamemu."""
+    section = "[Software\\\\Valve\\\\Steam\\\\ActiveProcess]"
+    lines = reg.splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith(section)), None)
+    if start is None:
+        start = len(lines) + 1
+        lines += ["", section]
+    for key, value in (('"SteamClientDll"=', GBE_REG_DLL.replace("client64", "client")),
+                       ('"SteamClientDll64"=', GBE_REG_DLL)):
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))
+        at = next((i for i in range(start + 1, end) if lines[i].startswith(key)), None)
+        if at is None:
+            lines.insert(start + 1, f'{key}"{value}"')
+        else:
+            lines[at] = f'{key}"{value}"'
+    return "\n".join(lines) + "\n"
+
+
+def joiner_steam(prefix, steam_id):
+    """GBE mode for the second copy: the emulator in the joiner's own prefix, under its own Steam ID. The prefix is
+    the joiner's alone and every joiner start points it again, so nothing is put back afterwards."""
+    emu = os.path.join(prefix, "pfx", "drive_c", "steamemu")
+    ss = os.path.join(emu, "steam_settings")
+    os.makedirs(ss, exist_ok=True)
+    for name in ("steamclient64.dll", "steamclient.dll"):
+        shutil.copy2(GBE_STEAMCLIENT, os.path.join(emu, name))
+    with open(os.path.join(ss, "steam_appid.txt"), "w", encoding="utf-8") as f:
+        f.write(STEAM_APPID + "\n")
+    with open(os.path.join(ss, "configs.user.ini"), "w", encoding="utf-8") as f:
+        f.write(f"[user::general]\naccount_name=MaraudersPvE\naccount_steamid={steam_id}\n")
+    reg = os.path.join(prefix, "pfx", "user.reg")
+    with open(reg, encoding="utf-8", errors="surrogateescape") as f:
+        text = f.read()
+    with open(reg, "w", encoding="utf-8", errors="surrogateescape") as f:
+        f.write(point_steam_client(text))
+
+
+def server_address():
+    """Where the game is pointed for its backend (bridge/backend.txt, as pvenet.dll reads it)."""
+    host, _, port = setting(BACKEND_SETTING).rpartition(":")
+    return (host, int(port)) if host and port.isdigit() else ("127.0.0.1", STANDIN_PORT)
+
+
+def server_answers(address):
+    try:
+        with socket.create_connection(address, timeout=2):
+            return True
+    except OSError:
+        return False
 
 
 # Steam's %command% ----------------------------------------------------------------------------------------------------
@@ -1083,8 +1153,8 @@ def direct_run(sid=None, extra_args=None):
 
 def joiner_run(n=2, name=None, addr=None, res=None):
     """The second copy on this PC (the Linux answer to scripts/launch-joiner.ps1), for co-op and the join test (#26):
-    another player with its own save, backend and bridge, which joins the host at addr once its menu is up. Start the
-    host first — its start puts the game folder offline and starts the main backend — and this leaves both alone, adds
+    another player with its own Steam ID (so its own account on the server), save folder and bridge, which joins the
+    host at addr once its menu is up. Start the server and the host first; this leaves both alone, adds
     only the joiner's pieces, and runs the game through umu-run like a direct start. Its own %TEMP% keeps the game's
     single-instance lock apart (NOTES.md, "Co-op host+join attempt"); if the two copies still won't run side by side
     under one prefix, give the joiner its own via config/linux_prefix.txt and a second start."""
@@ -1106,17 +1176,27 @@ def joiner_run(n=2, name=None, addr=None, res=None):
     prefix = joiner_prefix(n, game)  # its own prefix: the host's wineserver holds the shared one's lock (#201 test)
     os.makedirs(prefix, exist_ok=True)
     seed_prefix_steam_files(prefix)  # a brand-new prefix otherwise boots without steamclient64.dll and exits 255
-    port = 7349 + n  # the same ports scripts/launch-joiner.ps1 uses, so a report reads the same on both
+    server = server_address()
+    if not server_answers(server):
+        sys.exit(f"joiner-run: no server answers at {server[0]}:{server[1]}: start the server first.")
     save_dir = os.path.join(ROOT, "backend", "joiners", str(n))
     os.makedirs(save_dir, exist_ok=True)
     open_launch_log(["joiner-run", f"player {n} ({name}) joins {addr}", "Proton: " + proton],
                     os.path.join(ROOT, "backend", f"joiner{n}_launch.log"))
-    # Its own backend: its raid takes gear from, and writes loot and deaths back to, its own stash, not the host's (#26).
-    standin, problem = start_standin(port, data_dir=save_dir, name=name)
-    if problem:
-        say("joiner-run: can't start the joiner's backend: " + problem)
-        sys.exit(1)
-    say(f"Backend: stand-in for {name} on 127.0.0.1:{port} ({save_dir})")
+    say(f"Backend: the server at {server[0]}:{server[1]}, as its own player (raid files in {save_dir})")
+    if os.path.exists(GBE_FLAG):
+        # a new prefix has no registry yet, and Wine's update after a Proton change would undo what goes in
+        wineboot_env = dict(os.environ, **direct_env(proton, prefix, read_env_extra()))
+        subprocess.call([umu, "wineboot", "-u"], env=wineboot_env, stdout=_launch_log, stderr=subprocess.STDOUT
+                        if _launch_log else None)
+        steam_id = joiner_steam_id(save_dir)
+        try:
+            joiner_steam(prefix, steam_id)
+        except OSError as e:
+            sys.exit(f"joiner-run: couldn't give the second copy its own Steam ID: {e}")
+        say(f"Steam ID: {steam_id}")
+    else:
+        say("joiner-run: GBE mode is off: both copies use one Steam ID, so the server sees one player")
     # Its bridge folder (tools drive each copy apart; PvEBridge loads its redirect only while the flag is there) and
     # its %TEMP% (the game's single-instance lock file lives there).
     bridge = os.path.join(ROOT, f"bridge{n}")
@@ -1135,7 +1215,6 @@ def joiner_run(n=2, name=None, addr=None, res=None):
     env.update(direct_env(proton, prefix, read_env_extra()))
     env.update({"PVE_BRIDGE": wine_path(bridge).rstrip("/") + "/",   # the mods open these as Z: paths, like
                 "PVE_BACKEND": wine_path(save_dir).rstrip("/") + "/",  # pveproject.lua's, and gsub backslashes anyway
-                "PVE_STANDIN_PORT": str(port),
                 "TMP": wine_path(temp), "TEMP": wine_path(temp), "TMPDIR": temp})
     env["WINEDLLOVERRIDES"] = dll_overrides(env.get("WINEDLLOVERRIDES"))
     args = ["-windowed"] + ([f"-ResX={res[0]}", f"-ResY={res[1]}"] if res else []) + ["-nosplash"]
@@ -1166,7 +1245,6 @@ def joiner_run(n=2, name=None, addr=None, res=None):
         if undo:
             unpoint_social(ini, *undo)
         stop(social)
-        stop(standin)  # the joiner's backend goes with the copy; the host's stays
     return proc.returncode if proc else 1
 
 

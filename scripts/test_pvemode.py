@@ -6,6 +6,7 @@
 import os
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -106,6 +107,98 @@ class JoinerAccount(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--token-file") + 1], os.path.join(save, "config", "account_token"))
         self.assertEqual(cmd[cmd.index("--port") + 1], "7422")
         self.assertEqual(cmd[cmd.index("--server") + 1], "http://127.0.0.1:7350")
+
+
+class JoinerRun(unittest.TestCase):
+    """The second copy against the server, with a fake game, Proton and umu-run: no real start."""
+
+    NAMES = ("ROOT", "BACKEND_SETTING", "SERVER_URL_SETTING", "COOP_JOIN", "COOP_LAST", "GBE_FLAG", "GBE_STEAMCLIENT",
+             "umu_run", "chosen_proton", "joiner_prefix", "seed_prefix_steam_files", "read_env_extra", "_launch_log")
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.saved = {n: getattr(pvemode, n) for n in self.NAMES + ("BACKUP", "DIRTY", "GAME_PATH", "GAME_COPY")}
+        sandbox(self.tmp)
+        cfg = os.path.join(self.tmp, "config")
+        game = fake_game(self.tmp)
+        with open(os.path.join(os.path.dirname(os.path.join(game, pvemode.EXE_REL)), "dwmapi.dll"), "w") as f:
+            f.write("ue4ss")
+        with open(pvemode.GAME_PATH, "w", encoding="utf-8") as f:
+            f.write(game + "\n")
+        self.seen = os.path.join(self.tmp, "seen.txt")
+        self.prefix = os.path.join(self.tmp, "prefix")
+        umu = os.path.join(self.tmp, "umu-run")
+        with open(umu, "w") as f:
+            f.write(f"""#!/bin/sh
+if [ "$1" = wineboot ]; then mkdir -p "$WINEPREFIX/pfx"; echo 'WINE REGISTRY Version 2' > "$WINEPREFIX/pfx/user.reg"
+else env | grep -i '^PVE_' > '{self.seen}'; fi
+""")
+        os.chmod(umu, 0o755)
+        dll = os.path.join(self.tmp, "emu.dll")
+        flag = os.path.join(self.tmp, "gbe.txt")
+        for path in (dll, flag):
+            open(path, "w").close()
+        self.backend = os.path.join(self.tmp, "backend.txt")
+        pvemode.ROOT, pvemode.BACKEND_SETTING = self.tmp, self.backend
+        pvemode.SERVER_URL_SETTING = os.path.join(cfg, "server_url.txt")
+        pvemode.COOP_JOIN = os.path.join(cfg, "coop_join.txt")
+        pvemode.COOP_LAST = os.path.join(cfg, "coop_last.txt")
+        pvemode.GBE_FLAG, pvemode.GBE_STEAMCLIENT = flag, dll
+        pvemode.umu_run = lambda: umu
+        pvemode.chosen_proton = lambda: self.tmp
+        pvemode.joiner_prefix = lambda n, game=None: self.prefix
+        pvemode.seed_prefix_steam_files = lambda prefix: None
+        pvemode.read_env_extra = lambda: {}
+
+    def tearDown(self):
+        if pvemode._launch_log and pvemode._launch_log is not self.saved["_launch_log"]:
+            pvemode._launch_log.close()
+        for name, value in self.saved.items():
+            setattr(pvemode, name, value)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def point_at(self, port):
+        with open(self.backend, "w") as f:
+            f.write(f"127.0.0.1:{port}\n")
+
+    @unittest.skipUnless(pvemode.LINUX, "Linux only")
+    def test_it_is_its_own_player_on_the_server(self):
+        with socket.socket() as server:
+            server.bind(("127.0.0.1", 0))
+            server.listen()
+            self.point_at(server.getsockname()[1])
+            self.assertEqual(pvemode.joiner_run(2), 0)
+        save = os.path.join(self.tmp, "backend", "joiners", "2")
+        with open(os.path.join(save, "player_id.txt")) as f:
+            steam_id = f.read().strip()
+        self.assertNotEqual(steam_id, pvemode.GBE_STEAM_ID)
+        self.assertEqual(pvemode.joiner_steam_id(save), steam_id)  # the same player next time
+        emu = os.path.join(self.prefix, "pfx", "drive_c", "steamemu")
+        with open(os.path.join(emu, "steam_settings", "configs.user.ini")) as f:
+            self.assertIn("account_steamid=" + steam_id, f.read())
+        with open(os.path.join(self.prefix, "pfx", "user.reg")) as f:
+            reg = f.read()
+        self.assertIn(r'"SteamClientDll64"="C:\\steamemu\\steamclient64.dll"', reg)
+        self.assertIn(r'"SteamClientDll"="C:\\steamemu\\steamclient.dll"', reg)
+        with open(self.seen) as f:
+            self.assertNotIn("STANDIN", f.read().upper())
+
+    def test_no_server_no_start(self):
+        with socket.socket() as closed:
+            closed.bind(("127.0.0.1", 0))
+            self.point_at(closed.getsockname()[1])
+            with self.assertRaisesRegex(SystemExit, "start the server"):
+                pvemode.joiner_run(2)
+        self.assertFalse(os.path.exists(self.seen))
+
+    def test_registry_values_are_replaced_in_place(self):
+        section = r"[Software\\Valve\\Steam\\ActiveProcess] 1"
+        reg = section + '\n"SteamClientDll64"="real"\n\n[Other]\n"SteamClientDll64"="keep"\n'
+        out = pvemode.point_steam_client(reg)
+        self.assertNotIn('"real"', out)
+        self.assertIn('"SteamClientDll64"="keep"', out)
+        self.assertEqual(out.count("steamemu"), 2)
+        self.assertEqual(pvemode.point_steam_client(out), out)
 
 
 class Paths(unittest.TestCase):

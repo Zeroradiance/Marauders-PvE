@@ -397,12 +397,12 @@ screens.mods = async () => {
   return page('Mods', [[
     card('dev', 'Developer tools', `${m.mods.filter(x => x.on).length} of ${m.mods.length} on`, '<p class="sub">Diagnostic leftovers. Keep them off unless you are using them: a couple are heavy in raids.</p>'
     + m.mods.map(x => line(esc(x.name), esc(x.about), `<input type="checkbox" data-on="mod" data-arg="${esc(x.name)}" aria-label="${esc(x.name)}"${x.on ? ' checked' : ''}>`)).join('')),
-    card('second', 'Second copy on this PC', 'Developer testing: two copies, both logs', `<p class="sub">A tool for testing and debugging co-op, not a way to play: starts a second copy with its own save and backend, which joins your raid once its menu is up. Start your raid first, with hosting on.</p>
+    card('second', 'Second copy on this PC', 'Developer testing: two copies, both logs', `<p class="sub">A tool for testing and debugging co-op, not a way to play: starts a second copy as another player on your server, which joins your raid once its menu is up. Start the server and your raid first, with hosting on.</p>
     <form data-form="second_copy"><div class="fields"><div><label>Host address</label><input name="address" value="${esc(c.last || '127.0.0.1')}"></div><div><label>Second copy's player number</label><input name="player" type="number" min="2" max="9" value="${secondPlayer}" data-on="second_player"></div></div>
     <div class="btns"><button class="sm go">Start second copy</button></div></form>
     ${secondAccount(a)}
     ${line('First copy', 'Its launch log, and the log of a server started from here', `<div class="acts">${button('Launch log', 'open_log', 'launch')}${button('Server log', 'open_log', 'server')}</div>`)}
-    ${line('Second copy', 'backend/joiner&lt;number&gt;_launch.log; its save is in backend/joiners', button('Launch log', 'joiner_log'))}
+    ${line('Second copy', 'backend/joiner&lt;number&gt;_launch.log; its files are in backend/joiners', button('Launch log', 'joiner_log'))}
     ${line('Game log while running (UE4SS)', 'Both copies run from one game folder, so they share this file', button('Open', 'open_log', 'live'))}`)], [
     card('logs', 'Logs', 'Game, control plane, launch', line('Last game log (UE4SS)', 'Saved when the game closes', button('Open', 'open_log', 'game'))
     + line('Native control-plane log', "In the game's Binaries folder", button('Open', 'open_log', 'native'))
