@@ -2,11 +2,11 @@
 //! token. Signed out, refused or unreachable, the canned reply answers, so the game still starts. The token is
 //! added to the outgoing request only, never to the wire log, and the game's own request body is not sent on.
 
-use serde_json::json;
+use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 static SERVER: OnceLock<(String, PathBuf)> = OnceLock::new();
@@ -59,20 +59,53 @@ fn invited(request_body: &str) -> Vec<u64> {
 /// The panel shows this over what the friends list said.
 const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence":""}}"#;
 
+/// What the game last told the crew: `global` is its mode, region and ship, `player` your ready state and look.
+struct CrewData {
+    version: u64,
+    global: String,
+    player: String,
+}
+static CREW_DATA: Mutex<CrewData> = Mutex::new(CrewData { version: 0, global: String::new(), player: String::new() });
+
+/// Your own player id, as the sign-in answered it.
+fn you() -> Value {
+    let auth: Value = serde_json::from_str(&body_for("/auth/authentication")).unwrap_or_default();
+    auth["body"]["player_id"].clone()
+}
+
+/// The reply to setting either half of the crew data. The SDK replaces all it knows with this body
+/// (`FUN_180155570`, `FUN_18016b410`), and the lobby draws the crew's mode, region and ship from it: with nothing
+/// here the region goes blank and the ship picture spins for ever.
+fn set_crew_data(request_body: &str) -> String {
+    let request: Value = serde_json::from_str(request_body).unwrap_or_default();
+    let id = you().as_str().map(str::to_string).unwrap_or_else(|| you().to_string());
+    let mut data = CREW_DATA.lock().unwrap_or_else(|e| e.into_inner());
+    data.version += 1;
+    if let Some(global) = request["global_custom_data"].as_str() {
+        data.global = global.to_string();
+    }
+    if let Some(player) = request["player_custom_data"].as_str() {
+        data.player = player.to_string();
+    }
+    json!({"result": 0, "msg": "success", "body": {
+        "version": data.version, "global_custom_data": data.global, "player_custom_data": {id: data.player}
+    }})
+    .to_string()
+}
+
 /// The crew the game asks for before its first invite (rsp parser `FUN_18016b7b0`), with you alone in it. `leader` and
 /// each of `members` are player objects (`FUN_180072920`): the lobby compares `leader.player_id` with your own to pick
 /// the captain's view (START MATCHMAKING, empty slots) over a member's (READY, LEAVE CREW). Who else shows in the
 /// slots is the mod's business: it draws your hired crew.
 fn crew() -> String {
-    let auth: serde_json::Value = serde_json::from_str(&body_for("/auth/authentication")).unwrap_or_default();
-    let you = json!({"player_id": auth["body"]["player_id"], "account_platform": "5", "account_provider": 5});
+    let you = json!({"player_id": you(), "account_platform": "5", "account_provider": 5});
     json!({"result": 0, "msg": "success", "body": {"party_info": {
         "party_id": "crew-1", "leader": you, "max_player": 5, "members": [you], "created_time": 0, "chat_channel_id": ""
     }}})
     .to_string()
 }
 
-/// The game tells the crew its mode, region and look; a "not found" there shows "Crew error" and takes the side bar.
+/// Any other crew request: a "not found" there shows "Crew error" and takes the side bar.
 const DONE: &str = r#"{"result":0,"msg":"success","body":{}}"#;
 /// For leave, dismiss, invite, kick and transfer the SDK reads the body as `nullptr_t`: anything but null, even
 /// `{}`, throws "type must be null" and the game gets error 200009 (LEAVE CREW then does nothing).
@@ -81,7 +114,13 @@ const EMPTY: &str = r#"{"result":0,"msg":"success","body":null}"#;
 /// The reply to `path`, given the request's body.
 pub fn answer(path: &str, request_body: &str) -> String {
     match path {
-        "/party/create" => crew(),
+        "/party/create" => {
+            let mut data = CREW_DATA.lock().unwrap_or_else(|e| e.into_inner());
+            (data.global, data.player) = Default::default();
+            drop(data);
+            crew()
+        }
+        "/party/set_global_custom_data" | "/party/set_player_custom_data" => set_crew_data(request_body),
         "/party/invite" => {
             let orders: String = invited(request_body).iter().map(|id| format!("invite {id}\n")).collect();
             let file = Path::new(BRIDGE).join("crew_cmd");
@@ -201,10 +240,21 @@ mod tests {
     }
 
     #[test]
-    fn no_crew_request_is_left_unanswered() {
-        for path in ["/party/set_global_custom_data", "/party/set_player_custom_data"] {
-            assert_eq!(answer(path, "null"), DONE, "{path}");
-        }
+    fn crew_data_comes_back_as_it_was_set() {
+        let body = |path, request| serde_json::from_str::<serde_json::Value>(&answer(path, request)).unwrap();
+        answer("/party/create", "null");
+        let first = body("/party/set_global_custom_data", r#"{"global_custom_data":"ship-A#x","party_id":"crew-1"}"#);
+        assert_eq!(first["body"]["global_custom_data"], "ship-A#x");
+        // the game replaces all it knows with each reply, so the other half comes along
+        let both = body("/party/set_player_custom_data", r#"{"party_id":"crew-1","player_custom_data":"isReady=true"}"#);
+        assert_eq!(both["result"], 0);
+        assert_eq!(both["body"]["global_custom_data"], "ship-A#x");
+        assert_eq!(both["body"]["player_custom_data"]["1000001"], "isReady=true");
+        assert!(both["body"]["version"].as_u64() > first["body"]["version"].as_u64());
+        // a new crew starts empty
+        answer("/party/create", "null");
+        let fresh = body("/party/set_player_custom_data", r#"{"player_custom_data":"isReady=false"}"#);
+        assert_eq!(fresh["body"]["global_custom_data"], "");
     }
 
     #[test]
