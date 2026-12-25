@@ -40,7 +40,7 @@ Seen in the game:
 - "Guild Notification" on the invite is the game's own text, not ours.
 
 Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
-`MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with player values kept, `capture/pgos-wire-run52.log`), `realtime-probe`, `socat`.
+`MARAUDERS_HOST_STEAM_ID` set; still the old binary, rebuild and restart it if it ever serves `pgos` paths), `pgos-standin` (7352, restarted with player values kept, `capture/pgos-wire-run53.log`), `realtime-probe`, `socat`.
 Game closed, save restored (after the profile card check).
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
@@ -91,6 +91,10 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
      ESCAPED 0 and "Item NAME" placeholders for head and body. **Cause unknown.** Guesses: our reply shape is
      wrong for the SDK parser (check `FUN_1803a48e0`'s response class), or that panel is filled from the game's own
      account data and not from this reply (find who calls the exe's `FUN_14091a1c0`).
+     Next step: the reply now
+     carries `player_id` too (the SDK's struct, `FUN_1803e91a0`; `player_id` string, `kvdata` object), **not yet
+     tried in the game**. The panel is `SIGIS_Stats_Widget` inside `PgosOverlay_GenericPlayerView_WBP`; if it is
+     still empty, list that widget's functions from a probe to see where it reads from.
      To open the card from a probe: `PgosNaviBar_BP_C:OnClicked_Profile_FocusWidget()`; it asks the server only
      the first time, so restart the game to test again.
    - Not covered: `get_player_kvdata` and the three `batch_get_*kvdata` reads (never seen on the wire), and
