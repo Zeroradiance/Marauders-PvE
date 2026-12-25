@@ -20,6 +20,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use pve_launcher::account;
 use pve_launcher::gamecopy::{copy_source, ensure_copy, system_link, ADDED};
 use pve_launcher::launchenv::game_env;
 use pve_launcher::player::player_id;
@@ -559,6 +560,142 @@ fn gbe_steam(app: &mut App, game: &Path, prefix: Option<PathBuf>) {
     app.say("  GBE: steamclient64.dll swapped for the emulator's (steam_api64.dll untouched); steam_settings identity written beside it (real steamclient in backup/)");
 }
 
+/// Where the game's social requests go (written into its pgos_config.ini).
+fn pgos_endpoint(app: &App) -> (String, u16) {
+    let mut host = "127.0.0.1".to_string();
+    // signed-in play needs the stand-in; 7351 is the server's own dashboard
+    let mut port = if account::server_url(&app.root).is_some() { 7352 } else { 7351u16 };
+    if let Ok(t) = fs::read_to_string(app.root("bridge/backend.txt")) {
+        let t = t.trim().to_string();
+        if let Some(i) = t.rfind(':') {
+            let (h, _) = t.split_at(i);
+            if !h.is_empty() {
+                host = h.to_string();
+            }
+        } else if !t.is_empty() && t.contains('.') {
+            host = t;
+        }
+    }
+    if let Ok(t) = fs::read_to_string(app.root("bridge/pgos_port.txt")) {
+        let t = t.trim().to_string();
+        if !t.is_empty() && t.chars().all(|c| c.is_ascii_digit()) {
+            if let Ok(p) = t.parse::<u16>() {
+                port = p;
+            }
+        }
+    }
+    (host, port)
+}
+
+/// With a server set, start the stand-in beside the launcher so the game is answered as your account. Without
+/// one, or when something already holds the port, nothing is started.
+fn start_pgos_standin(app: &mut App) -> Option<Child> {
+    let server = account::server_url(&app.root)?;
+    let (host, port) = pgos_endpoint(app);
+    if host != "127.0.0.1" {
+        return None;
+    }
+    let (signed, why) = account::refresh(&app.root);
+    match &signed {
+        Some(s) if s.must_change => app.say("account: your password was reset. Run: pve-launcher account password"),
+        Some(s) => app.say(&format!("account: signed in as {} (player {})", s.username, s.number)),
+        None => app.say("account: not signed in. Run: pve-launcher account signin"),
+    }
+    if let Some(why) = why {
+        app.say(&format!("account: {why}"));
+    }
+    if std::net::TcpListener::bind(("127.0.0.1", port)).is_err() {
+        app.say(&format!("account: something already listens on port {port}; close it, or the game may not see your account"));
+        return None;
+    }
+    let exe = env::current_exe().ok()?.with_file_name(if cfg!(windows) { "pgos-standin.exe" } else { "pgos-standin" });
+    let _ = fs::create_dir_all(app.root("capture"));
+    let started = Command::new(&exe)
+        .current_dir(&app.root)
+        .args(["--port", &port.to_string(), "--log", "capture/pgos-wire.log"])
+        .args(["--server", &server, "--token-file", account::TOKEN_FILE])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+    match started {
+        Ok(child) => Some(child),
+        Err(e) => {
+            app.say(&format!("account: can't start {}: {e}", exe.display()));
+            None
+        }
+    }
+}
+
+/// One line from the terminal; a password is not echoed (stty, where there is one).
+fn ask(prompt: &str, secret: bool) -> String {
+    print!("{prompt}: ");
+    let _ = io::stdout().flush();
+    let quiet = secret && Command::new("stty").arg("-echo").stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+    let mut line = String::new();
+    let _ = io::stdin().read_line(&mut line);
+    if quiet {
+        let _ = Command::new("stty").arg("echo").stderr(Stdio::null()).status();
+        println!();
+    }
+    line.trim_end_matches(['\r', '\n']).to_string()
+}
+
+/// pve-launcher account signup|signin|password|signout|status [--server URL]
+fn account_command(app: &mut App, what: &str, server: Option<String>) -> i32 {
+    let root = app.root.clone();
+    let result = (|| -> Result<String, String> {
+        if let Some(url) = server {
+            account::set_server_url(&root, &url)?;
+        }
+        if what != "status" && what != "signout" && account::server_url(&root).is_none() {
+            account::set_server_url(&root, &ask("Server address", false))?;
+        }
+        match what {
+            "signup" | "signin" => {
+                let name = ask("Name", false);
+                let password = ask("Password", true);
+                let signed = if what == "signup" {
+                    if ask("Password again", true) != password {
+                        return Err("The two passwords differ.".into());
+                    }
+                    account::sign_up(&root, &name, &password)?
+                } else {
+                    account::sign_in(&root, &name, &password)?
+                };
+                let note = if signed.must_change { " Your password was reset: run `account password` now." } else { "" };
+                Ok(format!("Signed in as {} (player {}).{note}", signed.username, signed.number))
+            }
+            "password" => {
+                let old = ask("Current password", true);
+                let new = ask("New password", true);
+                if ask("New password again", true) != new {
+                    return Err("The two passwords differ.".into());
+                }
+                account::change_password(&root, &old, &new).map(|_| "Password changed.".into())
+            }
+            "signout" => {
+                account::sign_out(&root);
+                Ok("Signed out.".into())
+            }
+            "status" => Ok(match account::refresh(&root) {
+                (Some(s), why) => format!("Signed in as {} (player {}). {}", s.username, s.number, why.unwrap_or_default()),
+                (None, why) => format!("Not signed in. {}", why.unwrap_or_default()),
+            }),
+            _ => Err("use: account signup, signin, password, signout or status".into()),
+        }
+    })();
+    match result {
+        Ok(text) => {
+            println!("{text}");
+            0
+        }
+        Err(e) => {
+            println!("{e}");
+            1
+        }
+    }
+}
+
 fn folder_offline(app: &mut App, game: &Path) {
     let bin = bin_of(game);
     let ue4ss = app.root("tools/ue4ss");
@@ -612,27 +749,7 @@ fn folder_offline(app: &mut App, game: &Path) {
     // PGOS -> the local backend on a port that REFUSES the websocket upgrade (pvemode's comment:
     // 7350 answers the ws handshake with 101 and the client stalls; a refusing port gives the
     // definitive failure the enter-menu step ran on).
-    let mut host = "127.0.0.1".to_string();
-    let mut port = 7351u16;
-    if let Ok(t) = fs::read_to_string(app.root("bridge/backend.txt")) {
-        let t = t.trim().to_string();
-        if let Some(i) = t.rfind(':') {
-            let (h, _) = t.split_at(i);
-            if !h.is_empty() {
-                host = h.to_string();
-            }
-        } else if !t.is_empty() && t.contains('.') {
-            host = t;
-        }
-    }
-    if let Ok(t) = fs::read_to_string(app.root("bridge/pgos_port.txt")) {
-        let t = t.trim().to_string();
-        if !t.is_empty() && t.chars().all(|c| c.is_ascii_digit()) {
-            if let Ok(p) = t.parse::<u16>() {
-                port = p;
-            }
-        }
-    }
+    let (host, port) = pgos_endpoint(app);
     let ini_original =
         copy_source(game).map(|s| ini_of(&s)).unwrap_or_else(|| app.root("backup/pgos_config.ini.original"));
     if let Ok(text) = fs::read_to_string(ini_original) {
@@ -1418,6 +1535,7 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         standin = c;
     }
     folder_offline(app, &game);
+    let mut account_standin = start_pgos_standin(app);
     app.say("The game copy goes back to stock when the game closes.");
     use_proton_steamclient(app, &game, &prefix);
     app.say(&format!("  {}steamclient64.dll: {}", if bin_of(&game).join("steamclient64.dll").is_file() { "" } else { "" }, "see the swap lines above"));
@@ -1457,6 +1575,7 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         Err(e) => {
             app.say(&format!("pve-launcher: can't start the game: {}", e));
             stop_standin(&mut standin);
+            stop_standin(&mut account_standin);
             if let Err(e) = folder_online(app, &game) {
                 app.say(&e);
             }
@@ -1470,6 +1589,7 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         std::thread::sleep(Duration::from_millis(500));
     }
     stop_standin(&mut standin);
+    stop_standin(&mut account_standin);
     if !game_running() {
         if let Err(e) = folder_online(app, &game) {
             app.say(&format!("{e}. The next start tries again."));
@@ -1499,10 +1619,15 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let cmd = args.first().map(|s| s.as_str()).unwrap_or("run");
     let mut sid_arg: Option<String> = None;
+    let mut server_arg: Option<String> = None;
     let mut extra: Vec<String> = Vec::new();
     let mut i = 1usize;
     while i < args.len() {
         match args[i].as_str() {
+            "--server" => {
+                server_arg = args.get(i + 1).cloned();
+                i += 1;
+            }
             "--sid" => {
                 sid_arg = args.get(i + 1).cloned();
                 i += 1;
@@ -1534,6 +1659,7 @@ fn main() {
     });
     let mut app = App { root, log };
     let code = match cmd {
+        "account" => account_command(&mut app, args.get(1).map_or("status", |s| s.as_str()), server_arg),
         "run" => run(&mut app, sid_arg, extra),
         "copy" => match own_game(&mut app) {
             Ok(_) => 0,
@@ -1572,7 +1698,7 @@ fn main() {
             0
         }
         other => {
-            app.say(&format!("pve-launcher: unknown command '{}': use run, copy, online or status", other));
+            app.say(&format!("pve-launcher: unknown command '{}': use run, copy, online, status or account", other));
             1
         }
     };

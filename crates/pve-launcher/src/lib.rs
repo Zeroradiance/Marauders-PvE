@@ -1,3 +1,4 @@
+pub mod account;
 pub mod gamecopy;
 pub mod launchenv;
 pub mod player;

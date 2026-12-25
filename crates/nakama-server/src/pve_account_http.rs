@@ -38,6 +38,10 @@ pub fn route(accounts: &Accounts, method: &str, path: &str, token: Option<&str>,
         })
     };
     let result = match (method, path) {
+        // who the token belongs to: the launcher checks it before the game starts
+        ("GET", "/pve/account/me") => accounts
+            .player_for(token)
+            .map(|p| serde_json::json!({"username": p.username, "number": p.number, "must_change": false})),
         ("POST", "/pve/account/register") => signed_in(accounts.register(&field("username"), &field("password"))),
         ("POST", "/pve/account/login") => signed_in(accounts.login(&field("username"), &field("password"))),
         ("POST", "/pve/account/password") => accounts
@@ -81,6 +85,8 @@ mod tests {
         let token = v["token"].as_str().unwrap();
         let change = r#"{"old":"password1","new":"password2"}"#;
         assert_eq!(post(&a, "/pve/account/password", Some(token), change).0, 200);
+        assert_eq!(route(&a, "GET", "/pve/account/me", Some(token), b"").0, 200);
+        assert_eq!(route(&a, "GET", "/pve/account/me", Some("made-up"), b"").0, 401);
         assert_eq!(post(&a, "/pve/account/password", None, change).0, 401);
         assert_eq!(post(&a, "/pve/account/logout", Some(token), "{}").0, 200);
         assert_eq!(post(&a, "/pve/account/password", Some(token), change).0, 401);
