@@ -117,6 +117,8 @@ fn respond_with(stream: &mut TcpStream, status: u16, content_type: &str, body: &
         401 => "Unauthorized",
         403 => "Forbidden",
         404 => "Not Found",
+        409 => "Conflict",
+        429 => "Too Many Requests",
         500 => "Internal Server Error",
         503 => "Service Unavailable",
         _ => "Not Found",
@@ -377,6 +379,11 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
 
     // saves API (dedicated-mode save authority: fetch/upload profile state)
     if crate::saves_http::handle(&req, &server, &mut stream) {
+        return Ok(());
+    }
+
+    // player accounts (the launcher's sign up / sign in)
+    if crate::pve_account_http::handle(&req, &server, &mut stream) {
         return Ok(());
     }
 

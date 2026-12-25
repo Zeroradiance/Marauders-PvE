@@ -25,6 +25,7 @@ mod metrics;
 mod notification_http;
 mod party_http;
 mod pgos_http;
+mod pve_account_http;
 mod raid_ai_http;
 mod saves_http;
 mod session_http;
