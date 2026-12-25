@@ -11,7 +11,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use crate::account;
-use crate::launchenv::{dll_overrides, game_env, parse_env_lines, toggle_env, wine_path, STEAM_FIX};
+use crate::launchenv::{dll_overrides, game_env, parse_env_lines, realtime_trust, toggle_env, wine_path, STEAM_FIX};
 use crate::prefixreg::unpoint_steam_client;
 use crate::steam::EXE_REL;
 
@@ -255,7 +255,8 @@ pub fn run(setup: &Setup, log: &mut fs::File) -> Result<i32, String> {
 
     let toggles = fs::read_to_string(root.join("config/linux_toggles.txt")).unwrap_or_default();
     let user = fs::read_to_string(root.join("config/linux_env.txt")).map(|t| parse_env_lines(&t)).unwrap_or_default();
-    let mut env: Vec<(String, String)> = toggle_env(&toggles).into_iter().chain(game_env(&user, false)).collect();
+    let mut env: Vec<(String, String)> = 
+        realtime_trust(root).into_iter().chain(toggle_env(&toggles)).chain(game_env(&user, false)).collect();
     // it would cut the game off from the real Steam client
     env.retain(|(k, _)| k != STEAM_FIX);
     let prefix_text = prefix.display().to_string();

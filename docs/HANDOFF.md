@@ -42,6 +42,17 @@ failures and 3 errors from before this work.
   `capture/realtime-probe.log` the game sends its hello, gets the server's answer, then closes (certificate not
   trusted?). No `/ws` upgrade in `backend/nakama.log` since line 1198 (about a day ago, when it worked).
 
+## Update (2026-12-25, realtime handshake)
+
+**Cause found, fix not yet tried in the game.** The game's own OpenSSL only trusts the relay's self-signed
+certificate when `SSL_CERT_FILE` names it (MASTER-PLAN, boot3-4 and boot25). The Rust launcher never set it; it
+worked only on starts whose shell happened to have it. `pve-launcher` (both copies) now sets it
+(`realtime_trust` in `launchenv.rs`), release build done. A `linux_env.txt` value still wins.
+
+To check after the next start: `/proc/<game>/environ` has `SSL_CERT_FILE`, `backend/nakama.log` gets a new
+`GET /ws`, and with `bridge/splash_native` set the banner clears. Only then delete the Lua lobby pushes. The relay
+chain (`realtime-probe`, `socat`) is still started by hand.
+
 ## Next
 
 1. Confirm the lead: why the game drops the handshake and what changed since it last worked (certificate trust:

@@ -23,7 +23,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use pve_launcher::account;
 use pve_launcher::gamecopy::{copy_source, ensure_copy, system_link, ADDED};
-use pve_launcher::launchenv::{dll_overrides, game_env, parse_env_lines, toggle_env, toggled, wine_path};
+use pve_launcher::launchenv::{dll_overrides, game_env, parse_env_lines, realtime_trust, toggle_env, toggled, wine_path};
 use pve_launcher::second;
 use pve_launcher::player::player_id;
 use pve_launcher::prefixreg::{needs_init, needs_update, point_steam_client, restore_steam_client, Previous};
@@ -1543,8 +1543,8 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     cmd.env("GAMEID", format!("umu-{}", STEAM_APPID));
     cmd.env("SteamAppId", STEAM_APPID);
     cmd.env("SteamGameId", STEAM_APPID);
-    // the user's own variables come after the switches, so theirs win
-    for (k, v) in toggle_env(&toggles).into_iter().chain(game_env(&extra_env, app.root("bridge/gbe_steam.txt").is_file())) {
+    // the user's own variables come after these, so theirs win
+    for (k, v) in realtime_trust(&app.root).into_iter().chain(toggle_env(&toggles)).chain(game_env(&extra_env, app.root("bridge/gbe_steam.txt").is_file())) {
         cmd.env(k, v);
     }
     let current = env::var("WINEDLLOVERRIDES").unwrap_or_default();

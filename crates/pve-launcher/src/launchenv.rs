@@ -36,6 +36,14 @@ pub fn toggle_env(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The game's own copy of OpenSSL checks the realtime relay's certificate, which we signed ourselves: without this it
+/// drops the connection and the title stays on "connecting to backend". A Z: path, so Linux programs in the launch
+/// chain cannot open it and keep using their own certificates.
+pub fn realtime_trust(root: &std::path::Path) -> Option<(String, String)> {
+    let cert = root.join("backend/certs/realtime.crt");
+    cert.is_file().then(|| ("SSL_CERT_FILE".to_string(), wine_path(&cert)))
+}
+
 /// The user's variables, plus what the game needs to start, which they cannot override.
 pub fn game_env(user: &[(String, String)], emulator: bool) -> Vec<(String, String)> {
     let mut env = user.to_vec();
@@ -64,6 +72,18 @@ pub fn dll_overrides(current: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_game_is_told_to_trust_the_realtime_relay() {
+        let root = std::env::temp_dir().join(format!("pve-trust-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("backend/certs")).unwrap();
+        assert_eq!(realtime_trust(&root), None);
+        std::fs::write(root.join("backend/certs/realtime.crt"), "x").unwrap();
+        let (name, value) = realtime_trust(&root).unwrap();
+        assert_eq!(name, "SSL_CERT_FILE");
+        assert_eq!(value, wine_path(&root) + "/backend/certs/realtime.crt");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn emulator_forces_the_fix_over_the_users_value() {
