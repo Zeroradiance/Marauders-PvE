@@ -189,7 +189,8 @@ impl ConsoleService {
 
     pub fn list_storage(&self, token: &str, prefix: &str) -> Result<Vec<(String, StorageObject)>, ConsoleError> {
         self.admin(token, "list_storage", prefix)?;
-        Ok(self.storage.list_all(prefix))
+        // Account rows hold password records: the admin manages accounts on their own card, never as raw rows.
+        Ok(self.storage.list_all(prefix).into_iter().filter(|(owner, _)| owner != "system-accounts").collect())
     }
 
     pub fn delete_storage(&self, token: &str, user: &str, collection: &str, key: &str) -> Result<(), ConsoleError> {

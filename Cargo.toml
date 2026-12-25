@@ -4,3 +4,8 @@ resolver = "2"
 
 # Full Nakama → Rust port. See docs/PORT-PLAN.md for the complete subsystem menu.
 # Crates fill in over phases; the workspace mirrors Nakama's tree so nothing is trimmed.
+# 600000 rounds of password hashing are far too slow unoptimised.
+[profile.dev.package.pbkdf2]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3

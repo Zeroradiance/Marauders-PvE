@@ -2306,8 +2306,11 @@ dependencies = [
  "nakama-realtime",
  "nakama-runtime",
  "nakama-storage",
+ "pbkdf2",
+ "rand 0.10.5",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
 ]
 
 [[package]]

@@ -6,6 +6,7 @@
 //! client port, and runs until shutdown fires. See docs/PORT-PLAN.md.
 
 mod account_http;
+mod accounts;
 mod channel_http;
 mod config;
 mod console_http;
@@ -53,6 +54,8 @@ use shutdown::Shutdown;
 
 /// Everything the server runs with, built once and shared by every surface.
 pub struct Server {
+    /// Player accounts (name + password), saved in `storage`.
+    pub accounts: Arc<accounts::Accounts>,
     pub config: Config,
     pub log: Logger,
     pub metrics: Arc<Metrics>,
@@ -324,7 +327,10 @@ impl Server {
             log.warn("full edition selected but MARAUDERS_DB_DSN empty — set a database DSN");
         }
 
+        let accounts = Arc::new(accounts::Accounts::new(storage.clone()));
+
         let server = Server {
+            accounts,
             config,
             log,
             metrics: metrics.clone(),

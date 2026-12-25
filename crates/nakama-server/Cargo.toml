@@ -17,3 +17,7 @@ nakama-ai = { path = "../nakama-ai" }
 nakama-runtime = { path = "../nakama-runtime" }
 nakama-console = { path = "../nakama-console" }
 nakama-punch = { path = "../nakama-punch" }
+# Player account passwords and tokens (accounts.rs).
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha2 = "0.11"
+rand = "0.10"
