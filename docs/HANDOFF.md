@@ -21,7 +21,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, the second copy's box is copy protection)
+## State (2026-12-25, the second copy's box is Denuvo's)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 passed, 1 ignored.
 `scripts/test_pvemode.py`: 2 failures and 3 errors, the same ones as before this work.
@@ -30,10 +30,11 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 p
 - **Second copy is Rust now:** `pve-launcher second [--player N] [--addr A] [--resx W --resy H]`
   (`crates/pve-launcher/src/second.rs`); both windows use it; `joiner-run` is gone from `pvemode.py`. It needs the
   host running first. It runs for real; the game in it still shows "The server is not reachable" (Retry/Next).
-- **That box is the game's Denuvo copy protection, not our code** (2026-12-25). Its text is in the game exe, which
-  also holds `support.codefusion.technology`, `srv01.`/`srv02.codefusion.technology` and `srv03.antitamper.net`.
-  Read from the exe; no connection attempt was watched live. **Stop here: no work on getting past it.** Likely
-  why real Steam worked on 2026-12-21, and why a new own prefix shows the same box (2026-12-24, below).
+- **That box is Denuvo's server check, not our code** (2026-12-25). The exe holds its text, Denuvo's server names
+  (`support.codefusion.technology`, `srv01.`/`srv02.codefusion.technology`, `srv03.antitamper.net`) and many
+  Denuvo Anti-Cheat strings. The user thinks it is the anti-cheat; the game does use Denuvo Anti-Cheat (Steam
+  store page). The same box text is reported in games with Denuvo Anti-Tamper only, so which part shows it is
+  **not proven**. No connection attempt was watched live. **Either way: no work on getting past it.**
 - Likely risk, not tested: the first copy runs with the emulator on Steam's old prefix, so a Proton or PC change
   could bring the box up there too.
 - **New launcher** `marauders-launcher` and new dashboard: as before; a real Proton download not tried.
