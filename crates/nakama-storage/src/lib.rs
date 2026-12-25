@@ -366,10 +366,8 @@ impl StorageService {
         for &i in &order {
             let op = &ops[i];
             let object_key = object_key(&op.owner_id, &op.collection, &op.key);
-            let existing: Option<StorageObject> = self
-                .backend
-                .get(&object_key)
-                .and_then(|s| serde_json::from_str(&s).ok());
+            let existing: Option<StorageObject> =
+                self.get_raw(&object_key).and_then(|s| serde_json::from_str(&s).ok());
             let ack = match existing {
                 None => {
                     if op.version.is_empty() || op.version == "*" {
@@ -485,10 +483,8 @@ impl StorageService {
         for &i in &order {
             let op = &ops[i];
             let object_key = object_key(&op.owner_id, &op.collection, &op.key);
-            let existing: Option<StorageObject> = self
-                .backend
-                .get(&object_key)
-                .and_then(|s| serde_json::from_str(&s).ok());
+            let existing: Option<StorageObject> =
+                self.get_raw(&object_key).and_then(|s| serde_json::from_str(&s).ok());
             if let Some(obj) = &existing {
                 if !op.version.is_empty() && obj.version != op.version {
                     return Err(StorageDeleteError::Rejected);
@@ -509,8 +505,7 @@ impl StorageService {
     /// by the multi-update batch's rollback path.
     pub fn restore_object(&self, user: &str, obj: &StorageObject) {
         if let Ok(s) = serde_json::to_string(obj) {
-            self.backend
-                .set(&object_key(user, &obj.collection, &obj.key), &s);
+            self.set_raw(&object_key(user, &obj.collection, &obj.key), &s);
         }
     }
 
@@ -558,7 +553,7 @@ mod tests {
         let read = store.read("steam-1", "playerstats", "cash").expect("from the save");
         assert_eq!((read.value["value"].as_str(), read.permission_read), (Some("52743"), Some(false)));
         assert_eq!(nakama_protocol::rfc3339(read.create_time), "2026-12-02T18:51:28Z");
-        assert_eq!(store.list_all("").len(), 1, "server-wide objects are not the player's");
+        assert_eq!(store.list("steam-1", "public").len(), 1, "the title's news comes from the save too");
 
         store.write("steam-1", "inventory", "7", json!({"equip": true}));
         store.write("steam-2", "inventory", "8", json!({"equip": false}));
@@ -569,6 +564,19 @@ mod tests {
         assert!(store.delete("steam-1", "inventory", "7"));
         assert_eq!(store.list("steam-1", "inventory").len(), 0);
         assert_eq!(store.list("steam-2", "inventory").len(), 1);
+
+        // An older copy of the same object in the server's own store (from before the save was bound)
+        // must not stand in for the save: the game writes back what it extracted with, unchanged.
+        let value = json!({"equip": true});
+        let store2 = super::StorageService::new();
+        store2.write("steam-1", "inventory", "9", value.clone());
+        store2.bind_save("steam-1", &file);
+        let op = super::StorageOpWrite {
+            owner_id: "steam-1".into(), collection: "inventory".into(), key: "9".into(), value,
+            version: String::new(), permission_read: None, permission_write: None,
+        };
+        store2.write_objects(&[op], false).unwrap();
+        assert!(store2.read("steam-1", "inventory", "9").is_some(), "written to the save");
 
         // the launcher copies another save over it
         std::fs::write(&file, cash("10")).unwrap();

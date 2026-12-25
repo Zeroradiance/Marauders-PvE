@@ -1,13 +1,11 @@
 //! The host player's objects live in the save in play (`backend/state.json`, the upstream stand-in's layout:
 //! `storage.<collection>.<key>`), not in the server's own store: the launcher swaps that file to change save.
+//! That includes the `public` collection (title news and the like), as the stand-in kept it.
 
 use std::path::{Path, PathBuf};
 
 use nakama_protocol::{millis_from_rfc3339, rfc3339, StorageObject, SAVE_FILE};
 use serde_json::{json, Value};
-
-/// Server-wide, not the player's.
-const PUBLIC: &str = "public";
 
 pub(crate) struct Save {
     /// `<user>.`, the start of every store key that is the player's.
@@ -22,8 +20,7 @@ impl Save {
 
     /// `(collection, key)` when this store key belongs in the save.
     pub fn owns<'a>(&self, object_key: &'a str) -> Option<(&'a str, &'a str)> {
-        let (collection, key) = object_key.strip_prefix(&self.prefix)?.split_once('.')?;
-        (collection != PUBLIC).then_some((collection, key))
+        object_key.strip_prefix(&self.prefix)?.split_once('.')
     }
 
     fn read(&self) -> Option<Value> {
@@ -57,7 +54,6 @@ impl Save {
         let Some(storage) = doc["storage"].as_object() else { return Vec::new() };
         storage
             .iter()
-            .filter(|(collection, _)| *collection != PUBLIC)
             .filter_map(|(collection, entries)| Some((collection, entries.as_object()?)))
             .flat_map(|(collection, entries)| {
                 entries.keys().map(move |key| format!("{}{collection}.{key}", self.prefix))

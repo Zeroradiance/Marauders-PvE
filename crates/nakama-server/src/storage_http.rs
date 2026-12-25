@@ -101,31 +101,17 @@ fn b64url_decode(input: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Profile collections rank ahead of bulk ones in the list order: the client's
-/// single `limit=100` public pull must carry playerstats (the XP the level/PRESTIGE
-/// gate reads) inside the first page, not behind ~90 inventory keys (boot11 2026-12-24).
-fn collection_rank(c: &str) -> u8 {
-    match c {
-        "playerstats" => 0,
-        "gifts" => 1,
-        "cosequipped" => 2,
-        _ => 3,
-    }
+/// The list cursor: base64url(JSON) `{user_id, key}`.
+fn encode_cursor(user_id: &str, key: &str) -> String {
+    b64url_encode(json!({"user_id": user_id, "key": key}).to_string().as_bytes())
 }
 
-/// The list cursor: base64url(JSON) `{user_id, key, collection}`.
-fn encode_cursor(user_id: &str, key: &str, collection: &str) -> String {
-    let text = json!({"user_id": user_id, "key": key, "collection": collection}).to_string();
-    b64url_encode(text.as_bytes())
-}
-
-fn decode_cursor(cursor: &str) -> Option<(String, String, String)> {
+fn decode_cursor(cursor: &str) -> Option<(String, String)> {
     let bytes = b64url_decode(cursor)?;
     let v: Value = serde_json::from_slice(&bytes).ok()?;
     let user_id = v.get("user_id")?.as_str()?.to_string();
     let key = v.get("key")?.as_str()?.to_string();
-    let collection = v.get("collection")?.as_str()?.to_string();
-    Some((user_id, key, collection))
+    Some((user_id, key))
 }
 
 fn query_num(query: &str, key: &str) -> Option<i64> {
@@ -377,17 +363,12 @@ fn list(
     // The oracle's branches: no owner → public objects across all users; owner is
     // the caller → all of the caller's own; owner is someone else → their public
     // objects.
-    // The game's profile pull hits `/v2/storage/public?limit=100&user_id=` —
-    // "public" there is a wildcard endpoint (all collections), not a collection
-    // name; the save-imported profile objects are owner-only, so the no-owner
-    // branch must also return the caller's own objects.
-    let wildcard = collection == "public";
     let mut candidates: Vec<(String, StorageObject)> = match &user_id {
         None => server
             .storage
             .list_all("")
             .into_iter()
-            .filter(|(_, o)| wildcard || o.collection == collection)
+            .filter(|(_, o)| o.collection == collection)
             .filter(|(owner, o)| o.permission_read.unwrap_or(true) || owner == caller)
             .collect(),
         Some(uid) if uid == caller => server
@@ -404,24 +385,11 @@ fn list(
             .map(|o| (uid.clone(), o))
             .collect(),
     };
-    // Keyset order: collection rank first (profile stats ride the first page),
-    // then user_id, then key — the oracle orders by (read, key, user_id); a
-    // documented divergence.
-    candidates.sort_by(|a, b| {
-        collection_rank(&a.1.collection)
-            .cmp(&collection_rank(&b.1.collection))
-            .then_with(|| a.0.cmp(&b.0))
-            .then_with(|| a.1.key.cmp(&b.1.key))
-    });
+    // Keyset order (user_id, key): the oracle orders by (read, key, user_id), a documented divergence.
+    candidates.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.key.cmp(&b.1.key)));
     if !cursor.is_empty() {
         match decode_cursor(cursor) {
-            Some((cu, ck, cc)) => candidates.retain(|(u, o)| {
-                (
-                    collection_rank(&o.collection),
-                    u.as_str(),
-                    o.key.as_str(),
-                ) > (collection_rank(&cc), cu.as_str(), ck.as_str())
-            }),
+            Some((cu, ck)) => candidates.retain(|(u, o)| (u.as_str(), o.key.as_str()) > (cu.as_str(), ck.as_str())),
             None => {
                 http::respond(stream, 400, r#"{"error":"Malformed cursor was used."}"#);
                 return;
@@ -432,7 +400,7 @@ fn list(
     let page: Vec<(String, StorageObject)> = candidates.into_iter().take(limit).collect();
     let next_cursor = if has_more {
         let (u, o) = page.last().expect("page non-empty when has_more");
-        encode_cursor(u, &o.key, &o.collection)
+        encode_cursor(u, &o.key)
     } else {
         String::new()
     };
@@ -530,7 +498,7 @@ mod tests {
                                  "value": "{\"value\":\"52743\"}", "permission_read": true,
                                  "permission_write": false}]}),
         );
-        let (_, listed) = send(port, "GET", "/v2/storage/public?limit=100&user_id=", Some(&alice), &Value::Null);
+        let (_, listed) = send(port, "GET", "/v2/storage/playerstats?limit=100&user_id=", Some(&alice), &Value::Null);
         let (_, read) = send(
             port,
             "POST",
@@ -553,6 +521,29 @@ mod tests {
         }
         time(&written["acks"][0]["create_time"]);
         time(&written["acks"][0]["update_time"]);
+    }
+
+    /// `public` is a collection like any other (the game looks its titleNews, titleVersion and
+    /// permMessage up by key); the player's own objects are not part of it.
+    #[test]
+    fn public_is_a_collection_not_every_object() {
+        let file = std::env::temp_dir().join(format!("nakama-public-{}.json", std::process::id()));
+        std::fs::write(
+            &file,
+            json!({"user": {}, "storage": {
+                "public": {"titleNews": {"value": "{\"value\":\"a!DEL!b\"}",
+                    "permission_read": 2, "permission_write": 0}},
+                "playerstats": {"cash": {"value": "{\"value\":\"7\"}", "permission_read": 1}}}})
+            .to_string(),
+        )
+        .unwrap();
+        let (server, port) = booted();
+        let alice = session_for(port, "user-1", "alice");
+        server.storage.bind_save("steam-user-1", &file);
+        let (_, listed) = send(port, "GET", "/v2/storage/public?limit=100&user_id=", Some(&alice), &Value::Null);
+        let keys: Vec<&str> = listed["objects"].as_array().unwrap().iter().map(|o| o["key"].as_str().unwrap()).collect();
+        assert_eq!(keys, ["titleNews"]);
+        std::fs::remove_file(&file).ok();
     }
 
     #[test]
