@@ -35,6 +35,10 @@ upstream `backend/nakama_standin.py`. No game files are committed.
 - **Proven (seen):** right after a raid the card is one death behind until the next lobby load. **Guess:** the game
   writes kvdata from `masterstartfunction` before it books the death.
 
+- **Proven (in game, 2026-12-25):** the ring that keeps turning at top left of the card is
+  `img_CrewMemberAvatarImage` (`PgosOverlay_QuickViewFrame_WBP`) still holding `LoadingImage01_MIC`. **Guess:** it
+  waits for an avatar the stand-in never gives (`player_info` has no `avatar_url`). Not fixed.
+
 ## Where each shown value comes from
 
 - **Proven:** profile card (`PgosOverlay_GenericPlayerView_WBP`): rows are filled by name from cached EOS stats,

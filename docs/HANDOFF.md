@@ -22,26 +22,28 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 15:45: end-of-raid screen, leaving by the pause menu)
+## State (2026-12-25, about 16:10: side bar menus, relay pile-up, profile card spinner)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test -p pve-mod` passes (40). Full workspace tests last ran earlier
-today. `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
+Branch `rust-rewrite`, nothing pushed. `cargo test -p pve-mod` passes (40). Full workspace tests were not run in
+this session. `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
 
 How the game loads and saves player data, with proof levels: **[PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md)**.
 
 Done in this session:
 - End screen seen with kills and a completed mission; loot count and stale DISCONNECT numbers: see that file.
 - Leaving a raid by Main Menu, then EXIT, gave the gear back. Fixed in `crates/pve-mod/src/leave.rs`, seen in game.
+- Old `socat` children: `scripts/realtime-probe.rs` never passed a hang-up on. Fixed, test
+  `python3 -I scripts/test_realtime_probe.py`; after restarting the probe the count went to 1.
+- F9 and F10 menus in the lobby start right of the side bar, no overlap (seen). Clipped F10 tab labels and
+  overlapping F9 help text are upstream Lua, left alone.
+- `login.rs`: on a normal start PLAY appears and no "login:" line is logged. No Blueprint calls
+  `WaitingForLogIn`/`BackEndConnected`/`LoginReturned`. Guess: a safety net that does not fire today. Unchanged.
+- Profile card spinner: the widget is found (see "Next" 1), not fixed.
 
-Done in the session before:
-- The rest of upstream `watch_checkout` is ported (`crates/nakama-server/src/raid.rs`): gifts, stolen ships, found
-  items, `in_raid` money guard. Gifts and found items seen in game; stolen ship and money guard unit tests only.
-- Extracted gear was lost (stale copies in `data/storage.json`). Fixed and seen in game (`b66ccbba`).
-- `public` storage is its own collection (`b66ccbba`); leaderboard and tournament shapes (`56fbe7ba`), not seen.
-
-Save restored after testing, game closed. Running: `nakama-server` (release, `MARAUDERS_SAVE_STATE`,
-`MARAUDERS_HOST_STEAM_ID`, log appended to `backend/nakama.log`), `pgos-standin` (7352,
-`capture/pgos-wire-run56.log`), `realtime-probe`, `socat`.
+Save restored after testing (`backup/sess-1225-1512`), game closed. Running: `nakama-server` (release,
+`MARAUDERS_SAVE_STATE`, `MARAUDERS_HOST_STEAM_ID`, log appended to `backend/nakama.log`), `pgos-standin` (7352,
+`capture/pgos-wire-run56.log`), `realtime-probe` (rebuilt), `socat`. Earlier driving scripts:
+`~/.config/Claude/side-session-notes/local_797738a6-7fc8-436f-89d2-46ec975f191d/drive-scripts/`.
 
 Driving the game (screen may be locked, so desktop screenshots show the lock screen):
 - Start: `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f target/release/pve-launcher run`, wait
@@ -73,16 +75,24 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 The user wants all of the still-wrong list fixed, the native way (pak and decompile first), written into the repo.
 
-4. F9 / F10 menus not looked at with the side bar. `login.rs` seems unused on a normal PLAY (no log line);
-   find when it is needed before changing it. About 840 old `socat` children on 7444. The second copy is untried.
-5. The spinner at the top left of the profile card keeps turning (cause unknown).
-6. The mod's raid summary says "Left" after a piloted gate escape (it hooks only `Client_GetOutWithLoot`).
-7. Upstream's `parents_first` and the home-container / twin-drop rules (upstream #370) are not ported; whether the
+1. Profile card spinner, top left. **Proven:** it is `img_CrewMemberAvatarImage` in
+   `PgosPlayerProfileHoverPanel > PgosOverlay_GenericPlayerView > PgosOverlay_QuickViewFrame_WBP`, a UImage still
+   holding the loading material `LoadingImage01_MIC` (hiding it removes the ring, showing it brings it back).
+   **Not known:** what should replace that brush. Guess: an avatar that never arrives; the stand-in's `player_info`
+   (`crates/pgos-standin/src/forward.rs`) sends no `avatar_url`. Find in the pak/decompile what sets this image.
+   In the decompile, `FUN_141575090` gives `PgosOverlayImage` a default brush for a URL under 2 characters, but
+   this is a plain UImage, so that may not apply.
+2. The mod's raid summary says "Left" after a piloted gate escape (it hooks only `Client_GetOutWithLoot`).
+3. Upstream's `parents_first` and the home-container / twin-drop rules (upstream #370) are not ported; whether the
    Rust server needs them is unchecked.
+4. The second game copy was not tried ("one game instance only").
+
+Seen, not looked into: the pause menu shows a debug box with coordinates at top left.
 
 Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
 `get_player_kvdata`, `batch_get_*kvdata`, privacy, player info, blocklist, friend remarks.
-**Do not** read widget trees from a probe without checking `IsA` first: it crashed the game once.
+**Do not** read widget trees from a probe without checking `IsA` first, and touch only live widgets (full name
+has `RaidEngine`), never templates: each mistake crashed the game once.
 
 ## State (2026-12-24, late evening)
 
