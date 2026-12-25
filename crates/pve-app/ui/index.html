@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marauders PvE launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Marauders Offline PvE">
+  <nav role="tablist"></nav>
+  <div class="who"></div>
+  <div class="winbtns" hidden>
+    <button data-win="window_minimize" aria-label="Minimise">&#8211;</button>
+    <button data-win="window_maximize" aria-label="Maximise">&#9633;</button>
+    <button data-win="window_close" aria-label="Close">&#10005;</button>
+  </div>
+</header>
+<main></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="ask">
+  <form method="dialog">
+    <p></p>
+    <menu><button class="sm" value="no">Keep it</button><button class="sm go" value="yes">Do it</button></menu>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
