@@ -59,9 +59,19 @@ fn invited(request_body: &str) -> Vec<u64> {
 /// The panel shows this over what the friends list said.
 const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence":""}}"#;
 
-/// The crew the game asks for before its first invite (rsp parser `FUN_18016b7b0`). Who is in it is the mod's business:
-/// it draws your hired crew in the slots.
-const CREW: &str = r#"{"result":0,"msg":"success","body":{"party_info":{"party_id":"crew-1","leader":"1000001","max_player":5,"members":[],"created_time":0,"chat_channel_id":""}}}"#;
+/// The crew the game asks for before its first invite (rsp parser `FUN_18016b7b0`), with you alone in it. `leader` and
+/// each of `members` are player objects (`FUN_180072920`): the lobby compares `leader.player_id` with your own to pick
+/// the captain's view (START MATCHMAKING, empty slots) over a member's (READY, LEAVE CREW). Who else shows in the
+/// slots is the mod's business: it draws your hired crew.
+fn crew() -> String {
+    let auth: serde_json::Value = serde_json::from_str(&body_for("/auth/authentication")).unwrap_or_default();
+    let you = json!({"player_id": auth["body"]["player_id"], "account_platform": "5", "account_provider": 5});
+    json!({"result": 0, "msg": "success", "body": {"party_info": {
+        "party_id": "crew-1", "leader": you, "max_player": 5, "members": [you], "created_time": 0, "chat_channel_id": ""
+    }}})
+    .to_string()
+}
+
 /// The game tells the crew its mode, region and look; a "not found" there shows "Crew error" and takes the side bar.
 const DONE: &str = r#"{"result":0,"msg":"success","body":{}}"#;
 /// For leave, dismiss, invite, kick and transfer the SDK reads the body as `nullptr_t`: anything but null, even
@@ -71,7 +81,7 @@ const EMPTY: &str = r#"{"result":0,"msg":"success","body":null}"#;
 /// The reply to `path`, given the request's body.
 pub fn answer(path: &str, request_body: &str) -> String {
     match path {
-        "/party/create" => CREW.to_string(),
+        "/party/create" => crew(),
         "/party/invite" => {
             let orders: String = invited(request_body).iter().map(|id| format!("invite {id}\n")).collect();
             let file = Path::new(BRIDGE).join("crew_cmd");
@@ -198,6 +208,15 @@ mod tests {
     }
 
     #[test]
+    fn you_are_the_captain_of_the_crew_you_create() {
+        let v: serde_json::Value = serde_json::from_str(&answer("/party/create", "null")).unwrap();
+        let party = &v["body"]["party_info"];
+        assert_eq!(party["leader"]["player_id"], "1000001");
+        assert_eq!(party["members"].as_array().unwrap().len(), 1);
+        assert_eq!(party["members"][0]["player_id"], "1000001");
+    }
+
+    #[test]
     fn requests_with_nothing_to_report_get_a_null_body() {
         for path in ["/party/leave", "/party/dismiss", "/party/invite", "/party/kick", "/party/transfer_leader"] {
             let v: serde_json::Value = serde_json::from_str(&answer(path, "null")).unwrap();
@@ -208,7 +227,7 @@ mod tests {
 
     #[test]
     fn the_canned_answers_are_json() {
-        for one in [ONLINE, CREW, DONE, EMPTY] {
+        for one in [ONLINE, DONE, EMPTY] {
             assert_eq!(serde_json::from_str::<serde_json::Value>(one).unwrap()["result"], 0);
         }
     }

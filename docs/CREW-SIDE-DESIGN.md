@@ -57,3 +57,24 @@ the mod shows offline arrives on this contract or not at all.
 Recon sources: `mods/PvEDirector/Scripts/{crewlobby,lobby,hire,main}.lua`,
 `crates/nakama-server/src/game_rpc.rs`, `crates/nakama-core/src/lib.rs`,
 `crates/nakama-match/src/lib.rs`, `crates/nakama-server/src/social_feed.rs`.
+## How the original game's crew screen works (checked 2026-12-25)
+
+Sources: lobby blueprints (`../../pak-extracted/functions/mainmenu_kismet_disasm.txt`, `SIGIS_MenuMain`) and the
+`pgos_client.dll` decompile (`../../exe-re-specs/disasm/dll-decomp/`).
+
+Read from the game's code:
+- `PGOS_RefreshMyCurrentCrewInfo`: in a party when `GetPartyInfomation` is true; captain when
+  `GetMyPGOSPlayerID == leader.player_id`. `leader` and each `members[]` entry are player objects
+  (`FUN_180072920`), not ids. The counter is `members / max`.
+- `PGOS_CrewOrCaptainView`: captain sees START MATCHMAKING, mode and region buttons, DISBAND CREW; a member sees
+  READY, LEAVE CREW, and mode and region as text.
+- Slots are filled from the members without you; the rest are cleared to their empty state.
+- DISBAND/LEAVE call `/party/dismiss` / `/party/leave` with the party id and refresh on success. For these, invite,
+  kick and transfer, the reply's `body` must be `null`.
+- Pushes the SDK knows (`FUN_180138500`): member joined, member left, dismissed, leader transferred, inviting,
+  custom data changed. There is no "declined" push; an invite success only prints "InviteSent" to the log, and a
+  failure prints "BAD REQUEST?" to the log.
+
+Not provable from these (native game code or the lost server): whether the original server listed the creator in
+`members` (the client expects it: it removes itself from the list), when the game forgets its party after
+leave/dismiss, and what the friends overlay shows for a declined or expired invite.
