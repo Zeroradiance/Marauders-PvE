@@ -1,6 +1,5 @@
 -- The splash screen after the intro: the trailer's title in place of the game's logo, and our line in the footer. The
 -- logo is pre-rendered by trailer/make_menu_logo.py (the trailer's font isn't in the game), as in loading.lua.
--- Also what a return from a raid needs (S.afterRaid).
 local Cache = require("cache") -- the menu's widget lists, without a search of every object each time
 local PROJECT = require("pveproject") -- the install folder (".../MaraudersPvE/"), written by scripts/mode.ps1
 local S = {}
@@ -34,46 +33,6 @@ function S.apply(pc)
         end
     end
     return false
-end
-
--- The title, the login and the lobby are the game's own (crates/pve-mod/src/login.rs sends the two events the title
--- waits for), also after a raid. What the return leaves behind is put right here.
-local P = {}
-
-local function live(class)
-    for _, w in ipairs(FindAllOf(class) or {}) do
-        if X.valid(w) and w:GetFullName():find("Transient", 1, true) then return w end
-    end
-end
-
--- The lobby's left side bar stays collapsed after a raid (2026-12-25). Shown once the lobby is up, not on the title.
--- True when done.
-local function showSideBar()
-    local menu = live("SIGIS_MenuMain_C")
-    if not (menu and menu:IsVisible()) then return false end
-    local bar = live("PgosNaviBar_BP_C")
-    if bar then bar:SetVisibility(4) end -- 4 = the empty part passes clicks through
-    return true
-end
-
-function S.afterRaid()
-    local now = os.clock()
-    if now < (P.at or 0) then return end
-    P.at = now + 1
-    -- MainPlayerController_C in a raid, MenuPlayerController_C at the menu (pve-mod's widgets::in_menu uses it too)
-    local pc = X.pc and X.pc()
-    if not (pc and X.valid(pc)) then return end
-    local class = pc:GetClass():GetFName():ToString()
-    if class == "MainPlayerController_C" then
-        P.raid, P.barFrom = true, nil
-        return
-    end
-    if class ~= "MenuPlayerController_C" then return end
-    if P.raid then
-        P.raid, P.barFrom = false, now + 3
-        X.log("splash: back from a raid")
-    end
-    if P.barFrom and now >= P.barFrom and showSideBar() then P.barFrom = nil end
 end
 
 -- Autonomy flag (bridge/auto_raid.txt): F8 runs the debug menu's "Start a test raid" action

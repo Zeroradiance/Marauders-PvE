@@ -21,7 +21,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 11:00: results screen works; its background is open)
+## State (2026-12-25, about 11:00: results screen done)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin --offline`: 17 passed. Full workspace tests not
 re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the game open).
@@ -55,10 +55,15 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
    `splash.lua`. Seen: YOU DIED and YOU ESCAPED! with real raid length and XP (other numbers 0, nothing was done in
    the raid), CONTINUE back to the lobby. Deaths and escapes were forced with the probe
    (`ClientReturnToMainMenuWithTextReason`), not played out.
-   - **Open (user):** is the screen meant to have a background? Ours is plain black. The blueprint uses
-     `MM_Core_BG_Widget` (dotted panel textures) and `GenericBackground_Widget` (a blur of what is behind), so the
-     lobby may be meant to show through, blurred: a guess. Next: in game, walk the widget's tree and read what is
-     behind it and each background's visibility. A web search found no picture of the original.
+   - **Background: plain black is the game's own** (checked 2026-12-25). The widget's `Border_0` is solid black
+     (alpha 1) with a blur inside it; no script touches it, the animations have no colour track, and the asset
+     imports no picture. `MM_Core_BG_Widget` is the panels' dotted texture.
+   - **Side bar:** the game hides it while the screen is up (`FORCE_HideAllPGOS_UI`) and brings it back on
+     CONTINUE. Our `splash.lua` `afterRaid` re-showed it over the screen; it is removed. Seen: no bar on the screen,
+     bar back in the lobby after CONTINUE. Not tried: clicking the lobby tabs by hand after that (the game sets the
+     bar to Visible, the removed code used click-through). Also not looked at: the bar after an exit that shows
+     no screen (results 2 and 3).
+   - **Do not** read widget trees from a probe without checking `IsA` first: one crashed the game (2026-12-25).
    - The numbers: the game's own exit function `FUN_141826900` fills them by reason string (`DEATH`, `ESCAPED`,
      `GUILD`, `TERMDISCONNECT`, `DISCONNECT`); `ERaidResult` 0 Escaped, 1 Death, 4 Disconnected, 5 ServerIssues,
      6 GuildMatch. Not tried: kills, loot and missions showing non-zero; DISCONNECT.
