@@ -67,6 +67,10 @@ fn check(name: &str, cond: bool, detail: String) -> Step {
     Step { name: name.to_string(), ok: cond, detail }
 }
 
+fn unwrap_payload(reply: &serde_json::Value) -> serde_json::Value {
+    serde_json::from_str(reply["payload"].as_str().unwrap_or("")).unwrap_or_default()
+}
+
 fn main() {
     let base = std::env::args()
         .nth(1)
@@ -134,8 +138,8 @@ fn main() {
         Some(&token),
         None,
     );
-    // The RPC surface wraps results in {"payload": ...} (the client unwraps).
-    let profile = resp["payload"].clone();
+    // The RPC surface wraps results in {"payload": "<json>"} (the client unwraps).
+    let profile = unwrap_payload(&resp);
     let stats = profile["playerstats"].as_array();
     let cash = stats
         .into_iter()
@@ -154,7 +158,7 @@ fn main() {
         Some(&token),
         Some(serde_json::json!({"arrayIn": [{"stat": "cash", "amount": 500}]})),
     );
-    let synced = resp["payload"].clone();
+    let synced = unwrap_payload(&resp);
     steps.push(check(
         "statChangeArray accumulates",
         status == 200 && synced["metadata"]["cash"] == 500,
@@ -162,7 +166,7 @@ fn main() {
     ));
 
     let (status, resp, _) = request(&base, "POST", "/v2/rpc/getbuildinfo", Some(&token), None);
-    let build = resp["payload"].clone();
+    let build = unwrap_payload(&resp);
     steps.push(check(
         "getbuildinfo (misspelled key kept)",
         status == 200 && build["branch"]["maintenence"] == false,

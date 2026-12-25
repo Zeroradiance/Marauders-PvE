@@ -57,6 +57,15 @@ pub(crate) fn header<'a>(headers: &'a [(String, String)], name: &str) -> Option<
         .map(|(_, v)| v.as_str())
 }
 
+/// An RPC's argument. Nakama's HTTP form sends it as a JSON string holding the JSON; a bare object is
+/// taken too.
+fn rpc_argument(body: &[u8]) -> serde_json::Value {
+    match serde_json::from_slice(body).unwrap_or(serde_json::Value::Null) {
+        serde_json::Value::String(text) => serde_json::from_str(&text).unwrap_or(serde_json::Value::String(text)),
+        value => value,
+    }
+}
+
 pub(crate) fn query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
     query
         .split('&')
@@ -276,8 +285,7 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
     // RPC: GET/POST /v2/rpc/{id}
     if req.path.starts_with("/v2/rpc/") {
         let id = &req.path["/v2/rpc/".len()..];
-        let payload: serde_json::Value =
-            serde_json::from_slice(&req.body).unwrap_or(serde_json::Value::Null);
+        let payload = rpc_argument(&req.body);
         let token = query_param(&req.query, "token")
             .map(|s| s.to_string())
             .or_else(|| {
@@ -298,7 +306,8 @@ fn handle(stream: TcpStream, server: Arc<Server>) -> std::io::Result<()> {
             None => CallContext::anonymous(),
         };
         match server.runtime.execute_rpc(&ctx, id, payload) {
-            Ok(payload) => respond(&mut stream, 200, &serde_json::json!({"payload": payload}).to_string()),
+            // api.Rpc.payload is a string; the game's client refuses anything else.
+            Ok(payload) => respond(&mut stream, 200, &serde_json::json!({"payload": payload.to_string()}).to_string()),
             Err(e) => respond(
                 &mut stream,
                 400,
@@ -415,6 +424,38 @@ mod tests {
     use nakama_protocol::Envelope;
     use std::io::{BufRead, Write};
     use std::net::TcpStream;
+
+    fn call(port: u16, request: String, body: &str) -> serde_json::Value {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        let request = format!("{request}Content-Length: {}\r\n\r\n{body}", body.len());
+        stream.write_all(request.as_bytes()).unwrap();
+        let mut reply = String::new();
+        stream.read_to_string(&mut reply).unwrap();
+        serde_json::from_str(reply.split_once("\r\n\r\n").unwrap().1).unwrap()
+    }
+
+    /// As the game's client talks: the RPC argument is a JSON string (as captured
+    /// from it, `"{\"arrayIn\":[...]}"`), and the reply's `payload` must be one too.
+    #[test]
+    fn rpc_arguments_and_replies_are_json_strings() {
+        let server = Arc::new(Server::boot(Config::test()));
+        let port = spawn(server, 0).unwrap();
+        let signed_in = call(
+            port,
+            "POST /v2/account/authenticate/steam?create=true&username=1 HTTP/1.1\r\nConnection: close\r\n".into(),
+            r#"{"token":"x"}"#,
+        );
+        let token = signed_in["token"].as_str().unwrap();
+        let arguments = serde_json::json!({"arrayIn": [{"stat": "Deaths", "amount": 1}]}).to_string();
+        let reply = call(
+            port,
+            format!("POST /v2/rpc/statChangeArray HTTP/1.1\r\nConnection: close\r\nAuthorization: Bearer {token}\r\n"),
+            &serde_json::Value::String(arguments).to_string(),
+        );
+        let payload = reply["payload"].as_str().expect("payload is a string");
+        let account: serde_json::Value = serde_json::from_str(payload).unwrap();
+        assert_eq!(account["metadata"]["Deaths"], 1);
+    }
 
     /// Live test: real TCP connection, real RFC 6455 handshake, masked client
     /// frame in, unmasked server frame out through the message router.
