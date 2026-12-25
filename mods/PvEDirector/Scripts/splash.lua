@@ -37,20 +37,12 @@ function S.apply(pc)
 end
 
 -- The title, the login and the lobby are the game's own (crates/pve-mod/src/login.rs sends the two events the title
--- waits for), also after a raid. Two things the return leaves behind are put right here.
+-- waits for), also after a raid. What the return leaves behind is put right here.
 local P = {}
 
 local function live(class)
     for _, w in ipairs(FindAllOf(class) or {}) do
         if X.valid(w) and w:GetFullName():find("Transient", 1, true) then return w end
-    end
-end
-
--- The game's return to the menu puts the end-match view up, full screen. Offline it has no data and nothing closes it:
--- a black screen over the title (2026-12-25).
-local function hideEndMatch()
-    for _, w in ipairs(FindAllOf("SIGIS_EndMatch_C") or {}) do
-        if X.valid(w) and w:GetFullName():find("Transient", 1, true) then w:SetVisibility(2) end
     end
 end
 
@@ -73,19 +65,15 @@ function S.afterRaid()
     if not (pc and X.valid(pc)) then return end
     local class = pc:GetClass():GetFName():ToString()
     if class == "MainPlayerController_C" then
-        P.raid, P.hideFrom, P.barDue = true, nil, nil
+        P.raid, P.barFrom = true, nil
         return
     end
     if class ~= "MenuPlayerController_C" then return end
     if P.raid then
-        P.raid, P.hideFrom, P.barDue = false, now + 3, true
+        P.raid, P.barFrom = false, now + 3
         X.log("splash: back from a raid")
     end
-    if P.hideFrom and now >= P.hideFrom then
-        hideEndMatch()
-        if now >= P.hideFrom + 10 then P.hideFrom = nil end
-    end
-    if P.barDue and not P.hideFrom and showSideBar() then P.barDue = nil end
+    if P.barFrom and now >= P.barFrom and showSideBar() then P.barFrom = nil end
 end
 
 -- Autonomy flag (bridge/auto_raid.txt): F8 runs the debug menu's "Start a test raid" action

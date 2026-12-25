@@ -748,7 +748,7 @@ local function onTick(ctx)
         pcall(Voice.step)
     end
     UN.C = UN.C + os.clock() * 1000 - t; t = os.clock() * 1000
-    pcall(Splash.afterRaid) -- back at the menu: the stuck end screen and the side bar (splash.lua)
+    pcall(Splash.afterRaid) -- back at the menu: the side bar (splash.lua)
     if InvKeys then pcall(InvKeys.tick) end -- Esc / lean with the inventory open (invkeys.lua)
     if InvSync then
         -- stale cells in the inventory grids cleared (invsync.lua); timed, so its cost shows in the frames line (#369)

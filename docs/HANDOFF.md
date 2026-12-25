@@ -21,7 +21,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 10:45: crew screen done, results screen next)
+## State (2026-12-25, about 11:00: results screen works; its background is open)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test -p pgos-standin --offline`: 17 passed. Full workspace tests not
 re-run since (last: 435 passed, 8 failed in `tests/copy_command.rs` with the game open).
@@ -39,7 +39,7 @@ Seen in the game:
 
 Running: `nakama-server` (restarted with `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
 `MARAUDERS_HOST_STEAM_ID` set), `pgos-standin` (7352, `capture/pgos-wire-run50.log`), `realtime-probe`, `socat`.
-Game closed, save restored.
+Game closed, save restored (after the results screen tests).
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
 target/release/pve-launcher run`, wait about 95 s. `spectacle -b -n -f -o FILE`; click with `ydotool` relative moves
@@ -49,22 +49,22 @@ Monitor layout can change: take the game's offset from the screenshot width. Bac
 
 ## Next
 
-1. **End-of-raid results screen** (user said "Yes, do it", 2026-12-25; wants it in Rust, **no more Lua**).
-   **Proven from the decompile (2026-12-25), not yet seen in the game:**
-   - The game's own exit function collects the numbers offline: `FUN_141826900` (the player controller's
-     `ClientReturnToMainMenuWithTextReason`; that name is inferred) reads the reason `DEATH`, `ESCAPED`, `GUILD`,
-     `TERMDISCONNECT`, `DISCONNECT` or other, fills the statistics list (GameInstance+0x28a0, read by
-     `GetEndMatchStats`) and round time (+0x2898) and stores the result (+0x241a).
-   - Results (`ERaidResult`): 0 Escaped, 1 Death, 2 LoggedIn, 3 Error, 4 Disconnected, 5 ServerIssues,
-     6 GuildMatch. `MainHUD` calls `Switch_EndMatchScreen(False, result)` for 0, 1, 4, 5, 6.
-   - `SIGIS_EndMatch` exists twice (under the in-game overlay and under `SIGIS_MenuMain`). On `Construct` it binds
-     `LoggedInSuccess` to the game instance's `OnLoadedAccount` and checks `ProfileGetPlayerReturnFromMatch` every
-     0.3 s. Which branch ends that loop is a guess (no bytecode offsets).
-   - Blueprint-internal calls do not pass the mod's ProcessEvent hook; `Construct`, delegates and button events do.
-   **Guess:** the black screen is the widget waiting for `OnLoadedAccount`, the same kind of missing event the title
-   had (`login.rs`); if so the mod calls `LoggedInSuccess(true)`. It may also just work since the sign-in fix.
-   **Done, uncommitted:** `hideEndMatch` removed from `splash.lua`. **Next:** user's go-ahead, raid, leave with the
-   `DEATH` reason, screenshot, probe both widgets, then write the Rust part.
+1. **End-of-raid results screen: working, seen in the game (2026-12-25).** `crates/pve-mod/src/endmatch.rs`
+   calls the screen's `LoggedInSuccess(true)` one second after it comes up (offline only); without it the screen
+   stays black, because the game instance's `OnLoadedAccount` never fires offline. `hideEndMatch` is gone from
+   `splash.lua`. Seen: YOU DIED and YOU ESCAPED! with real raid length and XP (other numbers 0, nothing was done in
+   the raid), CONTINUE back to the lobby. Deaths and escapes were forced with the probe
+   (`ClientReturnToMainMenuWithTextReason`), not played out.
+   - **Open (user):** is the screen meant to have a background? Ours is plain black. The blueprint uses
+     `MM_Core_BG_Widget` (dotted panel textures) and `GenericBackground_Widget` (a blur of what is behind), so the
+     lobby may be meant to show through, blurred: a guess. Next: in game, walk the widget's tree and read what is
+     behind it and each background's visibility. A web search found no picture of the original.
+   - The numbers: the game's own exit function `FUN_141826900` fills them by reason string (`DEATH`, `ESCAPED`,
+     `GUILD`, `TERMDISCONNECT`, `DISCONNECT`); `ERaidResult` 0 Escaped, 1 Death, 4 Disconnected, 5 ServerIssues,
+     6 GuildMatch. Not tried: kills, loot and missions showing non-zero; DISCONNECT.
+   - Driving without the user's mouse: put Lua in `bridge/probe.lua` (`WaitingForLogIn()` on the title is PLAY,
+     the `open /Game/Maps/Space_Solo_01?...` console command starts a raid, the screen's
+     `BndEvt__MM_GenericSmallBtn01_..._7_...` is CONTINUE). The user minds the mouse being taken.
 2. Header `$` did not update after test money was added by probe (maybe only the probe's way of adding it).
 3. `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
 4. F9 / F10 menus not looked at with the side bar.

@@ -1,6 +1,7 @@
 //! The PvE mod's game logic. The C++ bridge loads this library, hands it a `PveApi`, and calls
 //! `pve_mod_event` on the game thread each time a watched game function runs.
 pub mod abi;
+pub mod endmatch;
 pub mod game;
 pub mod lobbybar;
 pub mod login;
@@ -14,6 +15,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use abi::{PveApi, PveObj, PveStr};
+use endmatch::EndMatch;
 use game::{Game, Obj};
 use lobbybar::{Click, LobbyBar};
 use login::Login;
@@ -75,8 +77,10 @@ fn start(game: Game, dll_dir: &Path) -> Result<State, (Game, String)> {
         return Err((game, format!("{} is empty", file.display())));
     }
     let root = PathBuf::from(root);
+    let offline = root.join("bridge/offline_backend").is_file();
     let parts = Arc::new(Mutex::new(Parts {
-        login: Login::new(root.join("bridge/offline_backend").is_file()),
+        login: Login::new(offline),
+        end: EndMatch::new(offline),
         settings_file: root.join("config/ai_tuning.txt"),
         ..Parts::default()
     }));
@@ -103,6 +107,8 @@ fn start(game: Game, dll_dir: &Path) -> Result<State, (Game, String)> {
 #[derive(Clone, Copy)]
 enum Event {
     Tick,
+    MenuTick,
+    EndScreen,
     Tab,
     TabClicked,
     ButtonClicked,
@@ -112,12 +118,13 @@ enum Event {
     Overlay,
 }
 
-fn watches() -> [(&'static str, &'static str, Event); 9] {
+fn watches() -> [(&'static str, &'static str, Event); 10] {
     const CLICK: &str = "BndEvt__Btn_Main_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature";
     [
         // the two ticks the Lua director also runs on: in a raid, and in the menus
         ("MainPlayerController_C", "ReceiveTick", Event::Tick),
-        ("MM_CoreMissions_C", "ReceiveTick", Event::Tick),
+        ("MM_CoreMissions_C", "ReceiveTick", Event::MenuTick),
+        ("SIGIS_EndMatch_C", "Construct", Event::EndScreen),
         ("MM_CoreMM_TabBtns_C", "Construct", Event::Tab),
         ("MM_CoreMM_TabBtns_C", CLICK, Event::TabClicked),
         ("MM_GenericSmallBtn01_C", CLICK, Event::ButtonClicked),
@@ -135,12 +142,16 @@ struct Parts {
     bar: LobbyBar,
     settings: GameSettings,
     login: Login,
+    end: EndMatch,
 }
 
 impl Parts {
     fn event<'e>(&mut self, event: Event, game: &'e Game, this: Obj<'e>, now: Instant) {
+        if let Event::MenuTick = event {
+            self.end.tick(game, now);
+        }
         match event {
-            Event::Tick => {
+            Event::Tick | Event::MenuTick => {
                 self.upscale.tick(game, this, now, &self.settings_file);
                 // the player is asked for only when a part has something to do: this runs every frame
                 if !(self.bar.busy() || self.settings.busy()) {
@@ -150,6 +161,7 @@ impl Parts {
                 self.bar.tick(game, player, now);
                 self.settings.tick(game, player);
             }
+            Event::EndScreen => self.end.constructed(game, this),
             Event::Tab => self.bar.constructed(game, this),
             Event::TabClicked => match self.bar.clicked(game, this, now) {
                 Click::Settings => self.settings.open(game),
