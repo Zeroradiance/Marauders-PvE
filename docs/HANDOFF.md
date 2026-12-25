@@ -21,33 +21,38 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 12:40: stats reach the game; money and some card numbers do not yet)
+## State (2026-12-25, about 13:50: the storage replies were unreadable to the game; fixed, not yet seen in game)
 
-Branch `rust-rewrite`, nothing pushed. Passing, `--offline`: `-p nakama-protocol` 13, `-p pgos-standin` 23
-(crew test race fixed), `-p nakama-auth`, `-p nakama-server`. Full workspace not re-run (last: 435 passed, 8 failed
-in `tests/copy_command.rs` with the game open). `scripts/test_pvemode.py`: 2 failures, 3 errors from before.
-`mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader (runs `bridge/probe.lua`, output in
-`bridge/probe_out.txt`): never commit it. All other work is committed.
+Branch `rust-rewrite`, nothing pushed. Passing, `--offline`: `-p nakama-server` 134, `-p nakama-core`,
+`-p nakama-storage`; from earlier: `-p nakama-protocol` 13, `-p pgos-standin` 23, `-p nakama-auth`.
+`mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
 
-**The user is away (2026-12-25, midday) and asked for development to continue by driving the game.** Ask again
-before starting it once they are back.
+**Root cause (proven from code and logs):** storage list/read/write replies gave `value` as a JSON object, times
+as numbers and permissions as true/false. The game's client parses replies as protobuf JSON and drops the whole
+reply. So the public-storage handler (exe `FUN_14093bb50`) never ran, and it is what sends `getbuildinfo`, after
+which come `social/created`, `masterstartfunction` and the stash. `getbuildinfo` was last asked 2026-12-23 18:12,
+five minutes before `2e2a8c5f` made that reply carry the imported profile objects. Fixed in `storage_http.rs`.
 
-Running: `nakama-server` (current release binary, `MARAUDERS_SAVES_DIR`, `MARAUDERS_SAVE_STATE`,
-`MARAUDERS_HOST_STEAM_ID` set, log appended to `backend/nakama.log`), `pgos-standin` (7352,
-`capture/pgos-wire-run55.log`), `realtime-probe`, `socat`. Game closed, save checked (Matches 16),
-`backend/pgos_kvdata.json` test values deleted.
+**Items this should fix, to be seen in game:**
+- Money, level, skill points 0.
+- Card DIED / ESCAPED / TOTAL RAIDS / PLAYER KILLS 0: the card takes these from the PGOS `kvdata` reply, not the
+  account (`PgosOverlay_GenericPlayerView_WBP`). The game writes them itself after `masterstartfunction`
+  (`FUN_140915320` to `FUN_1409d5360` to `SetMyKVData`). FIRST LOGIN and PLAYER KILLS rows are hidden in the
+  blueprint; DIED is deaths, TOTAL RAIDS is deaths + Escapes (not `Matches`).
+- Gear missing on the character: likely the stash never loaded (**guess**).
 
-Done today, each seen in the game unless said:
-- Saving the look no longer fails with 200009 (`c420abdf`: requests with no reply data get `body: null`).
-- What the game saves through PGOS is kept in `backend/pgos_kvdata.json` (`pgos-standin/src/kvdata.rs`).
-- `get_player_info` is answered (`1d94e6a8`); it was retried every 10 s.
-- A test guild (`64430a09`): the profile card shows "Test Guild", captain, 1 member.
-- A finished raid was sent to `/saves/save-1/settle` every 30 s for ever (`1b211f84`, `native/pvecp.c`,
-  Windows `rename` over an existing file). Seen after the fix: one start, no repeats.
-- The account now carries the save's stats (`654558d9`): `GET /v2/account` gives `user.metadata` from
-  `MARAUDERS_SAVE_STATE` (`backend/state.json`), and `statChangeArray` writes it back. **Tests can now change the
-  live save: back up and restore.** The game holds the numbers (`MyNakamaAccount.User.Metadata`), and the card
-  shows the kills: total 17, raider 4, commando 1, marauder 7.
+**"Raid results lost on quit" was not a loss.** The game books its own raid with `statChangeArray` into
+`backend/state.json` (kept since `654558d9`; before it, only in the server's memory). `/saves/<id>/settle` books
+the same raid again into the slot, for a separate host; the launcher's copy on quit throws that away. The
+16 to 24 was the repeat bug `1b211f84`: no `statChangeArray` after 11:22, settle every 30 s. **Do not make settle
+write `backend/state.json`: every raid would count twice.** The running server is now started without
+`MARAUDERS_SAVES_DIR`, as the launcher does for local saves.
+
+The user was away midday and asked for work to go on by driving the game. **Ask again before starting it.**
+
+Running: `nakama-server` (release, `MARAUDERS_SAVE_STATE`, `MARAUDERS_HOST_STEAM_ID`, log appended to
+`backend/nakama.log`), `pgos-standin` (7352, `capture/pgos-wire-run55.log`), `realtime-probe`, `socat`.
+Game closed.
 
 Driving the game: start with `env -u WAYLAND_DISPLAY -u LD_LIBRARY_PATH DISPLAY=:0 setsid -f
 target/release/pve-launcher run`, wait about 120 s, then in `bridge/probe.lua` call `WaitingForLogIn()` on
@@ -59,23 +64,18 @@ only the first time). Quit: console command `quit` through `KismetSystemLibrary`
 
 ## Next
 
-1. **Raid results are lost on quit (seen 2026-12-25).** `settle` (`nakama-server/src/saves_http.rs`) writes
-   `backend/saves/<id>/state.json`, but the launcher on quit copies `backend/state.json` over it
-   (`pve-launcher/src/main.rs` about line 1246). Matches in the slot went 16 to 24 during a run and was 16 again
-   after quitting. The account now reads `backend/state.json`, so settle should book there (test first; check
-   what upstream's `launcher/saves.py` expects).
-2. **Money, level and skill points show 0** in the header and card, though the save has cash 52743, xp and
-   points 9 (`state.json`, `storage.playerstats`). Lead, not proven: the game reads these from the
-   `masterstartfunction` reply, which `nakama.log` shows it did not ask for in the runs after 11:22.
-3. **Card: DIED, ESCAPED, TOTAL RAIDS, FIRST LOGIN, PLAYER KILLS show 0** although the account has Deaths 5,
-   Escapes 6, Matches 16. Guess: the card wants other names. Find them in the card widget's blueprint
-   (`PgosOverlay_GenericPlayerView_WBP`, `SIGIS_GamePlay_Statistic_*`, in `../pak-extracted/`).
-4. **Put gear on the character** (user asked): head and body show "Item NAME", nothing else is worn. The game
-   writes the look (`mylook`) from the worn loadout on entering the lobby, so equip it through the game or save
-   (look at `backend/loadout.json`), then check the card.
-5. End-of-raid results screen works (`crates/pve-mod/src/endmatch.rs`). Not tried: non-zero kills, loot and
+1. **See the fix in the game** (back up first; the game may now write more, since master data loads at login):
+   `nakama.log` should show `getbuildinfo`, `masterstartfunction`, `storage/inventory` right after PLAY; then the
+   header money / level / points, the card rows and the worn gear. The mod's login shortcut
+   (`crates/pve-mod/src/login.rs`) may now overlap the game's own login: watch the title screen.
+2. **Stash, money and XP are not per save.** They live in `data/storage.json` (the server's store); the launcher
+   and save screen use each slot's `state.json`. The server only imports missing keys at start, so switching saves
+   keeps the old stash. Fix: the bound save is the store for the host's objects (like stats in `nakama-auth`).
+3. The server never serves the real `public` collection (title news, `activeRegions`): import skips it and
+   `storage/public` returns your own objects instead (`storage_http.rs`, `wildcard`). Upstream seeds it.
+4. End-of-raid results screen works (`crates/pve-mod/src/endmatch.rs`). Not tried: non-zero kills, loot and
    missions; DISCONNECT; clicking lobby tabs by hand after it.
-6. F9 / F10 menus not looked at with the side bar. Shorten the 3 s after PLAY (`SETTLE`,
+5. F9 / F10 menus not looked at with the side bar. Shorten the 3 s after PLAY (`SETTLE`,
    `crates/pve-mod/src/login.rs`). About 840 old `socat` children on 7444. The second copy is untried.
 
 Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
