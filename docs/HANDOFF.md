@@ -56,11 +56,14 @@ side bar. Monitor layout changes when the user turns one off: take the game's of
    [CREW-SIDE-DESIGN.md](CREW-SIDE-DESIGN.md), last section. Cash was 0, so the invite opened the hiring page.
    The invite notification is titled "Guild Notification" ("You invited {who} to your crew"): that is the game's own
    text (`SIGIS_MenuMain`), not ours. Left open:
-   - **After the crew raid and back (Main Menu, PLAY), the ship picture spins forever** (over 3 minutes; region and
-     mode fine, START MATCHMAKING showing). Solo raid returns showed the ship. Cause not looked at; one lead: the
-     captain's START also sends `/matchsvr/start`, which gets 404.
-   - REGION is blank after an invite until a raid: the game probably waits for the crew custom-data push
-     (`FUN_180138500` `OnPartyCustomDataChanged`; a guess).
+   - **Ship picture spinning after a crew raid, and blank REGION after an invite: fixed, not yet seen in the game.**
+     The SDK replaces its crew data with the body of the `set_*_custom_data` reply (`FUN_180155570`), and `{}`
+     emptied it. `pgos-standin` now echoes `version`, `global_custom_data`, `player_custom_data` (`92c3ee1e`,
+     server restarted). To check: invite, region stays; raid, back, the ship shows.
+   - **No end-of-raid results screen** (user, 2026-12-25: vanilla shows statistics before the lobby). The game has
+     it (`SIGIS_EndMatch`, data from `GetEndMatchStats`); `splash.lua` `hideEndMatch` hides it because offline it
+     came up black with no way out. User does **not** want more Lua: do this in the Rust mod. First find what fills
+     `GetEndMatchStats` and what closes the screen; upstream `endscreen.lua` only adds rows to it, untested.
    - `/player/set_one_player_kvdata` fails with 200009 (likely the same null-body rule; not looked at).
 2. The hiring page with the side bar showing: fine at 2560x1440 (seen). F9 / F10 menus not looked at.
 3. Shorten the 3 s after PLAY (`SETTLE` in `crates/pve-mod/src/login.rs`).
