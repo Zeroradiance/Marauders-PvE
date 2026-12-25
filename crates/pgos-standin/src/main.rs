@@ -139,6 +139,12 @@ fn main() {
                 server = args.get(i + 1).cloned().unwrap_or_default();
                 i += 1;
             }
+            "--test-friend" => {
+                if let Some(name) = args.get(i + 1) {
+                    forward::test_friend(name.clone());
+                }
+                i += 1;
+            }
             "--token-file" => {
                 token_file = args.get(i + 1).cloned().unwrap_or_default();
                 i += 1;

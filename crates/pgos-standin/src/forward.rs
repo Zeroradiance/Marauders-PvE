@@ -16,8 +16,32 @@ pub fn configure(server: String, token_file: PathBuf) {
     let _ = SERVER.set((server, token_file));
 }
 
+/// A made-up friend to try the game's friends panel with (`--test-friend NAME`).
+static FRIEND: OnceLock<String> = OnceLock::new();
+
+pub fn test_friend(name: String) {
+    let _ = FRIEND.set(name);
+}
+
+/// The friends list with one friend. The item's keys are a guess from the SDK's strings: extra ones are ignored.
+fn friend_list(name: &str) -> String {
+    serde_json::json!({"result": 0, "msg": "success", "body": {"friend_info_list": [{
+        "player_id": "2000001",
+        "display_name": name,
+        "account_platform": "5",
+        "account_provider": 5,
+        "remark": "",
+        "friend_remark": "",
+        "befriend_time": 1767225600
+    }]}})
+    .to_string()
+}
+
 /// The reply body for `path`.
 pub fn body_for(path: &str) -> String {
+    if let Some(name) = FRIEND.get().filter(|_| path == "/friend/get_friend_list") {
+        return friend_list(name);
+    }
     SERVER
         .get()
         .filter(|_| forwards(path))
@@ -89,6 +113,16 @@ mod tests {
         got.join().unwrap();
         assert_eq!(fetch("http://127.0.0.1:1", "abc123", "/friend/get_friend_list"), None);
         assert_eq!(fetch(&url, "two words", "/friend/get_friend_list"), None);
+    }
+
+    #[test]
+    fn a_test_friend_is_listed_only_in_the_friends_list() {
+        let body = friend_list("Hob");
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let one = &v["body"]["friend_info_list"][0];
+        assert_eq!((v["result"].as_u64(), one["display_name"].as_str()), (Some(0), Some("Hob")));
+        // ids are strings on this wire
+        assert!(one["player_id"].is_string(), "{body}");
     }
 
     #[test]
