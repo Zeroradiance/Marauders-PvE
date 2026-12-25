@@ -21,54 +21,45 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, sign-in checked in the game; second copy signs in)
+## State (2026-12-25, second copy moved to Rust; its start still fails)
 
-Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 passed, 1 ignored.
+Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 440 passed, 1 ignored.
+`scripts/test_pvemode.py`: 2 failures and 3 errors, the same ones as before this work.
 
-- **Accounts, stage 1: done, checked in the game** (plan Task 8). Profile card showed the account name and number;
-  with the account server off the menu came up signed out; after a dashboard reset the launcher's old token is
-  refused ("Sign in again"), the temporary password signs in and must be changed (CLI; the window not clicked).
-- **Second copy's own account:** `pve-launcher account signin --player 2`, or the form under Mods > Second copy.
-  Token in `backend/joiners/<n>/config/`; `pvemode.py joiner-run` starts its own stand-in on 7420+n and points
-  `pgos_config.ini` there while it runs. Stand-in checked without the game; **the second copy itself not started.**
-- **Second copy's game backend fixed** (not started): `joiner-run` uses the server in `bridge/backend.txt` (no
-  Python stand-in), and in GBE mode gets its own Steam ID (`backend/joiners/<n>/player_id.txt`) with the emulator
-  in its own prefix, so the server sees a second player. Tested with a fake game and umu only. Its server account
-  starts empty. `bridge/pvenet.dll` reads `PVE_standinPort`, not the `PVE_STANDIN_PORT` `launch-joiner.ps1` sets.
-- Seen in passing: with the profile card open, the lobby's top row showed extra CREW and SETTINGS tabs.
-- About 750 old `socat` processes (port 7444) are still running from earlier sessions.
-- **New launcher** `marauders-launcher` (Tauri, `crates/pve-app`) and **new dashboard** in the approved look:
-  full-width, equal-height, collapsible cards; Faugus-style Linux page (Proton downloads, toggles, saved
-  variables and arguments); second copy under Mods. Built by a subagent; it screenshot-checked them.
-  Not tried: a real Proton download, PLAY, the second copy, signing in on the launcher screen. `crates/pve-gui` is kept.
-- **Art:** real pictures come from Steam's cache and store screenshots fetched into `config/artwork/`.
-  The user asked (2026-12-25) for the publisher's images to be committed and built in. Claude declined to copy
-  them into the repo. Both apps build in whatever the user puts in `assets/art/`.
+- **Accounts, stage 1: done, checked in the game** (plan Task 8).
+- **Second copy is Rust now:** `pve-launcher second [--player N] [--addr A] [--resx W --resy H]`
+  (`crates/pve-launcher/src/second.rs`); both windows use it; `joiner-run` is gone from `pvemode.py`. It needs the
+  host running first. It runs for real; the game in it still shows "The server is not reachable" (Retry/Next).
+- **It did work once:** the same joiner prefix ran a second copy for about 16 minutes on 2026-12-21, with real
+  Steam's client and no emulator. A new prefix is therefore not the cause. The cause is **not known**.
+- Passive look while the box was up (2026-12-25): the second game's only TCP connections were to itself (four,
+  on this PC's Tailscale address); none to our server, stand-in or an outside host. DNS not looked at.
+- **New launcher** `marauders-launcher` and new dashboard: as before; a real Proton download not tried.
+- About 750 old `socat` processes (port 7444) from earlier sessions.
+- The user asked for publisher art to be committed and built in; Claude declined. Apps build in `assets/art/`.
 
 ## Next
 
-1. **Two-copy test, 2026-12-25: failed.** The first copy hosted a raid and the user played it ("performing so much
-   better" than before). The second copy stopped at start with "The server is not reachable. Check your Internet
-   connection" (a Retry/Next box), before any request to our server or stand-in, and never wrote to its prefix's
-   `RaidGame/Saved` during that start.
-   **Correction:** the same prefix did run the second copy on 2026-12-21 (its `Saved` folder, `bridge2`,
-   `backend/joiners/2`: about 16 minutes), with real Steam's client and no emulator. So a new prefix is not the
-   cause. Likely (not proven): the emulator and the made-up Steam ID added to the second copy. Next to try, if the
-   user agrees: start it as on 2026-12-21 (Steam running, no emulator, registry back to Steam's client).
-   Since then the second copy was moved to Rust (`pve-launcher second`, `crates/pve-launcher/src/second.rs`; both
-   windows use it) and `joiner-run` removed from `pvemode.py`. Tested with a fake umu only; the box above is not
-   fixed by it.
-2. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
+1. **Logged start of the second copy (user said yes, 2026-12-25).** Asked: "Do you want me to do that logged start
+   now?" (the host and then the second copy open on screen); answer: "yes of course". Goal: see which address the
+   box fails on. Set `WINEDEBUG=+wininet,+winsock` in `config/linux_env.txt` for the second copy only if possible
+   (it is now `WINEDEBUG=-all`; put it back), then read `backend/joiner2_launch.log`. If it is ours or Steam's
+   side that GBE should cover, it is a bug: fix it. If it is a copy-protection server, stop there and say so
+   (Claude told the user it will not get a made-up ID past copy protection); test with a second PC instead.
+   **When this was written the user's own two copies were still running** (they started both): don't start a
+   third, don't close theirs without asking.
+2. The user thinks GBE with a made-up Steam ID should work. Alternatives offered, not chosen: the second copy
+   uses the user's own Steam ID with GBE, or real Steam as on 2026-12-21.
+3. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
-3. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate (as SPT does) before
-   the server is public; SQLite choice in the dashboard (a crate download: ask first).
-4. Known gaps: crew RPCs check no session or membership; console login has no rate limit; request bodies are
+4. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate before the server is
+   public; SQLite choice in the dashboard (a crate download: ask first).
+5. Known gaps: crew RPCs check no session or membership; console login has no rate limit; request bodies are
    unbounded; a server address without a port fails in the stand-in; sign-ins never expire;
    `crates/pve-gui/src/update.rs` gives a whole download 60 s.
-- `bridge/social.txt` was overwritten once by a test server and rebuilt by hand; a real server rewrites it.
 - `../AGENTS.md` (handoff rule) is edited and uncommitted in the parent repo. A project hook in
   `.claude/settings.local.json` reminds a session to hand off after it is summarised.
-- The user dislikes windows flashing over their screen: keep screenshots of the launcher off their desktop.
+- The user wants plain short messages and dislikes windows or screenshots taking over their screen.
 
 ## State (2026-12-24, late evening)
 
