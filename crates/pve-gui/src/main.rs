@@ -368,7 +368,7 @@ fn page_home(app: &mut OptionsApp, ui: &mut egui::Ui) {
         });
     ui.add_space(10.0);
     card(ui, "Status", |ui| {
-        let game = proc_alive("RaidGame-Win64-Shipping");
+        let game = pve_gui::main_game_running();
         let server = server_pid(&app.root).map(server_pid_alive).unwrap_or(false);
         ui.horizontal(|ui| {
             pill(
@@ -1803,7 +1803,7 @@ fn write_linux_settings(app: &OptionsApp) -> String {
 }
 
 fn start_second_copy(app: &OptionsApp, ctx: &egui::Context) -> String {
-    if !proc_alive("RaidGame-Win64-Shipping") {
+    if !pve_gui::main_game_running() {
         return "Start your raid first (PLAY as host, with Host on in CO-OP), then start the second copy.".to_string();
     }
     let addr = app.c_addr.trim();
@@ -1980,6 +1980,9 @@ fn stop_server(app: &mut OptionsApp) -> String {
 // PLAY hands off to the Rust launcher CLI (same flow the desktop icon gets).
 // One game instance at a time — refuse if one is already up.
 fn launch_game(root: &Path) -> std::io::Result<()> {
+    if !pve_gui::main_game_running() && proc_alive("RaidGame-Win64-Shipping") {
+        return Err(std::io::Error::other("the second copy is still open: close it first"));
+    }
     if proc_alive("RaidGame-Win64-Shipping") {
         return Err(std::io::Error::new(
             std::io::ErrorKind::AlreadyExists,

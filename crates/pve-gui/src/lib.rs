@@ -22,6 +22,32 @@ pub mod update;
 pub const RAID_LENGTHS: &[&str] = &["default", "15", "30", "45", "60", "90", "120", "none"];
 pub const GATE_TIMES: &[&str] = &["default", "instant", "5", "10", "15"];
 
+/// Which copy of the game a process belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GameCopy {
+    Main,
+    Second,
+}
+
+/// From a process's command line and environment: the second copy's save folder is one of backend/joiners.
+pub fn game_copy(cmdline: &[u8], environ: &[u8]) -> Option<GameCopy> {
+    let has = |all: &[u8], part: &[u8]| all.windows(part.len()).any(|w| w == part);
+    if !has(cmdline, b"RaidGame-Win64-Shipping") {
+        return None;
+    }
+    let second = environ.split(|b| *b == 0).any(|v| v.starts_with(b"PVE_BACKEND=") && has(v, b"backend/joiners/"));
+    Some(if second { GameCopy::Second } else { GameCopy::Main })
+}
+
+/// Whether your own game, not only the second copy, is running.
+pub fn main_game_running() -> bool {
+    let Ok(all) = fs::read_dir("/proc") else { return false };
+    all.flatten().any(|e| {
+        let read = |name: &str| fs::read(e.path().join(name)).unwrap_or_default();
+        game_copy(&read("cmdline"), &read("environ")) == Some(GameCopy::Main)
+    })
+}
+
 /// The game folder that is actually played, where the logs and crash dumps land: the launcher's own
 /// copy once there is one, else the Steam install.
 pub fn played_game(root: &Path) -> Option<PathBuf> {
@@ -536,5 +562,21 @@ mod tests {
         assert_eq!(ups.len(), 1);
         assert_eq!(ups[0].values["S:miss"], 0.1);
         let _ = fs::remove_dir_all(&root);
+    }
+}
+#[cfg(test)]
+mod copy_tests {
+    use super::*;
+
+    #[test]
+    fn the_second_copy_is_not_the_main_game() {
+        let exe = b"S:\\game\\RaidGame-Win64-Shipping.exe\0-nosplash\0";
+        let main = b"HOME=/h\0PVE_BACKEND=Z:/p/Marauders-PvE/backend/\0";
+        let second = b"HOME=/h\0PVE_BACKEND=Z:/p/Marauders-PvE/backend/joiners/2/\0";
+        assert_eq!(game_copy(exe, main), Some(GameCopy::Main));
+        assert_eq!(game_copy(exe, second), Some(GameCopy::Second));
+        // a game started some other way counts as the main one
+        assert_eq!(game_copy(exe, b"HOME=/h\0"), Some(GameCopy::Main));
+        assert_eq!(game_copy(b"/usr/bin/bash\0", second), None);
     }
 }

@@ -115,6 +115,11 @@ fn game_running() -> bool {
     proc_alive("RaidGame-Win64-Shipping")
 }
 
+#[cfg(unix)]
+use pve_gui::main_game_running;
+#[cfg(not(unix))]
+use self::game_running as main_game_running;
+
 fn pid_alive(pid: u32) -> bool {
     quiet(Command::new("kill").args(["-0", &pid.to_string()]))
 }
@@ -461,8 +466,11 @@ impl Launcher {
 
     /// PLAY hands off to pve-launcher, which builds the game copy, starts the stand-in and runs the game.
     fn launch(&self) -> Result<(), String> {
-        if game_running() {
+        if main_game_running() {
             return Err("The game is already running: one at a time.".into());
+        }
+        if game_running() {
+            return Err("The second copy is still open: close it first (both use the same game files).".into());
         }
         let mut play = self.play_state();
         if play.running {
@@ -498,7 +506,7 @@ impl Launcher {
                 let address = backend(&st);
                 let play = self.play_state();
                 Ok(json!({
-                    "game": game_running(),
+                    "game": main_game_running(),
                     "launching": play.running,
                     "play_note": play.note,
                     "local": is_local(&address),
@@ -769,7 +777,7 @@ impl Launcher {
                 note(format!("Joining {addr}: the game connects once its menu is up."))
             }
             "second_copy" => {
-                if !game_running() {
+                if !main_game_running() {
                     return Err("Start your raid first (Play, with hosting on), then start the second copy.".into());
                 }
                 let addr = text(args, "address");
