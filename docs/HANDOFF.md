@@ -22,15 +22,17 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-25, about 15:10: public data, score replies and all gear endings)
+## State (2026-12-25, about 15:35: gifts, stolen ships, found items, money guard)
 
 Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline` passes with the game closed (the
-`pve-launcher` copy tests fail while it runs). `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary
-probe loader: never commit it.
+`pve-launcher` copy tests fail while it runs); after the last change only `cargo test -p nakama-server` was run
+(147 passed). `mods/PvEDirector/Scripts/main.lua` has an uncommitted temporary probe loader: never commit it.
 
 How the game loads and saves player data, with proof levels: **[PROFILE-AND-PLAYER-DATA.md](PROFILE-AND-PLAYER-DATA.md)**.
 
 Done this session:
+- The rest of upstream `watch_checkout` is ported (`crates/nakama-server/src/raid.rs`): gifts, stolen ships, found
+  items, `in_raid` money guard. Gifts and found items seen in game; stolen ship and money guard unit tests only.
 - Extracted gear was lost (stale copies in `data/storage.json` made the write be skipped). Fixed and seen in game
   for F9 Extract now and the piloted space gate; quit mid-raid also gives gear back (`b66ccbba`).
 - `public` storage is served as its own collection (`b66ccbba`). No visible effect confirmed.
@@ -58,18 +60,23 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
   `AppData/Local/RaidGame/Saved/Screenshots/WindowsNoEditor/`. Quit: console command `quit`.
 - Back up `backend/saves`, `backend/crew.lua`, `backend/state.json`, `data/storage.json` before a test. After
   restoring, delete `backend/pgos_kvdata.json`, `checkout.txt` and `ship_lost.txt`.
+- Starting a game copies `backend/saves/<id>/` over `backend/state.json` (`saves_activate`). Anything written to
+  the live save while no game runs is lost at the next start: drop test files only while the game is running.
+  Quit, then wait for `pve-launcher run` to exit, before restoring a backup.
+- GIFT page: the gift box is the first tab of the lobby's top bar.
 
 ## Next
 
 The user wants all of the still-wrong list fixed, the native way (pak and decompile first), written into the repo.
 
-2. Not ported from upstream `watch_checkout`: gifts, stolen ships, found items; also its `in_raid` stats guard.
 3. End-of-raid screen (`crates/pve-mod/src/endmatch.rs`): not tried with non-zero kills, loot and missions, or
    DISCONNECT.
 4. F9 / F10 menus not looked at with the side bar. `login.rs` seems unused on a normal PLAY (no log line);
    find when it is needed before changing it. About 840 old `socat` children on 7444. The second copy is untried.
 5. The spinner at the top left of the profile card keeps turning (cause unknown).
 6. The mod's raid summary says "Left" after a piloted gate escape (it hooks only `Client_GetOutWithLoot`).
+7. Upstream's `parents_first` and the home-container / twin-drop rules (upstream #370) are not ported; whether the
+   Rust server needs them is unchecked.
 
 Also: `data/storage.json` (inventory, Steam ID) is tracked in git; the user has been told. Not covered in PGOS:
 `get_player_kvdata`, `batch_get_*kvdata`, privacy, player info, blocklist, friend remarks.

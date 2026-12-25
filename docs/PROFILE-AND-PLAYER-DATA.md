@@ -76,6 +76,18 @@ upstream `backend/nakama_standin.py`. No game files are committed.
 - **Known gaps:** the types of `masterstartfunction`'s `messages`, `prestige` and `raidertime` differ from
   upstream's strings and are unchecked against `FUN_140915320`.
 
+## Gifts, stolen ships, found items
+
+Port of the rest of upstream `watch_checkout`, in `raid.rs`.
+
+- **Proven (in game):** an item name in `backend/gifts_in.txt` becomes a gift and shows on the GIFT page, still
+  there after a restart. Found items (`raid_found.txt`) of a raid that never ended show up as gifts at the next
+  login (the test file was written by hand; a real mod-written one was not tried).
+- **Unit tests only:** a stolen ship (`ship_stolen.txt`), settling the ship, and the guard that stops cash, XP and
+  points going down during a raid.
+- **Proven (code + files):** starting a game copies the save folder over `backend/state.json`, so a gift dropped
+  while no game runs is lost. The mod only writes these files during a game.
+
 ## Public storage and score replies
 
 - **Proven (decompile):** the game lists `/v2/storage/public` and looks keys up by name: `titleType`,
