@@ -62,6 +62,30 @@ upstream `backend/nakama_standin.py`. No game files are committed.
 - **Fix:** `crates/nakama-server/src/raid.rs`, a port of upstream `watch_checkout`.
 - **Proven (in game):** 12 worn items left the stash at raid start; after a death and a restart the card shows
   every gear slot empty and the items are not in `state.json`.
-- **Unit tests only:** extraction, F9 Extract now, quit mid-raid.
-- **Known gaps:** the real `public` collection is not served; the types of `masterstartfunction`'s `messages`,
-  `prestige` and `raidertime` differ from upstream's strings and are unchecked against `FUN_140915320`.
+- **Proven (in game, 2026-12-25):** all three other endings give the right stash. F9 Extract now and a piloted ship
+  into the space gate (`Client_GetOutWithLootAndShip`) end with all 84 items and 12 worn, none added or removed.
+  Quitting mid-raid leaves the 12 out until the next login, which gives them back.
+- **Proven (in game, fixed):** extracted gear used to be lost. The lobby writes it back under the same ids, but
+  `write_objects` looked for the old object in the server's own store (`data/storage.json`), not in the bound save.
+  An identical old copy there made the write be skipped as "unchanged". Now every lookup goes through the save.
+- **Test shortcut to avoid:** calling `EnterEvacRaidVolume` with the player on foot inside the ship shows
+  "YOU ESCAPED" but writes no loot (normal play reaches the gate piloting or by pod). Test the gate by possessing
+  the ship (`pc:Possess(interior.SpaceshipToPairTo)`) and moving it onto an `EscapeZoneSpaceGate_C`.
+- **Proven (log):** the mod's own raid summary says "Left" after a piloted gate escape: it only hooks
+  `Client_GetOutWithLoot`.
+- **Known gaps:** the types of `masterstartfunction`'s `messages`, `prestige` and `raidertime` differ from
+  upstream's strings and are unchecked against `FUN_140915320`.
+
+## Public storage and score replies
+
+- **Proven (decompile):** the game lists `/v2/storage/public` and looks keys up by name: `titleType`,
+  `titleVersion`, `titleNews`, `titleNewsImage` (`FUN_14093bb50`), `permMessage` (`FUN_14093b8b0`). The server
+  answered with every one of the player's objects instead; now it lists the `public` collection, which lives in
+  the save (upstream's layout).
+- **Proven (pak):** only the Guide widget reads the title news in Blueprint (`GetTitleInfo`), for a live-video row.
+  **Seen:** no guide row showed a test string, and no `permMessage` popup appeared with a test value, so no visible
+  effect is confirmed.
+- **Fixed, not seen in game:** leaderboard and tournament replies now use Nakama's protobuf JSON shapes
+  (`nakama-server/src/wire.rs`): RFC3339 times, 64-bit numbers as strings, and string scores are read (they were
+  stored as 0). No screen that shows them was tried, and the server keeps the records in memory only (**guess**:
+  they are gone after a restart).
