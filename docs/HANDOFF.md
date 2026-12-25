@@ -47,8 +47,13 @@ Branch `rust-rewrite`, nothing pushed. `cargo test --workspace --offline`: 437 p
 
 ## Next
 
-1. With the user's go-ahead, start both copies (server and host first, hosting on) and check the two profile
-   names and the join.
+1. **Two-copy test, 2026-12-25: failed.** The first copy hosted a raid and the user played it ("performing so much
+   better" than before). The second copy stopped at start with "The server is not reachable. Check your Internet
+   connection" (a Retry/Next box), before any request to our server or stand-in, and never wrote to its prefix's
+   `RaidGame/Saved`. Same symptom as plan 1A's new-own-prefix failure; likely the exe's Denuvo activation for a new
+   prefix (not proven). Do not work around the protection; a second player probably needs a second PC with its own
+   copy of the game, or a prefix Denuvo activates normally.
+   The user also asked why `pvemode.py` is still used: port `joiner-run` to the Rust launcher (ask first).
 2. Old servers still running from before: `nakama-server` (7350, pre-accounts) and `pgos-standin` (7352). Test
    with your own on other ports (set `bridge/pgos_port.txt` for the run and put it back).
 3. Then: friends (stage 2), party invites (stage 3); HTTPS with a self-signed certificate (as SPT does) before
