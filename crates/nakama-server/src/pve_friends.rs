@@ -22,6 +22,9 @@ const WAITING_EVENTS: usize = 50;
 struct Book {
     friends: Vec<Friendship>,
     requests: Vec<Ask>,
+    /// (who blocked, whom)
+    #[serde(default)]
+    blocked: Vec<(u64, u64)>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -166,6 +169,13 @@ impl Friends {
                 let Some(them) = them.filter(|t| *t != me_n && players.contains_key(t)) else {
                     return Some(refused("No such player."));
                 };
+                if book.blocked.contains(&(me_n, them)) {
+                    return Some(refused("Unblock this player first."));
+                }
+                if book.blocked.contains(&(them, me_n)) {
+                    // they are not told: it looks sent, and they never see it
+                    return Some(ok(Value::Null));
+                }
                 if book.friends.iter().any(|f| f.other(me_n) == Some(them)) {
                     return Some(refused("Already your friend."));
                 }
@@ -215,13 +225,40 @@ impl Friends {
                 ok(Value::Null)
             }
             "/friend/remove_friend" => {
-                let before = book.friends.len();
-                book.friends.retain(|f| f.other(me_n).is_none() || f.other(me_n) != them);
-                if book.friends.len() != before {
+                if them.is_some_and(|them| self.unfriend(&mut book, me, them)) {
                     self.save(&book);
-                    self.tell(them.unwrap_or_default(), "OnFriendRemoved", json!({ "player_info": info(me) }));
                 }
                 ok(Value::Null)
+            }
+            "/player/add_to_blocklist" => {
+                let Some(them) = them.filter(|t| *t != me_n && players.contains_key(t)) else {
+                    return Some(refused("No such player."));
+                };
+                if !book.blocked.contains(&(me_n, them)) {
+                    if book.blocked.iter().filter(|b| b.0 == me_n).count() >= MOST {
+                        return Some(refused("Your blocked list is full."));
+                    }
+                    book.blocked.push((me_n, them));
+                    self.unfriend(&mut book, me, them);
+                    book.requests.retain(|r| !((r.from == me_n && r.to == them) || (r.from == them && r.to == me_n)));
+                    self.save(&book);
+                }
+                ok(Value::Null)
+            }
+            "/player/remove_from_blocklist" => {
+                book.blocked.retain(|b| !(b.0 == me_n && Some(b.1) == them));
+                self.save(&book);
+                ok(Value::Null)
+            }
+            "/player/get_blocklist" => {
+                let list: Vec<Value> = book
+                    .blocked
+                    .iter()
+                    .filter(|b| b.0 == me_n)
+                    .filter_map(|b| players.get(&b.1))
+                    .map(|p| json!({"player_info": info(p), "player_presence": presence()}))
+                    .collect();
+                ok(json!({ "info_list": list }))
             }
             "/player/search_player" => {
                 let key = ask["search_key"].as_str().unwrap_or_default().trim().to_ascii_lowercase();
@@ -239,7 +276,7 @@ impl Friends {
                     .take(count)
                     .map(|p| {
                         let friend = book.friends.iter().any(|f| f.other(me_n) == Some(p.number));
-                        json!({"player_info": info(p), "player_presence": presence(), "remark": "", "is_friend": friend, "is_blocked": false})
+                        json!({"player_info": info(p), "player_presence": presence(), "remark": "", "is_friend": friend, "is_blocked": book.blocked.contains(&(me_n, p.number))})
                     })
                     .collect();
                 ok(json!({ "info_list": list }))
@@ -248,6 +285,17 @@ impl Friends {
             "/player/get_player_info" => ok(info(players.get(&them.filter(|t| *t != me_n)?)?)),
             _ => return None,
         })
+    }
+
+    /// Ends the friendship if there is one, and tells `them`. The caller saves.
+    fn unfriend(&self, book: &mut Book, me: &Player, them: u64) -> bool {
+        let before = book.friends.len();
+        book.friends.retain(|f| f.other(me.number) != Some(them));
+        let ended = book.friends.len() != before;
+        if ended {
+            self.tell(them, "OnFriendRemoved", json!({ "player_info": info(me) }));
+        }
+        ended
     }
 
     /// `me` and `them` are friends from now on; any request between them is settled and `them` hears it.
@@ -377,6 +425,29 @@ mod tests {
         assert_eq!(w.friends_of(&w.ann).len(), 1);
         w.accounts.set_disabled(&w.bob.id, true).unwrap();
         assert!(w.friends_of(&w.ann).is_empty());
+    }
+
+    #[test]
+    fn a_blocked_player_is_dropped_and_cannot_ask_again() {
+        let w = world();
+        w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob));
+        w.ask(&w.bob, "/friend/accept_friend_request", id(&w.ann));
+        w.friends.take_events(w.ann.number);
+        w.friends.take_events(w.bob.number); // Ann's first request
+        assert!(w.ask(&w.bob, "/player/add_to_blocklist", id(&w.ann))["body"].is_null());
+        assert!(w.friends_of(&w.ann).is_empty() && w.friends_of(&w.bob).is_empty());
+        assert_eq!(w.kinds(&w.ann), ["OnFriendRemoved"]);
+        assert_eq!(w.list(&w.bob, "/player/get_blocklist", "info_list")[0]["player_info"]["display_name"], "Ann");
+        assert!(w.list(&w.ann, "/player/get_blocklist", "info_list").is_empty());
+        // Ann's request looks sent but never arrives
+        assert_eq!(w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob))["result"], 0);
+        assert!(w.received(&w.bob).is_empty() && w.kinds(&w.bob).iter().all(|k| k != "OnFriendRequest"));
+        assert_ne!(w.ask(&w.bob, "/friend/add_friend_request", id(&w.ann))["result"], 0);
+
+        w.ask(&w.bob, "/player/remove_from_blocklist", id(&w.ann));
+        assert!(w.list(&w.bob, "/player/get_blocklist", "info_list").is_empty());
+        w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob));
+        assert_eq!(w.received(&w.bob).len(), 1);
     }
 
     #[test]

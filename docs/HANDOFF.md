@@ -22,7 +22,7 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
-## State (2026-12-26: friends, TODO item 1)
+## State (2026-12-26: friends and blocking, TODO items 1 and 2)
 
 Done and seen in the game with a signed-in player and scripted second accounts: find by name, send a request, a
 request arriving (red dot on the side bar, no restart), accept, reject, un-friend from the profile, being accepted
@@ -35,6 +35,14 @@ forwards the game's friend requests and polls `/pve/events` every 2 s to push th
   `Service:friend` lines, a blank line, JSON (`OnFriendRequest`, `OnAddFriendResponse`, `OnFriendRemoved`).
 - Friends only work signed in (`pve-launcher account signup|signin`), and only when the stand-in was started with
   `--server` and `--token-file` (the launcher does that; a hand-started one needs the flags).
+- Blocking (item 2, seen in game): BLOCK removes the friend and lists them under BLOCKED; UNBLOCK empties it. A
+  blocked player's new request looks sent to them and never arrives (unit test only). Calls
+  `add_to_blocklist` / `remove_from_blocklist` (body `player_id`, reply body null) and `get_blocklist`.
+- Seen once: right after UNBLOCK the BLOCKED tab drew the friend list until the tabs were switched. Cause not
+  looked into.
+- Test sign-in was removed afterwards (`data/accounts.json`, `config/account_token`, `account.json`,
+  `server_url.txt` did not exist before). To test friends again: `pve-launcher account signup --server
+  http://127.0.0.1:7350` for the player and for the second accounts.
 - Real players show OFFLINE (item 3). Another player's profile card shows made-up numbers and "Test Guild" (the
   canned reply; guild is item 9, their stats need each player's save on the server).
 - Taking back a sent request (`del_sent_friend_request`) is built and tested, not tried in game.
@@ -97,10 +105,11 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 ## Next
 
-**The work list is [TODO.md](TODO.md)** (agreed 2026-12-26), in order. Next is item 2 (block, blocked list): the
-profile has BLOCK and UNBLOCK buttons and the panel a BLOCKED tab; the calls are `/player/add_to_blocklist`,
-`remove_from_blocklist`, `get_blocklist` (null replies for the first two). Item 3 (who is online) can use the
-2 s `/pve/events` poll as the sign of life.
+**The work list is [TODO.md](TODO.md)** (agreed 2026-12-26), in order. Items 1 and 2 are done. Next is item 3
+(see who is online). Idea, not built: the stand-in's 2 s `/pve/events` poll is the sign of life (online if seen
+in the last ~10 s); set `player_presence.status` 1 and push `OnFriendPresenceChanged` `{player_id,
+player_presence, presence_seq}` (handler FUN_180438b20). `/player/get_presence` is answered ONLINE by the
+stand-in only for bot ids (`3000...`); real ids reach the server. Batch presence shapes are unchecked.
 
 ## State (2026-12-24, late evening)
 

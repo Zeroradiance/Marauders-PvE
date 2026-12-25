@@ -12,7 +12,7 @@ The user said "then lets do it" to this list. Work it **in order, one item at a 
 
 ## Friends and side bar
 1. ~~Add real people: find, send, accept, reject, remove~~ Done 2026-12-26, seen in game (needs a signed-in account)
-2. Block people and see the blocked list
+2. ~~Block people and see the blocked list~~ Done 2026-12-26, seen in game (needs a signed-in account)
 3. See who is online
 4. Invite a friend to your crew
 5. Chat

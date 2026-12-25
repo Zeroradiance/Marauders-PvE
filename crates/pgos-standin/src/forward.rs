@@ -212,7 +212,7 @@ fn with_pictures(reply: &str) -> String {
 
 /// The requests the server cannot answer without knowing whom they are about.
 fn needs_body(path: &str) -> bool {
-    path.starts_with("/friend/") || matches!(path, "/player/search_player" | "/player/get_player_info")
+    path.starts_with("/friend/") || matches!(path, "/player/search_player" | "/player/get_player_info" | "/player/add_to_blocklist" | "/player/remove_from_blocklist")
 }
 
 fn from_server(path: &str, request_body: &str) -> Option<String> {
