@@ -206,7 +206,14 @@ static DWORD WINAPI settle_worker(LPVOID unused)
 
     char spath[MAX_PATH];
     snprintf(spath, sizeof spath, "%s.sent", tpath);
-    rename(tpath, spath);
+    /* Windows rename() will not replace a file, so last raid's .sent has to go first: with it
+       there the tally stayed put and the same raid was booked again every 30 s. */
+    remove(spath);
+    if (rename(tpath, spath) != 0) {
+        logline("settle tally skipped (cannot mark it sent)");
+        InterlockedExchange(&settleBusy, 0);
+        return 0;
+    }
 
     const char *base = sBase, *saveid = sSaveid, *key = sKey;
     if (!saveid[0]) {
