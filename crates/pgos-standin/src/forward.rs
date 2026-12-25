@@ -35,10 +35,17 @@ fn friend_list(name: &str) -> String {
     .to_string()
 }
 
+/// "Is this player on?" (rsp parser `FUN_18036b760`: the presence is the body itself; `EClientOnlineStatus` 1 is Online).
+/// The panel shows this over what the friends list said.
+const ONLINE: &str = r#"{"result":0,"msg":"success","body":{"status":1,"presence":""}}"#;
+
 /// The reply body for `path`.
 pub fn body_for(path: &str) -> String {
     if let Some(name) = FRIEND.get().filter(|_| path == "/friend/get_friend_list") {
         return friend_list(name);
+    }
+    if FRIEND.get().is_some() && path == "/player/get_presence" {
+        return ONLINE.to_string();
     }
     SERVER
         .get()
@@ -124,6 +131,12 @@ mod tests {
         assert!(player["player_id"].is_string(), "{body}");
         assert_eq!(one["relationship_info"]["is_friend"], true);
         assert!(one["player_presence"]["status"].is_u64(), "{body}");
+    }
+
+    #[test]
+    fn the_online_answer_is_the_presence_itself() {
+        let v: serde_json::Value = serde_json::from_str(ONLINE).unwrap();
+        assert_eq!(v["body"]["status"], 1);
     }
 
     #[test]
