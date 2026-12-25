@@ -1319,8 +1319,6 @@ LobbyLabel = require("lobbylabel") -- the lobby's START MATCHMAKING label (lobby
 InvQol = require("invqol") -- stash SORT / SELL JUNK / search / double-click to gear (invqol.lua)
 InvQol.init({ log = log, valid = valid, lib = lib, minimap = Minimap })
 LobbyLabel.init({ log = log, valid = valid, offline = function() return Launch.offlineBackend() end })
-PveSocial = require("pvesocial") -- the lobby's social rail, drawn by the mod (option 2, 2026-12-22)
-PveSocial.init({ log = log, valid = valid, project = PROJECT, lib = lib })
 PveRegion = require("pveregion") -- the REGION page, watch-only (the game's own rows + mappick's map dressing are the single list)
 PveRegion.init({ log = log, valid = valid, project = PROJECT })
 InvKeys = require("invkeys") -- Esc / lean with the inventory open (invkeys.lua)
@@ -1370,7 +1368,7 @@ require("killstats").onKills = Minimap.noteKills -- your kill list growing turns
 BotDamage.init({ log = log, valid = valid, bots = function() return raid.spawned and raid.bots end })
 
 -- Main update ---------------------------------------------------------------------------------------
-local pgosOverlay = { w = nil, findAt = 0 } -- the PGOS social overlay, kept collapsed (see update)
+local pgosOverlay = { w = nil, findAt = 0 } -- the game's social overlay, collapsed in raids only (see update)
 update = function(pc)
     if not valid(pc) then return end
     local world = pc:GetWorld()
@@ -1382,13 +1380,12 @@ update = function(pc)
     patchClientBranches()
     if not raid.friendsRefresh then raid.friendsRefresh = patchFriendsRefresh() end
     raid.pcAddr = pc:GetAddress()
-    -- PGOS "social service unavailable" overlay, in the menu and in raids: keep it collapsed (removing it crashes the
-    -- next travel). It comes back on its own at any time, not only while a map loads (a sweep limited to a map's first
-    -- 30 s left it over the lobby). The overlay belongs to the game instance, so it lives as long as the game: it's
-    -- found once (FindFirstOf scans every object, and never in a space raid past the veil, where a scan is a visible
-    -- hitch), then this update checks the remembered widget every 0.5 s. While missing: every second for a map's first
-    -- 30 s, when the overlay turns up as the lobby loads (a scan every 10 s left it over the lobby for up to 10 s, user
-    -- report 2026-11-16), then every 10 s.
+    -- The game's social overlay (PgosOverlay_BP). In the main menu it is the lobby's left side bar, so it is left
+    -- alone there (splash.lua builds it). In raids keep it collapsed (removing it crashes the next travel). It comes
+    -- back on its own at any time, not only while a map loads. The overlay belongs to the game instance, so it lives
+    -- as long as the game: it's found once (FindFirstOf scans every object, and never in a space raid past the veil,
+    -- where a scan is a visible hitch), then this update checks the remembered widget. While missing: every second for
+    -- a map's first 30 s, then every 10 s.
     local age = os.clock() - raid.startedAt -- this map's age (the stash check below uses it)
     local space = worldName:find("/Maps/Space_", 1, true) ~= nil
     local now = os.clock()
@@ -1400,9 +1397,17 @@ update = function(pc)
         and not (inRaidMap and age > 60) then
         pgosOverlay.findAt = now + (age < 30 and 1 or 10)
         pgosOverlay.w = require("census").any("PgosOverlay_BP_C") and FindFirstOf("PgosOverlay_BP_C") or nil -- (#664)
-        if valid(pgosOverlay.w) then log(("social overlay found %.1fs into the map: kept collapsed"):format(age)) end
     end
-    if valid(pgosOverlay.w) and pgosOverlay.w:GetVisibility() ~= 1 then pgosOverlay.w:SetVisibility(1) end
+    if valid(pgosOverlay.w) then
+        local vis = pgosOverlay.w:GetVisibility()
+        if inRaidMap and vis ~= 1 then
+            pgosOverlay.w:SetVisibility(1)
+            pgosOverlay.collapsed = true
+        elseif not inRaidMap and pgosOverlay.collapsed then
+            pgosOverlay.w:SetVisibility(4) -- back from a raid: the lobby's bar returns, clicks pass the empty part
+            pgosOverlay.collapsed = false
+        end
+    end
     -- bridge/female_toggle: F2 without the keyboard (testing, like bridge/god.txt).
     local toggle = Aux.due("female", 2) and io.open(FEMALE_FLAG, "r")
     if toggle then
@@ -1412,7 +1417,6 @@ update = function(pc)
     end
     Lobby.tick(pc, age, worldName:find("/Maps/MainMenu", 1, true) ~= nil) -- the main menu's own work (lobby.lua)
     if worldName:find("/Maps/MainMenu", 1, true) then
-        pcall(PveSocial.frame, pc) -- the social rail (pvesocial.lua)
         pcall(PveRegion.tick) -- the REGION page fill (pveregion.lua)
     end
     pcall(require("hints").update, pc, worldName:find("/Maps/MainMenu", 1, true) ~= nil,

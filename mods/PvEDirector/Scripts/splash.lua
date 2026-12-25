@@ -252,40 +252,22 @@ local function showMatchmakingArea(quiet)
     end
 end
 
--- The live lobby carries the PGOS social rail on its left edge (profile/friends/chat/mail icons,
--- cog+exit at the bottom: docs/shot-vanilla-friends-panel-rail.png). Offline it either stays down
--- or is never built at all: the drop window below hides it, and offline the game never
--- constructs it (the PGOS handshake gates that). Show it back through the game's own visibility
--- call when hidden; when absent, ask the game's Initialise_PGOS_Systems first and build the widget
--- as a fallback; logs which state it found so a bare run says what happened.
-local function showRailBack(quiet)
+-- The game's own social overlay (PgosOverlay_BP): the lobby's left side bar with its gear and door
+-- (docs/shot-vanilla-friends-panel-rail.png). It needs the social sign-in, which our server answers;
+-- the game's own visibility call builds it. The lobby screen looks the bar up when StartMainMenu
+-- builds it and binds the gear and door then, so it has to exist before that.
+local function showRailBack()
     local pgos = FindFirstOf("PgosOverlay_BP_C")
-    if X.valid(pgos) then
-        local vis = true
-        pcall(function() vis = pgos:IsVisible() end)
-        if not vis then
-            pcall(function() pgos:SetVisibility(0) end)
-            if not P.railLogged then
-                P.railLogged = true
-                X.log("splash: PGOS social rail shown back (the live lobby's left icon bar)")
-            end
-        elseif not P.railLogged then
-            P.railLogged = true
-            X.log("splash: PGOS social rail already visible")
-        end
+    if not X.valid(pgos) then
+        local lib = StaticFindObject("/Script/PgosWeaver.Default__PgosBlueprintFunctionLibrary")
+        local ok, err = pcall(function() lib:SetOverlayVisibility(true) end)
+        X.log(("splash: PGOS social overlay built ok=%s %s"):format(tostring(ok), ok and "" or tostring(err)))
         return
     end
-    -- The widget is absent, not hidden: the game only builds the PGOS overlay when the social
-    -- handshake completes, which never happens offline (log 2026-12-22 14:35:40 UTC), and the
-    -- overlay's contents come from that service, so forcing it does not help: the game's own
-    -- Initialise_PGOS_Systems (60ce491c) dials social and flashes "social service is temporarily
-    -- unavailable", and a WidgetBlueprintLibrary:Create copy draws empty (both tried 2026-12-22,
-    -- both reverted). The rail returns with the backend's social handshake; until then log once
-    -- and leave the game's lobby as the single view.
-    if not P.railLogged then
-        P.railLogged = true
-        X.log("splash: PGOS social rail widget absent offline -- it needs the social handshake; deferred to the backend")
-    end
+    local vis = true
+    pcall(function() vis = pgos:IsVisible() end)
+    -- 4 = SelfHitTestInvisible, what the game uses: the empty part of the overlay passes clicks through
+    if not vis then pcall(function() pgos:SetVisibility(4) end) end
 end
 
 -- Vanilla opens the menu chrome (and with it the lobby's social rail) from the login widget's
@@ -299,6 +281,7 @@ end
 local function vanillaMenuOpen()
     if P.menuOpen then return end
     P.menuOpen = true
+    showRailBack() -- before StartMainMenu: the lobby screen binds the bar's gear and door as it is built
     for _, mm in ipairs(FindAllOf("SIGIS_MasterMenu_C") or {}) do
         if X.valid(mm) then
             -- LogInSuccess() was tried 2026-12-22 (crash UE4CC-...2963C055): the dial runs on the
@@ -311,9 +294,6 @@ local function vanillaMenuOpen()
     end
 end
 
--- lobby-open signal for pvesocial: the side rail must only draw once the lobby is exposed,
--- not on the splash/title screen (user 2026-12-23).
-S.lobbyOpen = function() return P.menuOpen == true end
 
 local function showLobby()
     if P.ovShown then return end
@@ -673,7 +653,7 @@ function S.clickPlay()
             P.reAt = now0 + 2
             showTitleBar()
             showMatchmakingArea(true)
-            showRailBack(true)
+            showRailBack()
             -- Offline the PGOS crew/lobby push never arrives, so the game's own crew-data
             -- refresh -- the branch that writes MODE/REGION from the savegame and renders the
             -- crew-slot "+" boxes -- never runs on its own (probe v38, 2026-12-22: calling it

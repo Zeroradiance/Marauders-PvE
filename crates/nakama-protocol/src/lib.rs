@@ -137,7 +137,10 @@ pub struct ChannelMessage {
 /// pgos_client.dll dials instead of the real service (scripts/pvemode.py
 /// rewrites pgos_config.ini to point it at the house server). Recovered
 /// 2026-12-22 from the pgos_client.dll decomp (exe-re-specs/extracts/): every
-/// response is the envelope {"result": <int>, "message": <str>, "data": {...}};
+/// response is the envelope {"result": <int>, "msg": <str>, "body": {...}};
+/// the keys are `msg` and `body` (2026-12-25, seen live: with `message` the SDK
+/// throws json.exception.out_of_range and hands the game error 200009; with
+/// `data` it reports success with a null response and crashes copying from it);
 /// result 0 is the SDK's success check (the HttpResponse<AuthenticationRsp>
 /// ctor defaults result to 200000 unknown / 200008 network error).
 /// AuthenticationRsp data fields (FUN_18033ccf0): is_first_login bool,
@@ -158,6 +161,9 @@ pub mod pgos {
             || path.starts_with("/mail/")
             || path.starts_with("/presence/")
             || path.starts_with("/dsm/")
+            || path.starts_with("/online/")
+            || path.starts_with("/dr/")
+            || path.starts_with("/msgsvr/")
     }
 
     /// Envelope body for a request path: the full typed AuthenticationRsp for
@@ -171,8 +177,8 @@ pub mod pgos {
             // that cannot complete offline. Match the cached identity instead.
             "/auth/authentication" => serde_json::to_string(&json!({
                 "result": 0,
-                "message": "success",
-                "data": {
+                "msg": "success",
+                "body": {
                     // BISECTION: reverted to the 2b3993c0 shape (the last build whose handshake
                     // progressed past auth on the wire log). Iteration-4/8 edits (false/1536701/
                     // 2147483647) are the suspects for the post-restart auth loop.
@@ -184,7 +190,7 @@ pub mod pgos {
                     // cached identity (save-1 with a character, mylook kvdata writes) says
                     // RETURNING. One variable this iteration.
                     "is_first_login": false,
-                    "player_id": 1000001,
+                    "player_id": "1000001",
                     "player_ticket": "offline-player-ticket-1",
                     // Iteration 8 2026-12-22: 7200 read as a DURATION; the dll may read it as a
                     // UNIX EXPIRY, in which case 7200 = "expired in 1970" and the client should
@@ -205,7 +211,7 @@ pub mod pgos {
                     "websocket_ticket": "offline-ws-ticket-1",
                     "voice_app_id": "0",
                     "ban_info": {},
-                    "account_platform": 5
+                    "account_platform": "5"
                 }
             }))
             .unwrap_or_default(),
@@ -216,14 +222,48 @@ pub mod pgos {
             // variant triggers it, answer with the same identity as the auth rsp.
             "/auth/get_gme_ticket" => serde_json::to_string(&json!({
                 "result": 0,
-                "message": "success",
-                "data": {
+                "msg": "success",
+                "body": {
                     "player_ticket": "offline-player-ticket-1",
                     "valid_time": 2147483647,
                     "websocket_ticket": "offline-ws-ticket-1"
                 }
             }))
             .unwrap_or_default(),
+            // Same identity again, or the SDK reconnects its socket with an empty ticket.
+            "/auth/refresh_player_ticket" => serde_json::to_string(&json!({
+                "result": 0,
+                "msg": "success",
+                "body": {
+                    "player_ticket": "offline-player-ticket-1",
+                    "valid_time": 7200,
+                    "websocket_ticket": "offline-ws-ticket-1"
+                }
+            }))
+            .unwrap_or_default(),
+            // Who the signed-in player is (rsp parser FUN_1803e7db0; ids are strings).
+            "/player/get_player_detail" => serde_json::to_string(&json!({
+                "result": 0,
+                "msg": "success",
+                "body": {
+                    "player_id": "1000001",
+                    "display_name": "Zeroradiance",
+                    "account_provider": 5,
+                    "account_platform": "5"
+                }
+            }))
+            .unwrap_or_default(),
+            // The SDK wants no payload here.
+            "/friend/subscribe_friend_presence" => {
+                r#"{"result":0,"msg":"success","body":null}"#.to_string()
+            }
+            // The friends panel (rsp parsers FUN_18046b7d0 / FUN_18046b690): nobody yet.
+            "/friend/get_friend_list" => {
+                r#"{"result":0,"msg":"success","body":{"friend_info_list":[]}}"#.to_string()
+            }
+            "/friend/get_received_friend_requests" | "/friend/get_sent_friend_requests" => {
+                r#"{"result":0,"msg":"success","body":{"friend_request_info_list":[]}}"#.to_string()
+            }
             // The crew fill: a self-crew group list so the game's own group callback settles the
             // lobby natively (vanilla parity). Wire shape recovered from the dll's rsp parsers:
             // data reads group_list / recommend_group_list / next_offset / total_num
@@ -243,15 +283,15 @@ pub mod pgos {
             // request type appearing on the wire (ticket/ws/presence).
             "/group/get_group_list" => serde_json::to_string(&json!({
                 "result": 0,
-                "message": "success",
-                "data": {
+                "msg": "success",
+                "body": {
                     "total_num": 1,
                     "next_offset": 0,
                     "has_more": false,
                     "cursor": "",
                     "group_list": [{
                         "group_brief": {
-                            "group_id": 1000001,
+                            "group_id": "1000001",
                             "group_name": "Offline Crew",
                             "member_num": 1,
                             "owner_id": 1000001,
@@ -260,7 +300,7 @@ pub mod pgos {
                         },
                         "player_info_map": {
                             "1000001": {
-                                "player_id": 1000001,
+                                "player_id": "1000001",
                                 "display_name": "Zeroradiance",
                                 "group_nickname": "",
                                 "joined_time": 1767225600,
@@ -280,8 +320,8 @@ pub mod pgos {
             // crew fill: every plausible key at once, the live page is the test.
             "/dsm/get_pingsvr_list" => serde_json::to_string(&json!({
                 "result": 0,
-                "message": "success",
-                "data": {
+                "msg": "success",
+                "body": {
                     "interval": 30,
                     "first_ping_pkg_cnt": 4,
                     "normal_ping_pkg_cnt": 2,
@@ -313,8 +353,8 @@ pub mod pgos {
             // 180792c90/1807932c0). Superset of recovered keys; live page is the test.
             "/dsm/describe_battle" => serde_json::to_string(&json!({
                 "result": 0,
-                "message": "success",
-                "data": {
+                "msg": "success",
+                "body": {
                     "next_offset": 0,
                     "battle_sessions": [],
                     "world_battle_sessions": [],
@@ -341,11 +381,11 @@ pub mod pgos {
                 }
             })).unwrap_or_default(),
             _ if is_pgos_path(path) => {
-                serde_json::to_string(&json!({"result": 0, "message": "success", "data": {}}))
+                serde_json::to_string(&json!({"result": 0, "msg": "success", "body": {}}))
                     .unwrap_or_default()
             }
             _ => {
-                serde_json::to_string(&json!({"result": 404, "message": "not found", "data": {}}))
+                serde_json::to_string(&json!({"result": 404, "msg": "not found", "body": {}}))
                     .unwrap_or_default()
             }
         }
@@ -403,13 +443,65 @@ mod tests {
         let body = pgos::body_for("/auth/authentication");
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(v["result"], 0);
-        let d = &v["data"];
+        let d = &v["body"];
         assert_eq!(d["is_first_login"], false);
-        assert_eq!(d["player_id"], 1000001);
+        // the SDK reads these two as strings and throws on a number
+        assert_eq!(d["player_id"], "1000001");
         assert_eq!(d["player_ticket"], "offline-player-ticket-1");
         assert_eq!(d["session_id"], "offline-session-1");
-        assert_eq!(d["account_platform"], 5);
+        assert_eq!(d["account_platform"], "5");
         assert!(d["ban_info"].is_object());
+    }
+
+    /// The game looks itself up by this id after signing in; an empty body
+    /// crashed it (null read in the profile update).
+    #[test]
+    fn player_detail_names_the_signed_in_player() {
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/player/get_player_detail")).unwrap();
+        assert_eq!(v["body"]["player_id"], "1000001");
+        assert!(v["body"]["display_name"].is_string());
+        assert_eq!(v["body"]["account_platform"], "5");
+    }
+
+    /// The SDK rejects an object here ("type must be null, but is object").
+    #[test]
+    fn friend_presence_subscription_answers_a_null_body() {
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/friend/subscribe_friend_presence")).unwrap();
+        assert_eq!(v["result"], 0);
+        assert!(v.as_object().unwrap().contains_key("body"));
+        assert!(v["body"].is_null());
+    }
+
+    /// The friends panel's lists: present and empty, under the keys pgos_client.dll reads.
+    #[test]
+    fn friend_lists_are_present_and_empty() {
+        for (path, key) in [
+            ("/friend/get_friend_list", "friend_info_list"),
+            ("/friend/get_received_friend_requests", "friend_request_info_list"),
+            ("/friend/get_sent_friend_requests", "friend_request_info_list"),
+        ] {
+            let v: serde_json::Value = serde_json::from_str(&pgos::body_for(path)).unwrap();
+            assert_eq!(v["body"][key], serde_json::json!([]), "{path}");
+        }
+    }
+
+    #[test]
+    fn the_calls_a_signed_in_sdk_makes_all_succeed() {
+        for p in [
+            "/online/heartbeat",
+            "/dr/metrics",
+            "/dr/qos_metrics",
+            "/msgsvr/get_im_offline_personal_msg",
+            "/player/get_badge_num",
+        ] {
+            let v: serde_json::Value = serde_json::from_str(&pgos::body_for(p)).unwrap();
+            assert_eq!(v["result"], 0, "{p}");
+            assert!(pgos::is_pgos_path(p), "{p}");
+        }
+        // without a new websocket ticket the SDK reconnects with an empty one
+        let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
+        assert_eq!(v["body"]["player_ticket"], "offline-player-ticket-1");
+        assert_eq!(v["body"]["websocket_ticket"], "offline-ws-ticket-1");
     }
 
     #[test]
@@ -426,19 +518,19 @@ mod tests {
         // acceptance wall is downstream (exe/BP state), not the fill — the test
         // pins the shipped shape; the acceptance rule stays "NEXT request type
         // appearing on the wire (ticket/ws/presence)".
-        assert_eq!(v["data"]["total_num"], 1);
-        let list = v["data"]["group_list"].as_array().unwrap();
+        assert_eq!(v["body"]["total_num"], 1);
+        let list = v["body"]["group_list"].as_array().unwrap();
         assert_eq!(list.len(), 1);
-        assert_eq!(list[0]["group_brief"]["owner_id"], 1000001);
-        assert_eq!(list[0]["group_brief"]["group_id"], 1000001);
-        assert!(v["data"]["recommend_group_list"].as_array().unwrap().is_empty());
+        assert_eq!(list[0]["group_brief"]["group_id"], "1000001");
+        assert_eq!(list[0]["player_info_map"]["1000001"]["player_id"], "1000001");
+        assert!(v["body"]["recommend_group_list"].as_array().unwrap().is_empty());
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/refresh_player_ticket")).unwrap();
         assert_eq!(v["result"], 0);
         // Iteration-8 prep: the ticket RPC answers the FUN_18033dcd0 key set.
         let v: serde_json::Value = serde_json::from_str(&pgos::body_for("/auth/get_gme_ticket")).unwrap();
         assert_eq!(v["result"], 0);
-        assert_eq!(v["data"]["player_ticket"], "offline-player-ticket-1");
-        assert_eq!(v["data"]["websocket_ticket"], "offline-ws-ticket-1");
+        assert_eq!(v["body"]["player_ticket"], "offline-player-ticket-1");
+        assert_eq!(v["body"]["websocket_ticket"], "offline-ws-ticket-1");
         assert!(!pgos::is_pgos_path("/v2/account/authenticate/steam"));
     }
 
@@ -456,5 +548,29 @@ mod tests {
         let s = serde_json::to_string(&o).unwrap();
         let back: StorageObject = serde_json::from_str(&s).unwrap();
         assert_eq!(back.collection, "stash");
+    }
+}
+
+#[cfg(test)]
+mod pgos_envelope_tests {
+    use super::pgos::body_for;
+
+    /// The SDK reads `result`, `msg` and `body`. Without `msg` it reports error
+    /// 200009; without `body` it reports success with no data and crashes.
+    #[test]
+    fn every_envelope_carries_msg_and_body() {
+        for path in [
+            "/auth/authentication",
+            "/auth/get_gme_ticket",
+            "/group/get_group_list",
+            "/friend/get_friend_list",
+            "/player/set_one_player_kvdata",
+            "/store/nothing_here",
+        ] {
+            let v: serde_json::Value = serde_json::from_str(&body_for(path)).unwrap();
+            assert!(v["msg"].is_string(), "{path}: {v}");
+            assert!(v["result"].is_i64(), "{path}: {v}");
+            assert!(v["body"].is_object(), "{path}: {v}");
+        }
     }
 }

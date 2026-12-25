@@ -29,7 +29,7 @@ const READ_DEADLINE: Duration = Duration::from_millis(2500);
 // dials /wsproxy?player_id=..&player_session=..&websocket_ticket=.. after a
 // result==0 auth rsp; without a real 101 the persistent conn never comes up and
 // the social subsystem (group poll, rail, pings, friends) never initializes.
-const WS_GUID: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B119";
+const WS_GUID: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
 fn sha1(input: &[u8]) -> [u8; 20] {
     let mut h: [u32; 5] = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
@@ -328,7 +328,7 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
     // in a gzip member with STORED deflate blocks (no deps) + Content-Encoding.
     if std::env::var_os("PGOS_STANDIN_ECHO").is_some() && body_path.starts_with("/auth/") {
         if let Ok(mut v) = serde_json::from_str::<serde_json::Value>(&body) {
-            if let Some(data) = v.get_mut("data").and_then(|d| d.as_object_mut()) {
+            if let Some(data) = v.get_mut("body").and_then(|d| d.as_object_mut()) {
                 for key in ["account_open_id", "account_id", "secret_id"] {
                     if let Some(val) = json_str_field(&raw_str, key) {
                         data.insert(key.to_string(), serde_json::Value::String(val));
@@ -367,6 +367,17 @@ fn handle(mut stream: TcpStream, log: &Arc<Mutex<File>>, seq: &AtomicU64) {
         }
     }
     let _ = stream.flush();
+}
+
+/// The reply to the SDK's keep-alive on its socket: "Key:value" lines, a blank
+/// line, then JSON (pgos_client.dll PersistentConn::OnWsMsgReceived).
+fn pong_for(frame: &str) -> Option<String> {
+    let field = |name: &str| frame.lines().find_map(|l| l.strip_prefix(name)).map(str::trim);
+    if field("MsgType:") != Some("ping") {
+        return None;
+    }
+    let seq = field("Seq:")?;
+    Some(format!("MsgType:pong\nService:wsproxy\nSeq:{seq}\n\n{{\"interval\":30}}"))
 }
 
 /// Complete the RFC6455 handshake, then log (and minimally answer) WS frames.
@@ -439,6 +450,15 @@ fn ws_handle(mut stream: TcpStream, key: &str, log: &Arc<Mutex<File>>, n: u64) {
                 pong.extend_from_slice(&payload);
                 let _ = stream.write_all(&pong);
                 let _ = stream.flush();
+            }
+            0x1 => {
+                // under 126 bytes, so the one-byte length form is enough
+                if let Some(pong) = pong_for(&text).filter(|p| p.len() < 126) {
+                    let mut out = vec![0x81u8, pong.len() as u8];
+                    out.extend_from_slice(pong.as_bytes());
+                    let _ = stream.write_all(&out);
+                    let _ = stream.flush();
+                }
             }
             _ => {}
         }
@@ -551,10 +571,20 @@ mod tests {
     #[test]
     fn b64_and_ws_accept_canonical() {
         assert_eq!(b64(b"foobar"), "Zm9vYmFy");
-        // RFC6455 section 1.3 canonical handshake key; expected value verified
-        // against `openssl sha1 -binary | openssl base64` (ground truth).
+        // RFC6455 section 1.3: its own key and its own answer. The game's
+        // WebSocket++ drops the connection on any other answer.
         let mut mat = b"dGhlIHNhbXBsZSBub25jZQ==".to_vec();
         mat.extend_from_slice(WS_GUID.as_bytes());
-        assert_eq!(b64(&sha1(&mat)), "4A4Yj7kHWfJyEhF08ePTbZI73Ng=");
+        assert_eq!(b64(&sha1(&mat)), "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=");
+    }
+
+    #[test]
+    fn a_ping_on_the_socket_gets_a_pong_with_its_number() {
+        let ping = "OS:2\nPlayerId:1000001\nService:wsproxy\nMsgType:ping\nSeq:7";
+        assert_eq!(
+            pong_for(ping).as_deref(),
+            Some("MsgType:pong\nService:wsproxy\nSeq:7\n\n{\"interval\":30}")
+        );
+        assert_eq!(pong_for("MsgType:chat\nSeq:8"), None);
     }
 }

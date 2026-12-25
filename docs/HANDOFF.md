@@ -163,8 +163,9 @@ Done and tested without the game:
    the original game as possible"): raid quitting is the game's Main Menu, then Exit. Not yet seen in game.
    Vanilla lobby Settings and Exit are the gear and door at the bottom of the **left side bar**
    (`docs/shot-vanilla-play-tab-0755.png`, `shot-vanilla-friends-panel-rail.png`). Esc in the lobby does nothing
-   (tried in game 2026-12-25). The real bar (`PgosOverlay_BP`) is never built offline; `pvesocial.lua` draws a
-   display-only copy. Getting the real one means finishing the social handshake (`crates/pgos-standin`).
+   (tried in game 2026-12-25). **The real bar is back** (2026-12-25): the social sign-in works, the mod calls the
+   game's `SetOverlayVisibility(true)` before `StartMainMenu`, and the drawn copy (`pvesocial.lua`) is gone. See
+   [SIDE-BAR-2026-12-25.md](SIDE-BAR-2026-12-25.md), "Resolved", for what is still open.
    Next design job: the **PvE overlay** that replaces the mod's added tabs and buttons (brainstorm it with the
    user). Stage 2B has had no code review:
    ask the user first (one reviewer, no subagent teams).
