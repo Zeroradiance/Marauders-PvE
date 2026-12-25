@@ -5,16 +5,18 @@ use std::collections::BTreeMap;
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use pve_gui::{saves, update, OptionsPage, GATE_TIMES, RAID_LENGTHS};
 use pve_launcher::account;
 use pve_launcher::gamecopy::copy_source;
+use pve_launcher::launchenv::{parse_env_lines, protected, toggled};
 use pve_launcher::steam::{find_game, EXE_REL};
 use serde_json::{json, Value};
 
-use crate::art;
+use crate::{art, proton};
 
 type R = Result<Value, String>;
 
@@ -43,10 +45,29 @@ struct Play {
     note: String,
 }
 
+/// The Proton download in hand: one at a time.
+#[derive(Default)]
+struct Job {
+    active: bool,
+    name: String,
+    stage: String,
+    done: u64,
+    total: u64,
+    error: String,
+    cancel: Arc<AtomicBool>,
+}
+
 #[derive(Clone)]
 pub struct Launcher {
     pub root: PathBuf,
     play: Arc<Mutex<Play>>,
+    job: Arc<Mutex<Job>>,
+    /// The release lists last fetched, by source: an install names a tag from these, never an address.
+    releases: Arc<Mutex<BTreeMap<String, Vec<proton::Release>>>>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 fn read(root: &Path, rel: &str) -> String {
@@ -62,6 +83,11 @@ fn write(root: &Path, rel: &str, text: &str) -> Result<(), String> {
 
 fn text<'a>(args: &'a Value, key: &str) -> &'a str {
     args[key].as_str().unwrap_or("").trim()
+}
+
+/// The second copy's player number.
+fn player(args: &Value) -> u64 {
+    args["player"].as_u64().unwrap_or(2).clamp(2, 9)
 }
 
 /// A save's folder name: never a path.
@@ -237,6 +263,143 @@ fn protons() -> Vec<(String, PathBuf)> {
     found
 }
 
+/// Where downloaded builds go: the first Steam folder's compatibilitytools.d, which the list reads.
+fn tools_dir() -> Result<PathBuf, String> {
+    let libs = art::libraries();
+    libs.iter()
+        .map(|l| l.join("compatibilitytools.d"))
+        .find(|d| d.is_dir())
+        .or_else(|| libs.iter().find(|l| l.join("steamapps").is_dir()).map(|l| l.join("compatibilitytools.d")))
+        .ok_or_else(|| "No Steam folder was found to put Proton builds in.".to_string())
+}
+
+/// Only builds in a compatibilitytools.d can be removed; Steam looks after its own.
+fn removable(build: &Path) -> bool {
+    build.parent().and_then(Path::file_name).is_some_and(|n| n == "compatibilitytools.d")
+}
+
+/// The repo records Marauders running on Proton-Wineland (docs/PLAYTEST.md), and on no other by version.
+fn tested(name: &str) -> bool {
+    name.to_lowercase().contains("wineland")
+}
+
+fn on_path(name: &str) -> bool {
+    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file()))
+}
+
+/// The saved variables and arguments (config/linux_presets.json); a few to start with, until the first change.
+/// The example variables are ones Proton's own launch script reads.
+fn library(root: &Path) -> Vec<Value> {
+    if let Ok(Value::Array(list)) = serde_json::from_str(&read(root, "config/linux_presets.json")) {
+        return list;
+    }
+    [("Quiet Wine log", "env", "WINEDEBUG=-all"), ("Write a Proton log", "env", "PROTON_LOG=1"),
+     ("OpenGL instead of Vulkan (WineD3D)", "env", "PROTON_USE_WINED3D=1"), ("Run in a window", "arg", "-windowed")]
+        .iter()
+        .map(|(name, kind, value)| json!({"name": name, "kind": kind, "value": value, "proton": ""}))
+        .collect()
+}
+
+fn save_library(root: &Path, list: &[Value]) -> Result<(), String> {
+    let pretty = serde_json::to_string_pretty(list).map_err(|e| e.to_string())?;
+    write(root, "config/linux_presets.json", &(pretty + "\n"))
+}
+
+/// One entry of the library, as the screen sends it.
+fn library_entry(args: &Value) -> Result<Value, String> {
+    let (name, kind, value) = (text(args, "name"), text(args, "kind"), text(args, "value"));
+    if name.is_empty() || value.is_empty() {
+        return Err("Give it a name and a value.".into());
+    }
+    if value.contains('\n') {
+        return Err("One variable or argument a line.".into());
+    }
+    match kind {
+        "env" => match parse_env_lines(value).first() {
+            Some((k, _)) if !k.is_empty() && !k.contains(char::is_whitespace) => {
+                if protected(k) {
+                    return Err(format!("{k} is set by the launcher."));
+                }
+            }
+            _ => return Err("A variable is written NAME=value.".into()),
+        },
+        "arg" => {}
+        _ => return Err("It is either a variable or a launch argument.".into()),
+    }
+    Ok(json!({"name": name, "kind": kind, "value": value, "proton": text(args, "proton")}))
+}
+
+impl Launcher {
+    fn proton_releases(&self, id: &str) -> R {
+        let source = proton::SOURCES.iter().find(|s| s.id == id).ok_or("No such source.")?;
+        let list = proton::releases(source)?;
+        let builds: Vec<(String, String)> = protons()
+            .into_iter()
+            .map(|(name, dir)| (name, std::fs::read_to_string(dir.join("version")).unwrap_or_default()))
+            .collect();
+        let shown: Vec<Value> = list
+            .iter()
+            .map(|r| {
+                json!({"tag": r.tag, "file": r.name, "size": r.size, "date": r.date, "tested": tested(&r.tag),
+                    "check": match r.sum { proton::Sum::Sha256(_) => "SHA-256", proton::Sum::Sha512At(_) => "SHA-512" },
+                    "installed": builds.iter().any(|(n, v)| proton::is_installed(r, n, v))})
+            })
+            .collect();
+        lock(&self.releases).insert(id.to_string(), list);
+        Ok(json!({"releases": shown, "from": source.from}))
+    }
+
+    fn proton_install(&self, id: &str, tag: &str) -> R {
+        let release = lock(&self.releases)
+            .get(id)
+            .and_then(|list| list.iter().find(|r| r.tag == tag).cloned())
+            .ok_or("Show the releases again, then pick one.")?;
+        let tools = tools_dir()?;
+        std::fs::create_dir_all(&tools).map_err(|e| format!("Couldn't make {}: {e}", tools.display()))?;
+        proton::sweep(&tools);
+        let cancel = Arc::new(AtomicBool::new(false));
+        {
+            let mut job = lock(&self.job);
+            if job.active {
+                return Err("A download is already under way.".into());
+            }
+            *job = Job { active: true, name: release.tag.clone(), stage: "Starting".into(), total: release.size, cancel: cancel.clone(), ..Job::default() };
+        }
+        let this = self.job.clone();
+        std::thread::spawn(move || {
+            let got = proton::install(&release, &tools, &cancel, &|stage, done| {
+                let mut job = lock(&this);
+                job.stage = stage.to_string();
+                job.done = done;
+            });
+            let mut job = lock(&this);
+            job.active = false;
+            match got {
+                Ok(dir) => job.stage = format!("Installed in {}", dir.display()),
+                Err(e) => {
+                    job.stage = "Not installed".into();
+                    job.error = e;
+                }
+            }
+        });
+        note(format!("Downloading {tag}."))
+    }
+
+    fn proton_remove(&self, path: &str) -> R {
+        if game_running() {
+            return Err("Close the game first.".into());
+        }
+        let (name, dir) = protons()
+            .into_iter()
+            .find(|(_, p)| p.as_os_str() == path && removable(p))
+            .ok_or("That build is not one this page can remove.")?;
+        let link = std::fs::symlink_metadata(&dir).is_ok_and(|m| m.file_type().is_symlink());
+        let gone = if link { std::fs::remove_file(&dir) } else { std::fs::remove_dir_all(&dir) };
+        gone.map_err(|e| format!("Couldn't remove {name}: {e}"))?;
+        note(format!("Removed {name}."))
+    }
+}
+
 fn mod_enabled(body: &str, name: &str) -> bool {
     body.lines().any(|l| l.split_once(':').is_some_and(|(n, v)| n.trim() == name && v.trim() == "1"))
 }
@@ -280,7 +443,7 @@ fn sibling(name: &str) -> Result<PathBuf, String> {
 
 impl Launcher {
     pub fn new(root: PathBuf) -> Self {
-        Self { root, play: Default::default() }
+        Self { root, play: Default::default(), job: Default::default(), releases: Default::default() }
     }
 
     /// The system title bar is hidden unless config/decorations.txt asks for it.
@@ -339,7 +502,8 @@ impl Launcher {
                     "launching": play.running,
                     "play_note": play.note,
                     "local": is_local(&address),
-                    "up": connect(&address).is_ok(),
+                    // asked for only now and then: a server writes every connection into its log
+                    "up": args["probe"].as_bool().unwrap_or(false).then(|| connect(&address).is_ok()),
                     "address": address,
                     "version": update::installed(root).unwrap_or_else(|| "dev".into()),
                 }))
@@ -350,6 +514,10 @@ impl Launcher {
                         .ok_or("No game folder is known yet.")?
                         .join("RaidGame/Binaries/Win64/pvecp_native.log"),
                     "launch" => root.join("backend/linux_launch.log"),
+                    "live" => pve_gui::played_game(root)
+                        .ok_or("No game folder is known yet.")?
+                        .join("RaidGame/Binaries/Win64/UE4SS.log"),
+                    "joiner" => root.join(format!("backend/joiner{}_launch.log", player(args))),
                     "server" => root.join("backend/server.log"),
                     _ => root.join("backend/last_game.log"),
                 };
@@ -383,12 +551,21 @@ impl Launcher {
                     "map": read(root, "config/raid_map.txt"),
                     "host": read(root, "config/coop_host.txt") == "on",
                     "pictures": pictures,
+                    "store_art": art::store_art(root),
                     "art": chosen,
                 }))
             }
             "art_set" => {
                 write(root, "config/artwork.json", &format!("{}\n", json!({"rotate": args["rotate"], "pick": args["pick"]})))?;
                 note("")
+            }
+            "store_art" => {
+                let on = args["on"].as_bool().unwrap_or(true);
+                write(root, "config/store_art.txt", if on { "on\n" } else { "off\n" })?;
+                if on {
+                    art::fetch_store(root);
+                }
+                note(if on { "The store's screenshots are used." } else { "The store's screenshots are not fetched or shown." })
             }
             "condition_set" => {
                 let name = text(args, "name");
@@ -592,7 +769,7 @@ impl Launcher {
                 if !good_address(addr) {
                     return Err("Type the host's address, like 127.0.0.1 or 192.168.1.20.".into());
                 }
-                let n = args["player"].as_u64().unwrap_or(2).clamp(2, 9);
+                let n = player(args);
                 let size = |key: &str, d: u64| args[key].as_u64().unwrap_or(d).clamp(640, 7680).to_string();
                 let mut child = Command::new("python3")
                     .arg(root.join("scripts/pvemode.py"))
@@ -663,10 +840,17 @@ impl Launcher {
                 let same = |a: &Path, b: &str| std::fs::canonicalize(a).ok() == std::fs::canonicalize(b).ok();
                 let list: Vec<Value> = found
                     .iter()
-                    .map(|(n, p)| json!({"name": n, "path": p, "chosen": same(p, &chosen)}))
+                    .map(|(n, p)| json!({"name": n, "path": p, "chosen": same(p, &chosen), "removable": removable(p), "tested": tested(n)}))
                     .collect();
+                let toggles = read(root, "config/linux_toggles.txt");
+                let switch = |name| toggled(&toggles, name);
                 Ok(json!({
                     "protons": list,
+                    "library": library(root),
+                    "sources": proton::SOURCES.iter().map(|s| json!({"id": s.id, "label": s.label, "from": s.from})).collect::<Vec<_>>(),
+                    "tools": tools_dir().ok(),
+                    "toggles": {"mangohud": switch("mangohud"), "gamemode": switch("gamemode"), "wayland": switch("wayland")},
+                    "has": {"mangohud": on_path("mangohud"), "gamemode": on_path("gamemoderun")},
                     "proton": chosen,
                     "prefix": read(root, "config/linux_prefix.txt"),
                     "args": read(root, "config/linux_launch_args.txt"),
@@ -678,11 +862,50 @@ impl Launcher {
                 if let Some(bad) = env.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with('#') && !l.contains('=')) {
                     return Err(format!("This environment line has no '=': {bad}"));
                 }
+                // PROTON_DISABLE_LSTEAMCLIENT=1 may be in the file already; the launcher sets it either way
+                if let Some((k, _)) = parse_env_lines(env).iter().find(|(k, v)| protected(k) && !(k == "PROTON_DISABLE_LSTEAMCLIENT" && v == "1")) {
+                    return Err(format!("{k} is set by the launcher and cannot be changed here."));
+                }
+                let toggles: String = ["mangohud", "gamemode", "wayland"]
+                    .iter()
+                    .filter(|n| args["toggles"][**n].as_bool().unwrap_or(false))
+                    .map(|n| format!("{n}\n"))
+                    .collect();
+                write(root, "config/linux_toggles.txt", &toggles)?;
                 write(root, "config/linux_proton.txt", &format!("{}\n", text(args, "proton")))?;
                 write(root, "config/linux_prefix.txt", &format!("{}\n", text(args, "prefix")))?;
                 write(root, "config/linux_launch_args.txt", &format!("{}\n", text(args, "args")))?;
                 write(root, "config/linux_env.txt", env)?;
                 note("Linux settings saved.")
+            }
+
+            "proton_releases" => self.proton_releases(text(args, "source")),
+            "proton_install" => self.proton_install(text(args, "source"), text(args, "tag")),
+            "proton_job" => {
+                let j = lock(&self.job);
+                Ok(json!({"active": j.active, "name": j.name, "stage": j.stage, "done": j.done, "total": j.total, "error": j.error}))
+            }
+            "proton_cancel" => {
+                lock(&self.job).cancel.store(true, Ordering::Relaxed);
+                note("Cancelling.")
+            }
+            "proton_remove" => self.proton_remove(text(args, "path")),
+            "lib_save" => {
+                let entry = library_entry(args)?;
+                let mut list = library(root);
+                match args["i"].as_u64().map(|i| i as usize) {
+                    Some(i) if i < list.len() => list[i] = entry,
+                    _ => list.push(entry),
+                }
+                save_library(root, &list)?;
+                note("Saved to your list.")
+            }
+            "lib_delete" => {
+                let mut list = library(root);
+                let i = args["i"].as_u64().map(|i| i as usize).filter(|i| *i < list.len()).ok_or("No such entry.")?;
+                list.remove(i);
+                save_library(root, &list)?;
+                note("Removed from your list.")
             }
 
             // ---- mods (developer tools)
@@ -867,6 +1090,26 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("config")).unwrap();
         Launcher::new(dir)
+    }
+
+    #[test]
+    fn the_saved_list_and_switches_are_kept_and_the_launchers_variables_refused() {
+        let l = launcher("linux");
+        let seeded = library(&l.root).len();
+        l.call("lib_save", &json!({"name": "HUD", "kind": "env", "value": "DXVK_HUD=fps", "proton": "X"})).unwrap();
+        l.call("lib_delete", &json!({"i": 0})).unwrap();
+        let list = library(&l.root);
+        assert_eq!(list.len(), seeded);
+        assert_eq!(list.last().unwrap()["proton"], "X");
+        for bad in [json!({"name": "a", "kind": "env", "value": "PROTONPATH=/x"}), json!({"name": "a", "kind": "env", "value": "novalue"}), json!({"name": "", "kind": "arg", "value": "-x"})] {
+            assert!(l.call("lib_save", &bad).is_err());
+        }
+        assert!(l.call("linux_save", &json!({"env": "WINEPREFIX=/x\n"})).is_err());
+        assert!(l.call("linux_save", &json!({"env": "PROTON_DISABLE_LSTEAMCLIENT=0\n"})).is_err());
+        l.call("linux_save", &json!({"env": "A=1\n", "toggles": {"wayland": true}})).unwrap();
+        assert_eq!(read(&l.root, "config/linux_toggles.txt"), "wayland");
+        assert!(l.call("proton_install", &json!({"source": "ge", "tag": "x"})).is_err());
+        assert!(l.call("proton_remove", &json!({"path": "/tmp"})).is_err());
     }
 
     #[test]

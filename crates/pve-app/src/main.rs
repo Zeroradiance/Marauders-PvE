@@ -10,6 +10,7 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 mod art;
 mod ops;
+mod proton;
 
 /// The folder holding config/, backend/ and assets/: MARAUDERS_ROOT, else the one holding
 /// config/game_path.txt above the program or the working folder (as pve-launcher looks), else this checkout.
@@ -77,9 +78,12 @@ fn main() {
         .invoke_handler(tauri::generate_handler![api])
         .setup(|app| {
             let launcher = app.state::<ops::Launcher>();
+            let root = launcher.root.clone();
+            std::thread::spawn(move || art::fetch_store(&root));
             let boot = json!({
                 "page": std::env::var("PVE_APP_PAGE").unwrap_or_default(),
                 "frame": launcher.frame(),
+                "windows": cfg!(windows),
             });
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Marauders PvE Launcher")

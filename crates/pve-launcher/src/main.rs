@@ -22,7 +22,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use pve_launcher::account;
 use pve_launcher::gamecopy::{copy_source, ensure_copy, system_link, ADDED};
-use pve_launcher::launchenv::game_env;
+use pve_launcher::launchenv::{game_env, parse_env_lines, toggle_env, toggled};
 use pve_launcher::player::player_id;
 use pve_launcher::prefixreg::{needs_init, needs_update, point_steam_client, restore_steam_client, Previous};
 use pve_launcher::steam::{find_game, library_folders, parse_manifest, SteamGame, EXE_REL};
@@ -388,6 +388,10 @@ fn chosen_proton(app: &mut App) -> Option<PathBuf> {
         }
     }
     dirs.first().cloned()
+}
+
+fn on_path(name: &str) -> Option<PathBuf> {
+    env::split_paths(&env::var_os("PATH")?).map(|d| d.join(name)).find(|p| p.is_file())
 }
 
 fn umu_run() -> Option<PathBuf> {
@@ -1453,20 +1457,6 @@ fn own_game(app: &mut App) -> Result<PathBuf, String> {
     Ok(dest)
 }
 
-fn parse_env_lines(text: &str) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    for line in text.lines() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if let Some(i) = line.find('=') {
-            out.push((line[..i].trim().to_string(), line[i + 1..].trim().to_string()));
-        }
-    }
-    out
-}
-
 fn init_prefix(app: &App, umu: &Path, proton: &Path, prefix: &Path) -> Result<(), String> {
     fs::create_dir_all(prefix).map_err(|e| format!("can't make {}: {e}", prefix.display()))?;
     let mut cmd = Command::new(umu);
@@ -1545,7 +1535,16 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
         .map(|s| s.to_string())
         .chain(extra)
         .collect();
-    let mut cmd = Command::new(&umu);
+    let toggles = setting(app, "config/linux_toggles.txt");
+    let gamemode = toggled(&toggles, "gamemode").then(|| on_path("gamemoderun")).flatten();
+    let mut cmd = match gamemode {
+        Some(wrapper) => {
+            let mut c = Command::new(wrapper);
+            c.arg(&umu);
+            c
+        }
+        None => Command::new(&umu),
+    };
     cmd.arg(game.join(EXE_REL)).arg("-nosplash").args(&args);
     cmd.current_dir(&game);
     let extra_env = fs::read_to_string(app.root("config/linux_env.txt"))
@@ -1557,7 +1556,8 @@ fn run(app: &mut App, sid_arg: Option<String>, extra: Vec<String>) -> i32 {
     cmd.env("GAMEID", format!("umu-{}", STEAM_APPID));
     cmd.env("SteamAppId", STEAM_APPID);
     cmd.env("SteamGameId", STEAM_APPID);
-    for (k, v) in game_env(&extra_env, app.root("bridge/gbe_steam.txt").is_file()) {
+    // the user's own variables come after the switches, so theirs win
+    for (k, v) in toggle_env(&toggles).into_iter().chain(game_env(&extra_env, app.root("bridge/gbe_steam.txt").is_file())) {
         cmd.env(k, v);
     }
     let current = env::var("WINEDLLOVERRIDES").unwrap_or_default();
