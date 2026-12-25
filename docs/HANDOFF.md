@@ -53,13 +53,11 @@ each click reads `/v2/storage`, calls `getsteaminfo`, fires `WaitingForLogIn`, a
 without the user's OK. The Lua title push stays. `bridge/splash_native` is removed. The relay
 chain (`realtime-probe`, `socat`) is still started by hand. Delete `bridge/splash_native` after testing.
 
-**The game's own title-to-lobby is built in, not yet seen in the game as built.** `crates/pve-mod/src/login.rs`
+**The game's own title-to-lobby is built in; the user says the lobby looks right (2026-12-25).** `crates/pve-mod/src/login.rs`
 sends `BackEndConnected()` while the banner is up and `LoginReturned(true)` 3 s after PLAY; `splash.lua`'s title
-watch, PLAY gate and offline lobby fix-ups are deleted (git has them). Check on the next start: PLAY appears, the
-lobby opens, bottom panel / MODE and REGION / left side bar look right, `UE4SS.log` has two `[PvEMod] login:` lines;
-then a raid and the return to the menu (the post-raid reopen is kept but untried this way). The hand-run test of the
-two calls worked (2026-12-25). (`LoginReturned`'s body is in the obfuscated `.xcode` section: not to be
-deobfuscated.) The DLLs are built.
+watch, PLAY gate and offline lobby fix-ups are deleted (git has them). Still untried: a raid and the return to the
+menu (the post-raid reopen is kept), the second copy. The 3 s after PLAY can be shortened. (`LoginReturned`'s body
+is in the obfuscated `.xcode` section: not to be deobfuscated.) Next: item 2, the friends panel.
 
 ## Next
 
