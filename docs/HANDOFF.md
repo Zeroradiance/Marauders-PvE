@@ -22,6 +22,30 @@ contradicting verdicts; trust this file where they disagree).
 2. Current plan: [superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md](superpowers/plans/2026-12-24-stage2a-rust-mod-bridge.md)
 3. As needed: `exe-re-specs/` (decompile), upstream `docs/internals/`, `docs/COOP.md`.
 
+## State (2026-12-26: who is online, TODO item 3; blocking loose ends)
+
+Done and seen in the game with a signed-in player and scripted second accounts (Mira, Nils):
+- A friend shows ONLINE within a few seconds of coming and OFFLINE about 10 s after leaving, with the panel
+  open. Search results show it too, and a friend accepted while online shows ONLINE.
+- How: the stand-in's 2 s `/pve/events` poll is the sign of life (`ONLINE_FOR` 8 s). `pve_friends.rs` answers
+  friends list, search, `/player/get_presence` (body `{status,presence}`) and `/player/get_player_presence`
+  (body `{data:{id:{status,presence}},fail_players:[]}`, parser FUN_1803e4f10; the stand-in adds the bots), and
+  pushes `OnFriendPresenceChanged` `{player_id, player_presence, presence_seq}` (seq must rise, FUN_180438b20).
+  Blocked either way shows offline. Status is only online or offline: nothing says "in a raid".
+- A blocked player's request now stays in their own sent list and never reaches the blocker (seen: no dot, no
+  entry). Unblocking drops it.
+- BLOCKED tab drawing the friend list after UNBLOCK is the game's own: any friend list change (also just a new
+  friend, no unblock) refills the one shared list with friends while BLOCKED stays highlighted. Not fixed.
+- The profile card always shows both BLOCK and UNBLOCK: its script shows the whole button row and never reads the
+  block state (pak `kismet_disasm.txt`, PgosOverlay_GenericPlayerView_WBP). Game's own.
+- There is no button to take back a sent request (only a "Request Sent" label; no such function in PgosWeaver), so
+  `del_sent_friend_request` cannot be tried in game.
+- Test sign-ins removed and the save restored (`backup/sess-1226-presence`). Game closed. Running (release):
+  `nakama-server`, `pgos-standin` (no `--server` flags, log `capture/pgos-wire-run61.log`), `realtime-probe`,
+  `socat`. `main.lua` still carries the uncommitted probe loader. `cargo test -p nakama-server` 161 and
+  `-p pgos-standin` 29 pass. If cargo says `SAVE_FILE` is missing from `nakama_protocol`, it is a stale build:
+  `touch crates/nakama-protocol/src/lib.rs`.
+
 ## State (2026-12-26: friends and blocking, TODO items 1 and 2)
 
 Done and seen in the game with a signed-in player and scripted second accounts: find by name, send a request, a
@@ -108,11 +132,15 @@ Driving the game (screen may be locked, so desktop screenshots show the lock scr
 
 ## Next
 
-**The work list is [TODO.md](TODO.md)** (agreed 2026-12-26), in order. Items 1 and 2 are done. Next is item 3
-(see who is online). Idea, not built: the stand-in's 2 s `/pve/events` poll is the sign of life (online if seen
-in the last ~10 s); set `player_presence.status` 1 and push `OnFriendPresenceChanged` `{player_id,
-player_presence, presence_seq}` (handler FUN_180438b20). `/player/get_presence` is answered ONLINE by the
-stand-in only for bot ids (`3000...`); real ids reach the server. Batch presence shapes are unchecked.
+**The work list is [TODO.md](TODO.md)**, in order; anything untested or odd belongs to its item. Items 1 to 3 are
+done. Next is item 4 (invite a friend to your crew). Known so far:
+- Online friends now have CREW INVITE in the list and INVITE TO CREW on the card (card: only while you lead the
+  crew and they are online).
+- The stand-in answers all of `/party/*` itself (`forward.rs`): a crew is just you, and `/party/invite` only hands
+  bot ids (3000000+) to the mod. Real players need the crew held on the server, and the invite, join, leave and
+  kick messages pushed to both sides. Their shapes are not traced yet (pgos_client.dll, party code).
+- The design spec lists open questions (party or lobby invite, what "crew" maps to).
+- The second player has to be a scripted account: one game on this PC.
 
 ## State (2026-12-24, late evening)
 
