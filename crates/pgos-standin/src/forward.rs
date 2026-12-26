@@ -56,6 +56,23 @@ fn with_bots(base: &str, bots: &[(u64, &str)]) -> String {
     reply.to_string()
 }
 
+/// The server's answer on who is on (`data` by player id, parser `FUN_1803e4f10`) with the bots asked about, who
+/// always are.
+fn with_bot_presence(base: &str, request_body: &str) -> String {
+    let request: Value = serde_json::from_str(request_body).unwrap_or_default();
+    let mut reply: Value = serde_json::from_str(base).unwrap_or_default();
+    if !reply["body"]["data"].is_object() {
+        reply = json!({"result": 0, "msg": "success", "body": {"data": {}, "fail_players": []}});
+    }
+    let ids = request["player_ids"].as_array();
+    for id in ids.into_iter().flatten().filter_map(Value::as_str) {
+        if id.parse::<u64>().is_ok_and(|n| n >= BOT) {
+            reply["body"]["data"][id] = json!({"status": 1, "presence": ""});
+        }
+    }
+    reply.to_string()
+}
+
 /// The recruit ids among the players a `/party/invite` request asks for.
 fn invited(request_body: &str) -> Vec<u64> {
     let Ok(request) = serde_json::from_str::<serde_json::Value>(request_body) else { return Vec::new() };
@@ -165,6 +182,7 @@ pub fn answer(path: &str, request_body: &str) -> String {
         "/party/leave" | "/party/dismiss" | "/party/kick" | "/party/transfer_leader" => EMPTY.to_string(),
         _ if path.starts_with("/party/") => DONE.to_string(),
         "/player/get_presence" if request_body.contains("\"3000") => ONLINE.to_string(),
+        "/player/get_player_presence" => with_bot_presence(&asked(path, request_body), request_body),
         "/friend/get_friend_list" => with_bots(&body_for(path), &bots(&bot_list())),
         "/player/get_player_info" => other_player(path, request_body)
             .unwrap_or_else(|| player_info(request_body, &bots(&bot_list()))),
@@ -212,7 +230,7 @@ fn with_pictures(reply: &str) -> String {
 
 /// The requests the server cannot answer without knowing whom they are about.
 fn needs_body(path: &str) -> bool {
-    path.starts_with("/friend/") || matches!(path, "/player/search_player" | "/player/get_player_info" | "/player/add_to_blocklist" | "/player/remove_from_blocklist")
+    path.starts_with("/friend/") || matches!(path, "/player/search_player" | "/player/get_presence" | "/player/get_player_presence" | "/player/get_player_info" | "/player/add_to_blocklist" | "/player/remove_from_blocklist")
 }
 
 fn from_server(path: &str, request_body: &str) -> Option<String> {
@@ -353,6 +371,19 @@ mod tests {
         assert_eq!(all[2]["player_presence"]["status"], 1);
         // a reply that is not a friends list is left alone
         assert_eq!(with_bots("{}", &list), "{}");
+    }
+
+    #[test]
+    fn bots_are_online_beside_what_the_server_says() {
+        let asked = r#"{"player_ids":["3000002","1000102"]}"#;
+        let server = r#"{"result":0,"msg":"success","body":{"data":{"1000102":{"status":0,"presence":""}},"fail_players":[]}}"#;
+        for base in [server, "{}"] {
+            let v: Value = serde_json::from_str(&with_bot_presence(base, asked)).unwrap();
+            assert_eq!(v["body"]["data"]["3000002"]["status"], 1);
+        }
+        let v: Value = serde_json::from_str(&with_bot_presence(server, asked)).unwrap();
+        assert_eq!(v["body"]["data"]["1000102"]["status"], 0);
+        assert!(needs_body("/player/get_player_presence") && needs_body("/player/get_presence"));
     }
 
     #[test]

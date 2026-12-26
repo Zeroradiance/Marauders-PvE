@@ -52,7 +52,11 @@ fn answer(accounts: &Accounts, friends: &Friends, path: &str, token: Option<&str
 /// The live updates waiting for the token's player (the stand-in asks every few seconds).
 fn events(accounts: &Accounts, friends: &Friends, token: Option<&str>) -> (u16, String) {
     match accounts.player_for(token.unwrap_or_default()) {
-        Ok(p) => (200, serde_json::json!({"events": friends.take_events(p.number)}).to_string()),
+        Ok(p) => {
+            // asking is the sign of life: the stand-in only does it while the game listens
+            friends.beat(accounts, p.number, std::time::Instant::now());
+            (200, serde_json::json!({"events": friends.take_events(p.number)}).to_string())
+        }
         Err(e) => refusal(e),
     }
 }

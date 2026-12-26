@@ -3,8 +3,9 @@
 //! player's stand-in asks for them (`/pve/events`) and puts them on the game's socket.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use nakama_storage::{StorageOpWrite, StorageService};
 use serde::{Deserialize, Serialize};
@@ -17,6 +18,8 @@ const KEY: &str = "all";
 /// Friends and open requests one player can have, so a script can't grow the file for ever.
 const MOST: usize = 200;
 const WAITING_EVENTS: usize = 50;
+/// The stand-in asks for events every 2 s while the game's socket is open; this long without and they are gone.
+const ONLINE_FOR: Duration = Duration::from_secs(8);
 
 #[derive(Serialize, Deserialize, Default)]
 struct Book {
@@ -70,6 +73,10 @@ pub struct Friends {
     /// Held across every read-change-write.
     write: Mutex<()>,
     events: Mutex<HashMap<u64, Vec<Value>>>,
+    /// When each player who is on was last heard from.
+    seen: Mutex<HashMap<u64, Instant>>,
+    /// The last `presence_seq` sent: the game drops a presence change that is not newer than the one before.
+    seq: AtomicU64,
 }
 
 fn now() -> u64 {
@@ -84,8 +91,9 @@ fn info(p: &Player) -> Value {
     })
 }
 
-fn presence() -> Value {
-    json!({"status": 0, "presence": ""})
+/// `EClientOnlineStatus`: 1 is Online, 0 Offline.
+fn presence(online: bool) -> Value {
+    json!({"status": u8::from(online), "presence": ""})
 }
 
 fn ok(body: Value) -> String {
@@ -98,7 +106,7 @@ fn refused(why: &str) -> String {
 
 impl Friends {
     pub fn new(storage: Arc<StorageService>) -> Self {
-        Self { storage, write: Mutex::new(()), events: Mutex::new(HashMap::new()) }
+        Self { storage, write: Mutex::new(()), events: Mutex::default(), seen: Mutex::default(), seq: AtomicU64::new(0) }
     }
 
     fn lock(&self) -> MutexGuard<'_, ()> {
@@ -131,6 +139,50 @@ impl Friends {
         queue.push(json!({"service": "friend", "type": kind, "body": body}));
     }
 
+    fn online(&self, player: u64) -> bool {
+        self.seen.lock().unwrap_or_else(|e| e.into_inner()).get(&player).is_some_and(|t| t.elapsed() < ONLINE_FOR)
+    }
+
+    /// `me` is here. Friends hear about it when that is news, and about anyone who has stopped asking.
+    pub fn beat(&self, accounts: &Accounts, me: u64, at: Instant) {
+        let (came, gone) = {
+            let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
+            let came = seen.insert(me, at).is_none();
+            let gone: Vec<u64> =
+                seen.iter().filter(|(_, t)| at.saturating_duration_since(**t) > ONLINE_FOR).map(|(p, _)| *p).collect();
+            gone.iter().for_each(|p| {
+                seen.remove(p);
+            });
+            (came, gone)
+        };
+        if !came && gone.is_empty() {
+            return;
+        }
+        let players = accounts.list();
+        let _one = self.lock();
+        let book = self.book();
+        let changed = gone.iter().map(|p| (*p, false)).chain(came.then_some((me, true)));
+        for (player, on) in changed {
+            let Some(p) = players.iter().find(|p| p.number == player) else { continue };
+            for friend in book.friends.iter().filter_map(|f| f.other(player)) {
+                self.tell_presence(friend, p, on);
+            }
+        }
+    }
+
+    /// Only to someone who is on: whoever comes later gets it with their friends list.
+    fn tell_presence(&self, to: u64, about: &Player, online: bool) {
+        if !self.seen.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&to) {
+            return;
+        }
+        let ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(1);
+        let last = self.seq.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |last| Some(ms.max(last + 1)));
+        let seq = ms.max(last.unwrap_or_default() + 1);
+        self.tell(to, "OnFriendPresenceChanged", json!({
+            "player_id": about.number.to_string(), "player_presence": presence(online), "presence_seq": seq
+        }));
+    }
+
     /// The live updates waiting for `me`, taken off the queue.
     pub fn take_events(&self, me: u64) -> Vec<Value> {
         self.events.lock().unwrap_or_else(|e| e.into_inner()).remove(&me).unwrap_or_default()
@@ -147,6 +199,10 @@ impl Friends {
         let mut book = self.book();
         let me_n = me.number;
         let waiting = |book: &Book| book.received(me_n).count();
+        // nobody learns when the other blocked them, or whom they blocked themselves
+        let shown = |book: &Book, them: u64| {
+            !book.blocked.contains(&(me_n, them)) && !book.blocked.contains(&(them, me_n)) && self.online(them)
+        };
         Some(match path {
             "/friend/get_friend_list" => {
                 let list: Vec<Value> = book
@@ -155,7 +211,7 @@ impl Friends {
                     .filter_map(|f| Some((players.get(&f.other(me_n)?)?, f.since)))
                     .map(|(p, since)| {
                         json!({
-                            "player_info": info(p), "player_presence": presence(),
+                            "player_info": info(p), "player_presence": presence(shown(&book, p.number)),
                             "relationship_info": {"is_friend": true, "is_blocked": false, "friend_remark": "", "befriend_time": since},
                             "last_play_time": 0
                         })
@@ -218,7 +274,7 @@ impl Friends {
                 }
                 self.befriend(&mut book, me, from);
                 ok(json!({
-                    "friend_info": {"player_info": info(p), "player_presence": presence(), "remark": ""},
+                    "friend_info": {"player_info": info(p), "player_presence": presence(shown(&book, from)), "remark": ""},
                     "total_received_num": waiting(&book)
                 }))
             }
@@ -266,7 +322,7 @@ impl Friends {
                     .iter()
                     .filter(|b| b.0 == me_n)
                     .filter_map(|b| players.get(&b.1))
-                    .map(|p| json!({"player_info": info(p), "player_presence": presence()}))
+                    .map(|p| json!({"player_info": info(p), "player_presence": presence(false)}))
                     .collect();
                 ok(json!({ "info_list": list }))
             }
@@ -286,10 +342,21 @@ impl Friends {
                     .take(count)
                     .map(|p| {
                         let friend = book.friends.iter().any(|f| f.other(me_n) == Some(p.number));
-                        json!({"player_info": info(p), "player_presence": presence(), "remark": "", "is_friend": friend, "is_blocked": book.blocked.contains(&(me_n, p.number))})
+                        json!({"player_info": info(p), "player_presence": presence(shown(&book, p.number)), "remark": "", "is_friend": friend, "is_blocked": book.blocked.contains(&(me_n, p.number))})
                     })
                     .collect();
                 ok(json!({ "info_list": list }))
+            }
+            "/player/get_presence" => ok(presence(shown(&book, them?))),
+            "/player/get_player_presence" => {
+                let ids = ask["player_ids"].as_array().map(Vec::as_slice).unwrap_or_default();
+                let data: serde_json::Map<String, Value> = ids
+                    .iter()
+                    .filter_map(|id| id.as_str()?.parse::<u64>().ok())
+                    .filter(|id| players.contains_key(id))
+                    .map(|id| (id.to_string(), presence(shown(&book, id))))
+                    .collect();
+                ok(json!({"data": data, "fail_players": []}))
             }
             // your own card is answered elsewhere
             "/player/get_player_info" => ok(info(players.get(&them.filter(|t| *t != me_n)?)?)),
@@ -314,12 +381,16 @@ impl Friends {
         book.friends.push(Friendship { a: me.number, b: them, since: now() });
         self.save(book);
         self.tell(them, "OnAddFriendResponse", json!({ "player_info": info(me) }));
+        if self.online(me.number) {
+            self.tell_presence(them, me, true);
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::{Duration, Instant};
 
     struct World {
         accounts: Accounts,
@@ -462,6 +533,59 @@ mod tests {
         assert!(w.received(&w.bob).is_empty() && w.sent(&w.ann).is_empty());
         w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob));
         assert_eq!(w.received(&w.bob).len(), 1);
+    }
+
+    #[test]
+    fn friends_see_who_is_online() {
+        let w = world();
+        w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob));
+        w.ask(&w.bob, "/friend/accept_friend_request", id(&w.ann));
+        w.friends.take_events(w.ann.number);
+        w.friends.take_events(w.bob.number);
+        let status = |who: &Player| w.friends_of(who)[0]["player_presence"]["status"].clone();
+        let start = Instant::now();
+
+        w.friends.beat(&w.accounts, w.ann.number, start);
+        assert_eq!(status(&w.bob), 1);
+        assert_eq!(status(&w.ann), 0);
+        assert!(w.friends.take_events(w.bob.number).is_empty(), "nothing waits for someone who is away");
+
+        w.friends.beat(&w.accounts, w.bob.number, start);
+        let came = w.friends.take_events(w.ann.number).remove(0);
+        assert_eq!((came["service"].as_str(), came["type"].as_str()), (Some("friend"), Some("OnFriendPresenceChanged")));
+        assert_eq!(came["body"]["player_id"], w.bob.number.to_string());
+        assert_eq!(came["body"]["player_presence"]["status"], 1);
+        // a second poll says nothing new
+        w.friends.beat(&w.accounts, w.bob.number, start + Duration::from_secs(2));
+        assert!(w.friends.take_events(w.ann.number).is_empty());
+
+        // Bob stops asking: Ann hears it on a later poll, with a higher number than before
+        w.friends.beat(&w.accounts, w.ann.number, start + ONLINE_FOR + Duration::from_secs(3));
+        let went = w.friends.take_events(w.ann.number).remove(0);
+        assert_eq!(went["body"]["player_presence"]["status"], 0);
+        assert!(went["body"]["presence_seq"].as_u64() > came["body"]["presence_seq"].as_u64());
+    }
+
+    #[test]
+    fn presence_answers_and_a_new_friend_show_as_online() {
+        let w = world();
+        w.friends.beat(&w.accounts, w.bob.number, Instant::now());
+        w.friends.beat(&w.accounts, w.ann.number, Instant::now());
+        let ids = json!({"player_ids": [w.bob.number.to_string(), "3000002"]});
+        let batch = w.ask(&w.ann, "/player/get_player_presence", ids.clone());
+        assert_eq!(batch["body"]["data"][w.bob.number.to_string()]["status"], 1);
+        assert!(batch["body"]["data"]["3000002"].is_null());
+        assert_eq!(w.ask(&w.ann, "/player/get_presence", id(&w.bob))["body"]["status"], 1);
+
+        w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob));
+        w.friends.take_events(w.ann.number);
+        w.ask(&w.bob, "/friend/accept_friend_request", id(&w.ann));
+        assert_eq!(w.kinds(&w.ann), ["OnAddFriendResponse", "OnFriendPresenceChanged"]);
+
+        // blocked either way, you learn nothing
+        w.ask(&w.bob, "/player/add_to_blocklist", id(&w.ann));
+        assert_eq!(w.ask(&w.ann, "/player/get_presence", id(&w.bob))["body"]["status"], 0);
+        assert_eq!(w.ask(&w.bob, "/player/get_presence", id(&w.ann))["body"]["status"], 0);
     }
 
     #[test]
