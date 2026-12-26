@@ -2,6 +2,8 @@
 //! nothing is forced. Defaults match what the game's pvenet redirect expects
 //! (socket 7350) so a zero-config PC play session works out of the box, but
 //! every value can be overridden by config or `MARAUDERS_*` env vars.
+//!
+//! 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
 
 use serde::Deserialize;
 

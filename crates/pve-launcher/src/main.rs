@@ -1,3 +1,4 @@
+// 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
 // Rust launcher for the Marauders-PvE offline start.
 //
 // Ports the scripts/pvemode.py `direct-run` launch path (inherited stdlib-Python tooling) to

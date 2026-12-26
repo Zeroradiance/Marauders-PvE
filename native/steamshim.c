@@ -1,3 +1,4 @@
+// 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
 /*
  * steamshim — own steam_api64.dll replacement for offline Marauders-PvE.
  *
@@ -22,7 +23,8 @@
  * "no data" instead of a crash. Slots proven by live playtest get fixed in
  * place (crash call-site -> exe decomp offset -> SLOT constant below).
  *
- * Build: x86_64-w64-mingw32-gcc -shared -O2 -o steam_api64.dll steamshim.c
+ * Build: x86_64-w64-mingw32-gcc -shared -O2 -DSHIM_STEAM_ID=$(cat ../config/steam_id.txt)ULL \
+ *        -o steam_api64.dll steamshim.c
  * Swap-in: launcher copies this over Binaries/Win64/steam_api64.dll for the
  * offline run (backup kept), same pattern as the pgos_config.ini rewrite.
  */
@@ -40,7 +42,9 @@ typedef int HSteamPipe;
 typedef int HSteamUser;
 
 /* The user's Steam id, matching the PGOS auth handshake (76561190000000000). */
+#ifndef SHIM_STEAM_ID
 #define SHIM_STEAM_ID 76561190000000000ULL
+#endif
 
 /* ------------------------------------------------------------------ */
 /* generic responder: every slot we do not model returns 0/empty      */

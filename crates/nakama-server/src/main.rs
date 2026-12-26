@@ -4,6 +4,8 @@
 //! console) into one `Server`, seeds the console admin from config, registers
 //! the builtin + game RPCs the client calls, serves them over the HTTP/websocket
 //! client port, and runs until shutdown fires. See docs/PORT-PLAN.md.
+//!
+//! 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
 
 mod account_http;
 mod channel_http;

@@ -1,5 +1,7 @@
 # Splash dead PLAY click — root cause + fix (2026-12-24)
 
+> 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
+
 ## Symptom
 
 Title splash shows `SYSTEM: FAIL / CONNECTING TO BACKEND`; physical clicks on PLAY do
