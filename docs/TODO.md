@@ -7,6 +7,8 @@ The user said "then lets do it" to this list. Work it **in order, one item at a 
 - Features work **without Lua and as native as possible**: rebuild in Rust, use the game's own screens and
   functions, check the decompile and pak first. Never offer a Lua fix or a mod-added panel as an option.
 - **Do not skip or move on** without saying so right away, with the reason. Done means seen working in the game.
+- Anything untested or odd found along the way is part of the item: finish it before the item is marked done,
+  do not report it and stop (user, 2026-12-26).
 - The user does not watch the work. Report in plain words: what they would see in the game, then what changed.
   No project shorthand.
 
