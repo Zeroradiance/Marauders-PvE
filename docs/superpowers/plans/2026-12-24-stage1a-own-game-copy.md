@@ -1,5 +1,7 @@
 # Stage 1A: Own Game Copy and Safe Launch Implementation Plan
 
+> 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** The launcher plays from its own copy of the game, in its own Proton prefix, with its own player ID and the Steam fix built in. The Steam install is only read.

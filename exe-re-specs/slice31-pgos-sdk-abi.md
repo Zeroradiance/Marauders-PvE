@@ -1,5 +1,7 @@
 # Slice 31 — PGOS SDK ABI (the game↔pgos_client.dll boundary)
 
+> 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
+
 **Date:** 2026-12-22 · **Status:** recovered from saved-C decomp + PE tables; proxy stub next.
 **Why:** slice30 Route B1 (proxy `pgos_client.dll`, answered by the Rust backend) needs the exact ABI the
 exe speaks. Recovered statically this session; no runtime pokes.

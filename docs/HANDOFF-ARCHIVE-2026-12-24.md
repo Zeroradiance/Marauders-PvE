@@ -1,5 +1,7 @@
 # HANDOFF — resume here after a broken/lost session
 
+> 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
+
 **Why this file exists:** sessions can die (transcript size cap, crashes). This is the
 cold-start handoff — read this plus [`MASTER-PLAN.md`](MASTER-PLAN.md) and the project
 continues without the old chat. Keep it updated in the same turn as any state change.

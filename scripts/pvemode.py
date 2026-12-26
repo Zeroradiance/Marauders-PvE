@@ -21,6 +21,7 @@ UE4SS's dwmapi.dll proxy loaded native), and when it closes put the save back an
 Stdlib only, Python 3.9+ (SteamOS has Python but not Tk or Pillow). Windows keeps using mode.ps1 and the launcher; this
 module works there too, but nothing on Windows calls it yet.
 """
+# 76561190000000000 is a made-up Steam ID. Put your own in config/steam_id.txt (never uploaded); for the server, set MARAUDERS_HOST_STEAM_ID to it.
 import os
 import re
 import shlex
@@ -58,7 +59,17 @@ GBE_STEAMCLIENT = os.path.join(ROOT, "third-party", "gbe_fork", "extracted", "re
                                "steamclient_experimental", "steamclient64.dll")
 GBE_REG_DLL = r"C:\\steamemu\\steamclient64.dll"  # in-prefix windows path the emu's steamclient is copied to
 GBE_REG_BACKUP = os.path.join(BACKUP, "gbe_steamclient_reg.txt")
-GBE_STEAM_ID = "76561190000000000"  # the user's real SteamID: same as native/steamshim.c and the backend storage keys
+def _steam_id():
+    """The player's own SteamID, kept out of the repo: config/steam_id.txt. Storage keys are steam-<id>..., so it has
+    to be the same id the backend gets in MARAUDERS_HOST_STEAM_ID."""
+    try:
+        with open(os.path.join(ROOT, "config", "steam_id.txt"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return "76561190000000000"
+
+
+GBE_STEAM_ID = _steam_id()
 DIRTY = os.path.join(BACKUP, "offline_applied")  # written once the folder is offline, removed once it's stock again
 STEAM_SETTING = os.path.join(ROOT, "config", "linux_offline.txt")  # "off": the launch option starts the stock game
 SAVE_SETTING = os.path.join(ROOT, "config", "linux_save.txt")  # the save steam-run plays (else the last played)

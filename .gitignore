@@ -45,3 +45,6 @@ third-party/dl/*.tar.gz
 third-party/mingw64/
 third-party/premake5/
 mods/PvEMod/dlls/
+
+# save data and account storage (keyed by your Steam ID)
+data/storage.json
