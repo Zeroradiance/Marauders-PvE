@@ -27,6 +27,17 @@ struct Book {
     blocked: Vec<(u64, u64)>,
 }
 
+impl Book {
+    /// A request from someone its receiver has blocked: the sender still sees it as sent, the receiver never does.
+    fn hidden(&self, r: &Ask) -> bool {
+        self.blocked.contains(&(r.to, r.from))
+    }
+
+    fn received<'a>(&'a self, by: u64) -> impl Iterator<Item = &'a Ask> {
+        self.requests.iter().filter(move |r| r.to == by && !self.hidden(r))
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 struct Friendship {
     a: u64,
@@ -135,7 +146,7 @@ impl Friends {
         let _one = self.lock();
         let mut book = self.book();
         let me_n = me.number;
-        let waiting = |book: &Book| book.requests.iter().filter(|r| r.to == me_n).count();
+        let waiting = |book: &Book| book.received(me_n).count();
         Some(match path {
             "/friend/get_friend_list" => {
                 let list: Vec<Value> = book
@@ -157,7 +168,7 @@ impl Friends {
                 let list: Vec<Value> = book
                     .requests
                     .iter()
-                    .filter(|r| if received { r.to } else { r.from } == me_n)
+                    .filter(|r| if received { r.to == me_n && !book.hidden(r) } else { r.from == me_n })
                     .filter_map(|r| {
                         let other = players.get(&if received { r.from } else { r.to })?;
                         Some(json!({"player_info": info(other), "message": r.message, "created_time": r.time}))
@@ -171,10 +182,6 @@ impl Friends {
                 };
                 if book.blocked.contains(&(me_n, them)) {
                     return Some(refused("Unblock this player first."));
-                }
-                if book.blocked.contains(&(them, me_n)) {
-                    // they are not told: it looks sent, and they never see it
-                    return Some(ok(Value::Null));
                 }
                 if book.friends.iter().any(|f| f.other(me_n) == Some(them)) {
                     return Some(refused("Already your friend."));
@@ -192,16 +199,17 @@ impl Friends {
                     let request = Ask { from: me_n, to: them, message, time: now() };
                     book.requests.push(request.clone());
                     self.save(&book);
-                    let total = book.requests.iter().filter(|r| r.to == them).count();
-                    self.tell(them, "OnFriendRequest", json!({
-                        "friend_request_info": {"player_info": info(me), "message": request.message, "created_time": request.time},
-                        "total_received_num": total
-                    }));
+                    if !book.hidden(&request) {
+                        self.tell(them, "OnFriendRequest", json!({
+                            "friend_request_info": {"player_info": info(me), "message": request.message, "created_time": request.time},
+                            "total_received_num": book.received(them).count()
+                        }));
+                    }
                 }
                 ok(Value::Null)
             }
             "/friend/accept_friend_request" => {
-                let Some(from) = them.filter(|t| book.requests.iter().any(|r| r.from == *t && r.to == me_n)) else {
+                let Some(from) = them.filter(|t| book.received(me_n).any(|r| r.from == *t)) else {
                     return Some(refused("No such request."));
                 };
                 let Some(p) = players.get(&from) else { return Some(refused("No such player.")) };
@@ -246,6 +254,8 @@ impl Friends {
                 ok(Value::Null)
             }
             "/player/remove_from_blocklist" => {
+                // what they asked while blocked does not turn up now
+                book.requests.retain(|r| !(r.to == me_n && Some(r.from) == them && book.blocked.contains(&(me_n, r.from))));
                 book.blocked.retain(|b| !(b.0 == me_n && Some(b.1) == them));
                 self.save(&book);
                 ok(Value::Null)
@@ -439,13 +449,17 @@ mod tests {
         assert_eq!(w.kinds(&w.ann), ["OnFriendRemoved"]);
         assert_eq!(w.list(&w.bob, "/player/get_blocklist", "info_list")[0]["player_info"]["display_name"], "Ann");
         assert!(w.list(&w.ann, "/player/get_blocklist", "info_list").is_empty());
-        // Ann's request looks sent but never arrives
+        // Ann's request looks sent (it stays in her sent list) but never arrives
         assert_eq!(w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob))["result"], 0);
+        assert_eq!(w.sent(&w.ann).len(), 1);
         assert!(w.received(&w.bob).is_empty() && w.kinds(&w.bob).iter().all(|k| k != "OnFriendRequest"));
+        assert_ne!(w.ask(&w.bob, "/friend/accept_friend_request", id(&w.ann))["result"], 0);
         assert_ne!(w.ask(&w.bob, "/friend/add_friend_request", id(&w.ann))["result"], 0);
 
         w.ask(&w.bob, "/player/remove_from_blocklist", id(&w.ann));
         assert!(w.list(&w.bob, "/player/get_blocklist", "info_list").is_empty());
+        // what was asked while blocked does not turn up afterwards
+        assert!(w.received(&w.bob).is_empty() && w.sent(&w.ann).is_empty());
         w.ask(&w.ann, "/friend/add_friend_request", id(&w.bob));
         assert_eq!(w.received(&w.bob).len(), 1);
     }
